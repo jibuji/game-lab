@@ -20,7 +20,7 @@ function at(ctx, x, y, z, yawDeg) {
     for (let i = 0; i < v.length; i += 3) out.push(x + v[i] * c + v[i + 2] * sn, y + v[i + 1], z - v[i] * sn + v[i + 2] * c);
     return out;
   };
-  return { tri: (...v) => ctx.tri(...t(v)), quad: (...v) => ctx.quad(...t(v)) };
+  return { tri: (...v) => ctx.tri(...t(v)), quad: (...v) => ctx.quad(...t(v)), noise3d: (a, b, d) => ctx.noise3d(a, b, d) };
 }
 const pick = (pal, r) => pal[Math.min(pal.length - 1, Math.floor((r < 0 ? r + 1 : r) * pal.length))];
 

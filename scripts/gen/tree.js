@@ -28,7 +28,7 @@ function at(ctx, x, y, z, yawDeg, s) {
     }
     return out;
   };
-  return { tri: (...v) => ctx.tri(...t(v)), quad: (...v) => ctx.quad(...t(v)) };
+  return { tri: (...v) => ctx.tri(...t(v)), quad: (...v) => ctx.quad(...t(v)), noise3d: (a, b, d) => ctx.noise3d(a, b, d) };
 }
 const pick = (pal, r) => pal[Math.min(pal.length - 1, Math.floor((r < 0 ? r + 1 : r) * pal.length))];
 // which palette entry a tree wears, decided by its seed alone — so the colour layers can be built first

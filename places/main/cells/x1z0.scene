@@ -55,7 +55,7 @@ grandstand-hairpin:
 crowd-hairpin:
   castShadow: false
   feetPosition: {x: 148.71, y: {terrain: 0}, z: -47.61}
-  primitive: {kind: scripted, params: {fill: 0.9, gap: 0.72, go: [148.71,-47.61], lines: [{n:[-0.96,-0.27],pts:[[8.24,-28.85],[6.59,-23.08],[4.94,-17.31],[3.29,-11.54],[1.64,-5.77],[0,0],[-1.65,5.77],[-3.3,11.54],[-4.95,17.3],[-6.6,23.07],[-8.25,28.84]]}], pitch: 0.62, rows: 3, scale: 0.94, seed: 19}, script: scripts/gen/crowd.js}
+  primitive: {kind: scripted, params: {fill: 0.9, gap: 0.7, go: [148.71,-47.61], lines: [{n:[-0.96,-0.27],pts:[[8.24,-28.85],[6.59,-23.08],[4.94,-17.31],[3.29,-11.54],[1.64,-5.77],[0,0],[-1.65,5.77],[-3.3,11.54],[-4.95,17.3],[-6.6,23.07],[-8.25,28.84]]}], pitch: 0.62, rows: 3, scale: 0.94, seed: 19}, script: scripts/gen/crowd.js}
   id: crowd-hairpin
   tags: [scenery, crowd]
 fence-se-w-0:
@@ -140,6 +140,6 @@ chevron-gully-0:
 crowd-infield-1:
   castShadow: false
   feetPosition: {x: 66, y: {terrain: 0}, z: 40}
-  primitive: {kind: scripted, params: {fill: 0.9, gap: 0.8, go: [66,40], lines: [{n:[0.14,0.99],pts:[[-6.43,-31.91],[-3.13,-30.24],[0.88,-33.63],[4.79,-36.32],[7.84,-32.88],[11.81,-35.94],[14.85,-32.42],[19.23,-38.45]]},{n:[-0.14,0.99],pts:[[-33.24,-92.83],[-29.21,-87.51],[-26.78,-93.54],[-23.19,-91.35],[-20.61,-96.32],[-16.83,-92.77],[-13.39,-91.69],[-9.66,-88.48]]}], pitch: 0.68, rows: 3, scale: 0.94, seed: 61}, script: scripts/gen/crowd.js}
+  primitive: {kind: scripted, params: {fill: 0.9, gap: 0.85, go: [66,40], lines: [{n:[0.14,0.99],pts:[[-6.43,-31.91],[-3.13,-30.24],[0.88,-33.63],[4.79,-36.32],[7.84,-32.88],[11.81,-35.94],[14.85,-32.42],[19.23,-38.45]]},{n:[-0.14,0.99],pts:[[-33.24,-92.83],[-29.21,-87.51],[-26.78,-93.54],[-23.19,-91.35],[-20.61,-96.32],[-16.83,-92.77],[-13.39,-91.69],[-9.66,-88.48]]}], pitch: 0.68, rows: 2, scale: 0.94, seed: 61}, script: scripts/gen/crowd.js}
   id: crowd-infield-1
   tags: [scenery, crowd]

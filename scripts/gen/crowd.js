@@ -13,14 +13,13 @@
 //           128 m cell owns its feet, and the ground under every figure is sampled at (x+z) minus the
 //           height under the feet, so the run can be bucketed with everything else on that stretch.
 import { hull8, beam, Batch, pick } from "../lib/mesh.js";
-const SHIRT = [
-  "#d9483b", "#3a5f9e", "#f2c14e", "#4f8f52", "#f4f1e8",
-  "#26355c", "#e07a3a", "#7fb8de", "#b04a8a", "#d9d24a",
-];
-const SKIN = ["#f1c9a5", "#d9a57e", "#a8714f", "#6e4a33", "#f5d6bc"];
-const TROUSER = ["#2a3a5a", "#3a3a3a", "#5b4a3f", "#26355c", "#4a6fa5"];
-const HAIR = ["#3a2a20", "#6b4a2a", "#151515", "#c8902e"];
-const FLAGCOL = ["#d9483b", "#f2c14e", "#3a5f9e", "#f4f1e8", "#4f8f52", "#e07a3a"];
+// Fifteen, not thirty: the crowd reads as confetti at 40 m, and every colour in here is a draw group the
+// whole circuit pays for on every frame. What a spectator is at that distance is its hue, not its shirt.
+const SHIRT = ["#d9483b", "#3a5f9e", "#f2c14e", "#4f8f52", "#f4f1e8", "#7fb8de"];
+const SKIN = ["#f1c9a5", "#a8714f", "#6e4a33"];
+const TROUSER = ["#2a3a5a", "#3a3a3a", "#26355c"];
+const HAIR = ["#3a2a20", "#151515", "#8fb8de"];
+const FLAGCOL = ["#d9483b", "#f2c14e", "#3a5f9e", "#4f8f52"];
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function walk(pts, gap, fn) {
   for (let i = 0; i < pts.length - 1; i++) {
@@ -46,8 +45,10 @@ export function geometry(ctx) {
         const P = (u, y, v) => [ox + tx * u + nx * v, g + y, oz + tz * u + nz * v];
         const lb = (c, u0, u1, y0, y1, v0, v1) =>
           hull8(c, [P(u0, y0, v0), P(u1, y0, v0), P(u1, y0, v1), P(u0, y0, v1), P(u0, y1, v0), P(u1, y1, v0), P(u1, y1, v1), P(u0, y1, v1)], true);
-        // the timber riser the back row stands on: the row behind sits a step higher than the one in front
-        if (r > 0) put("riser:#6b4a2a", (c) => lb(c, -gap / 2 - 0.02, gap / 2 + 0.02, -0.45 - 0.3, 0, -pitch * 0.45, pitch * 0.45));
+        // The timber riser the back row stands on. Only the LAST row carries one: the row in front of it
+        // hides every riser but its own, and a riser per figure per row was the single biggest thing in
+        // the frame budget on a circuit with a crowd down both sides of it.
+        if (r > 0 && r === rows - 1) put("riser:#6b4a2a", (c) => lb(c, -gap / 2 - 0.02, gap / 2 + 0.02, -0.45 - 0.3, 0, -pitch * 0.45, pitch * 0.45));
         if (R() > fill) continue;
         // A toy spectator, 1.5 m tall and 0.38 m across the shoulders — the proportions of a person seen
         // from 40 m, not the half-metre lozenge this used to be.
@@ -56,7 +57,9 @@ export function geometry(ctx) {
         put("legs:" + pick(TROUSER, R()), (c) => lb(c, -0.15 * s, 0.15 * s, 0, 0.66 * s, -0.1 * s, 0.1 * s));
         put("shirt:" + shirt, (c) => lb(c, -0.19 * s, 0.19 * s, 0.56 * s, 1.24 * s, -0.12 * s, 0.12 * s));
         put("skin:" + skin, (c) => lb(c, -0.11 * s, 0.11 * s, 1.24 * s, 1.5 * s, -0.11 * s, 0.11 * s));
-        if (lod >= 3) continue;
+        // Arms, caps and flags are the front row's business. A back row two ranks deep reads as a band of
+        // colour at any distance that shows it, and every arm here is two more beams per body.
+        if (r > 0 || lod >= 3) continue;
         // arms up for a third of them, a cap for a quarter of the rest, a flag for one in twenty
         if (R() < 0.34) for (const s2 of [-1, 1]) put("shirt:" + shirt, (c) => beam(c, P(s2 * 0.22 * s, 1.16 * s, 0), P(s2 * 0.32 * s, 1.66 * s, -0.05), 0.1 * s));
         else if (R() < 0.34) put("hair:" + pick(HAIR, R()), (c) => lb(c, -0.14 * s, 0.14 * s, 1.46 * s, 1.57 * s, -0.14 * s, 0.14 * s));

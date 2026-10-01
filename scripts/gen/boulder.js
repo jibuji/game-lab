@@ -8,7 +8,13 @@ import { blob, Batch } from "../lib/mesh.js";
 const STONE = ["oklch(0.72 0.015 240)", "oklch(0.80 0.015 255)", "oklch(0.64 0.015 248)"];
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function at(ctx, x, y, z) { return { tri: (...v) => ctx.tri(v[0] + x, v[1] + y, v[2] + z, v[3], v[4], v[5], v[6], v[7], v[8]), quad: (...v) => ctx.quad(v[0] + x, v[1] + y, v[2] + z, v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11]) }; }
+function at(ctx, x, y, z) {
+  return {
+    tri: (...v) => ctx.tri(v[0] + x, v[1] + y, v[2] + z, v[3], v[4], v[5], v[6], v[7], v[8]),
+    quad: (...v) => ctx.quad(v[0] + x, v[1] + y, v[2] + z, v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11]),
+    noise3d: (a, b, d) => ctx.noise3d(a, b, d),
+  };
+}
 // one boulder at local ground height g, s half-width: the shape rolls out of the seed so every stone
 // in a field is a different stone
 function stone(c, g, s, r, lod) {
@@ -27,7 +33,10 @@ export function geometry(ctx) {
   const [gx, gz] = ctx.params.go ?? [0, 0];
   const gy0 = ctx.groundY(gx, gz);
   const b = new Batch(ctx);
-  const rolled = items.map((it) => ({ it, r: rng((it[3] ?? 1) * 9176 + 13), col: STONE[Math.floor(rng((it[3] ?? 1) * 2654435761 >>> 8) % 3)] }));
+  const rolled = items.map((it) => {
+    const pick = rng((it[3] ?? 1) * 2654435761 >>> 8);
+    return { it, r: rng((it[3] ?? 1) * 9176 + 13), col: STONE[Math.floor(pick() * STONE.length) % STONE.length] };
+  });
   for (const key of STONE) {
     b.add("rock:" + key, { color: key, roughness: 0.8, albedo: "assets/textures/terrain-rock-realistic-albedo.png" }, (c) => {
       for (const q of rolled) {
