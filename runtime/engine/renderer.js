@@ -1,4 +1,4 @@
-// The renderer: three.js scene, terrain mesh, object meshes, lighting and the camera.
+// The renderer: three.js scene, terrain mesh, object meshes, lighting, the sky and the camera.
 // It is the visual half of the runtime; the simulation lives in world.js. The renderer reads the same
 // objects the game writes and never writes back except through the handles it is handed.
 
@@ -8,6 +8,108 @@ import { loadModule } from "../loader/tree.js";
 import { makeNoiseKit } from "./world.js";
 import { setSun } from "../builtins/lighting.js";
 import { composerOf } from "../builtins/postfx.js";
+import { recipeOf, texture as recipeTexture, textureForName, cloudTexture, setAnisotropy } from "../builtins/texture.js";
+
+// How finely a colour is kept. A geometry script picks a colour per piece, often from a jittered
+// expression (countryside.js writes oklch(0.52 + r()*0.08 ...) for every crown), so the raw colours are
+// effectively continuous and every piece is its own material and its own draw. Snapping each channel to a
+// 1/64 step collapses those to a few dozen shared recipes without moving any colour by more than a fifth
+// of one 8-bit level — a difference the framebuffer cannot even carry.
+const COLOR_STEPS = 64;
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+function quantColor(c) {
+  if (!c) return c;
+  return [Math.round(clamp01(c[0]) * COLOR_STEPS) / COLOR_STEPS,
+    Math.round(clamp01(c[1]) * COLOR_STEPS) / COLOR_STEPS,
+    Math.round(clamp01(c[2]) * COLOR_STEPS) / COLOR_STEPS];
+}
+const tintKey = (c) => `${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)}`;
+// The identity of a draw recipe. Two groups with the same key are the same pixels as far as the GPU is
+// concerned, and can be drawn together no matter how far apart they were authored.
+function matKeyOf(m) {
+  if (!m) return "";
+  const c = Array.isArray(m.color) ? m.color : [1, 1, 1];
+  return `${m.kind ?? ""}|${tintKey(c)}|${m.roughness ?? 0.8}|${m.metalness ?? 0}|${m.emissive ?? ""}`
+    + `|${m.emissiveIntensity ?? 0}|${m.map ?? ""}|${m.transparent ? 1 : 0}|${m.opacity ?? 1}`;
+}
+const isTransparent = (m) => !!(m && (m.transparent || (m.opacity != null && m.opacity < 1)));
+
+// A coarse world of boxes, built once out of every static triangle, and asked "is the line from the eye to
+// the hull blocked?" once a frame.
+//
+// It exists because the obvious answer does not work. Scenery is merged: one 128 m cell holds every tree,
+// hedge, fence and boulder in it, so its bounding sphere is 100 m across and a sphere test against it says
+// "blocked" from anywhere on the map. Rasterising the static triangles into a 4 m grid instead gives boxes
+// tight enough to be true — a lane hedge is a box about as long as a lane hedge is, and the grass 4 m to
+// side of it is not in the box. Static things go in the grid; anything that moves (a tank, a shell, a
+// dropped item) is small enough to test against its own bounding sphere every frame instead.
+const CELL = 4;
+
+class OcclusionGrid {
+  constructor(minX, minZ, maxX, maxZ, maxY = 40, minY = -3) {
+    this.minX = minX; this.minZ = minZ; this.minY = minY;
+    this.nx = Math.max(1, Math.ceil((maxX - minX) / CELL) + 1);
+    this.nz = Math.max(1, Math.ceil((maxZ - minZ) / CELL) + 1);
+    this.ny = Math.max(1, Math.ceil((maxY - minY) / CELL) + 1);
+    const n = this.nx * this.ny * this.nz;
+    this.box = new Float32Array(n * 6);
+    this.used = new Uint8Array(n);
+    this.count = 0;
+  }
+  _i(ix, iy, iz) { return ((iy * this.nz + iz) * this.nx + ix); }
+  add(x0, y0, z0, x1, y1, z1) {
+    const ix0 = Math.max(0, Math.floor((x0 - this.minX) / CELL)), ix1 = Math.min(this.nx - 1, Math.floor((x1 - this.minX) / CELL));
+    const iz0 = Math.max(0, Math.floor((z0 - this.minZ) / CELL)), iz1 = Math.min(this.nz - 1, Math.floor((z1 - this.minZ) / CELL));
+    const iy0 = Math.max(0, Math.floor((y0 - this.minY) / CELL)), iy1 = Math.min(this.ny - 1, Math.floor((y1 - this.minY) / CELL));
+    for (let iy = iy0; iy <= iy1; iy++) {
+      for (let iz = iz0; iz <= iz1; iz++) {
+        for (let ix = ix0; ix <= ix1; ix++) {
+          const k = this._i(ix, iy, iz) * 6, b = this.box;
+          if (!this.used[this._i(ix, iy, iz)]) {
+            b[k] = x0; b[k + 1] = y0; b[k + 2] = z0; b[k + 3] = x1; b[k + 4] = y1; b[k + 5] = z1;
+            this.used[this._i(ix, iy, iz)] = 1;
+          } else {
+            if (x0 < b[k]) b[k] = x0; if (y0 < b[k + 1]) b[k + 1] = y0; if (z0 < b[k + 2]) b[k + 2] = z0;
+            if (x1 > b[k + 3]) b[k + 3] = x1; if (y1 > b[k + 4]) b[k + 4] = y1; if (z1 > b[k + 5]) b[k + 5] = z1;
+          }
+        }
+      }
+    }
+  }
+  // How far along a->b the first box is entered, 0 at a and 1 at b. Null when the way is clear.
+  hit(ax, ay, az, bx, by, bz, pad = 0.9) {
+    const dx = bx - ax, dy = by - ay, dz = bz - az;
+    const L = Math.hypot(dx, dy, dz);
+    if (!(L > 1e-6)) return null;
+    const steps = Math.max(1, Math.ceil(L / (CELL * 0.5)));
+    const b = this.box;
+    let best = null;
+    for (let s = 0; s <= steps; s++) {
+      const u = s / steps, px = ax + dx * u, py = ay + dy * u, pz = az + dz * u;
+      const ix = Math.floor((px - this.minX) / CELL), iy = Math.floor((py - this.minY) / CELL), iz = Math.floor((pz - this.minZ) / CELL);
+      if (ix < 0 || iz < 0 || iy < 0 || ix >= this.nx || iz >= this.nz || iy >= this.ny) continue;
+      const c = this._i(ix, iy, iz);
+      if (!this.used[c]) continue;
+      const k = c * 6;
+      // slab test: where does the segment enter this box?
+      let t0 = 0, t1 = 1, ok = true;
+      for (let a = 0; a < 3; a++) {
+        const p = a === 0 ? px : a === 1 ? py : pz;
+        const d = a === 0 ? dx : a === 1 ? dy : dz;
+        const lo = b[k + a] - pad, hi = b[k + 3 + a] + pad;
+        if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) { ok = false; break; } continue; }
+        let tA = (lo - p) / d, tB = (hi - p) / d;
+        if (tA > tB) { const t = tA; tA = tB; tB = t; }
+        if (tA > t0) t0 = tA;
+        if (tB < t1) t1 = tB;
+        if (t0 > t1) { ok = false; break; }
+      }
+      if (ok && (best === null || t0 < best)) best = t0;
+      if (best !== null && best <= 0) break;
+    }
+    return best === null ? null : Math.max(0, Math.min(1, best));
+  }
+}
 
 // A geometry builder handed to a scripted primitive. The game draws with ctx.tri / ctx.quad and sets a
 // material with ctx.color / ctx.albedo / ctx.roughness / ctx.metalness / ctx.emissive, plus ctx.groundY,
@@ -32,11 +134,12 @@ export class BuildCtx {
     this.groups = [];         // { start, count, mat } — one per material change
     this._groupStart = 0;
     this._groupMat = null;
+    this._order = null;       // group order after the merge in toGeometry()
     this.scatter = opts.scatter ?? null;
   }
 
   // material setters
-  color(c) { this._flushIfChanged(); this._color = parseColor(c, this._color); return this; }
+  color(c) { this._flushIfChanged(); this._color = quantColor(parseColor(c, this._color)); return this; }
   albedo(t) { this._flushIfChanged(); this._albedo = t ? String(t) : null; return this; }
   roughness(r) { this._roughness = r; return this; }
   metalness(m) { this._metalness = m; return this; }
@@ -58,8 +161,7 @@ export class BuildCtx {
   _flushIfChanged() {
     const m = this._mat();
     const prev = this._groupMat;
-    if (prev && prev.albedo === m.albedo && sameColor(prev.color, m.color) && prev.emissive === m.emissive
-      && prev.roughness === m.roughness && prev.metalness === m.metalness) return;
+    if (prev && matKeyOf(prev) === matKeyOf(m)) return;
     this._flushGroup();
     this._groupMat = m;
   }
@@ -70,56 +172,106 @@ export class BuildCtx {
     this._groupStart = this.indices.length;
   }
 
-  _push(p, uv) {
+  _push(p, u, v) {
     this.positions.push(p[0], p[1], p[2]);
-    this.uvs.push(uv ? uv[0] : 0, uv ? uv[1] : 0);
+    this.uvs.push(u, v);
+  }
+  // Textures tile in METRES of object space, so every vertex is projected onto the plane its face's
+  // normal points out of: a road gets its length and width, a wall gets its length and height. Doing it
+  // here rather than in a shader costs nothing at draw time, and the geometry scripts have no way to
+  // hand a texture its own uvs (ctx.quad takes four corners, not two coordinates), so this is the only
+  // place a surface can acquire them.
+  _uvFor(p, nx, ny, nz) {
+    const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
+    if (ay >= ax && ay >= az) return [p[0], p[2]];
+    if (ax >= az) return [p[2], p[1]];
+    return [p[0], p[1]];
   }
   tri(a0, a1, a2, b0, b1, b2, c0, c1, c2) {
     this._flushIfChanged();
     const base = this.positions.length / 3;
-    this._push([a0, a1, a2]); this._push([b0, b1, b2]); this._push([c0, c1, c2]);
     // face normal
     const ux = b0 - a0, uy = b1 - a1, uz = b2 - a2;
     const vx = c0 - a0, vy = c1 - a1, vz = c2 - a2;
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    this._push([a0, a1, a2], ...this._uvFor([a0, a1, a2], nx, ny, nz));
+    this._push([b0, b1, b2], ...this._uvFor([b0, b1, b2], nx, ny, nz));
+    this._push([c0, c1, c2], ...this._uvFor([c0, c1, c2], nx, ny, nz));
     for (let i = 0; i < 3; i++) this.normals.push(nx, ny, nz);
     this.indices.push(base, base + 1, base + 2);
   }
   quad(a0, a1, a2, b0, b1, b2, c0, c1, c2, d0, d1, d2) {
     this._flushIfChanged();
     const base = this.positions.length / 3;
-    this._push([a0, a1, a2]); this._push([b0, b1, b2]); this._push([c0, c1, c2]); this._push([d0, d1, d2]);
     const ux = b0 - a0, uy = b1 - a1, uz = b2 - a2;
     const vx = c0 - a0, vy = c1 - a1, vz = c2 - a2;
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    this._push([a0, a1, a2], ...this._uvFor([a0, a1, a2], nx, ny, nz));
+    this._push([b0, b1, b2], ...this._uvFor([b0, b1, b2], nx, ny, nz));
+    this._push([c0, c1, c2], ...this._uvFor([c0, c1, c2], nx, ny, nz));
+    this._push([d0, d1, d2], ...this._uvFor([d0, d1, d2], nx, ny, nz));
     for (let i = 0; i < 4; i++) this.normals.push(nx, ny, nz);
     this.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
 
-  // Build a three.js geometry, splitting into draw groups by material.
+  // Build a three.js geometry, merging every run of the same material into ONE draw group.
+  //
+  // A geometry script emits a group per material CHANGE, so an object that alternates two colours — a
+  // tyre wall white/red/white/red, a stand of trees a slightly different green each — came out as
+  // thousands of groups that no two of them could ever be batched with, because no two of them were
+  // adjacent. Here the index buffer is rewritten in material order instead of in drawing order: the
+  // triangles are the same triangles, the materials are the same materials, and the only thing that
+  // changes is how many of them travel together. Transparent groups keep their relative order and stay
+  // behind the opaque ones, because those are the ones where order is the picture.
   toGeometry() {
     this._flushGroup();
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(this.positions, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(this.normals, 3));
     g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uvs, 2));
-    g.setIndex(this.indices);
+
+    const buckets = new Map();
+    this.groups.forEach((gr, i) => {
+      const k = matKeyOf(gr.mat);
+      let b = buckets.get(k);
+      if (!b) buckets.set(k, b = { mat: gr.mat, src: [], transparent: isTransparent(gr.mat) });
+      b.src.push(i);
+    });
+    const order = [];
+    for (const b of buckets.values()) if (!b.transparent) order.push(b);
+    for (const b of buckets.values()) if (b.transparent) order.push(b);
+
+    const idx = this.indices;
+    const out = new Array(idx.length);
+    const spans = [];
+    let cursor = 0;
+    for (const b of order) {
+      const from = cursor;
+      for (const gi of b.src) {
+        const gr = this.groups[gi], end = gr.start + gr.count;
+        for (let k = gr.start; k < end; k++) out[cursor++] = idx[k];
+      }
+      if (cursor > from) spans.push({ start: from, count: cursor - from, src: b.src });
+    }
+    g.setIndex(out);
     g.clearGroups();
+    this._order = spans;
     // three.js addresses a multi-material mesh by INDEX into its material array, not by name. The renderer
     // builds one material per group in the same order, so the index is the group's own place in this list.
-    // Handing addGroup a name string instead draws nothing at all: every scripted hull, barrier, gantry and
-    // grandstand in the game was being submitted with an undefined material.
-    this.groups.forEach((gr, i) => g.addGroup(gr.start, gr.count, i));
+    spans.forEach((sp, i) => g.addGroup(sp.start, sp.count, i));
     g.computeBoundingSphere();
     return g;
   }
+  // How many draw groups the merged geometry ended up with: the number the frame budget is measured in.
+  get drawGroups() { return this._order ? this._order.length : this.groups.length; }
   // The material of draw group i, resolved the same way for the geometry and for the mesh that carries it.
-  groupMaterial(i) { return this.groups[i]?.mat ?? this._mat(); }
+  groupMaterial(i) {
+    const sp = this._order?.[i];
+    return this.groups[sp ? sp.src[0] : i]?.mat ?? this._mat();
+  }
 }
-
-function sameColor(a, b) { return a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; }
 
 export class Renderer {
   constructor(runtime, canvas) {
@@ -147,9 +299,14 @@ export class Renderer {
     this.building = new Map();   // objectId -> Promise, so one object is never built by two frames
     this.textureCache = new Map();
     this.materialCache = new Map();
+    this.casters = [];           // shadow casters, culled by size and distance every few frames
+    this.cullTick = 0;
+    this.drawGroups = 0;         // the frame-budget number: what the merged geometries ended up costing
 
+    setAnisotropy(Math.min(8, this.renderer.capabilities.getMaxAnisotropy()));
     this.setupLights();
     this.setupAtmosphere();
+    this.setupSky();
   }
 
   setupLights() {
@@ -184,10 +341,126 @@ export class Renderer {
 
   setupAtmosphere() {
     const atmo = this.runtime.world.place?.atmosphere ?? {};
-    this.scene.background = new THREE.Color(atmo.sky?.kind === "realistic" ? 0x9fc4e8 : 0xbfd7ee);
     const fog = atmo.fog;
-    if (fog?.kind === "linear") this.scene.fog = new THREE.Fog(parseHex(atmo.hemisphere?.skyColor ?? "#bcd6f2"), fog.near ?? 100, fog.far ?? 400);
+    // The fog colour is the colour the horizon has to be: the sky dome meets the far hills at the fog, and
+    // if the two disagree a distant treeline reads as a hard edge against a painted card.
+    this.fogColor = parseHex(atmo.hemisphere?.skyColor ?? "#bcd6f2");
+    if (fog?.kind === "linear") this.scene.fog = new THREE.Fog(this.fogColor, fog.near ?? 100, fog.far ?? 400);
     else this.scene.fog = new THREE.Fog(0xbfd7ee, 100, 400);
+    // The dome paints the sky. Nothing else does, so scene.background stays unset: a background and a dome
+    // would draw the same pixels twice.
+    this.scene.background = null;
+  }
+
+  // --- the sky ------------------------------------------------------------------------------------
+  //
+  // atmosphere.sky.model and atmosphere.clouds in places/main/config.yaml were dead config: the sky was one
+  // constant colour and every frame agreed with it. This is the replacement, and it is deliberately a
+  // DOME with a small shader rather than a per-frame raymarch: the sky is a third of the picture on a
+  // chase camera, and a per-fragment fbm there is the one thing that would eat the frame budget this file
+  // exists to protect.
+  //
+  //   - a three-stop vertical grade, horizon to zenith, so the sky is never one flat blue
+  //   - the sun's disc and its glow, from the very same vector the DirectionalLight uses, so the light in
+  //     the sky and the light on the ground cannot disagree about where the sun is
+  //   - two sheets of cumulus, sampled from one drawn-once tile and scrolled at different rates
+  //
+  // It is one draw call, it is drawn LAST among the opaque objects with the depth test on, so it only
+  // shades the pixels the world did not already cover.
+
+  setupSky() {
+    const atmo = this.runtime.world.place?.atmosphere ?? {};
+    const clouds = atmo.clouds ?? {};
+    this.skyUniforms = {
+      uHorizon: { value: new THREE.Color(this.fogColor) },
+      uMid: { value: parseHex("#7fb2e8") },
+      uZenith: { value: parseHex("#3d7ad2") },
+      uSun: { value: new THREE.Vector3(0, 1, 0) },
+      uSunColor: { value: new THREE.Color(1.0, 0.96, 0.86) },
+      uCloud: { value: cloudTexture() },
+      uCloudAmount: { value: clouds.enabled === false ? 0.55 : (clouds.density ?? 0.55) },
+      uTime: { value: 0 },
+      uExposure: { value: 1 },
+    };
+    const mat = new THREE.ShaderMaterial({
+      uniforms: this.skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      depthTest: true,
+      fog: false,
+      vertexShader: /* glsl */ `
+        varying vec3 vDir;
+        void main() {
+          vDir = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        // three.js already put tone mapping and the output transfer functions in this shader's prefix, the
+        // same place it puts them for a MeshBasicMaterial — which is the point: the sky is graded by exactly
+        // the same code as the ground, so the two can never meet with a step between them.
+        uniform vec3 uHorizon, uMid, uZenith, uSun, uSunColor;
+        uniform sampler2D uCloud;
+        uniform float uCloudAmount, uTime;
+        varying vec3 vDir;
+
+        void main() {
+          vec3 d = normalize(vDir);
+          float h = clamp(d.y, -1.0, 1.0);
+
+          // the grade: horizon -> mid -> zenith, curved so the band you actually look at is the wide one
+          float t = pow(clamp(h, 0.0, 1.0), 0.55);
+          vec3 col = t < 0.5 ? mix(uHorizon, uMid, t * 2.0) : mix(uMid, uZenith, (t - 0.5) * 2.0);
+          col = mix(col, uHorizon, clamp(-h * 4.0, 0.0, 1.0));   // under the horizon it is all fog
+
+          // the sun, out of the very same vector the DirectionalLight was placed with
+          float sd = max(dot(d, normalize(uSun)), 0.0);
+          col += uSunColor * pow(sd, 1400.0) * 2.2;
+          col += uSunColor * pow(sd, 24.0) * 0.26;
+          col += uSunColor * pow(sd, 4.0) * 0.08;
+
+          // two sheets of cloud, scrolled against each other: cheap, and it reads as drift
+          float u = atan(d.z, d.x) * 0.15915494 + 0.5;
+          float v = 1.0 - clamp(h, 0.0, 1.0);
+          float a1 = texture2D(uCloud, vec2(u * 2.0 + uTime * 0.0040, v * 0.92)).a;
+          float a2 = texture2D(uCloud, vec2(u * 3.7 - uTime * 0.0021, v * 0.74)).a;
+          float m = clamp(a1 * 0.82 + a2 * 0.52, 0.0, 1.0);
+          float mask = uCloudAmount * smoothstep(0.015, 0.20, h);
+          // the sun lights the underside of the cloud it is behind
+          vec3 lit = mix(vec3(0.74, 0.76, 0.81), vec3(1.02, 1.01, 0.99), m) + uSunColor * pow(sd, 8.0) * 0.30 * m;
+          col = mix(col, lit, clamp(m * mask, 0.0, 1.0));
+
+          gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), mat);
+    dome.scale.setScalar(1);              // positioned and scaled per frame from the camera
+    dome.frustumCulled = false;
+    dome.renderOrder = 900;               // last of the opaque pass: only the uncovered pixels are shaded
+    dome.matrixAutoUpdate = true;
+    dome.userData.sky = true;
+    this.skyDome = dome;
+    this.scene.add(dome);
+  }
+
+  updateSky() {
+    const dome = this.skyDome;
+    if (!dome) return;
+    // The dome rides with the camera so it is always inside the far plane and always behind everything.
+    const far = Math.min(this.camera.far * 0.92, 380);
+    dome.position.copy(this.camera.position);
+    dome.scale.setScalar(far);
+    dome.updateMatrixWorld();
+    if (this.sun) {
+      const p = this.sun.position, l = Math.hypot(p.x, p.y, p.z) || 1;
+      this.skyUniforms.uSun.value.set(p.x / l, p.y / l, p.z / l);
+    }
+    // The cloud sheets scroll on the wall clock, so the drift is real time and not frame time: two cloud
+    // speeds, one slow and one slower against it.
+    this.skyUniforms.uTime.value = (performance.now() / 1000) % 3600;
   }
 
   // --- terrain ---------------------------------------------------------------------------------
@@ -208,7 +481,7 @@ export class Renderer {
     this.terrainBounds = { minX, maxX, minZ, maxZ };
     const group = new THREE.Group();
     group.name = "terrain";
-    const CHUNK = 64, STEP = 2; // 2 m grid, 64 m chunks
+    const CHUNK = 96, STEP = 2; // 2 m grid, 96 m chunks
     for (let x = minX; x < maxX; x += CHUNK) {
       for (let z = minZ; z < maxZ; z += CHUNK) {
         const geo = this.buildTerrainChunk(x, z, Math.min(CHUNK, maxX - x), Math.min(CHUNK, maxZ - z), STEP);
@@ -249,7 +522,9 @@ export class Renderer {
         }
         if (tot > 0) { r /= tot; g /= tot; b /= tot; } else { r = g = b = 0.5; }
         col[p] = r; col[p + 1] = g; col[p + 2] = b;
-        uv[p] = x / 8; uv[p + 1] = z / 8;
+        // uvs in METRES, like every other surface in the game: the grain recipe's repeat is what turns
+        // that into a tile, and one tile has to mean the same number of metres on the ground as on a kerb.
+        uv[p] = x; uv[p + 1] = z;
         p += 3;
       }
     }
@@ -270,9 +545,32 @@ export class Renderer {
     return g;
   }
 
+  // The place's own list of ground surfaces: tint -> recipe. places/main/config.yaml names the texture each
+  // surface used to be, and those names are the recipes builtin/texture.js draws.
+  groundRecipes() {
+    if (this._groundRecipes) return this._groundRecipes;
+    const mats = this.runtime.world.place?.terrain?.materials ?? [];
+    const map = new Map();
+    for (const m of mats) {
+      const recipe = recipeOf(m.albedo);
+      if (!recipe) continue;
+      map.set(tintKey(quantColor(parseColor(m.tint ?? "#7a7a7a"))), { recipe, tile: m.textureScale });
+    }
+    this._groundRecipes = map;
+    return map;
+  }
+
+  // The one surface almost all of the terrain mesh actually shows. The road, the verge and the gully lane
+  // are laid over it as opaque ribbons by scripts/gen/road-lines.js, so what this mesh paints is grass.
+  // terrainMaterial() takes the grass recipe straight out of the place's own materials list, the way every
+  // other surface in the game takes its recipe from a name.
   terrainMaterial() {
     if (this._terrainMat) return this._terrainMat;
+    const mats = this.runtime.world.place?.terrain?.materials ?? [];
+    const entry = mats.find((m) => m.id === "grass") ?? mats[0] ?? {};
+    const map = entry.albedo ? textureForName(entry.albedo, entry.textureScale) : null;
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, flatShading: false });
+    if (map) m.map = map;
     this._terrainMat = m;
     return m;
   }
@@ -316,8 +614,35 @@ export class Renderer {
     this.objectRoot.add(three);
     this.meshes.set(obj.id, three);
     obj.mesh = three;
+    this.measureBounds(three, obj);
     this.syncTransform(obj);
     return three;
+  }
+
+  // The object's own extent, in object space, plus where that extent sits in the world right now. The
+  // chase camera asks for this every frame to find out what is standing between the eye and the hull
+  // (see sightBlock), and the shadow cull asks for it to decide whether a thing is worth drawing into
+  // the shadow map at all. One measurement at build time, one transform per frame: no raycast anywhere.
+  measureBounds(three, obj) {
+    const box = new THREE.Box3();
+    let any = false;
+    three.updateMatrixWorld(true);   // the group's own transform is still identity: this is object space
+    three.traverse((o) => {
+      if (!o.isMesh || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+      if (any) box.union(b); else { box.copy(b); any = true; }
+    });
+    if (!any) return;
+    const c = box.getCenter(new THREE.Vector3());
+    const s = box.getSize(new THREE.Vector3()).length() * 0.5;
+    three.userData.bs = { x: c.x, y: c.y, z: c.z, r: Math.max(0.05, s) };
+    three.userData.bw = { x: c.x, y: c.y, z: c.z, r: three.userData.bs.r };
+    if (obj.castShadow) {
+      const rec = { mesh: three, r: three.userData.bs.r, on: true, obj };
+      three.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.userData.caster = rec; } });
+      this.casters.push(rec);
+    }
   }
 
   buildPrimitive(group, obj, prim) {
@@ -357,12 +682,19 @@ export class Renderer {
     if (!ctx.indices.length) return;
     const geo = ctx.toGeometry();
     // One mesh, multi-material via groups: the material array is in the geometry's own group order.
-    const mats = ctx.groups.map((_, i) => this.materialFor({
-      color: cssOf(ctx.groupMaterial(i).color), roughness: ctx.groupMaterial(i).roughness,
-      metalness: ctx.groupMaterial(i).metalness, emissive: ctx.groupMaterial(i).emissive,
-      map: ctx.groupMaterial(i).albedo, transparent: ctx.groupMaterial(i).opacity < 1,
-      opacity: ctx.groupMaterial(i).opacity,
-    }, obj));
+    const mats = [];
+    for (let i = 0; i < geo.groups.length; i++) {
+      const gm = ctx.groupMaterial(i);
+      // the colour goes across as the ARRAY BuildCtx already quantised it to, not as a css string: the
+      // material cache keys on the exact rgb, and a round trip through 8-bit css threw that away
+      mats.push(this.materialFor({
+        color: gm.color, roughness: gm.roughness,
+        metalness: gm.metalness, emissive: gm.emissive,
+        map: gm.albedo, transparent: gm.opacity < 1,
+        opacity: gm.opacity,
+      }, obj));
+    }
+    this.drawGroups += ctx.drawGroups;
     const mesh = new THREE.Mesh(geo, mats.length === 1 ? mats[0] : mats);
     mesh.castShadow = obj.castShadow;
     mesh.receiveShadow = true;
@@ -370,10 +702,11 @@ export class Renderer {
   }
 
   // A scripted tank can draw seventy-odd material groups. Sharing one material per distinct recipe keeps
-  // that from becoming seventy-odd GPU programs per hull, which the phone budget could not carry.
+  // that from becoming seventy-odd GPU programs per hull, which the phone budget could not carry. The key
+  // is the same recipe identity BuildCtx uses when it merges draw groups, so one recipe is one material is
+  // one draw, and a colour nobody can tell apart from its neighbour does not get a program of its own.
   materialFor(mat, obj) {
-    const key = mat ? JSON.stringify([mat.kind ?? "", mat.color ?? "", mat.roughness ?? 0.8, mat.metalness ?? 0,
-      mat.emissive ?? "", mat.emissiveIntensity ?? 0, mat.map ?? "", mat.transparent ?? false, mat.opacity ?? 1]) : "";
+    const key = mat ? matKeyOf(mat) : "";
     const hit = this.materialCache.get(key);
     if (hit) return hit;
     const m = this._materialFor(mat, obj);
@@ -387,7 +720,7 @@ export class Renderer {
       // A scripted material (the tread shader): approximate with a dark rubber for now.
       return new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.9, metalness: 0.1 });
     }
-    const color = parseColor(mat.color ?? "#cccccc");
+    const color = quantColor(parseColor(mat.color ?? "#cccccc"));
     const m = new THREE.MeshStandardMaterial({
       color: new THREE.Color(color[0], color[1], color[2]),
       roughness: mat.roughness ?? 0.8,
@@ -398,7 +731,16 @@ export class Renderer {
       m.emissive = new THREE.Color(e[0], e[1], e[2]);
       m.emissiveIntensity = mat.emissiveIntensity ?? 1;
     }
-    if (mat.map) m.map = this.texture(mat.map);
+    // The grain. A name off a material is a RECIPE NAME (builtin/texture.js), not a file: the tree's
+    // assets/textures/*.png paths were never going to exist, and drawing them is what turns a flat
+    // surface into one you can read at 60 m. A material that names no recipe, but is painted in one of
+    // the place's own ground tints, gets that ground's recipe instead — which is how the road ribbons
+    // scripts/gen/road-lines.js lays over the terrain pick up tarmac grain without the script having to
+    // know that a texture exists.
+    const named = mat.map ? textureForName(mat.map) : null;
+    const ground = named ? null : this.groundRecipes().get(tintKey(color));
+    const tex = named ?? (ground ? recipeTexture(ground.recipe, ground.tile) : null);
+    if (tex) m.map = tex;
     if (mat.transparent || (mat.opacity != null && mat.opacity < 1)) { m.transparent = true; m.opacity = mat.opacity ?? 1; }
     return m;
   }
@@ -419,7 +761,12 @@ export class Renderer {
 
   removeObject(obj) {
     const m = this.meshes.get(obj.id);
-    if (m) { this.objectRoot.remove(m); this.meshes.delete(obj.id); }
+    if (m) {
+      this.objectRoot.remove(m);
+      this.meshes.delete(obj.id);
+      const i = this.casters.findIndex((c) => c.mesh === m);
+      if (i >= 0) this.casters.splice(i, 1);
+    }
   }
 
   // Push an object's transform onto its three.js group each frame.
@@ -430,8 +777,19 @@ export class Renderer {
     g.position.set(feet.x, feet.y, feet.z);
     const r = obj.rotation;
     g.rotation.set((r.pitch ?? 0) * Math.PI / 180, (r.yaw ?? 0) * Math.PI / 180, (r.roll ?? 0) * Math.PI / 180, "YXZ");
-    g.scale.set(obj.scale.x, obj.scale.y, obj.scale.z);
-    g.visible = obj.visible;
+    const s = obj.scale;
+    g.scale.set(s.x, s.y, s.z);
+    g.userData.wantVisible = obj.visible !== false;
+    g.visible = g.userData.wantVisible;
+    // Where the object's own extent sits in the world, for the camera's sightline and the shadow cull.
+    const bs = g.userData.bs;
+    if (bs) {
+      const bw = g.userData.bw;
+      bw.x = (bs.x * s.x) * Math.cos(g.rotation.y) + (bs.z * s.z) * Math.sin(g.rotation.y) + feet.x;
+      bw.z = -(bs.x * s.x) * Math.sin(g.rotation.y) + (bs.z * s.z) * Math.cos(g.rotation.y) + feet.z;
+      bw.y = bs.y * s.y + feet.y;
+      bw.r = bs.r * Math.max(Math.abs(s.x), Math.abs(s.y), Math.abs(s.z));
+    }
   }
 
   syncAll() {
@@ -557,7 +915,113 @@ export class Renderer {
     }
   }
 
+  // --- the frame budget --------------------------------------------------------------------------------
+  //
+  // two passes were being drawn for objects that could not possibly contribute to either.
+  //
+  // The SHADOW pass. The sun's shadow camera is a 320 m box and the map is 2048 across, so anything more
+  // than about 100 m from the eye throws a shadow too small and too soft to see, and anything smaller than
+  // half a metre across covers less than a texel. Both were being drawn anyway, once per mesh, into a map
+  // that is then sampled by every lit fragment in the frame. Turned off on a six-frame tick with a margin
+  // between the two thresholds, so nothing flickers on the boundary.
+  //
+  // The MAIN pass. three.js frustum-culls per object, which is all a 128 m merged scenery cell can be
+  // asked for. Past the fog's far plane a fragment is already the fog colour, so there is nothing left to
+  // draw; the same test is applied here rather than per fragment.
+  cullFrame() {
+    this.cullTick = (this.cullTick + 1) % 6;
+    if (this.cullTick !== 0) return;
+    const cam = this.camera.position;
+    const far = (this.scene.fog?.far ?? 400) + 8;
+    for (const c of this.casters) {
+      const g = c.mesh, bw = g.userData.bw;
+      if (!bw) continue;
+      const d = Math.hypot(cam.x - bw.x, cam.y - bw.y, cam.z - bw.z) - bw.r;
+      const near = 120, far2 = 132;
+      const on = c.r >= 0.45 && (c.on ? d < far2 : d < near);
+      if (on === c.on) continue;
+      c.on = on;
+      g.traverse((o) => { if (o.isMesh) o.castShadow = on; });
+    }
+    for (const g of this.objectRoot.children) {
+      const bw = g.userData.bw;
+      if (!bw) continue;
+      if (g.userData.wantVisible === false) { g.visible = false; continue; }
+      const d = Math.hypot(cam.x - bw.x, cam.y - bw.y, cam.z - bw.z) - bw.r;
+      g.visible = d < far;
+    }
+  }
+
+  // What is standing between two points. Everything static is answered by the grid of boxes (built the first
+// time anybody asks, once every placement is in the scene); everything that moves is answered by its own
+// bounding sphere, which is small enough for that to mean something. This is the question the chase camera
+// could not ask before: a hedge, a barrier or a rival on your shoulder can cover the hull completely, and
+// the reference never lets that happen.
+  ensureProxy() {
+    if (this._proxy) return this._proxy;
+    const b = this.terrainBounds ?? { minX: -200, maxX: 320, minZ: -300, maxZ: 340 };
+    const grid = new OcclusionGrid(b.minX - 20, b.minZ - 20, b.maxX + 20, b.maxZ + 20);
+    for (const g of this.meshes.values()) {
+      const obj = this.runtime.objects.get(g.userData.objId);
+      const tags = obj?.tags ?? [];
+      // the paint on the road and anything that moves is not scenery to duck behind
+      if (tags.includes("paint") || !tags.includes("scenery")) continue;
+      g.updateMatrixWorld(true);
+      const e = g.matrixWorld.elements;
+      g.traverse((m) => {
+        if (!m.isMesh || !m.geometry?.attributes?.position) return;
+        const p = m.geometry.attributes.position.array;
+        for (let i = 0; i + 8 < p.length; i += 9) {
+          let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+          for (let v = 0; v < 9; v += 3) {
+            const x = p[i + v], y = p[i + v + 1], z = p[i + v + 2];
+            const wx = e[0] * x + e[4] * y + e[8] * z + e[12];
+            const wy = e[1] * x + e[5] * y + e[9] * z + e[13];
+            const wz = e[2] * x + e[6] * y + e[10] * z + e[14];
+            if (wx < x0) x0 = wx; if (wx > x1) x1 = wx;
+            if (wy < y0) y0 = wy; if (wy > y1) y1 = wy;
+            if (wz < z0) z0 = wz; if (wz > z1) z1 = wz;
+          }
+          grid.add(x0, y0, z0, x1, y1, z1);
+        }
+      });
+    }
+    this._proxy = grid;
+    return grid;
+  }
+
+  // Returns [{ id, t }] for everything in the way, nearest to `a` first; t is the fraction along a->b at
+  // which the obstruction starts, so the caller can stop in FRONT of it rather than inside it.
+  sightBlock(ax, ay, az, bx, by, bz, pad = 0.9, skip = null) {
+    const out = [];
+    const grid = this.ensureProxy();
+    const gt = grid.hit(ax, ay, az, bx, by, bz, pad);
+    if (gt !== null) out.push({ id: null, obj: null, t: gt, r: 0, static: true });
+    const dx = bx - ax, dy = by - ay, dz = bz - az;
+    const L2 = dx * dx + dy * dy + dz * dz;
+    if (L2 < 1e-6) return out;
+    const L = Math.sqrt(L2);
+    for (const [id, g] of this.meshes) {
+      if (id === skip) continue;
+      const bw = g.userData.bw;
+      if (!bw) continue;
+      const obj = this.runtime.objects.get(id);
+      if ((obj?.tags ?? []).includes("scenery")) continue;      // already answered by the grid
+      const px = bw.x - ax, py = bw.y - ay, pz = bw.z - az;
+      let t = (px * dx + py * dy + pz * dz) / L2;
+      if (t < 0 || t > 1) continue;                       // behind the hull or past the eye: not in the way
+      const cx = px - dx * t, cy = py - dy * t, cz = pz - dz * t;
+      const r = bw.r + pad;
+      if (cx * cx + cy * cy + cz * cz >= r * r) continue;
+      out.push({ id, obj, t: Math.max(0, t - r / L), r: bw.r });
+    }
+    out.sort((a, b) => a.t - b.t);
+    return out;
+  }
+
   render() {
+    this.updateSky();
+    this.cullFrame();
     const c = this.composer ?? composerOf(this.scene);
     if (c) { c.render(); return; }
     this.renderer.render(this.scene, this.camera);
@@ -565,7 +1029,6 @@ export class Renderer {
 }
 
 function parseHex(h) { const c = parseColor(h, [0.5, 0.5, 0.5]); return new THREE.Color(c[0], c[1], c[2]); }
-function cssOf(rgb) { return `rgb(${Math.round(rgb[0] * 255)},${Math.round(rgb[1] * 255)},${Math.round(rgb[2] * 255)})`; }
 
 // Local mirror of the runtime's worldFeet so the renderer need not import the whole world module.
 function worldFeetPublic(obj) {

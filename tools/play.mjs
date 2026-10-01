@@ -84,6 +84,17 @@ const PROBE = `(async () => {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Another agent editing the tree makes vite reload the page under us, which quietly removes the running
+// game between two steps. Before anything that reads game state, wait for it to be back.
+async function ensureGame(page) {
+  for (let i = 0; i < 120; i++) {
+    const ok = await page.evaluate(() => !!window.__tankRally).catch(() => false);
+    if (ok) return true;
+    await sleep(500);
+  }
+  return false;
+}
+
 async function main() {
   const [w, h] = (flag("--viewport") ?? "1280x720").split("x").map(Number);
   const slow = Number(flag("--slow") ?? 60);
@@ -129,8 +140,8 @@ async function main() {
     else if (kind === "wheel") await page.mouse.wheel(0, step.dy ?? 0);
     else if (kind === "wait") await sleep(step.ms ?? 1000);
     else if (kind === "shot") await shot(step.name ?? `frame-${++n}`);
-    else if (kind === "eval") console.log("eval:", JSON.stringify(await page.evaluate(step.js)));
-    else if (kind === "probe") console.log("probe:", JSON.stringify(await page.evaluate(PROBE)));
+    else if (kind === "eval") { await ensureGame(page); console.log("eval:", JSON.stringify(await page.evaluate(step.js))); }
+    else if (kind === "probe") { await ensureGame(page); console.log("probe:", JSON.stringify(await page.evaluate(PROBE))); }
     else if (kind === "viewport") await page.setViewportSize({ width: step.width, height: step.height });
     if (slow) await sleep(slow);
   };

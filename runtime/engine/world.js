@@ -253,6 +253,7 @@ export class Runtime {
 
     const merged = { ...structuredCloneish(base), ...spec, ...(spec.overrides ?? {}) };
     delete merged.template;
+    merged.feetPosition = this.resolveFeet(merged.feetPosition);
     const obj = new Obj({ ...merged, ...(id ? { id } : {}) }, this, this.resolveParent(spec.parent));
     obj.controller = spec.controller ?? null;
     if (obj.parent) obj.parent.children.push(obj);
@@ -266,6 +267,31 @@ export class Runtime {
     // hook: a tank that never sees onSpawn never puts a wheel down.
     obj.ready.then(async () => { if (!obj.dead) { await obj.hooksReady; this.callHook(obj, "onSpawn"); } });
     return obj.id;
+  }
+
+  // A placement may ask for the ground instead of a number:
+  //   feetPosition: { x: 12, y: { terrain: 1.5 }, z: -4 }   // 1.5 m above whatever the ground is there
+  // Resolved here, at spawn, because the place's terrain generator is not loaded before then.
+  // Left unresolved it is worse than wrong: the object reaches three.js as a Vector3 component that is an
+  // object, its matrix goes NaN, and the renderer frustum-culls it — so a grandstand, a gantry or a flag
+  // pole builds its whole mesh every frame and is never drawn once, with nothing in the console to say so.
+  resolveFeet(feet) {
+    const f = { ...(feet ?? { x: 0, y: 0, z: 0 }) };
+    const y = f.y;
+    if (y && typeof y === "object") {
+      let base = 0;
+      try {
+        const h = this.terrainHeightAt(f.x ?? 0, f.z ?? 0);
+        if (Number.isFinite(h)) base = h;
+      } catch { /* the generator is not up yet: the authored offset still applies */ }
+      f.y = base + (Number.isFinite(Number(y.terrain)) ? Number(y.terrain) : 0);
+    }
+    // A placement may omit y entirely (an audio marker carries only where in the world it belongs), and a
+    // missing or non-numeric component reaches three.js as NaN just as surely as an unresolved object does.
+    if (!Number.isFinite(f.x)) f.x = 0;
+    if (!Number.isFinite(f.z)) f.z = 0;
+    if (!Number.isFinite(f.y)) f.y = 0;
+    return f;
   }
 
   // Load a template definition and stamp it onto an already-spawned object.
@@ -299,6 +325,9 @@ export class Runtime {
     }
     obj.tags = spec.tags ?? merged.tags ?? obj.tags;
     obj.state = { ...(merged.state ?? {}), ...(spec.state ?? {}) };
+    // The definition's own feetPosition may ask for the ground too, and it only lands here for a
+    // template that arrived late — after the spawn-time resolution above already ran on a bare spec.
+    if (merged.feetPosition && !("feetPosition" in spec)) obj.feetPosition = this.resolveFeet(merged.feetPosition);
     // The authored field is `behavior`; the object table calls it `behaviors`, and the object already
     // carries whatever the spawn spec asked for. Without this the behaviour list never left the spawn,
     // and a template that arrived late left the object with none at all.
