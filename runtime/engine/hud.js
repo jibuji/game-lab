@@ -47,6 +47,27 @@ function patchChildren(oldParent, newParent) {
   while (oldParent.children.length > news.length) oldParent.lastElementChild.remove();
 }
 
+// The overlay every plate is laid out by lives in scripts/ui.js; these two rules are the one thing the
+// bridge has to add, because the plates' own layout cannot express it.
+//
+// A plate is drawn with `box-shadow: 0 0 0 3px ink, 4px 4px 0 3px ink`: a 3 px ring all round and a hard
+// shadow thrown 4 px right and 4 px down and 3 px thick. So a plate's INK reaches 7 px past its box, down
+// and to the right. The HUD's own gaps are `clamp(6px, 1.1vmin, 12px)` — 5.5 px between the three top-left
+// plates, 6 px between the top row's columns — so at 1280x720, 1024x640 and on a 390x844 phone one plate's
+// edge landed on its neighbour's shadow: the RACER plate sat on the LAP plate's shadow, and on the phone
+// the standings board's shadow reached the minimap. The floors below are that 7 px plus air to spare, so
+// two plates that should not touch never touch, whatever the viewport. Specificity is one step above the
+// layout's own `#rh .tl` so these win without `!important`.
+const PLATE_SEPARATION = `#hud #rh .tl{gap:max(calc(var(--gap)*.7),9px)}
+#hud #rh .top,#hud #rh .bot{gap:max(var(--gap),10px)}
+#hud #rh .centre{gap:max(calc(var(--gap)*.8),10px)}`;
+
+function styleTag(css) {
+  const s = document.createElement("style");
+  s.textContent = css;
+  return s;
+}
+
 export class Hud {
   constructor(runtime, root, input) {
     this.runtime = runtime;
@@ -99,11 +120,8 @@ export class Hud {
     if (this._quit) { this.stepQuit(); if (this._quit) return; }   // hold the last frame: the place is mid-exit
     if (!this._themeInjected) {
       const theme = this.runtime.world.config?.inputs?.touch?.style;
-      if (theme && this.input.touchActive) {
-        const s = document.createElement("style");
-        s.textContent = theme;
-        document.head.appendChild(s);
-      }
+      if (theme && this.input.touchActive) document.head.appendChild(styleTag(theme));
+      document.head.appendChild(styleTag(PLATE_SEPARATION));
       this._themeInjected = true;
     }
     let html = "";
