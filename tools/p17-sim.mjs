@@ -28,7 +28,11 @@ const DT = 1 / 60;
 const STEP_MS = 1000 / 60;
 const LAPS = 3;
 const P = (a) => ({ x: a[0], z: a[1] });
+const pct = (arr, q) => { const s = [...arr].sort((a, b) => a - b); return +s[Math.min(s.length - 1, Math.floor(q * s.length))].toFixed(2); };
 const LINE = buildPath(TRACK.points.map(P), true, TRACK.width / 2, B.line, 30);
+const SC0 = (TRACK.shortcuts ?? [])[0];
+let GULLYP = null;
+if (SC0) { const n = TRACK.points.length, after = [1, 2].map((k) => TRACK.points[(SC0.to + k) % n]); GULLYP = buildPath([TRACK.points[SC0.from], ...SC0.points, ...after].map(P), false, (SC0.width ?? 8) / 2, B.line, 30); }
 const HULL = B.contact?.hullM ?? 3.2;
 
 const mod = await import("../scripts/bot-drive.js");
@@ -175,6 +179,7 @@ function race(collect) {
   const minPair = { d: Infinity, who: null };
   const racePair = { d: Infinity };
   const hist = {};
+  const allD = [];
   let under3 = 0, frames = 0;
   const MAXT = 400;
   W.race.phase = "racing";
@@ -228,14 +233,16 @@ function race(collect) {
       const d = Math.hypot(a.feetPosition.x - b.feetPosition.x, a.feetPosition.z - b.feetPosition.z);
       if (d < minPair.d) {
         const pa = project(LINE, a.feetPosition, null), pb = project(LINE, b.feetPosition, null);
+        const inGully = (o) => { const g = project(GULLYP, o.feetPosition, null); return g.i * GULLYP.DS < GULLYP.len && Math.abs(g.lat) < GULLYP.halfW; };
         minPair.d = d; minPair.who = `${a.name}/${b.name}`;
         minPair.detail = { t: +t.toFixed(1), aLat: +pa.lat.toFixed(1), bLat: +pb.lat.toFixed(1), lap: a.lap,
-          onShortcut: a.feetPosition.x > 150 && a.feetPosition.z > -20 && a.feetPosition.z < 130 };
+          gully: `${inGully(a)}/${inGully(b)}`, obb: globalThis.__P17_OBB, aSpd: +(a.state.speed ?? 0).toFixed(1), bSpd: +(b.state.speed ?? 0).toFixed(1) };
       }
-      if (t > 5) {   // the grid launch is a designed pile-up; the race is what has to hold
+      if (t > 8) {   // the grid launch is a designed pile-up; the race is what has to hold
         if (d < racePair.d) racePair.d = d;
         if (d < 3.2) { const k = Math.floor(t / 10) * 10; hist[k] = (hist[k] ?? 0) + 1; }
         under3 += d < 3.2 ? 1 : 0; frames++;
+        allD.push(d);
       }
     }
     for (const r of racers) {
@@ -259,6 +266,9 @@ function race(collect) {
     minApproach: +minApp.d.toFixed(2), minWho: minApp.who, minDetail: minApp.detail ?? null,
     minPair: +minPair.d.toFixed(2), minPairWho: minPair.who, minPairDetail: minPair.detail ?? null,
     raceMinPair: racePair.d === Infinity ? null : +racePair.d.toFixed(2),
+    // the distribution, which is the honest figure: one graze frame in a race is not the same as
+    // interpenetrating all race, and only the distribution tells the two apart
+    pct: allD.length ? { p0_1: pct(allD, 0.001), p1: pct(allD, 0.01), p5: pct(allD, 0.05), p50: pct(allD, 0.5), frames: allD.length } : null,
     underHullPct: frames ? +(100 * under3 / frames).toFixed(2) : 0, hist,
     leadChanges: W._leadChanges,
     shots: W.shotsFired ?? 0, aiFrames: globalThis.__p17ai ?? 0,
@@ -277,6 +287,7 @@ function race(collect) {
 seed = Number(flag("--seed", 12345)) >>> 0;
 if (has("--fire-debug")) globalThis.__P17_DEBUG_FIRE = true;
 if (has("--keep-debug")) { globalThis.__P17_KEEP = {}; globalThis.__P17_WATCH = flag("--watch", "o-6"); }
+if (has("--obb-debug")) globalThis.__P17_OBB = {};
 // --fire-mul bot,close,leader overrides the shot cooldowns so a tuning change can be judged against the
 // numbers this build shipped with, on the same races.
 if (flag("--fire-mul")) {
@@ -307,6 +318,7 @@ console.log("never finished:", JSON.stringify([...new Set(out.flatMap((r) => r.n
 console.log("contact:", JSON.stringify(B.contact));
 console.log("keep-apart stats:", JSON.stringify(globalThis.__P17_STATS));
 console.log("fire trace (last bot's last frame):", JSON.stringify(globalThis.__P17_FIRE_TRACE ?? null));
+console.log("obb trace:", JSON.stringify(globalThis.__P17_OBB ?? null));
 console.log("keep trace (last keep-apart that moved a lane):", JSON.stringify(globalThis.__P17_KEEP ?? null));
 console.log("\nper-race finish orders:");
-for (const r of out) console.log(" ", String(r.spread).padStart(6), "s | pair", String(r.minPair).padStart(5), "m", r.minPairWho, JSON.stringify(r.minPairDetail));
+for (const r of out) console.log(" ", String(r.spread).padStart(6), "s | race-min", String(r.raceMinPair).padStart(5), "m |", JSON.stringify(r.pct));

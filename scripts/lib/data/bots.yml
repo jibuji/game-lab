@@ -51,7 +51,9 @@ contact:                 # the hull is 3.2 m wide (templates/tank.js). Every fra
   maxKeep: 2.6           # m: the ceiling on a reserved lane band. Two 3.2 m hulls side by side need 3.2 m
                          # of centre-to-centre; demanding more than the road can give (the gully's ±1.9 m)
                          # just lets the edge clamp undo the rule, so the demand stops here and the
-                         # give-ground rule below takes over
+                         # give-ground rule below takes over. A wider band for a STOPPED rival (stunned, hit)
+                         # was tried and measured worse: the extra room pushes both cars at the verge, where
+                         # the edge clamp undoes it, and the grazes came back.
   back: 6                # m behind a rival beside me still matters
   tti: 1.6               # s: an ahead rival we will reach within this long is a brake, not a swerve
   muzzle: 8.0            # m: an ahead rival inside stopping distance + this is a brake, not a swerve
@@ -92,7 +94,10 @@ band:                    # rubber band by standings prog (m since GO): the fight
   aheadSlow: 0.32        # 2026-09-29 player judge: was 0.14, a new driver fell 100-220 m behind and never saw a rival again. top-speed cut for a bot well ahead of the leading human
   packDead: 6            # wave 11: was 12 (race 85: Ironside led wire to wire, 1st-5th 110-190 m)
   packRange: 30          # wave 11: was 60: the cut is full by 36 m ahead of the median
-  packSlow: 0.06         # wave 15 (rivals): was 0.10 (race 103: 104 m spread at 145 s folded to 5.3 s at the flag; the leader's cut handed hit metres back). wave 13: was 0.20 (races 88-89: the leader's cut folded every item hit back into a photo finish, 5 bots within 2 s). wave 11: was 0.10 (0.16 in race 87: spread 45-62 m, 4 lead changes); cut for a bot well ahead of the field's median
+  packSlow: 0.06         # top-speed cut for a bot well ahead of the field's median. Raised to 0.12 and back:
+                         # it closed nothing (the flag spread stayed ~8 s — that is the cost of the cannon,
+                         # which the band's `debt` rule deliberately does not hand back) and it squeezed the
+                         # field close enough for hulls to lean on each other again (2.5 m centre to centre)
   behindTop: 0.05        # top-speed lift for a bot well behind
   behindCorner: 0.04     # corner-grip lift for a bot well behind
   finishedPace: 0.6

@@ -314,7 +314,11 @@ export function update(ctx, dt) {
     const ex = Math.abs(ca * rc + sa * rs) * (CT.hx * 2) + Math.abs(ca * rs - sa * rc) * (CT.hz * 2);
     const ez = Math.abs(sa * rc - ca * rs) * (CT.hx * 2) + Math.abs(sa * rs + ca * rc) * (CT.hz * 2);
     const penX = ex - Math.abs(lx), penZ = ez - Math.abs(lz);
-    if (penX <= 0 || penZ <= 0) continue;                 // clear on one axis: not touching
+    if (penX <= 0 || penZ <= 0) {
+      if (globalThis.__P17_OBB && r.d < 6) globalThis.__P17_OBB = { hit: "clear", d: +r.d.toFixed(2), lx: +lx.toFixed(2), lz: +lz.toFixed(2), penX: +penX.toFixed(2), penZ: +penZ.toFixed(2), ex: +ex.toFixed(2), ez: +ez.toFixed(2) };
+      continue;                                 // clear on one axis: not touching
+    }
+    if (globalThis.__P17_OBB) globalThis.__P17_OBB = { hit: "push", d: +r.d.toFixed(2), lx: +lx.toFixed(2), lz: +lz.toFixed(2), penX: +penX.toFixed(2), penZ: +penZ.toFixed(2), ex: +ex.toFixed(2), ez: +ez.toFixed(2) };
     // Separate by the FULL across-the-nose overlap plus a comfort margin. Two hulls that clear on either
     // axis do not touch, and m.lat is the only thing I can move sideways, so across is the axis that has to
     // clear — using the smaller of the two overlaps instead left nose-to-tail pairs welded together (a
@@ -372,20 +376,60 @@ export function update(ctx, dt) {
   const pitchT = (Math.atan2(gF - gB, 4) * 180) / Math.PI, rollT = (Math.atan2(gR - gL, 2.8) * 180) / Math.PI;
   m.pitch = (m.pitch ?? pitchT) + (pitchT - (m.pitch ?? pitchT)) * Math.min(1, dt * 8);
   m.roll = (m.roll ?? rollT) + (rollT - (m.roll ?? rollT)) * Math.min(1, dt * 8);
-  const y = Math.max(g, (gF + gB) / 2) + B.ride + hopY;
-  const dx = x - f.x, dz = z - f.z;
+  const y0 = Math.max(g, (gF + gB) / 2) + B.ride + hopY;
+
+  // The guarantee, on the real pose. Everything above is arithmetic on a lane and a speed; this is the one
+  // place that looks at where the hull actually ended up this frame and, if it is inside another hull, puts
+  // it back outside. Two hulls 0.08 m apart is 6 m of overlap, and no amount of lane bookkeeping undoes that
+  // reliably because the two cars are reading each other's positions from before either moved. Separating
+  // along the axis of least penetration is the direction a shove actually reads as, and the same correction
+  // goes into m.lat so next frame starts from outside the other hull rather than inside it again.
+  let fx2 = x, fz2 = z, worstPen = 0;
+  for (let pass = 0; pass < 2; pass++) {
+    let moved = false;
+    for (const r of rivals) {
+      const ox = r.ax - fx2, oz = r.az - fz2;
+      const ex = CT.bodyM * 2;
+      if (ox * ox + oz * oz > ex * ex) continue;
+      const ca2 = Math.cos((yaw * Math.PI) / 180), sa2 = Math.sin((yaw * Math.PI) / 180);
+      const lx2 = ox * ca2 - oz * sa2, lz2 = ox * sa2 + oz * ca2;
+      const rx2 = (r.ryaw ?? 0) * Math.PI / 180, rc2 = Math.cos(rx2), rs2 = Math.sin(rx2);
+      const bx = Math.abs(ca2 * rc2 + sa2 * rs2) * (CT.hx * 2) + Math.abs(ca2 * rs2 - sa2 * rc2) * (CT.hz * 2);
+      const bz = Math.abs(sa2 * rc2 - ca2 * rs2) * (CT.hx * 2) + Math.abs(sa2 * rs2 + ca2 * rc2) * (CT.hz * 2);
+      const qx = bx - Math.abs(lx2), qz = bz - Math.abs(lz2);
+      if (qx <= 0 || qz <= 0) continue;
+      const pen = Math.min(qx, qz) + CT.comfortM;
+      worstPen = Math.max(worstPen, pen);
+      const onX = qx <= qz, sgn = (onX ? Math.sign(lx2) : Math.sign(lz2)) || 1;
+      const ux = onX ? ca2 : sa2, uz = onX ? -sa2 : ca2;
+      fx2 -= ux * pen * sgn; fz2 -= uz * pen * sgn;
+      m.lat -= (onX ? 1 : 0) * (Math.sign(lx2) || 1) * pen;
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  m.lat = cl(m.lat, -edge, edge);
+  if (worstPen > 0) {
+    const pr3 = project(path, { x: fx2, z: fz2 }, m.hint);      // a shove can put me off the tarmac
+    const o3 = sampleAt(path, pr3.i * path.DS);
+    const l3 = cl(pr3.lat - o3.off, -edge, edge) - o3.off;
+    if (Math.abs(pr3.lat - o3.off) > edge) { fx2 = o3.x + o3.nx * (o3.off + l3); fz2 = o3.z + o3.nz * (o3.off + l3); m.lat = l3; }
+  }
+  const gF2 = groundY(ctx, fx2 + tx * 2, fz2 + tz * 2), gB2 = groundY(ctx, fx2 - tx * 2, fz2 - tz * 2);
+  const y = Math.max(groundY(ctx, fx2, fz2), (gF2 + gB2) / 2) + B.ride + hopY;
+  const dx = fx2 - f.x, dz = fz2 - f.z;
   // The velocity this hull reports. It used to be the raw per-frame step divided by dt, which turns any
   // one-frame line jump — a gully hand-off, a rescue snap, the de-overlap nudge above — into a reported
   // 167-316 m/s on a body that never moved, and the HUD's gap readout showed that nonsense. The honest
   // value is the speed the driver is asking for along the direction it actually travelled, and it is never
   // allowed past what a tank can do.
   const step = Math.hypot(dx, dz), sMax = VMAX * CT.velSlack;
-  if (!Number.isFinite(step) || step > 6) { self.feetPosition = { x, y, z }; self.velocity = { x: 0, y: 0, z: 0 }; }
+  if (!Number.isFinite(step) || step > 6) { self.feetPosition = { x: fx2, y, z: fz2 }; self.velocity = { x: 0, y: 0, z: 0 }; }
   else if (step > sMax * Math.max(dt, 1 / 60)) {
     self.velocity = { x: (dx / step) * sMax, y: cl((y - f.y) / Math.max(dt, 1 / 60), -14, 14), z: (dz / step) * sMax };
   } else { const k = 1 / Math.max(dt, 1 / 60); self.velocity = { x: dx * k, y: cl((y - f.y) / Math.max(dt, 1 / 60), -14, 14), z: dz * k }; }
   self.rotation = { yaw, pitch: m.pitch, roll: m.roll };
-  m.set = { x, z };
+  m.set = { x: fx2, z: fz2 };
 
   // ---- state rows (5 Hz): speed for the HUD, gaps and tank.js's engine note; the per-race tally
   if (now >= (m.pubAt ?? 0)) {

@@ -161,7 +161,7 @@ function sample() {
 // The human hull is a physics body with real grip, so this has to drive like a person: look a car and a
 // half ahead, unwind the wheel as speed rises, and brake on the profile the caps were baked with. Hot gains
 // put the tank in the hedge and earn a rescue, which costs more than a conservative corner.
-let hint = 0, holdUntil = 0, steerF = 0;
+let hint = 0, holdUntil = 0, steerF = 0, stuckMs = 0;
 const keys = g.input.keys;
 const set = (k, on) => (on ? keys.add(k) : keys.delete(k));
 
@@ -189,6 +189,11 @@ function drive() {
   for (let d = 2; d < need; d += 2) { const c = sampleAt(LINE, pr.i * LINE.DS + d).cap; const vv = Math.sqrt(c * c + 2 * BRAKE * d); if (vv < worst) worst = vv; }
   if (v > worst) set("s", true); else set("w", true);
   if (rt.clock > holdUntil && v > 19.5 && worst > 21.5) { set("shift", true); holdUntil = rt.clock + 1100; }
+
+  // stuck: a physics hull wedged against a barrier or a rival will not recover on its own, and the referee
+  // only rescues it some seconds later — by which point the pack is 200 m away and the shot is worthless
+  if (v < 2.5) stuckMs += dt * 1000; else stuckMs = 0;
+  if (stuckMs > 1500) { set("r", true); setTimeout(() => set("r", false), 60); stuckMs = 0; }
 }
 
 // ---- the loop ----------------------------------------------------------------------------
@@ -202,6 +207,16 @@ function loop() {
 export function install(marks) {
   if (marks) for (const m of marks) MARKS.push({ t: m.t, name: m.name });
   window.__p17Shots = window.__p17Shots ?? [];
+  // Another agent's save reloads the page, which re-opens the how-to-play card; it dims every frame behind
+  // it, so a photograph taken then misrepresents the game. Close it with a real key event once we are up.
+  const closeHelp = () => {
+    try {
+      const p = g.runtime?.place?.players?.[0];
+      if (p?.state?.helpOpen) dispatchEvent(new KeyboardEvent("keydown", { key: "h" }));
+      dispatchEvent(new KeyboardEvent("keyup", { key: "h" }));
+    } catch {}
+  };
+  setTimeout(closeHelp, 400); setTimeout(closeHelp, 1500); setTimeout(closeHelp, 4000);
   if (!raf) { restore(); if (!raf) loop(); }
   return `p17 probe live (archived ${ARCHIVE.length} race(s), now on race ${raceNo})`;
 }
