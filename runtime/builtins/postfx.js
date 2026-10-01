@@ -66,13 +66,23 @@ const GradeShader = {
 // scene -> { composer, pass }. A WeakMap so nothing is retained after the scene goes away.
 const installed = new WeakMap();
 
+// The scene carries the engine's Renderer; the composer needs the underlying three.js renderer.
+// Accept either, so this module does not care which object was published.
+function glOf(scene) {
+  const host = scene?.userData?.renderer;
+  if (!host) return null;
+  if (typeof host.getPixelRatio === "function") return host;   // already a WebGLRenderer
+  if (typeof host.domElement === "object") return host;       // the engine's Renderer
+  return null;
+}
+
 export function grade(scene, opts = {}) {
   if (!scene) return null;
   let rig = installed.get(scene);
   if (!rig) {
-    const renderer = scene.userData?.renderer;
+    const renderer = glOf(scene);
     if (!renderer) {
-      console.warn("[postfx] the scene has no renderer attached; the grade was skipped.");
+      console.warn("[postfx] no three.js renderer on this scene; the grade was skipped.");
       return null;
     }
     const composer = new EffectComposer(renderer);
@@ -93,7 +103,7 @@ export function grade(scene, opts = {}) {
 // The composer already installed on this scene, or null.
 export function composerOf(scene) { return installed.get(scene)?.composer ?? null; }
 
-function rendererWidth(scene) { return scene.userData?.renderer?.domElement?.clientWidth ?? 1280; }
-function rendererHeight(scene) { return scene.userData?.renderer?.domElement?.clientHeight ?? 720; }
+function rendererWidth(scene) { return glOf(scene)?.domElement?.clientWidth ?? 1280; }
+function rendererHeight(scene) { return glOf(scene)?.domElement?.clientHeight ?? 720; }
 
 export default { grade, composerOf };
