@@ -47,6 +47,7 @@ export function onSpawn(ctx) {
   const n = s.number ?? (Number.isFinite(s.slot) ? s.slot + 1 : 1);
   for (const k of ["numR", "numL"]) { const c = child(ctx, k); if (c && c.state.number !== n) c.state.number = n; }
   if (s.turbo == null) s.turbo = 1;
+  m.turbo = 1; m.wasFrozen = !!s.frozen;
   m.fxMode = ""; m.dust = false;
   if (!child(ctx, "treads")) ctx.spawn("treads", { parent: ctx.self.id, feetPosition: { x: 0, y: 0, z: 0 }, primitive: { kind: "scripted", script: "scripts/gen/tank.js", params: { part: "treads" } }, material: { kind: "scripted", script: "scripts/material-tread.js", params: { rateL: 0, rateR: 0, offL: 0, offR: 0 } } });
 }
@@ -438,13 +439,18 @@ export function update(ctx, dt) {
   const stunned = now < (s.stunUntil ?? 0), frozen = !!s.frozen;
   const parked = !driven && !s.bot;
 
-  // turbo: SHIFT drains the meter over turboSeconds, refills over turboRefill; an item boost rides free
-  const wantTurbo = m.boost && !frozen && !stunned && m.thr > 0.1 && (s.turbo ?? 0) > 0.01;
+  // turbo: SHIFT drains the meter over turboSeconds, refills over turboRefill; an item boost rides free.
+  // The meter lives HERE, not in state. It used to be re-derived every frame from state.turbo, which is the
+  // coarse 1/50 value the HUD reads: the drain is dt/2 (0.0086 a frame) and the quantum is 0.02, so the
+  // rounded value snapped back to a full tank sixty times a second and `state.turbo` read exactly 1.0 at
+  // every sample of a four-second boost. Turbo was a free speed button. state.turbo is now only the report.
+  if (frozen && !m.wasFrozen) m.turbo = 1;          // a tank put back on the grid starts with a full meter
+  m.wasFrozen = frozen;
+  const wantTurbo = m.boost && !frozen && !stunned && m.thr > 0.1 && m.turbo > 0.01;
   const itemBoost = (s.boostUntil ?? 0) > now;
   const turbo = wantTurbo || itemBoost;
-  let tb = s.turbo ?? 1;
-  tb = wantTurbo && !itemBoost ? Math.max(0, tb - dt / T.turboSeconds) : Math.min(1, tb + dt / T.turboRefill);
-  m.turboLive = tb;
+  const tb = wantTurbo && !itemBoost ? Math.max(0, m.turbo - dt / T.turboSeconds) : Math.min(1, m.turbo + dt / T.turboRefill);
+  m.turbo = tb; m.turboLive = tb;
   if (turbo && !m.wasTurbo) ctx.emit("playSound", { clip: SFX.turbo, position: f, volume: 0.7, follow: true, maxDistance: 60 });
   m.wasTurbo = turbo;
 
@@ -579,7 +585,7 @@ export function update(ctx, dt) {
     m.sentAt = now;
     const spd = Math.round(Math.abs(vf) * 10) / 10;
     if (Math.abs((s.speed ?? 0) - spd) >= 0.3) s.speed = spd;
-    const tq = Math.round(m.turboLive * 50) / 50; if (s.turbo !== tq) s.turbo = tq;
+    const tq = Math.round(tb * 50) / 50; if (s.turbo !== tq) s.turbo = tq;
     if (!!s.turboOn !== turbo) s.turboOn = turbo;
     const A = T.audio, pitch = Math.round((A.idle + (A.top - A.idle) * clamp(Math.abs(vf) / T.topSpeed, 0, 1.3) + (turbo ? A.turbo : 0) + (active ? 0.05 : 0)) * 50) / 50;
     if (self.audio && Math.abs(m.pitch - pitch) >= 0.02) { m.pitch = pitch; self.audio.pitch = pitch; self.audio.gain = A.gain * (active ? 1.15 : 0.85); }
