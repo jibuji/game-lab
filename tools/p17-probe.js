@@ -11,9 +11,9 @@
 //   fighting          hits taken by kind, metres lost to hits, and the place a hit costs 40 s later
 // A reload (another agent's edit) throws window away, so tools/p17-run.mjs re-imports this on every load.
 
-import { buildPath, project, sampleAt } from "/scripts/lib/racing-line.js";
-import TRACK from "/scripts/lib/data/track.yml";
-import BOTS from "/scripts/lib/data/bots.yml";
+import { buildPath, project, sampleAt } from "../scripts/lib/racing-line.js";
+import TRACK from "../scripts/lib/data/track.yml";
+import BOTS from "../scripts/lib/data/bots.yml";
 
 const P = (a) => ({ x: a[0], z: a[1] });
 const LINE = buildPath(TRACK.points.map(P), true, TRACK.width / 2, BOTS.line, 30);
@@ -211,8 +211,7 @@ export function done() { return window.__p17Done ?? null; }
 export function current() { return summarise(); }
 export function races() { return [...ARCHIVE, summarise()].filter((r) => r.samples > 0); }
 export function trace() { return TRACE; }
-export function summary() {
-  const rs = races();
+export function summary() {  const rs = races();
   const n = (f) => rs.map(f).filter((x) => x != null);
   const sp = n((r) => r.spread), lc = n((r) => r.leadChanges), md = n((r) => r.minApproach);
   return {

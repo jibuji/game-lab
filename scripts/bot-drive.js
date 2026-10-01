@@ -75,7 +75,12 @@ export function update(ctx, dt) {
     const p = h.feetPosition, pr = project(path, p, r.hint ?? m.hint); r.hint = pr.i;
     const du = wrapDu(path, pr.i * path.DS - m.u);
     if (Math.abs(du) > 100) continue;
-    rivals.push({ id: r.id, human: r.human, du, lat: pr.lat, v: Math.abs(h.state?.speed ?? 0), shield: (h.state?.shieldUntil ?? 0) > now, d: Math.hypot(p.x - f.x, p.z - f.z) });
+    // lat is measured from the RACING LINE, not the road's centreline, exactly as m.lat is: the line swings
+    // up to line.margin*something metres off the centre through a corner, and every comparison below
+    // (pass gap, block, draft, who to shoot at) is a difference of two of these. Measuring one from the
+    // centreline and the other from the line skewed every one of them by the line's own offset — up to
+    // 3.9 m — which is why bots so rarely lined a shot up.
+    rivals.push({ id: r.id, human: r.human, du, lat: pr.lat - path.off[pr.i], v: Math.abs(h.state?.speed ?? 0), shield: (h.state?.shieldUntil ?? 0) > now, d: Math.hypot(p.x - f.x, p.z - f.z), ax: p.x, az: p.z, ryaw: h.rotation?.yaw ?? 0 });
   }
 
   // ---- rubber band (2 Hz) off the referee's standings
@@ -117,17 +122,40 @@ export function update(ctx, dt) {
   }
 
   // ---- the gully: decide once a lap, switch at the lead-in
+  // The shortcut is 8 m wide — two hulls do not fit abreast, let alone six. Taking it is a one-car-at-a-time
+  // decision, so a bot only enters when the gully is clear. Before this, the whole field rolled into it and
+  // queued nose to tail: measured, a 38 s finishing spread and pairs grinding 0.02 m apart down it.
   const lap = me?.lap ?? 1;
   if (GULLY && path === LOOP) {
     const toEntry = wrapDu(LOOP, GULLY.entryU - m.u);
-    if (m.cutLap !== lap && toEntry > 10 && toEntry < B.gully.decideAt) { m.cutLap = lap; m.cut = ctx.random() < B.gully.chance; }
+    if (m.cutLap !== lap && toEntry > 10 && toEntry < B.gully.decideAt) {
+      m.cutLap = lap; m.cut = ctx.random() < B.gully.chance;
+      if (m.cut) for (const r of rivals) {                                  // is anyone already in there?
+        const h = ctx.getObject(r.id); if (!h) continue;
+        const gp = project(GULLY, h.feetPosition, 0);
+        if (gp.i * GULLY.DS < GULLY.joinU + 12 && Math.abs(gp.lat) < GULLY.halfW + 3) { m.cut = false; break; }
+      }
+    }
     if (m.cut && toEntry <= 2 && toEntry > -6) {
-      const pr = project(GULLY, f, 0);
-      m.path = path = GULLY; m.u = pr.i * GULLY.DS; m.lat = cl(pr.lat - GULLY.off[pr.i], -2, 2); m.hint = pr.i; m.cut = false;
+      // re-check at the mouth: the decision was made 70 m back and someone may have taken it since
+      let clear = true;
+      for (const r of rivals) { const h = ctx.getObject(r.id); if (!h) continue; const gp = project(GULLY, h.feetPosition, 0); if (gp.i * GULLY.DS < GULLY.joinU + 12 && Math.abs(gp.lat) < GULLY.halfW + 3) { clear = false; break; } }
+      if (clear) { const pr = project(GULLY, f, 0); m.path = path = GULLY; m.u = pr.i * GULLY.DS; m.lat = cl(pr.lat - GULLY.off[pr.i], -2, 2); m.hint = pr.i; m.slowT = 0; }
+      m.cut = false;
     }
   } else if (path === GULLY && m.u >= GULLY.joinU) {
     const pr = project(LOOP, f, null);
     m.path = path = LOOP; m.u = pr.i * LOOP.DS; m.lat = pr.lat - LOOP.off[pr.i]; m.hint = pr.i;
+  } else if (path === GULLY) {
+    // Abandon the shortcut. It is a gamble worth about three seconds, not a place to sit: a bot grinding
+    // along an eight-metre gully at walking pace loses a whole lap, which is what it did before this
+    // (measured: a 60 s finishing spread, one tank a lap down). Slow in there for two seconds and you are
+    // back on the circuit, which is the deal the shortcut always was.
+    m.slowT = m.v < B.gully.abandonSpeed ? (m.slowT ?? 0) + dt : 0;
+    if ((m.slowT ?? 0) > B.gully.abandonSec) {
+      const pr = project(LOOP, f, null);
+      m.path = path = LOOP; m.u = pr.i * LOOP.DS; m.lat = pr.lat - LOOP.off[pr.i]; m.hint = pr.i; m.slowT = 0;
+    }
   }
 
   // ---- a hit: tank.js's tank:hit wrote stunUntil/stunKind; spin and hop it, bleed the speed
@@ -153,6 +181,37 @@ export function update(ctx, dt) {
   const RV = B.rivals, sp = sampleAt(path, m.u), halfW = path.halfW, edge = halfW - B.edgeM;
   const myAbs = sp.off + m.lat;
   let want = m.bias * (path === GULLY ? 0.3 : 1), follow = null;
+
+  // ---- contact (every frame, before the pass logic): a tank beside me or coming at me must feel like
+  // a tank, not like fog. The old handling was a 5 Hz shove that fired *after* the hulls overlapped, so a
+  // bot drove straight through a stopped human and the pair interpenetrated by 0.3 m. This is a lane
+  // RESERVATION: for every hull near my line, how much sideways room do I owe it, weighted by how close we
+  // are along the road. It reads 0 when there is already room and 1 when our centres are on the same spot,
+  // so the bot drifts off a rival's line long before the noses reach it — which is the whole difference
+  // between leaning on a tank and merging with one.
+  const CT = B.contact, hullW = CT.hullM, minLat = hullW + CT.sideBand, repel = [];
+  let contact = 0;
+  for (const r of rivals) {
+    const ahead = r.du > 0 ? r.du : 0;
+    const latGap = r.lat - myAbs;                                 // >0 rival is right of me
+    // how far I could still be going when I reach them
+    const stopIn = (m.v * m.v) / (2 * B.brake);                    // m to a stop at B.brake
+    // weight by how close we are along the road: full beside me, fading out at CT.look
+    const lon = Math.max(0, 1 - Math.abs(r.du) / CT.look);
+    // sideways: 0 with a hull width of room, 1 with our centres on the same spot
+    const need = cl((minLat - Math.abs(latGap)) / (minLat - hullW * 0.5), 0, 1);
+    const prox = need * lon;
+    if (prox > 0.02) repel.push({ latGap, prox, need, lon, ahead, du: r.du, v: r.v });
+    if (prox > contact) contact = Math.max(contact, prox);
+  }
+  // A hull stopped dead ahead of me is a speed problem as well as a lane one: a bot that is faster still
+  // has to be able to stop behind it, so the brake reaches out to stopping distance plus a margin.
+  for (const r of rivals) if (r.du > 0 && r.du < (m.v * m.v) / (2 * B.brake) + CT.muzzle && Math.abs(r.lat - myAbs) < minLat) {
+    const room = Math.max(0, r.du - CT.gapM);
+    const safe = r.v + room * CT.closeK;
+    repel.push({ latGap: r.lat - myAbs, prox: 0, need: 0, lon: 0, ahead: r.du, du: r.du, v: r.v, cap: safe });
+  }
+
   let block = null; for (const r of rivals) if (r.du > 2 && r.du < RV.look && Math.abs(r.lat - myAbs) < RV.passGap - 0.4 && (r.v < m.v + 0.5 || r.du < 7) && (!block || r.du < block.du)) block = r;
   const locked = (id) => (m.locks ?? []).some((l) => l.id === id);
   if (block && locked(block.id)) { follow = block; block = null; } // wave 15: a racer that passed me on an item hit is not re-passed
@@ -165,16 +224,37 @@ export function update(ctx, dt) {
   if (now < m.passUntil) want = m.passLat - sp.off;
   else if (RV.defend && !block && !(RV.defend.limpOff && (stunned || (m.limp && now < m.limp.until)))) { // block a bot tucked in behind me: slide toward its line
     let chaser = null; for (const r of rivals) if (!r.human && r.du < -RV.defend.from && r.du > -RV.defend.to && Math.abs(r.lat - myAbs) < RV.passGap && (!chaser || r.du > chaser.du)) chaser = r;
-    if (chaser) want += (chaser.lat - myAbs) * RV.defend.share;
+    // Defending must not become holding. A chaser already a hull width away is not someone you cover off —
+    // they are someone you have to leave road for. Before this, a leader and its chaser sat 0.2 m apart for
+    // whole laps (measured 14 races: the same pair, the same 0.2 m, every race) because each pulled toward
+    // the other's line and neither would give way.
+    if (chaser) { const room = Math.abs(chaser.lat - myAbs); const give = cl((room - hullW * RV.defend.giveAt) / (hullW * 0.5), 0, 1); want += (chaser.lat - myAbs) * RV.defend.share * (1 - give); }
   }
   let push = 0;
   for (const r of rivals) if (r.du > -5 && r.du < 6 && Math.abs(r.lat - myAbs) < RV.clearM) push += (myAbs >= r.lat ? 1 : -1) * (RV.clearM - Math.abs(r.lat - myAbs));
   want += cl(push, -3, 3);
-  const BU = B.bump;
+  // The contact field: slide away from every hull that is too close, hardest when the centres are nearly
+  // on top of each other. This is what turns a 0.3 m interpenetration into a hull-width gap. A pure lateral
+  // push is the physical reading of a shove, and because it is continuous it acts a frame or two BEFORE
+  // the noses meet rather than on a 5 Hz cooldown afterwards.
+  for (const rp of repel) {
+    if (rp.cap != null) continue;                                  // a speed cap, not a lane demand
+    const dir = rp.latGap >= 0 ? -1 : 1;                           // move away from the rival's side
+    want += dir * rp.prox * CT.push;                               // metres of lane asked for
+    if (rp.prox > 0.45) m.latV += dir * CT.impulse * (rp.prox - 0.45) * 6;  // a hard lean, not a nudge
+  }
+  // A rival in front and in my way is a brake, not a swerve: hold a nose-to-tail gap of `gapM` metres. The
+  // rule is ordinary car following — match the speed of the hull in front, plus what the open road allows:
+  //   safe = theirSpeed + (gap - gapM) × closeK
+  // Using the CLOSING RATE here instead of their speed (an earlier version did) brakes several times harder
+  // than the car ahead whenever you are the quicker one, and the whole field ends up crawling nose to tail.
+  let contactCap = Infinity;
+  for (const rp of repel) if (rp.cap != null && rp.cap < contactCap) contactCap = rp.cap;
+  const BU = B.bump;                                              // still used for the human's ram (below)
   if (now >= m.bumpAt) for (const r of rivals) if (r.human && r.d < BU.radius) {
     m.latV += (myAbs >= r.lat ? 1 : -1) * BU.shove; m.v *= BU.keep; m.bumpAt = now + BU.cooldownSec * 1000; break;
   }
-  const BB = BU.bots; // bot rubbing bot: each knocks itself off the other, the one behind loses more
+  const BB = BU.bots; // bot rubbing bot: a real knock-apart on top of the contact field
   if (BB && now >= m.bumpAt) for (const r of rivals) if (!r.human && r.d < BB.radius && Math.abs(r.du) < 4.5) {
     m.latV += (myAbs >= r.lat ? 1 : -1) * BB.shove; m.v *= r.du > 0 ? BB.keep : 1 - (1 - BB.keep) * 0.4; m.bumpAt = now + BB.cooldownSec * 1000; break;
   }
@@ -190,7 +270,7 @@ export function update(ctx, dt) {
   const lift = Math.min(m.liftCap ?? Infinity, (m.topMul - 1) + (draft - 1)); // behind + chase + draft together never beat liftCap: the back can't run 100 m/min down
   const limpK = (m.limp && now < m.limp.until && !finished ? m.limp.k : 1) * ((s.blindUntil ?? 0) > now ? (IT.smoke?.slow ?? 1) : 1); // smoke: blinded, slowed
   const top = (boosting ? VMAX : T.topSpeed * m.pace * m.wob * m.paceMul * (1 + lift)) * limpK;
-  let target = Math.min(cap * m.cornerMul * (boosting ? 1.15 : 1), top);
+  let target = Math.min(cap * m.cornerMul * (boosting ? 1.15 : 1), top, contactCap);
   if (path === GULLY) target = Math.min(target, B.gully.maxSpeed);
   if (follow) target = Math.min(target, Math.max(0, follow.v + (follow.du - RV.followGap) * 0.8));
   const LKs = B.band.lock;
@@ -204,8 +284,7 @@ export function update(ctx, dt) {
 
   // ---- pose: the line point + my lane, on the ground; nose along the lane (+ the slide), pitch/roll off the ground
   const p = sampleAt(path, m.u), a = sampleAt(path, m.u - 1.5), b = sampleAt(path, m.u + 1.5);
-  const lat = m.lat, x = p.x + p.nx * (p.off + lat), z = p.z + p.nz * (p.off + lat);
-  const ax = a.x + a.nx * (a.off + lat), az = a.z + a.nz * (a.off + lat), bx = b.x + b.nx * (b.off + lat), bz = b.z + b.nz * (b.off + lat);
+  const ax = a.x + a.nx * (a.off + m.lat), az = a.z + a.nz * (a.off + m.lat), bx = b.x + b.nx * (b.off + m.lat), bz = b.z + b.nz * (b.off + m.lat);
   const tl = Math.hypot(bx - ax, bz - az) || 1, tx = (bx - ax) / tl, tz = (bz - az) / tl;
   let yaw = (Math.atan2(-tx, -tz) * 180) / Math.PI;
   yaw -= (Math.atan2(latStep / Math.max(dt, 1e-3), Math.max(m.v, 3)) * 180) / Math.PI * 0.6; // lean the nose into a lane change (+lat = right)
@@ -216,15 +295,95 @@ export function update(ctx, dt) {
     yaw += m.spin.sign * (m.spin.total * e + m.spin.wob * Math.sin(Math.PI * u));
     if (u >= 1) m.spin = null;
   }
+  const px0 = p.x + p.nx * (p.off + m.lat), pz0 = p.z + p.nz * (p.off + m.lat);
+
+  // ---- the last line of defence: never end a frame inside another hull.
+  // The runtime's shove() only moves dynamic bodies (runtime/builtins/physics.js), so a kinematic bot is
+  // never pushed by it — which is exactly why the old build measured 0.3 m centre to centre. A bot owns its
+  // own lane, so it resolves the overlap itself, and the correction goes into m.lat: the pose below is
+  // rebuilt from m.lat every frame, so a one-frame nudge written only to feetPosition would be erased and
+  // the hulls would merge again. Applied along the axis the two hulls overlap least, which is the direction
+  // a shove actually reads as.
+  let rubbed = 0;
+  for (const r of rivals) {
+    if (r.d > CT.bodyM) continue;
+    const ox = r.ax - px0, oz = r.az - pz0;                // rival centre relative to my hull this frame
+    const ca = Math.cos((yaw * Math.PI) / 180), sa = Math.sin((yaw * Math.PI) / 180);
+    const lx = ox * ca - oz * sa, lz = ox * sa + oz * ca; // in my hull's frame (x across, z along)
+    const rx = (r.ryaw ?? 0) * Math.PI / 180, rc = Math.cos(rx), rs = Math.sin(rx);
+    const ex = Math.abs(ca * rc + sa * rs) * (CT.hx * 2) + Math.abs(ca * rs - sa * rc) * (CT.hz * 2);
+    const ez = Math.abs(sa * rc - ca * rs) * (CT.hx * 2) + Math.abs(sa * rs + ca * rc) * (CT.hz * 2);
+    const penX = ex - Math.abs(lx), penZ = ez - Math.abs(lz);
+    if (penX <= 0 || penZ <= 0) continue;                 // clear on one axis: not touching
+    // Separate by the FULL across-the-nose overlap plus a comfort margin. Two hulls that clear on either
+    // axis do not touch, and m.lat is the only thing I can move sideways, so across is the axis that has to
+    // clear — using the smaller of the two overlaps instead left nose-to-tail pairs welded together (a
+    // measured 0.02 m, because separating them front-to-back needs the whole width sideways). The result
+    // goes into m.lat, which is rebuilt into the pose below and so survives to the next frame: a nudge
+    // written only to feetPosition is erased before the player ever sees it.
+    const need = penX + CT.comfortM;
+    rubbed = Math.max(rubbed, need);
+    const away = -(Math.sign(lx) || 1);                   // the line's right is my +x
+    m.lat += away * need;
+    m.latV += away * CT.rubRate * Math.min(need, CT.rubMaxM);
+  }
+  m.lat = cl(m.lat, -edge, edge);
+  m.latV = cl(m.latV, -B.latRate, B.latRate);
+  if (rubbed > 0) m.v = Math.max(0, m.v - CT.rub * Math.min(1, rubbed / 0.5) * B.brake * dt * 6);
+
+  // The invariant, applied last so nothing can argue with it: my lane is never inside a rival's lane.
+  // Every force above is a REQUEST (pass, defend, draft, the contact field) and any two of them can pull
+  // opposite ways and settle somewhere silly — measured, a leader defending against a chaser sat 0.8 m from
+  // it for a whole lap because both asked for the same metre of road. A constraint cannot: for each hull
+  // near mine, slide my lane out of its forbidden band, to the nearer edge. This is what "the closest
+  // approach is the hull width" actually means in code.
+  //
+  // The band is capped at the lane range the road actually allows. On the 8 m gully that is ±1.9 m, less
+  // than a hull width: two cars cannot pass there, so the demand is dropped and the give-ground rule below
+  // makes the second one queue instead. Without the cap the clamp silently undid the rule and the field
+  // piled into the shortcut nose to tail for whole laps (measured: 0.02 m apart, a 36 s spread).
+  for (const r of rivals) {
+    const lon = cl(1 - Math.abs(r.du) / CT.keepM, 0, 1);
+    if (lon <= 0) continue;
+    const fw = Math.min(hullW * 0.5 + CT.sideBand * lon, CT.maxKeep, edge);
+    const d = m.lat - r.lat;                        // both line-relative
+    if (Math.abs(d) >= fw) continue;
+    const s = d >= 0 ? 1 : -1;                      // push out through the nearer edge
+    m.lat = r.lat + s * fw;
+  }
+  m.lat = cl(m.lat, -edge, edge);
+
+  // Give ground. Two hulls can still be inside one hull width of each other when the keep-apart could not
+  // be honoured — the road is too narrow for the band (the 8 m gully), or we are both at the verge. The
+  // answer is not to grind: back off the throttle and let the other car past. A rival AHEAD means queue
+  // behind it (match its speed); a rival BESIDE or BEHIND cannot be outrun, so ease off instead.
+  for (const r of rivals) {
+    if (Math.abs(r.du) > CT.keepM) continue;
+    const over = hullW - Math.abs(m.lat - r.lat);    // metres of hull still inside theirs
+    if (over <= 0) continue;
+    if (r.du > 0) m.v = Math.min(m.v, r.v + CT.yieldGap);   // they are ahead: sit behind, not inside
+    else m.v = Math.max(0, m.v - CT.yield * Math.min(1, over / hullW) * B.brake * dt * 6);
+  }
+
+  // pose from the corrected lane
+  const x = p.x + p.nx * (p.off + m.lat), z = p.z + p.nz * (p.off + m.lat);
   const g = groundY(ctx, x, z), gF = groundY(ctx, x + tx * 2, z + tz * 2), gB = groundY(ctx, x - tx * 2, z - tz * 2);
   const gR = groundY(ctx, x - tz * 1.4, z + tx * 1.4), gL = groundY(ctx, x + tz * 1.4, z - tx * 1.4);
   const pitchT = (Math.atan2(gF - gB, 4) * 180) / Math.PI, rollT = (Math.atan2(gR - gL, 2.8) * 180) / Math.PI;
   m.pitch = (m.pitch ?? pitchT) + (pitchT - (m.pitch ?? pitchT)) * Math.min(1, dt * 8);
   m.roll = (m.roll ?? rollT) + (rollT - (m.roll ?? rollT)) * Math.min(1, dt * 8);
   const y = Math.max(g, (gF + gB) / 2) + B.ride + hopY;
-  const dx = x - f.x, dy = y - f.y, dz = z - f.z;
-  if (Math.hypot(dx, dz) > 6 || !Number.isFinite(dx + dy + dz)) { self.feetPosition = { x, y, z }; self.velocity = { x: 0, y: 0, z: 0 }; }
-  else { const k = 1 / Math.max(dt, 1 / 60); self.velocity = { x: dx * k, y: dy * k, z: dz * k }; }
+  const dx = x - f.x, dz = z - f.z;
+  // The velocity this hull reports. It used to be the raw per-frame step divided by dt, which turns any
+  // one-frame line jump — a gully hand-off, a rescue snap, the de-overlap nudge above — into a reported
+  // 167-316 m/s on a body that never moved, and the HUD's gap readout showed that nonsense. The honest
+  // value is the speed the driver is asking for along the direction it actually travelled, and it is never
+  // allowed past what a tank can do.
+  const step = Math.hypot(dx, dz), sMax = VMAX * CT.velSlack;
+  if (!Number.isFinite(step) || step > 6) { self.feetPosition = { x, y, z }; self.velocity = { x: 0, y: 0, z: 0 }; }
+  else if (step > sMax * Math.max(dt, 1 / 60)) {
+    self.velocity = { x: (dx / step) * sMax, y: cl((y - f.y) / Math.max(dt, 1 / 60), -14, 14), z: (dz / step) * sMax };
+  } else { const k = 1 / Math.max(dt, 1 / 60); self.velocity = { x: dx * k, y: cl((y - f.y) / Math.max(dt, 1 / 60), -14, 14), z: dz * k }; }
   self.rotation = { yaw, pitch: m.pitch, roll: m.roll };
   m.set = { x, z };
 

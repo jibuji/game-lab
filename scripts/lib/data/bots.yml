@@ -25,13 +25,60 @@ rivals:
   followGap: 7           # m kept behind a rival I can't get round
   draft: { from: 2, to: 30, lat: 5, lift: 0.08 }     # slipstream: a rival this far ahead (m, m sideways) lifts my top speed, so the follower can pull past (was to 18, lift 0.06)
   chase: { from: 6, range: 40, lift: 0.09 }          # the car directly ahead in the standings pulls me: top-speed lift ramps in from 6 m gap to full at 46 m, so 3rd-5th close on each other and the leaders
-  defend: { from: 3, to: 12, share: 0.45, limpOff: true }   # wave 15 (items): limpOff: a stunned/limping bot no longer weaves to block the car it slowed in front of.         # a bot a few m behind in my lane: I drift toward its line to block (share of the gap per decision)
+  defend: { from: 3, to: 12, share: 0.45, limpOff: true, giveAt: 0.75 }   # giveAt ×hullW: how close a
+                         # chaser must be before the leader stops covering off and starts giving road. Without
+                         # it a leader and its chaser locked together: 14 races measured the same pair at the
+                         # same 0.2 m, every race, because each pulled toward the other's line
 bump:                    # a human tank rubbing a bot: the bot is shoved aside and slowed
   radius: 4.2
   shove: 3.0             # m/s sideways
   keep: 0.88             # share of speed kept
   cooldownSec: 0.5
   bots: { radius: 3.9, shove: 2.6, keep: 0.95, cooldownSec: 0.7 }   # bot rubbing bot: both are knocked apart and lose a little speed (was: hulls passed through)
+contact:                 # the hull is 3.2 m wide (templates/tank.js). Every frame, any tank whose centre is
+                         # within a hull width sideways is pushed apart BEFORE the noses meet. This is the
+                         # whole fix for "a bot drives through you": the old 5 Hz bump only fired after the
+                         # overlap, so centres closed to 0.3 m. Now the gap holds near the hull width.
+  hullM: 3.2             # m, the hull's width across the nose (templates/tank.js, as bodyHalf() reads it)
+  sideBand: 1.4          # m of extra room owed beyond the hull width. This is a SAFETY margin, not a wide
+                         # berth: at 2.6 m the field refused to race three-wide and strung out 12 m apart
+  look: 16               # m ahead/behind along the road at which a rival's lane stops mattering
+  keepM: 7               # m: how far along the road a rival's lane is reserved. This is only for hulls that
+                         # are genuinely close (a fight, a queue); beyond it they get their own line back.
+                         # At 11 m every car reserved the whole road and the field became a procession
+                         # again (measured: 3 m-38 s finishing spread) — the point is not to keep them
+                         # apart, it is to keep them from MERGING, which only needs a hull's width
+  maxKeep: 2.6           # m: the ceiling on a reserved lane band. Two 3.2 m hulls side by side need 3.2 m
+                         # of centre-to-centre; demanding more than the road can give (the gully's ±1.9 m)
+                         # just lets the edge clamp undo the rule, so the demand stops here and the
+                         # give-ground rule below takes over
+  back: 6                # m behind a rival beside me still matters
+  tti: 1.6               # s: an ahead rival we will reach within this long is a brake, not a swerve
+  muzzle: 8.0            # m: an ahead rival inside stopping distance + this is a brake, not a swerve
+  gapM: 6.0              # m: the nose-to-tail gap held to a rival ahead (the hull is 6 m long, so at the gap
+                         # the noses are level and never overlapping)
+  closeK: 0.5            # car following: metres/s of speed allowed per metre of open road beyond gapM
+  frontLat: 1.0          # ×hullM: an ahead rival within this sideways band is treated as in my path
+  push: 5.0              # m of lane asked for at full closeness: enough to actually leave a rival's line
+  impulse: 0.5           # m/s sideways kick when closeness passes 0.45 (a real lean, not a nudge)
+  sideDrag: 0.15         # share of the brake applied while side-by-side and overlapping
+  brakeK: 0.85           # share of closing speed a blocking rival allows
+  # the positional guarantee: the runtime's shove() only moves dynamic bodies, so a kinematic bot resolves
+  # its own overlap every frame. These are templates/tank.js's hull as runtime/builtins/physics.js reads it.
+  hx: 1.6                # m, half the hull across the nose
+  hz: 3.0                # m, half the hull along it
+  bodyM: 9.2             # m: centre distance beyond which two hulls cannot overlap (hx+hz for both, rounded)
+  rub: 0.1               # share of a brake applied for the rub: being shoved costs a little, not a place
+  comfortM: 0.6          # m of clearance kept past the touching point: hulls lean, they do not merge
+  rubRate: 2.5           # m/s of sideways shove per metre of overlap (a shove, not a teleport)
+  rubMaxM: 3.4           # m: the cap on overlap counted for the shove. It has to reach the full hull width
+                         # (3.2 m) or a nose-to-tail pair can never be pushed clear of each other, because
+                         # separating two hulls that overlap front-to-back needs the whole width sideways.
+  yield: 0.5             # share of a brake applied per metre of hull still inside a rival's, for the case
+                         # the road edge leaves nowhere to slide: the bot gives ground instead of grinding
+  yieldGap: 0.5          # m/s a giving bot drops to below the hull ahead of it, so it is behind, not inside
+  velSlack: 1.2          # ×top speed: the ceiling on the velocity a bot reports. The old bookkeeping was
+                         # step/dt, so a single frame's line jump read 167-316 m/s and the HUD gap showed it
 hit:
   decel: 14              # m/s^2 while stunned
   keepMin: 0.35          # share of pre-hit speed it slows to at most (a hits row keep below this floors there instead)
@@ -71,20 +118,29 @@ gully:
   decideAt: 70           # m before the lead-in
   leadIn: 30
   maxSpeed: 16
+  abandonSpeed: 11       # m/s: slower than this inside the gully, the bot is losing the gamble
+  abandonSec: 2.0        # s of that before it drops back onto the circuit. The shortcut is worth ~3 s; a bot
+                         # that sat in an 8 m gully lost a whole lap (measured: a 60 s finishing spread)
 fire:
   range: 70
-  halfLat: 1.8
+  halfLat: 3.5          # m sideways a shot at a rival takes. was 1.8, and with the line-relative fix the
+                        # spread field put every rival 3-9 m off the shooter's lane, so a 1.8 m gate meant a
+                        # bot almost never lined anyone up at all. The gate is the DECISION to shoot; the
+                        # shot's own accuracy is the shell's business, and a miss is part of racing.
   humanLat: 3.2          # 2026-09-29 player judge: bots never fired at the human all race. m sideways a shot at a human still takes
   humanRange: 90
   gridHold: [12, 22]     # wave 15 (rivals): was [8, 16] (race 108: 3 cannon hits in the first 18 s, the grid pack still nose to tail). s after GO before a bot's first cannon shot (wave 9: was ~0: race 82 opened with 5 cannon hits in the first seconds)
-  cooldown: [2.5, 4.5]   # race 58: [1.8,3.5] x5 on bots gave 1-11 hits a bot in 128 s with the human parked
-  botMul: 20 # wave 15 (rivals): was 8 (race 98: 46 hits in 170 s, one every 3.7 s). # wave 11: was 20 (race 85: 2 cannon of 26 hits). wave 9: was 3 (race 78: 23 of 31 hits were cannon);              # cooldown x this at another bot far up the road (was 14: race 76 = 13 bot cannon hits in 166 s, the pack barely fought)
+  cooldown: [2.0, 3.5]   # race 58: [1.8,3.5] x5 on bots gave 1-11 hits a bot in 128 s with the human parked
+  botMul: 6              # was 20, closeMul was 20, and a measured race of this build took ZERO cannon shots in
+                         # 150 s: a 50-90 s cooldown is not a fire rate, it is a ban. These were raised to stop
+                         # cannon drowning the homing shells, but they stopped the bots fighting at all.
   closeM: 30             # a bot ahead inside this many m is fought for the place: cooldown x closeMul instead
   closeMin: 4            # m: nearer than this the muzzle is past it
-  closeLat: 2.6          # m sideways the close shot still takes
-  leaderLat: 2.8          # m sideways a shot at the race leader still takes (halfLat for anyone else)
-  leaderMul: 8            # wave 15 (rivals): was 3: fewer, heavier hits. # (was 6) cooldown x this when the rival lined up is the race leader (any range): the leader is everyone's mark
-  closeMul: 20         # wave 15 (rivals): was 14 after 5 (race 103: 10 of 21 hits still cannon, each costing little).  was 5 (cannon ~2/3 of race 98's hits; each bot shot every 12-22 s at the car ahead). # wave 11: was 20. wave 9: was 2.2 (races 80-83 at 5 then 9: cannon still 0.7x item hits). wave 8: was 12 (pack traded one cannon hit per ~13 s); 1.6 before that: bot-vs-bot cannon hits (33 a race, every close shot lands in the tight pack) drowned the homing shells (6)
+  closeLat: 3.0          # m sideways the close shot still takes
+  leaderLat: 3.2          # m sideways a shot at the race leader still takes (halfLat for anyone else)
+  leaderMul: 3           # cooldown x this when the rival lined up is the race leader (any range): the leader
+                         # is everyone's mark, and the leader is the one worth shooting
+  closeMul: 4            # cooldown x this for a rival inside closeM: the place fight
 items:
   minHold: [0.3, 1.2]   # wave 9: was [1, 3]: items fired on pickup
   dropBehind: 45         # wave 9: was 35
