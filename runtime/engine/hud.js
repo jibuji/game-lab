@@ -21,6 +21,17 @@ function syncAttrs(oldEl, newEl) {
 }
 
 function patchChildren(oldParent, newParent) {
+  // Two cases cannot be reconciled by element position, and both are real frames:
+  //   - the new content is text only (a clock, a speed): write it;
+  //   - the new content is elements but the old node held text (a banner reading WAITING FOR RACERS…
+  //     replaced by the countdown's three lamps): write it too, or the old words stay on screen beside
+  //     the new node's children, which is how "ROLLING OUT THE TANKS…" ended up with three lamps on it.
+  const newEls = newParent.children.length;
+  const staleText = newEls > 0 && [...oldParent.childNodes].some((n) => n.nodeType !== 1);
+  if (!newEls || staleText) {
+    if (oldParent.innerHTML !== newParent.innerHTML) oldParent.innerHTML = newParent.innerHTML;
+    return;
+  }
   const olds = [...oldParent.children];
   const news = [...newParent.children];
   for (let i = 0; i < news.length; i++) {
