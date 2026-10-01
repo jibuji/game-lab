@@ -17,6 +17,8 @@ const SKIN = ["#f1c9a5", "#d9a57e", "#a8714f", "#6e4a33", "#f5d6bc"];
 const HAIR = ["#3a2a20", "#6b4a2a", "#151515", "#c8902e", "#8fb8de"];
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const ROOF_T = 0.25;   // how thick the roof deck is; the soffit hangs under it
+const P4 = (x, y, z) => [x, y, z];
 
 export function geometry(ctx) {
   const { len = 48, rows = 9, seed = 3 } = ctx.params;
@@ -52,17 +54,29 @@ export function geometry(ctx) {
     box(c, 0, FRONT + 0.5, 0.12, len, 0.06, 0.06);
     for (let x = -hl + 0.4; x <= hl; x += 2) box(c, x, FRONT, 0.12, 0.07, 1.0, 0.07);
   });
-  b.add("roof", { color: "#26355c", metalness: 0.3, roughness: 0.5 }, (c) => {
+  b.add("roof", { color: "#3a5f9e", metalness: 0.3, roughness: 0.55 }, (c) => {
     const yb = FRONT + rows * RISE + 4.4, yf = yb - 1.3, zf = -1.4, zb = back + 1.2;
     for (let x = -hl + 0.3; x <= hl; x += len / 4) {
       box(c, x, FRONT, zf + 0.9, 0.3, yf - FRONT + 0.4, 0.3);
       box(c, x, FRONT + rows * RISE, zb - 0.1, 0.3, yb - FRONT - rows * RISE, 0.3);
     }
-    const P = (x, y, z) => [x, y, z], t = 0.25;
+    const P = (x, y, z) => [x, y, z];
     const roof = [P(-hl - 1, yf, zf), P(hl + 1, yf, zf), P(hl + 1, yb, zb + 0.4), P(-hl - 1, yb, zb + 0.4)];
     const ref = [0, (yf + yb) / 2 - 3, (zf + zb) / 2];
     face(c, ref, roof);
-    face(c, [0, 99, 0], roof.map(([x, y, z]) => [x, y - t, z]));
+    face(c, [0, 99, 0], roof.map(([x, y, z]) => [x, y - ROOF_T, z]));
+  });
+  // the soffit and its ribs. Seen from the road the underside of the roof is most of what a stand IS,
+  // and an unbroken dark plane over the crowd reads as a hole rather than as a roof.
+  b.add("soffit", { color: "#cfd6dd", metalness: 0, roughness: 0.85 }, (c) => {
+    const yb = FRONT + rows * RISE + 4.4, yf = yb - 1.3, zf = -1.4, zb = back + 1.2;
+    const ref = [0, (yf + yb) / 2 + 6, (zf + zb) / 2];
+    face(c, ref, [P4(-hl - 1, yf - ROOF_T, zf), P4(hl + 1, yf - ROOF_T, zf), P4(hl + 1, yb - ROOF_T, zb + 0.4), P4(-hl - 1, yb - ROOF_T, zb + 0.4)]);
+    const nRib = Math.max(4, Math.round(len / 3));
+    for (let i = 0; i <= nRib; i++) {
+      const x = -hl - 1 + (i * (len + 2)) / nRib;
+      face(c, ref, [P4(x, yf - ROOF_T, zf), P4(x, yb - ROOF_T, zb + 0.4), P4(x + 0.16, yb - ROOF_T, zb + 0.4), P4(x + 0.16, yf - ROOF_T, zf)]);
+    }
   });
   b.add("gold", { color: "#f2c14e", metalness: 0, roughness: 0.6 }, (c) => {
     const yb = FRONT + rows * RISE + 4.4, yf = yb - 1.3;

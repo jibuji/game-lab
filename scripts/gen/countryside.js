@@ -37,7 +37,7 @@ const PINE = ["oklch(0.34 0.09 154)", "oklch(0.40 0.10 150)", "oklch(0.46 0.11 1
 const OAK = ["oklch(0.50 0.13 128)", "oklch(0.57 0.14 122)", "oklch(0.44 0.11 136)", "oklch(0.62 0.13 118)"];
 const POPLAR = ["oklch(0.47 0.12 138)", "oklch(0.54 0.13 132)"];
 const BUSH = ["oklch(0.44 0.12 134)", "oklch(0.51 0.13 128)", "oklch(0.38 0.10 140)"];
-const HEDGE = ["oklch(0.38 0.11 142)", "oklch(0.45 0.12 136)", "oklch(0.33 0.10 146)"];
+const HEDGE = ["oklch(0.46 0.13 140)", "oklch(0.53 0.14 134)", "oklch(0.40 0.11 146)"];
 const TRUNK = "oklch(0.42 0.06 55)";
 const STONE = ["oklch(0.64 0.015 245)", "oklch(0.71 0.015 255)"];
 const g = (pal, r) => pal[Math.min(pal.length - 1, Math.floor((r < 0 ? r + 1 : r) * pal.length))];
@@ -87,15 +87,19 @@ function bushItem(ctx, c, lod, r, s) {
   }
 }
 function hedge(ctx, c, lod, r) {
+  // a clipped hedge is a wall with a lumpy top and a shadowed face: draw the wall, then four crowns
+  // along it, and the band stops being a band
   ctx.color(g(HEDGE, 0.2));
   open(c, 0, -0.7, 0, 8, 1.9, 1.5, true);
   if (lod >= 4) return;
-  for (let i = 0; i < (lod <= 1 ? 3 : 2); i++) {
-    ctx.color(g(HEDGE, 0.5 + r() * 0.4));
-    blob(c, -4 + (i + 0.5) * (8 / (lod <= 1 ? 3 : 2)), 1.25, 0, (8 / (lod <= 1 ? 3 : 2)) * 0.62, 0.55, 0.9, 0, 0.3, r() * 40, -0.5);
+  const n = lod <= 1 ? 5 : 3;
+  for (let i = 0; i < n; i++) {
+    ctx.color(g(HEDGE, 0.45 + r() * 0.5));
+    blob(c, -4 + (i + 0.5) * (8 / n), 1.35, (r() - 0.5) * 0.2, (8 / n) * 0.68, 0.62, 0.92, 0, 0.34, r() * 40, -0.5);
   }
-  if (lod <= 1 && r() < 0.25) { // a hawthorn standing out of the row
-    ctx.color(g(HEDGE, 0.1)); blob(c, (r() - 0.5) * 5, 2.6, 0, 1.3, 1.1, 1.2, 0, 0.3, r() * 40);
+  if (lod <= 2 && r() < 0.5) { // a hawthorn standing out of the row
+    const x = (r() - 0.5) * 5;
+    ctx.color(g(HEDGE, 0.05)); blob(c, x, 2.7, 0, 1.35, 1.15, 1.25, 0, 0.32, r() * 40);
   }
 }
 function fence(ctx, g, lod) {
@@ -185,16 +189,16 @@ function arch(ctx, g, lod, r) {
 }
 function crowns(ctx, c, lod, r, y, rz) {
   if (lod >= 3) return; // mid-distance the flat top reads the same: crowns only up close
-  const n = lod <= 1 ? 3 : 2;
+  const n = lod <= 1 ? 5 : 3;
   for (let i = 0; i < n; i++) {
-    ctx.color(g(HEDGE, 0.45 + r() * 0.45));
-    blob(c, -4 + (i + 0.5) * (8 / n), y, (r() - 0.5) * 0.2, (8 / n) * 0.58, 0.42, rz, 0, 0.3, r() * 40, -0.4);
+    ctx.color(g(HEDGE, 0.4 + r() * 0.55));
+    blob(c, -4 + (i + 0.5) * (8 / n), y, (r() - 0.5) * 0.25, (8 / n) * 0.62, 0.5, rz, 0, 0.32, r() * 40, -0.4);
   }
 }
 function laneHedge(ctx, c, lod, r) {
   ctx.color(g(HEDGE, 0.3 + r() * 0.2));
-  open(c, 0, -0.6, 0, 8.1, 2.8, 1.6);
-  crowns(ctx, c, lod, r, 2.2, 0.85);
+  open(c, 0, -0.6, 0, 8.1, 2.4, 1.6);
+  crowns(ctx, c, lod, r, 1.9, 0.9);
 }
 function laneWall(ctx, c, lod, r) {
   ctx.color(g(STONE, r() * 0.5 + 0.35));
