@@ -27,10 +27,10 @@ rescue:                   # bots and humans: stuck is judged by progress along t
     bannerMs: 1600        # the HUD's RECOVERED flash
 gapSpeed: 20              # m/s used to turn a metre gap into the HUD's seconds
 humanSlots: [3, 2, 4, 1, 5, 0, 6, 7]   # grid slots humans take first: mid-pack, bots ahead to chase
-humanColors: ["#3f7fd6", "#e4572e", "#7fb069", "#b06fd6", "#35b5b0", "#f08a4b", "#d64f8f", "#9aa7b8"]
+humanColors: ["#e8871e", "#3f7fd6", "#7fb069", "#b06fd6", "#35b5b0", "#f08a4b", "#d64f8f", "#9aa7b8"]
 bots:                     # saturated toy paint: each rival reads at 60 m against hedge and asphalt
   - { name: "Ironside", color: "#ffd23f" }
-  - { name: "Rusty", color: "#ff8c1a" }
+  - { name: "Rusty", color: "#6b7280" }
   - { name: "Bulldog", color: "#2ec4b6" }
   - { name: "Major Tom", color: "#7ae582" }
   - { name: "Kettle", color: "#ff5d8f" }
