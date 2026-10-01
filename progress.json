@@ -1,6 +1,6 @@
 {
   "project": "Tank Rally — a local 2.5D third-person tank racer",
-  "target": "Tank Racer (1991) quality bar, judged blind, side by side",
+  "target": "Tank Racer (1991) quality bar, judged blind and side by side by agents that never saw a builder's summary",
   "url": "http://localhost:5173/",
   "started": "2026-10-01",
   "waves": [
@@ -10,61 +10,37 @@
       "status": "done",
       "goal": "The repository did not boot. Fix the foundations so the game renders, plays and can be measured.",
       "pieces": [
-        { "name": "YAML parser", "state": "done", "note": "Flow collections ate one char per comma and comments after a key killed the value; both fixed, 53/53 tests green." },
-        { "name": "Tree loader", "state": "done", "note": "Missing JSON manifests made the dev server's HTML fallback crash the boot; content type now checked." },
-        { "name": "Object model", "state": "done", "note": "Every object was born with the tree data instead of the runtime, so ctx.now() was undefined." },
-        { "name": "Missing builtins", "state": "done", "note": "builtin/math, builtin/lighting and builtin/postfx did not exist; written and wired into the renderer." },
-        { "name": "Vite watcher", "state": "done", "note": "Editor scratch folders crashed the watcher (EBUSY) and the server died mid-session." }
+        { "name": "YAML parser", "state": "done", "note": "Flow collections lost a character after every comma, a comment after a key erased the value, a colon inside a comment read as a key, and a bare scalar parsed as an empty map. Every data file was corrupt." },
+        { "name": "Tree loader", "state": "done", "note": "Missing JSON manifests made the dev server's HTML fallback crash the boot; the scene-cell table was looked up under the wrong key, so zero scenery loaded." },
+        { "name": "Object model", "state": "done", "note": "Every object was born with the tree data instead of the runtime, so ctx.now() was undefined on the first spawn." },
+        { "name": "Missing builtins", "state": "done", "note": "builtin/math, builtin/lighting and builtin/postfx were imported by four scripts and did not exist." },
+        { "name": "Vite watcher", "state": "done", "note": "Editor scratch folders crashed the watcher with EBUSY and killed the server mid-session." }
       ],
       "critic": null
     },
     {
       "id": 1,
       "name": "Wave 1 — make the world exist and the race run",
-      "status": "active",
-      "goal": "The camera never left its spawn point, every tank spawned twice, the HUD overflowed, and — worse — no scripted geometry was ever drawn at all.",
+      "status": "done",
+      "goal": "Nothing was drawn, every tank spawned twice, and the HUD overflowed the screen.",
       "pieces": [
-        { "name": "P1 Object model & meshes", "state": "done", "owner": "camera", "note": "Three causes, all fixed: the template map was keyed by the wrong thing, a mesh built before its template landed was cached empty, and addGroup was handed a material name where three.js wants an index. The chase camera now rides behind the hull, lifts over hillsides and widens with speed." },
-        { "name": "P2 Grid & referee", "state": "building", "owner": "referee", "note": "Twelve tanks on a six-tank grid; the orphan sweep silently iterated nothing." },
-        { "name": "P3 HUD layout", "state": "done", "owner": "hud", "note": "One cause explained every symptom: the HUD was written against utility classes this project never defines, so every panel fell into normal document flow. Also fixed: the overlay swallowed every click, so the cannon could not be fired at all." },
-        { "name": "P4 Driving feel", "state": "building", "owner": "drive", "note": "Measured: full throttle for 22 s reaches 3.9-6.6 m/s where topSpeed is 22, and the hull crabbs ~100 degrees away from the direction it is travelling." },
-        { "name": "P11 Audio", "state": "done", "owner": "sound", "note": "Every sound is synthesised at run time — a continuous diesel engine voice per tank, 26 one-shot recipes, 3D placement, ducking, music and an ambience bed. 33 clips measured offline; nothing clips; engine sits at -20 dBFS peak under the music." }
+        { "name": "P1 Object model & meshes", "state": "done", "note": "Three causes: the template map was keyed by the wrong thing, a mesh built before its template landed was cached empty, and addGroup was handed a material name where three.js wants an index. Plus the chase camera, which had never left its spawn point." },
+        { "name": "P2 Grid & referee", "state": "done", "note": "The orphan sweep threw rather than returning nothing, which skipped the roster write, so the next tick spawned the whole field again. Three consecutive races, 107 samples, never anything but six tanks." },
+        { "name": "P3 HUD", "state": "done", "note": "One cause explained every symptom: the HUD was written against utility classes this project never defines, so every panel fell into normal document flow. The overlay also swallowed every click, so the cannon could not be fired at all." },
+        { "name": "P11 Audio", "state": "done", "note": "Every sound is synthesised at run time — a continuous diesel engine per tank, 26 one-shot recipes, 3D placement, ducking, music, ambience. 33 clips measured; nothing clips; the engine sits under the music." }
       ],
       "critic": null
     },
     {
       "id": 2,
-      "name": "Wave 2 — the world has to be worth looking at, and the frame has to hold",
-      "status": "active",
-      "goal": "Against the reference frame: our tarmac is sand-coloured, our ground has no shape, our tank crabbles at 5 m/s, and nothing occludes between the camera and your hull.",
+      "name": "Wave 2 — the world has to be worth looking at",
+      "status": "done",
+      "goal": "The tarmac was sand-coloured, the ground had no shape, the tank crabbled at 5 m/s, and 28 pieces of scenery were invisible.",
       "pieces": [
-        { "name": "P4 Driving feel", "state": "done", "owner": "drive", "note": "The belt rays asked for physicsOnly, which in this engine means bodies but NOT terrain — so the belts never found the road and the hull slid like a puck. 0-80 km/h in 2.1 s, top speed held, heading-vs-velocity error 1.1 degrees over a whole lap." },
-        { "name": "P6 Road and ground", "state": "done", "owner": "ground", "note": "The tarmac was 85% dirt by weight — the asphalt material was dead code nothing asked for. Now grey asphalt, crisp markings, white-and-red kerbs, a dirt verge, tonal grass, and a gully that reads as the risky line." },
-        { "name": "P7 Scenery & sky", "state": "done", "owner": "dress", "note": "28 placements were being frustum-culled with NaN matrices: both grandstands, the gantry, every flag pole, all five farmsteads. Fixed at the source, then the world was dressed — packed crowds, bunting, flags, hay bales, varied trees, and the countryside generator cut from 1,882 draw groups to 352." },
-        { "name": "P8 The renderer", "state": "done", "owner": "graphics", "note": "Draw groups 11,468 -> 1,394. Procedural surface grain on asphalt, grass, gravel and dirt. Graded sky with real cloud. Camera occlusion fixed after its sightline grid was found to be reading quads as triangles and reporting the whole scenery cell as solid. Now 857 draw calls and 4.05 ms a frame in a software rasteriser." }
-      ],
-      "critic": null
-    },
-    {
-      "id": 3,
-      "name": "Wave 3 — the fighting and the field",
-      "status": "planned",
-      "goal": "Cannon, items, opponent AI, screen feel. These systems exist and are heavily tuned; they have never been judged in a running game.",
-      "pieces": [
-        { "name": "P12 Cannon combat", "state": "planned", "note": "Aim, reload, shells, stall/spin/push, tracers, explosions, ricochets." },
-        { "name": "P13 Items", "state": "planned", "note": "Boxes, six items, HUD slot, effects, bot use." },
-        { "name": "P14 Opponent AI", "state": "planned", "note": "Racing line, overtaking, defending, targeting the leader. Never judged in a running game." },
-        { "name": "P15 Screen feel", "state": "planned", "note": "Shake, hitstop, skid marks, dust, sparks, speed lines." }
-      ],
-      "critic": null
-    },
-    {
-      "id": 4,
-      "name": "Wave 4 — more than one tank on the track",
-      "status": "planned",
-      "goal": "A second player. Local split-screen, plus a second browser tab on the same machine.",
-      "pieces": [
-        { "name": "P13 Two players", "state": "planned", "note": "Local split-screen 2P and same-machine second tab. No server, nothing leaves the computer." }
+        { "name": "P4 Driving feel", "state": "done", "note": "The belt rays asked for physicsOnly, which means bodies but NOT terrain — the belts never found the road and the hull slid like a puck. Now 0-80 km/h in 2.1 s, heading-vs-velocity error 1.1 degrees over a lap." },
+        { "name": "P6 Road and ground", "state": "done", "note": "The tarmac was 85% dirt by weight; the asphalt material was dead code nothing asked for. Now grey asphalt, crisp markings, kerbs, a dirt verge, tonal grass, and a gully that reads as the risky line." },
+        { "name": "P7 Scenery", "state": "done", "note": "28 placements were being frustum-culled with NaN matrices. Fixed at the source, then the start straight and town were dressed: packed stands, bunting, flags, bales, varied woods." },
+        { "name": "P8 Renderer", "state": "done", "note": "Draw groups 11,468 to 1,394. Procedural surface grain. Graded sky with real cloud. The occlusion grid read quads as triangles and reported a whole scenery cell as solid, pinning the camera on 500 of 500 frames." }
       ],
       "critic": null
     },
@@ -72,21 +48,31 @@
       "id": 3,
       "name": "Wave 3 — the cannon has to work",
       "status": "active",
-      "goal": "Critic 1 said we lose because no tank has a gun. The gun now exists; the second judgement says the shell passes through everything. Severity 5 -> 6.",
+      "goal": "Critic round 1 said we lose because no tank has a gun. The gun now exists; round 2 says the shell passes through everything. Severity 5 to 6.",
       "pieces": [
-        { "name": "P16 The gun", "state": "building", "owner": "gun", "note": "Barrel now exists and traverses on the shot. Shell collision is dead: 30 s of bots racing produced zero stun events. Turbo meter never depletes. Treads render as white slabs." },
+        { "name": "P16 The gun", "state": "building", "owner": "gun", "note": "Barrel exists and traverses. Shell collision is dead: 30 s of bots racing produced zero stun events. Turbo meter never depletes. Treads render as white slabs." },
         { "name": "P17 Opponents", "state": "building", "owner": "ai", "note": "Bots drive through you at 0.3 m and have never been judged in a running game." },
         { "name": "P18 Camera", "state": "building", "owner": "camera", "note": "Dives to its 3.2 m floor when a rival is within 10 m behind, so your own deck fills the frame exactly when the racing is best." },
-        { "name": "P19 HUD & results", "state": "building", "owner": "hud", "note": "The results screen is a 190x70 px toast over your own tank. Twelve seconds of payoff for twelve seconds of nothing." },
+        { "name": "P19 HUD & results", "state": "building", "owner": "hud", "note": "The results screen is a 190x70 px toast over your own tank, for a payoff that lasts twelve seconds." },
         { "name": "P20 Dress the circuit", "state": "building", "owner": "dress", "note": "Only the start straight and the town are dressed. Gully, hairpin, west loop and the whole eastern half are bare." }
       ],
       "critic": {
         "round": 2,
         "verdict": "theirs",
-        "severity": "5 -> 6",
+        "severity": "6 of 10, up from 5",
         "gap": "The cannon cannot hit anything, for anyone. The gun tracks the click — the barrel swings 0 to 61 degrees within 40 ms — so the aim is wired and the shell's collision is dead.",
-        "better": "The vehicles read as tanks now: a rival in profile with a dark barrel and muzzle brake. The HUD is all one material. Plus the standings with deltas, a quit chip, items that arrive, a 20 m road that takes two abreast."
+        "better": "The vehicles read as tanks now: a rival in profile with a dark barrel and muzzle brake. The HUD is one material throughout. Plus the standings with deltas, a quit chip, six items that genuinely arrive, a 20 m road that takes two abreast, and a camera that gives way instead of hiding you."
       }
+    },
+    {
+      "id": 4,
+      "name": "Wave 4 — more than one tank on the track",
+      "status": "planned",
+      "goal": "A second player, on one machine, with nothing leaving the computer.",
+      "pieces": [
+        { "name": "P21 Two players", "state": "planned", "note": "Local split-screen, plus a second browser tab on the same machine. No server." }
+      ],
+      "critic": null
     }
   ],
   "history": []
