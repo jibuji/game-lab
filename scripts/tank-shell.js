@@ -6,7 +6,7 @@ const G = 3.6;
 // Trace for the cannon: set true and the game logs one line per shell — where it left the gun, what its first
 // long cast could see, and what killed it. This is how the shot's whole chain is checked, stage by stage,
 // without a debugger; it is off by default because a six-tank race fires four shells a second.
-const DEBUG = true;
+const DEBUG = false;
 function tankOf(ctx, id) {
   let o = id ? ctx.getObject(id) : null;
   for (let i = 0; o && i < 3; i++) { if (o.tags?.includes("tank")) return o; o = o.parent ? ctx.getObject(o.parent.id ?? o.parent) : null; }
