@@ -71,8 +71,8 @@ const installed = new WeakMap();
 function glOf(scene) {
   const host = scene?.userData?.renderer;
   if (!host) return null;
-  if (typeof host.getPixelRatio === "function") return host;   // already a WebGLRenderer
-  if (typeof host.domElement === "object") return host;       // the engine's Renderer
+  if (typeof host.getPixelRatio === "function") return host;          // already a WebGLRenderer
+  if (typeof host.renderer?.getPixelRatio === "function") return host.renderer; // the engine's Renderer
   return null;
 }
 

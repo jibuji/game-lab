@@ -26,7 +26,7 @@
 //   --slow <n>       wait n ms after every action (default 60)
 
 import { chromium } from "playwright-core";
-import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, rmSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -79,7 +79,10 @@ async function main() {
   const [w, h] = (flag("--viewport") ?? "1280x720").split("x").map(Number);
   const slow = Number(flag("--slow") ?? 60);
 
-  const context = await chromium.launchPersistentContext(join(tmpdir(), "tank-rally-harness-profile"), {
+  // A fresh profile directory per run: several agents drive the game at the same time, and Chrome takes
+  // a single-instance lock on its user-data-dir, so a shared one makes concurrent runs fail to launch.
+  const profile = mkdtempSync(join(tmpdir(), "tank-rally-harness-"));
+  const context = await chromium.launchPersistentContext(profile, {
     executablePath: CHROME,
     headless: !has("--headed"),
     viewport: { width: w, height: h },
@@ -166,6 +169,7 @@ async function main() {
   writeFileSync(join(dir, "console.log"), logs.join("\n"), "utf8");
 
   await context.close();
+  try { rmSync(profile, { recursive: true, force: true }); } catch { /* the OS will clean the temp dir */ }
 }
 
 main().catch((e) => { console.error("harness failed:", e.message); process.exit(1); });
