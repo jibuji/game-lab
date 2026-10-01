@@ -1,7 +1,20 @@
-# Local sound index. Durations are what the runtime uses to pre-decode each clip; a file whose real
-# length differs still plays, it just wraps early on a loop. Paths are served from this repository
-# (assets/ at the web root) and the files themselves are not committed — drop your own audio in
-# assets/audio/ using these names. A missing clip is silent, never an error.
+# Local sound index.
+#
+# NOTHING HERE IS A FILE ON DISK, and nothing is fetched. The tree is text-first, so every clip named
+# in scripts/lib/data/*.yml is SYNTHESISED at run time: runtime/builtins/audio.js builds it out of
+# oscillators, filtered noise and envelopes (or sequences it, for the music), and
+# runtime/engine/audio.js mixes it. The list below is the contract — the names the game asks for, and
+# the kind of voice that answers each one. A real file dropped at one of these paths still plays (the
+# engine falls back to it), but the build never needs one.
+#
+#   role: engine     one voice per tank, never restarted; pitch, filter and clatter rate follow speed
+#   role: loop       a bed that rides a moving object (a missile in flight, a smoke cloud on the road)
+#   role: ambience   one bed for the place
+#   role: music      bass line, chord bed and drum pattern, sequenced ahead of the clock
+#   role: sfx        a one-shot
+#
+# `duration` is the length the recipe renders, not a file length. What each sound is made of, what
+# fires it and the level it was measured at are written up in scripts/lib/data/world.yml.
 assets:
   audio:
     - {path: assets/audio/ambience-birdsong-after-rain-dripping-leaves-countryside-loop.mp3, duration: 7, role: ambience}
