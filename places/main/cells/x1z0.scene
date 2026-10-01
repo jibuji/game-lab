@@ -1,6 +1,6 @@
 # scene v2 yaml x1z0
 chevron-split:
-  feetPosition: {x: 156, y: {terrain: 0}, z: 14}
+  feetPosition: {x: 156, y: -0.233, z: 14}
   id: chevron-split
   primitive: {kind: scripted, params: {dir: 1}, script: scripts/gen/chevron.js}
   rotation: {lookAt: {x: 178, y: 0, z: -50}}
@@ -20,7 +20,7 @@ gully-gate:
   tags: [scenery, gully]
   ui: "<div face=\"front\" at=\"0.5 0.8\" width=\"12m\" class=\"text-center font-black\" style=\"font-size:900px;line-height:1;color:#1c1f26\">▲ SHORTCUT ▲</div>"
 sign-gully:
-  feetPosition: {x: 171, y: {terrain: 0}, z: 2}
+  feetPosition: {x: 171, y: -0.098, z: 2}
   id: sign-gully
   primitive: {kind: scripted, params: {arrow: up}, script: scripts/gen/sign.js}
   rotation: {lookAt: {x: 180, y: 0, z: -60}}

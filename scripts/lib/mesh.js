@@ -77,6 +77,43 @@ export function blob(ctx, cx, cy, cz, rx, ry, rz, detail, amp, seed = 0, flatBot
   };
   for (const t of tris) face(ctx, [cx, cy, cz], t.map(push));
 }
+// Deferred drawing: collect the geometry under one material and emit it as a single contiguous run.
+//
+// A scripted object is drawn as ONE mesh whose draw groups are cut wherever the material changes, so a
+// generator that paints many pieces in many colours — a thousand spectators, a whole 128 m cell of trees —
+// used to spend one draw group per piece. 13,900 of them was the frame-rate ceiling for the whole game and
+// nearly all of it was scenery repeating the same eight greens. Collect first, emit per material: the
+// picture is identical and the group count becomes the size of the palette.
+export class Batch {
+  constructor(ctx) { this.ctx = ctx; this.layers = new Map(); this.order = []; }
+  // `key` names the material: any two pieces under one key land in the same draw group.
+  add(key, mat, draw) {
+    let l = this.layers.get(key);
+    if (!l) { l = { mat, draws: [] }; this.layers.set(key, l); this.order.push(l); }
+    l.draws.push(draw);
+    return this;
+  }
+  flush() {
+    for (const l of this.order) {
+      const m = l.mat, c = this.ctx;
+      // Roughness/metalness/opacity first: opening a group snapshots whatever they hold.
+      c.roughness(m.roughness ?? 0.85);
+      c.metalness(m.metalness ?? 0);
+      c.opacity(m.opacity ?? 1);
+      c.color(m.color ?? "#cccccc");
+      c.albedo(m.albedo ?? null);
+      c.emissive(m.emissive ?? null);
+      for (const d of l.draws) d(c);
+    }
+    this.layers.clear();
+    this.order.length = 0;
+    return this;
+  }
+}
+// A colour out of a small fixed palette. A quantised palette is what makes the batch above pay off: eight
+// greens read as a varied wood and still cost eight draw groups.
+export function pick(pal, r) { return pal[Math.min(pal.length - 1, Math.floor((r < 0 ? r + 1 : r) * pal.length))]; }
+
 // resample a polyline [[x,z]...] every `step` metres: [{x, z, tx, tz, d}]
 export function resample(pts, step) {
   const out = [];
