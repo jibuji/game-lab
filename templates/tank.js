@@ -16,6 +16,11 @@ export const tank = {
   state: { speed: 0, turbo: 1, item: null, stunUntil: 0, shieldUntil: 0, boostUntil: 0, frozen: false },
   children: [
     { id: "treads", feetPosition: { x: 0, y: 0, z: 0 }, primitive: { kind: "scripted", script: "scripts/gen/tank.js", params: { part: "treads" } }, material: { kind: "scripted", script: "scripts/material-tread.js", params: { rateL: 0, rateR: 0, offL: 0, offR: 0 } } },
+    // The drum is a child of its own so the gun can traverse: scripts/tank.js carries it round to whatever
+    // the tank is aiming at. The barrel is its SIBLING, not its child, because the renderer gives a child
+    // its position from the parent chain but takes its orientation from its own rotation alone; nesting it
+    // would leave the barrel pointing where the hull points however far the drum swung.
+    { id: "turret", feetPosition: { x: 0, y: 0, z: 0 }, primitive: { kind: "scripted", script: "scripts/gen/tank.js", params: { part: "turret", color: "#d9442b" } }, material: { pbr: true } },
     { id: "barrel", feetPosition: { x: 0, y: 1.47, z: -1.35 }, primitive: { kind: "scripted", script: "scripts/gen/tank.js", params: { part: "barrel" } }, material: { pbr: true } },
     { id: "exhaust", feetPosition: { x: 0.45, y: 0.68, z: 2.8 } },
     { id: "dust", feetPosition: { x: 0, y: -0.25, z: 2.4 } },

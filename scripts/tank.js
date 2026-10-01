@@ -18,7 +18,7 @@ const OWN = new Set(["drag", "spin", ...T.contacts.map((_, i) => "c" + i)]);
 const mem = {}; // per-hull script memory (never state): input, steer, timers
 // Per-hull script memory (never state): input, steer, timers. Takes anything carrying the hull's id — a
 // hook's ctx, or the tank handle itself when a weapon routes a hit here from outside.
-const M = (o) => (mem[o?.self?.id ?? o?.id] ??= { thr: 0, steer: 0, steerS: 0, boost: false, fire: false, item: false, reset: false, lastAi: {}, nextShot: 0, fxMode: "", dust: false, pitch: 0, sentAt: 0, flipT: 0, spinSign: 1 });
+const M = (o) => (mem[o?.self?.id ?? o?.id] ??= { thr: 0, steer: 0, steerS: 0, boost: false, fire: false, item: false, reset: false, lastAi: {}, nextShot: 0, fxMode: "", dust: false, pitch: 0, sentAt: 0, flipT: 0, spinSign: 1, turretYaw: 0, gunPitch: 0, recoil: 0, turbo: 1, aimWant: 0, aimSeen: 0, aimAt0: 0 });
 
 function groundY(ctx, x, z) { let h = null; try { h = ctx.place.terrain?.heightAt?.(x, z); } catch {} return Number.isFinite(h) ? h : TRACK.groundY ?? 0; }
 function child(ctx, name) { return ctx.getObject(`${ctx.self.id}/${name}`); }
@@ -54,13 +54,17 @@ export function onSpawn(ctx) {
 // scripts/gen/tank.js when it runs. onSpawn is too early to fix it: the object model has not applied the
 // template yet, so ctx.self.primitive is still null and the mesh gets built from the template's default red —
 // six tanks in one colour, the player's indistinguishable. So the paint is corrected on the first update,
-// where the primitive exists, and the mesh is rebuilt from the corrected params. Once per tank.
+// where the primitive exists, and the mesh is rebuilt from the corrected params. Once per tank. The drum is
+// a child with a mesh of its own, so it is corrected in the same pass or the turret stays red on a blue tank.
 function paint(ctx) {
-  const s = ctx.self.state, col = s.color, P = ctx.self.primitive?.params;
-  if (!col || !P || P.color === col) return;
-  P.color = col;
-  const r = ctx.__runtime?.renderer;
-  if (r) { r.removeObject?.(ctx.self); r.ensureMesh?.(ctx.self); }
+  const col = ctx.self.state.color, r = ctx.__runtime?.renderer;
+  if (!col) return;
+  for (const id of [ctx.self.id, `${ctx.self.id}/turret`]) {
+    const o = ctx.getObject(id), P = o?.primitive?.params;
+    if (!P || P.color === col) continue;
+    P.color = col;
+    if (r) { r.removeObject(o); r.ensureMesh(o); }
+  }
 }
 // the belts' cleats run at each side's ground speed; the phase stays continuous across a rate change
 // (the shader's clock is (now/1000) % 3600, so off += t*(old - new)), written only on a 0.25 m/s step
@@ -110,21 +114,8 @@ export function onInput(ctx, input) {
     }
   }
   m.boost = !!input.held?.boost;
-  if (input.pressed?.fire) { // 2026-09-30 buji: the shot goes where the mouse clicked
-    let aim = null; const ray = getInputRay(ctx, input);
-    if (ray && ray.source === "pointer") {
-      const R = T.aim?.range ?? 90, hit = raycast(ctx, ray.origin, ray.direction, { distance: 400, ignoreEntities: [ctx.self.id], excludeTags: ["shell", "item-hazard"] });
-      aim = hit ? hit.position : { x: ray.origin.x + ray.direction.x * R, y: ray.origin.y + ray.direction.y * R, z: ray.origin.z + ray.direction.z * R };
-    }
-    const drag = input.actionData?.fire; // touch: hold FIRE, drag to aim, release shoots (up = ahead, sideways = turret swing)
-    if (!aim && drag && (drag.magnitude ?? 0) > 0.15) {
-      const rot = ctx.self.rotation, f = ctx.self.feetPosition, R = T.aim?.range ?? 90;
-      const fw = rotate(rot, { x: 0, y: 0, z: -1 }), rt = rotate(rot, { x: 1, y: 0, z: 0 });
-      const dx = fw.x * (drag.y ?? 0) + rt.x * (drag.x ?? 0), dz = fw.z * (drag.y ?? 0) + rt.z * (drag.x ?? 0), l = Math.hypot(dx, dz) || 1;
-      aim = { x: f.x + (dx / l) * R, y: f.y + 1, z: f.z + (dz / l) * R };
-    }
-    fire(ctx, aim);
-  }
+  m.pointer = input.pointer ?? null;          // the gun follows this; the shot is only where the gun points
+  if (input.pressed?.fire) fire(ctx);         // 2026-09-30 buji: the shot goes where the mouse clicked
   if (input.pressed?.item) item(ctx);
   if (input.pressed?.reset) reset(ctx);
   if (input.pressed?.help) { // H / the HUD's ? button: the how-to-play card, open until first closed
@@ -149,51 +140,187 @@ function item(ctx) {
   try { useItem(ctx, ctx.self, s.item); } catch (e) { ctx.log("useItem failed", String(e)); s.item = null; }
 }
 
-function fire(ctx, aimAt = null) {
+// --- the gun -------------------------------------------------------------------------------------
+// The gun is a thing you can see working, and it works the same way for a player and for a bot:
+//
+//   where am I pointing?  a rival in the cone (or, for a player, the point under the cursor) becomes m.aimAt
+//   where is the drum?     m.turretYaw slews toward that bearing at aim.traverse deg/s, and the barrel
+//                         rides on the drum, so the traverse is the biggest movement in the frame
+//   where does it go?      down the barrel's own bore axis, from the muzzle tip you can see
+//
+// The renderer gives a child its POSITION from the parent chain but takes its ORIENTATION from its own
+// rotation alone, so both children are siblings of the hull and carry the hull's own pitch and roll with
+// their traverse added. That is why the barrel is not a child of the drum.
+const TRUNNION = { x: 0, y: 1.47, z: -1.35 };   // the mantlet, in the hull's frame (tank.yml muzzle)
+const BARREL_LEN = -1.35 - T.muzzle.z;          // 3.5 m from the mantlet to the muzzle tip
+
+// The hull a ray struck, if it struck one. A hit can land on a child (a number plate, the barrel), so walk up.
+function hullOf(ctx, id) {
+  let o = id ? ctx.getObject(id) : null;
+  for (let i = 0; o && i < 3; i++) {
+    if ((o.tags ?? []).includes("tank")) return o;
+    o = o.parent ? ctx.getObject(o.parent.id ?? o.parent) : null;
+  }
+  return null;
+}
+
+// The point the gun is actually laid on. A cursor over a tank resolves to THAT TANK'S PREDICTED POSITION,
+// not the pixel under the cursor: the shell needs most of a second to cross the gun's range and the target
+// covers fifteen metres in that time, so a shot laid on where the tank is now misses it by a hull's width.
+// Measured before this: a click dead on a tank 56 m away put the shell 1.8 m off its side at the moment it
+// arrived. A cursor over anything else resolves to the point it actually hit, so you can still shoot the road.
+function leadOn(ctx, hull, mul = 1) {
+  const A = T.aim ?? {}, fwd = rotate(ctx.self.rotation, { x: 0, y: 0, z: -1 });
+  const pivot = add(ctx.self.feetPosition, rotate(ctx.self.rotation, TRUNNION));
+  const d = Math.min(Math.hypot(hull.feetPosition.x - pivot.x, hull.feetPosition.z - pivot.z), A.range ?? 90);
+  const v = ctx.self.velocity ?? { x: 0, y: 0, z: 0 };
+  const k = (A.lead ?? 1) * (mul ?? 1) * (d / Math.max(1, T.shellSpeed + Math.max(0, dot(v, fwd))));
+  return {
+    x: hull.feetPosition.x + (hull.velocity?.x ?? 0) * k,
+    y: hull.feetPosition.y + (A.targetY ?? 1.2),
+    z: hull.feetPosition.z + (hull.velocity?.z ?? 0) * k,
+    id: hull.id, d,
+  };
+}
+
+// A rival worth shooting at: up the road, not abeam, and far enough that the shot is a shot. A bot that
+// picks the tank 5 m off its shoulder fires across the road at nothing; the gun's whole job here is to
+// punish the leader, so the leader is what it looks for.
+function autoTarget(ctx, m) {
+  const A = T.aim ?? {}, self = ctx.self, now = ctx.now();
+  if ((self.state.blindUntil ?? 0) > now) return null;
+  const rot = self.rotation, fwd = rotate(rot, { x: 0, y: 0, z: -1 });
+  const pivot = add(self.feetPosition, rotate(rot, TRUNNION));
+  const fl = Math.hypot(fwd.x, fwd.z) || 1;
+  let best = null, bestD = A.range ?? 90;
+  const lim = Math.cos(((A.botCone ?? 60) * Math.PI) / 180);
+  for (const id of ctx.query({ tags: ["tank"], radius: bestD, select: "ids" })) {
+    if (id === self.id) continue;
+    const o = ctx.getObject(id); if (!o) continue;
+    const dx = o.feetPosition.x - pivot.x, dz = o.feetPosition.z - pivot.z, d = Math.hypot(dx, dz);
+    if (d < (A.botMin ?? 12) || d >= bestD) continue;
+    if ((dx * fwd.x + dz * fwd.z) / (d * fl) < lim) continue;
+    best = o; bestD = d;
+  }
+  return best ? leadOn(ctx, best, T.aim?.botLead ?? 1) : null;
+}
+
+// The point under the cursor, or (no pointer: a bot, a phone, before the first mouse move) the best rival
+// up the road. World space; null means "nothing to point at", and the drum eases back to the nose.
+function aimPoint(ctx, m) {
+  const A = T.aim ?? {}, self = ctx.self, s = self.state;
+  if (m.pointer && !s.bot && self.controller && (s.blindUntil ?? 0) <= ctx.now()) {
+    const ray = getInputRay(ctx, { pointer: m.pointer });
+    if (ray && ray.source === "pointer") {
+      const hit = raycast(ctx, ray.origin, ray.direction, { distance: 400, ignoreEntities: [self.id], excludeTags: ["shell", "item-hazard"] });
+      if (hit) {
+        const hull = hullOf(ctx, hit.id);
+        if (hull && hull.id !== self.id) return leadOn(ctx, hull);
+        return hit.position;
+      }
+      const R = A.range ?? 90;
+      return { x: ray.origin.x + ray.direction.x * R, y: ray.origin.y + ray.direction.y * R, z: ray.origin.z + ray.direction.z * R };
+    }
+  }
+  return autoTarget(ctx, m);
+}
+
+// The bearing of a world point from the hull's nose, in degrees, right positive, clamped to the cone.
+function aimBearing(ctx, at) {
+  const A = T.aim ?? {}, rot = ctx.self.rotation, f = ctx.self.feetPosition;
+  const fwd = rotate(rot, { x: 0, y: 0, z: -1 }), rt = rotate(rot, { x: 1, y: 0, z: 0 });
+  const pivot = add(f, rotate(rot, TRUNNION));
+  const dx = at.x - pivot.x, dz = at.z - pivot.z, d = Math.hypot(dx, dz);
+  if (d < 1.5) return null;
+  const fl = Math.hypot(fwd.x, fwd.z) || 1;
+  const fx = fwd.x / fl, fz = fwd.z / fl;
+  let ang = Math.atan2(dx * -fz + dz * fx, dx * fx + dz * fz) * 180 / Math.PI;   // right of the nose is +
+  const lim = A.cone ?? 90;
+  return { deg: clamp(ang, -lim, lim), dist: d, dy: at.y - pivot.y };
+}
+
+// The gun, every frame: swing the drum toward what we are aiming at, elevate the barrel onto it, and put
+// both where the player can see them. This is the part that was missing — the barrel used to move for one
+// frame at the moment of the shot, so a player could not check their aim before committing to it.
+function gun(ctx, m, dt) {
+  const A = T.aim ?? {}, self = ctx.self, rot = self.rotation, s = self.state, now = ctx.now();
+  // the cursor is re-read at 20 Hz: a raycast per tank per frame is not worth it, and the drum's own slew
+  // rate is slower than the sample anyway
+  if (now >= (m.aimAt0 ?? 0)) {
+    m.aimAt0 = now + 50;
+    const a = aimPoint(ctx, m);
+    m.aimAt = a;
+  }
+  const b = m.aimAt ? aimBearing(ctx, m.aimAt) : null;
+  // The bearing is measured with "right of the nose" positive, but a three.js yaw of -90 points the barrel
+  // at +X, so the euler angle is its negative. Getting this backwards swings the gun AWAY from the target:
+  // measured, a target 8 m to the left at 60 m put 13 m of shell down the wrong side of the road.
+  if (b) { m.aimWant = -b.deg; m.aimDist = b.dist; m.aimDy = b.dy; m.aimSeen = now; m.aimId = m.aimAt.id ?? null; }
+  // nothing non-finite ever reaches a rotation: one NaN here propagates into the drum, the shell, the
+  // target's own position and from there into the mesh buffers, and the frame never comes back
+  if (!Number.isFinite(m.aimWant)) m.aimWant = 0;
+  if (!Number.isFinite(m.turretYaw)) m.turretYaw = 0;
+  if (!Number.isFinite(m.gunPitch)) m.gunPitch = 0;
+  // hold the last bearing briefly (a cursor that has not moved), then ease home to the nose
+  const idle = now - (m.aimSeen ?? 0) > (A.holdMs ?? 900);
+  const want = idle ? 0 : (m.aimWant ?? 0);
+  const step = (A.traverse ?? 85) * dt;
+  m.turretYaw += clamp(want - m.turretYaw, -step, step);
+  if (Math.abs(m.turretYaw) < 0.2 && want === 0) m.turretYaw = 0;
+  // the bore's elevation: enough to carry the shell's own drop over the distance, capped like the old shot
+  const d = m.aimDist ?? 40, spd = T.shellSpeed + Math.max(0, dot(self.velocity ?? { x: 0, y: 0, z: 0 }, rotate(rot, { x: 0, y: 0, z: -1 })));
+  const t = clamp(d / spd, 0, 2.2);
+  const wantPitch = b ? clamp((((m.aimDy ?? 0) + 0.5 * 3.6 * t * t) || 0) / Math.max(4, d), -0.18, 0.22) * 57.3 : 0;
+  m.gunPitch += clamp(wantPitch - m.gunPitch, -60 * dt, 60 * dt);
+  // recoil: the barrel slams back along its own bore and eases home (m.recoil 1 -> 0)
+  m.recoil = Math.max(0, m.recoil - dt * 3.2);
+  const back = 0.55 * m.recoil * m.recoil;
+  const y = (m.turretYaw * Math.PI) / 180, c = Math.cos(y), sn = Math.sin(y);
+  const tr = child(ctx, "turret"), br = child(ctx, "barrel");
+  if (tr) tr.rotation = { pitch: rot.pitch ?? 0, yaw: (rot.yaw ?? 0) + m.turretYaw, roll: rot.roll ?? 0 };
+  if (br) {
+    // the mantlet carried round by the drum, then the recoil back down the bore
+    const lz = TRUNNION.z - back;
+    br.feetPosition = { x: TRUNNION.x * c + lz * sn, y: TRUNNION.y, z: -TRUNNION.x * sn + lz * c };
+    br.rotation = { pitch: (rot.pitch ?? 0) + m.gunPitch, yaw: (rot.yaw ?? 0) + m.turretYaw, roll: rot.roll ?? 0 };
+  }
+  return m.aimAt && !idle ? m.aimAt : null;
+}
+
+// Where the bore is pointing right now, in world space, and where its tip is. The shot leaves HERE, so the
+// thing the player sees at the end of the barrel is the thing that fires.
+function bore(ctx) {
+  const rot = ctx.self.rotation, br = child(ctx, "barrel");
+  const r = br?.rotation ?? { ...rot, yaw: (rot.yaw ?? 0) + (M(ctx).turretYaw ?? 0) };
+  const dir = rotate(r, { x: 0, y: 0, z: -1 });
+  const at = br?.feetPosition ?? add(ctx.self.feetPosition, rotate(rot, TRUNNION));
+  return { dir, tip: add(at, { x: dir.x * BARREL_LEN, y: dir.y * BARREL_LEN, z: dir.z * BARREL_LEN }) };
+}
+
+function fire(ctx) {
   const s = ctx.self.state, m = M(ctx), now = ctx.now();
   if (s.frozen || now < m.nextShot || now < (s.stunUntil ?? 0)) return;
   m.nextShot = now + T.reloadMs;
   s.reloadAt = m.nextShot;
+  s.shotsFired = (s.shotsFired ?? 0) + 1;
   const rot = ctx.self.rotation, f = ctx.self.feetPosition;
-  const fwd = rotate(rot, { x: 0, y: 0, z: -1 });
-  let mz = rotate(rot, { x: 0, y: T.muzzle.y, z: T.muzzle.z });
-  let muzzle = add(f, mz);
-  let flat = normalize({ x: fwd.x, y: clamp(fwd.y, -0.15, 0.15), z: fwd.z });
   const v = ctx.self.velocity ?? { x: 0, y: 0, z: 0 };
-  // mouse aim (tank.yml aim): a driver's shot goes to the point under the cursor at the click (gravity drop
-  // allowed for); the turret swings up to aim.cone either side of the nose. Blinded in smoke: down the nose
-  const A = T.aim;
-  if (A && aimAt && ctx.self.controller && !s.bot && !((s.blindUntil ?? 0) > now)) {
-    const pivot = add(f, rotate(rot, { x: 0, y: T.muzzle.y, z: -1.35 })), blen = -1.35 - T.muzzle.z;
-    const fl = Math.hypot(fwd.x, fwd.z) || 1, fx = fwd.x / fl, fz = fwd.z / fl;
-    let dx = aimAt.x - pivot.x, dz = aimAt.z - pivot.z, d = Math.hypot(dx, dz);
-    if (d > 2) {
-      const cr = -fz, cz = fx; // the hull's right, flat
-      let ang = Math.atan2(dx * cr + dz * cz, dx * fx + dz * fz); const lim = (A.cone * Math.PI) / 180;
-      if (Math.abs(ang) > lim) { ang = Math.sign(ang) * lim; dx = fx * Math.cos(ang) + cr * Math.sin(ang); dz = fz * Math.cos(ang) + cz * Math.sin(ang); dx *= d; dz *= d; }
-      const dd = Math.min(d, T.shellRange ?? A.range), spd = T.shellSpeed + Math.max(0, dot(v, fwd)), t = dd / spd;
-      const dir = normalize({ x: dx, y: (aimAt.y - pivot.y) * (dd / d) + 0.5 * 3.6 * t * t, z: dz }); // 3.6 = tank-shell.js drop
-      flat = normalize({ x: dir.x, y: clamp(dir.y, -0.2, 0.25), z: dir.z });
-      muzzle = add(pivot, { x: flat.x * blen, y: flat.y * blen, z: flat.z * blen });
-      const rt = rotate(rot, { x: 1, y: 0, z: 0 }), lx = dot(flat, rt), lz = dot(flat, fwd);
-      m.aimYaw = (Math.atan2(-lx, lz) * 180) / Math.PI; m.aimHold = now + A.holdMs;
-      const b0 = child(ctx, "barrel"); if (b0) b0.rotation = { yaw: m.aimYaw };
-    }
-  }
+  const B = bore(ctx);
+  // the shell leaves the muzzle tip along the bore, with just enough lift to carry its own drop
+  const flat = normalize({ x: B.dir.x, y: clamp(B.dir.y, -0.2, 0.25), z: B.dir.z });
   const along = Math.max(0, dot(v, flat));
   const vel = { x: flat.x * (T.shellSpeed + along), y: flat.y * (T.shellSpeed + along), z: flat.z * (T.shellSpeed + along) };
   ctx.spawn({
-    tags: ["shell"], lifetime: 3, feetPosition: muzzle, rotation: { yaw: yawToward(flat.x, flat.z) },
+    tags: ["shell"], lifetime: 3, feetPosition: B.tip, rotation: { yaw: yawToward(flat.x, flat.z) },
     primitive: { kind: "sphere", radius: 0.16 }, material: { color: "#fff2c0", emissive: "#ffb040", emissiveIntensity: 3 },
     fx: { script: FX.shellTrail }, castShadow: false,
     behavior: "scripts/tank-shell.js",
     state: { vel, ownerId: ctx.self.id, left: T.shellRange },
   });
-  ctx.emit("fx", { position: muzzle, script: FX.muzzle, params: { dir: flat } });
-  ctx.emit("playSound", { clip: SFX.cannon, position: muzzle, volume: 0.9, pitch: 0.92 + ctx.random() * 0.14, maxDistance: 140 });
+  ctx.emit("fx", { position: B.tip, script: FX.muzzle, params: { dir: flat } });
+  ctx.emit("playSound", { clip: SFX.cannon, position: B.tip, volume: 0.9, pitch: 0.92 + ctx.random() * 0.14, maxDistance: 140 });
   // recoil: the barrel slams back and eases home, the hull rocks back
-  const b = child(ctx, "barrel");
-  if (b) { b.feetPosition = { x: 0, y: 1.47, z: -0.8 }; m.recoil = 1; }
+  m.recoil = 1;
   if (!s.arcade) ctx.self.velocity = sub(v, { x: flat.x * T.recoil, y: -0.6, z: flat.z * T.recoil });
   if (ctx.self.controller) ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: 1 }, intensity: 0.35 }, { audience: { player: ctx.self.controller } });
 }
@@ -369,10 +496,10 @@ function takeHit(ctx, p = {}, self = ctx.self) {
   const hb = { ...(s.hitsBy ?? {}) }, key = k + (fromBot ? ":bot" : ":human"); hb[key] = (hb[key] ?? 0) + 1; s.hitsBy = hb; // per-kind, per-source tally for review
 }
 
-// an arcade bot (kinematic, moved by scripts/bot-drive.js): barrel recoil, engine note, belts, exhaust and dust off its speed
+// an arcade bot (kinematic, moved by scripts/bot-drive.js): the gun, engine note, belts, exhaust and dust off its speed
 function arcade(ctx, m, now, dt) {
   const s = ctx.self.state, sp = Math.abs(s.speed ?? 0), boost = (s.boostUntil ?? 0) > now, stunned = (s.stunUntil ?? 0) > now;
-  if (m.recoil > 0) { m.recoil = Math.max(0, m.recoil - dt * 3.2); const b = child(ctx, "barrel"); if (b) b.feetPosition = { x: 0, y: 1.47, z: -1.35 + 0.55 * m.recoil * m.recoil }; }
+  gun(ctx, m, dt);   // a bot's barrel points where it is aiming, and its shot comes off that barrel
   if (boost && !m.wasTurbo) ctx.emit("playSound", { clip: SFX.turbo, position: ctx.self.feetPosition, volume: 0.7, follow: true, maxDistance: 60 });
   m.wasTurbo = boost;
   if (now - m.sentAt < 200) return;
@@ -554,10 +681,8 @@ export function update(ctx, dt) {
   if (up.y < 0.35 && !frozen) { m.flipT += dt; if (m.flipT > T.flipResetSec) reset(ctx); } else m.flipT = 0;
   if (f.y < -30 && !frozen) reset(ctx);
 
-  // barrel swings back to the nose after an auto-aimed shot
-  if (m.aimYaw && now > (m.aimHold ?? 0)) { m.aimYaw *= Math.max(0, 1 - dt * (T.aim?.returnRate ?? 5)); if (Math.abs(m.aimYaw) < 0.5) m.aimYaw = 0; const b = child(ctx, "barrel"); if (b) b.rotation = { yaw: m.aimYaw }; }
-  // barrel eases home from the recoil
-  if (m.recoil > 0) { m.recoil = Math.max(0, m.recoil - dt * 3.2); const b = child(ctx, "barrel"); if (b) b.feetPosition = { x: 0, y: 1.47, z: -1.35 + 0.55 * m.recoil * m.recoil }; }
+  // the gun: the drum swings to whatever this tank is aiming at, for the player and for a bot alike
+  gun(ctx, m, dt);
 
   // ~5 Hz: state rows, engine pitch, exhaust/dust riders (written on change)
   if (now - m.sentAt >= 200) {

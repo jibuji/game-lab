@@ -38,11 +38,20 @@ reloadMs: 1200
 shellSpeed: 70
 shellRange: 90
 muzzle: { y: 1.8, z: -4.85 }     # bore axis: barrel child y 1.47 + gen/tank.js BY 0.33
-aim:                   # 2026-09-30 buji: a human's cannon fires at the point under the mouse cursor at the click (was: nearest rival)
+aim:                   # the gun (tank.js gun/aimPoint): the drum slews to what the tank is aiming at and the
+                        # shot leaves down the bore, so the barrel the player can see IS the shot
   range: 90            # m (= shellRange)
-  cone: 110            # deg either side of the nose the turret can swing toward the cursor
+  cone: 110            # deg either side of the nose the drum can swing toward the cursor
   targetY: 1.2         # m above the target's feet aimed at (hull centre)
-  holdMs: 450          # barrel stays on target this long, then eases back to the nose
+  holdMs: 900          # the bearing is held this long after the cursor stops moving, then the drum eases home
+  traverse: 85         # deg/s the drum slews — a real turret moves, and the move is the tell that you are aimed
+  lead: 1.0            # the cannon leads its target: a shell crosses this gun's range in ~0.8 s and the target
+                       # covers fifteen metres in that time, so a shot laid on where the tank IS now misses
+                       # it by a hull's width. 1.0 is exact; the drum visibly sits ahead of its target
+  botLead: 1.0         # bots use the same lead (they are shooting at a specific tank, not at a cursor)
+  botCone: 60          # deg off the nose a bot will take a shot at: the gun punishes the leader, not the
+                       # tank 6 m off its shoulder, which is what picking the nearest rival in the cone did
+  botMin: 12           # m: closer than this and a shot is a shout
   returnRate: 5        # 1/s it eases home
 recoil: 1.4            # m/s shoved back per shot
 spinGain: 10
@@ -52,11 +61,12 @@ recover:               # getting back to racing: a spin-out ends pointing down t
   resetSpeed: 14       # m/s a reset bot is set down rolling at, along the road (a human's R: half)
 flipResetSec: 1.5
 hits:                  # tank:hit kinds: stall ms, spin deg over the stall, push m/s along the blow, hop m/s up
-  # A shell has to cost a rival DISTANCE, which is the whole of what the cannon is for. Measured with the shot
-  # landing at last: at 420 ms the target was back to 17 m/s and had lost nothing by the time anyone looked,
-  # so the hit existed and changed nothing. 1300 ms is the second Tank Racer describes — the target covers
-  # ~20 m less road than the tank behind it, which is one place in a close pack.
-  shell: { stall: 1300, spin: 120, push: 5, hop: 1.2 }
+  # A shell has to cost a rival DISTANCE, which is the whole of what the cannon is for. Measured with the
+  # shot landing at last: at 420 ms the target was back to 17 m/s and had lost nothing by the time anyone
+  # looked, so the hit existed and changed nothing. `keep` is the share of its speed the IMPACT leaves it
+  # (the rest arrives over the stall), and together they buy the second Tank Racer describes: about twenty
+  # metres of road, which is one place in a close pack.
+  shell: { stall: 1600, spin: 120, push: 5, hop: 1.2, keep: 0.6 }
   homing: { stall: 2200, spin: 540, push: 3, hop: 2.2, keep: 0.2 }   # items.yml homing shell: the pack-swinger; keep = speed share kept on impact (was 1500/0.4 ~35 m; now ~65-75 m, a leader drops places)
   mine: { stall: 1700, spin: 180, push: 1.5, hop: 4.5, keep: 0.2 }   # was 850/0.4 ~30 m; now ~60 m: a place or two
   oil: { stall: 900, spin: 300, push: 0, hop: 0 }

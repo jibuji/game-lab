@@ -18,18 +18,21 @@ export function update(ctx, dt) {
   const dir = { x: v.x / sp, y: v.y / sp, z: v.z / sp };
   if (DEBUG && !s.probed) {
     s.probed = true;
-    const far = raycast(ctx, p, dir, { distance: 300, bodies: "all", ignoreEntities: [s.ownerId, ctx.self.id], excludeTags: ["shell"] });
-    const tanks = ctx.query({ tags: ["tank"], select: "ids" }).map((id) => {
-      const o = ctx.getObject(id); return id + "@" + Math.round(Math.hypot(o.feetPosition.x - p.x, o.feetPosition.z - p.z)) + "m/y" + o.feetPosition.y.toFixed(1);
-    });
+    const gy = ctx.__runtime?.terrainHeightAt?.(p.x, p.z);
+    const far = raycast(ctx, p, dir, { distance: 300, bodies: "all", ignoreEntities: [s.ownerId, ctx.self.id], excludeTags: ["shell", "player"] });
+    const near = raycast(ctx, p, dir, { distance: step * 1.3 + 0.3, ignoreEntities: [s.ownerId, ctx.self.id], excludeTags: ["shell"] });
     ctx.log("shell spawn", ctx.self.id, "from", s.ownerId, "at", p.x.toFixed(1), p.y.toFixed(1), p.z.toFixed(1),
-      "| long cast:", far ? far.id + "@" + far.distance.toFixed(0) + "m" : "nothing", "| tanks:", tanks.join(" "));
+      "ground", typeof gy === "number" ? gy.toFixed(2) : "?", "dt", dt.toFixed(4), "maxDist", (step * 1.3 + 0.3).toFixed(1),
+      "| near:", near ? (near.id ?? "terrain") + "@" + near.distance.toFixed(1) : "nothing",
+      "| 300 m:", far ? (far.id ?? "terrain") + "@" + far.distance.toFixed(0) : "nothing");
   }
   // The cast goes ahead by 1.3 ticks, so the shell cannot step over a hull between frames, and `radius` is
   // the bore's own width: a shot that passes within a shell's width of a hull connects. It is deliberately
   // small. A shell is 3.6 m/s² heavier than nothing, and a generous bore turns every near miss into a
   // 1.3-second stall, which is not interference, it is a blockade.
-  const hit = raycast(ctx, p, dir, { distance: step * 1.3 + 0.3, radius: 0.16, ignoreEntities: [s.ownerId, ctx.self.id], excludeTags: ["shell"] });
+  // `player` is excluded because the session's player record is a character body standing at the world
+  // origin: without this every shell in the race stopped dead on the invisible hull 2.5 m from the muzzle.
+  const hit = raycast(ctx, p, dir, { distance: step * 1.3 + 0.3, radius: 0.16, ignoreEntities: [s.ownerId, ctx.self.id], excludeTags: ["shell", "player"] });
   if (hit) {
     s.done = true;
     const t = tankOf(ctx, hit.id);

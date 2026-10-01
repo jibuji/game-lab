@@ -59,13 +59,16 @@ function cyl(ctx, axis, cx, cy, cz, r, h0, h1, seg) {
 }
 const oct = (hw, zf, zb, ch) => [[-hw + ch, zf], [hw - ch, zf], [hw, zf + ch], [hw, zb - ch], [hw - ch, zb], [-hw + ch, zb], [-hw, zb - ch], [-hw, zf + ch]];
 
+// The gun. The tube is deliberately PALE: it is the one long, light, straight shape on a dark hull, and the
+// chase camera looks at the tank from directly behind, so the bore has to be the thing that separates the
+// turret from the road beyond it. Grey steel, a darker collar, a near-black muzzle brake.
 const BY = 0.33; // barrel geometry lift over the child's feet (child y 1.47 -> bore axis 1.80)
 function barrel(ctx, lod) {
   const seg = lod >= 4 ? 6 : lod >= 3 ? 8 : 14, y = BY;
   ctx.metalness(0.55); ctx.roughness(0.45);
   ctx.color("#3b3f45"); cyl(ctx, "z", 0, y, 0, 0.44, 0.02, -0.75, seg);    // collar out of the mantlet
-  ctx.color("#4a4f57"); cyl(ctx, "z", 0, y, 0, 0.28, -0.75, -3.1, seg);     // tube: thick enough to read at pack distance
-  ctx.color("#3b3f45"); cyl(ctx, "z", 0, y, 0, 0.37, -1.7, -2.25, seg);     // fume extractor bulge
+  ctx.color("#7d838c"); cyl(ctx, "z", 0, y, 0, 0.28, -0.75, -3.1, seg);     // tube: thick enough to read at pack distance
+  ctx.color("#6a7078"); cyl(ctx, "z", 0, y, 0, 0.37, -1.7, -2.25, seg);     // fume extractor bulge
   if (lod <= 3) {
     ctx.color("#2e3136");
     cyl(ctx, "z", 0, y, 0, 0.42, -3.1, -3.24, seg);
@@ -75,17 +78,69 @@ function barrel(ctx, lod) {
   } else cyl(ctx, "z", 0, y, 0, 0.4, -3.1, -3.5, seg);
 }
 
-// the belts: their own child (params.part "treads") so scripts/material-tread.js can run the cleats at
-// each belt's speed. Profile [z, y]; the lower run sits on the visual ground (-0.3), the top run at 0.74; the
-// stern wraps round the drive sprocket (centre z 2.05, y 0.22, r 0.52) so the tread band shows from behind.
+// The belts: their own child (params.part "treads"). Profile [z, y]; the lower run sits on the visual
+// ground (-0.3), the top run at 0.74; the stern wraps round the drive sprocket (centre z 2.05, y 0.22,
+// r 0.52) so the tread band shows from behind.
+//
+// They are drawn in their own colours rather than left white for a shader to tint. Renderer.buildScripted
+// builds a scripted primitive's materials from the geometry's DRAW GROUPS and never looks at obj.material,
+// so the cleat shader in scripts/material-tread.js was never in the picture and every tank in the game
+// carried two large near-white slabs down its flanks — the loudest thing in every frame. So the cleats are
+// what they look like: dark rubber, a steel link every PITCH metres, the same palette the shader used.
 const BX0 = 1.15, BX1 = 2.2, SPZ = 2.05, SPY = 0.22;
 const TP = [[-2.6, 0.16], [-2.15, -0.3], [2.05, -0.3], [2.418, -0.148], [2.57, 0.22], [2.418, 0.588], [2.05, 0.74], [-2.45, 0.74], [-2.65, 0.55]];
+const RUBBER = "#191a1c", RUBBER2 = "#232528", CLEAT = "#4d5157";
 function treads(ctx, lod) {
-  ctx.roughness(0.85); ctx.metalness(0.2); ctx.color("#ffffff");
-  for (const s of [1, -1]) prismX(ctx, TP, s * BX0, s * BX1);
-  if (lod <= 3) { // guide horns along the top run
-    ctx.color("#9a9da3"); const xc = (BX0 + BX1) / 2;
-    for (const s of [1, -1]) for (let i = 0; i < 8; i++) { const z = -1.9 + i * 0.52; box(ctx, s * xc - 0.04, 0.74, z, s * xc + 0.04, 0.78, z + 0.12); }
+  ctx.roughness(0.9); ctx.metalness(0.1);
+  for (const s of [1, -1]) {
+    ctx.color(RUBBER); prismX(ctx, TP, s * BX0, s * BX1);
+    // the cleat links: a steel plate standing proud of the band every PITCH, so the track reads as a track
+    // from the chase camera instead of as a smooth slab. Only the outer face and the top run are drawn —
+    // the inner face is against the road wheels and never sees the light.
+    ctx.color(CLEAT); ctx.roughness(0.45); ctx.metalness(0.6);
+    const n = lod <= 2 ? 26 : lod <= 4 ? 18 : 12, P = 0.34;
+    for (let i = 0; i < n; i++) {
+      const z = -2.5 + i * P;
+      if (z > 2.05) break;
+      box(ctx, s > 0 ? BX1 - 0.01 : -BX1 - 0.09, -0.24, z, s > 0 ? BX1 + 0.09 : -BX1 + 0.01, 0.68, z + P * 0.42);
+      if (lod <= 3) box(ctx, s * 1.44, 0.72, z, s * 1.86, 0.8, z + P * 0.42);
+    }
+    if (lod <= 3) { // guide horns along the top run
+      ctx.color(RUBBER2); const xc = (BX0 + BX1) / 2;
+      for (let i = 0; i < 8; i++) { const z = -1.9 + i * 0.52; box(ctx, s * xc - 0.04, 0.74, z, s * xc + 0.04, 0.78, z + 0.12); }
+    }
+  }
+}
+
+// The turret, 1.5x: faceted body (bevelled top) 1.05..1.94, mantlet round the bore axis (1.80), hatch,
+// basket, antenna with a pennant, smoke dischargers on the cheeks. It is its OWN part, and the template hangs
+// it off the hull as a child, because the gun has to swing: the reference's barrel is the most readable
+// shape on the screen at 80 km/h and a barrel that pivots inside a drum bolted to the nose cannot show that.
+// Authored in the hull's own coordinates (the drum turns about the hull origin, 0.1 m behind the ring's
+// centre, which is not a mistake you can see).
+//
+// The drum is deliberately LOW: its shoulder is at 1.94 and the bore runs at 1.80, so the top third of the
+// barrel stands clear of it and reads from the chase camera straight down the tank's spine. At 2.2 — where it
+// was — the drum was a box in front of the only camera the player has, and the gun was invisible in every
+// frame until it had already swung.
+function turret(ctx, lod, C, L, D) {
+  const seg = lod >= 5 ? 5 : lod >= 4 ? 6 : lod >= 3 ? 8 : 14;
+  const CREAM = "#f4efe2";
+  ctx.roughness(0.55);
+  ctx.color(C); loftY(ctx, oct(1.6, -1.6, 1.9, 0.46), 1.05, oct(1.42, -1.38, 1.7, 0.42), 1.82);
+  ctx.color(L); loftY(ctx, oct(1.42, -1.38, 1.7, 0.42), 1.82, oct(1.22, -1.14, 1.48, 0.38), 1.94);
+  ctx.color(D); box(ctx, -0.66, 1.34, -1.8, 0.66, 2.02, -1.3);
+  ctx.color(D); cyl(ctx, "y", 0.5, 0, 0.55, 0.44, 1.94, 2.06, seg);
+  ctx.color("#4a4d42"); box(ctx, -1.0, 1.3, 1.75, 1.0, 1.86, 2.25);
+  if (lod <= 4) { ctx.color(CREAM); box(ctx, -1.45, 1.64, -0.6, 1.45, 1.74, 0.9); } // turret band, reads at range
+  if (lod <= 3) {
+    ctx.color(L); box(ctx, 0.4, 1.98, 0.5, 0.6, 2.03, 0.6);
+    ctx.color("#1d1e21"); box(ctx, -0.92, 1.94, 1.2, -0.88, 3.5, 1.24);
+    ctx.color("#6b8fb3"); ctx.metalness(0.5); box(ctx, -0.45, 1.94, -0.78, -0.15, 2.06, -0.64); ctx.metalness(0.15); // periscope
+  }
+  if (lod <= 2) {
+    ctx.color(L); ctx.tri(-0.9, 3.5, 1.23, -0.9, 3.2, 1.23, -0.9, 3.35, 1.8);
+    ctx.color("#2e3136"); for (let i = 0; i < 3; i++) for (const s of [1, -1]) cyl(ctx, "z", s * 1.25, 1.72 + i * 0.08, 0, 0.06, -1.1 - i * 0.02, -1.4, 8); // smoke dischargers
   }
 }
 
@@ -96,6 +151,7 @@ export function geometry(ctx) {
   const C = P.color ?? "#d9442b", D = shade(C, 0.55) ?? "#4d5156", L = shade(C, 1.25) ?? C;
   const STEEL = "#3a3d42", CREAM = "#f4efe2";
   const seg = lod >= 5 ? 5 : lod >= 4 ? 6 : lod >= 3 ? 8 : 14;
+  if (P.part === "turret") return turret(ctx, lod, C, L, D);
   // road wheels outside the belts (bare, no skirt), painted hubs; front idler; the DRIVE SPROCKET on each rear
   // corner, toothed and standing outboard of the belt so it reads from the chase camera
   for (const s of [1, -1]) {
