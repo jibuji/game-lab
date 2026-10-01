@@ -309,14 +309,14 @@ grandstand:
   feetPosition: {x: -29, y: 0, z: 8}
   id: grandstand
   physics: static
-  primitive: {kind: scripted, params: {len: 60, rows: 9, seed: 3}, script: scripts/gen/grandstand.js}
+  primitive: {kind: scripted, params: {len: 60, rows: 16, seed: 3}, script: scripts/gen/grandstand.js}
   rotation: {yaw: -90}
   tags: [scenery, landmark]
 grandstand-e:
   feetPosition: {x: 31, y: 0, z: 6}
   id: grandstand-e
   physics: static
-  primitive: {kind: scripted, params: {len: 52, rows: 8, seed: 11}, script: scripts/gen/grandstand.js}
+  primitive: {kind: scripted, params: {len: 52, rows: 13, seed: 11}, script: scripts/gen/grandstand.js}
   rotation: {yaw: 90}
   tags: [scenery, landmark]
 bunting-sf-0:
