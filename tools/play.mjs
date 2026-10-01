@@ -67,9 +67,12 @@ const PROBE = `(async () => {
   return {
     booted: true, clockMs: Math.round(r.clock),
     fps: +(n / ((performance.now() - t0) / 1000)).toFixed(1),
-    phase: race?.phase ?? null, lap: race?.lap ?? null, number: race?.number ?? null,
-    winner: race?.winner ?? null,
-    standings: (race?.standings ?? []).map(s => ({ pos: s.pos, id: s.id, name: s.name, lap: s.lap, prog: Math.round(s.progress ?? 0) })),
+    phase: race?.phase ?? null, raceNo: race?.raceNo ?? null, laps: race?.laps ?? null,
+    winner: race?.winner ?? null, nextAtIn: race?.nextAt ? Math.round((race.nextAt - r.clock) / 1000) : null,
+    standings: (race?.standings ?? []).map(s => ({
+      pos: s.pos, id: s.id, name: s.name, lap: s.lap, next: s.next,
+      prog: Math.round(s.prog ?? 0), finished: s.finishedAt != null, wrongWay: !!s.wrongWay,
+    })),
     playerId: r.place.players?.[0]?.state?.tankId ?? null,
     tanks, objectCount: objs.length, meshCount: g.renderer.meshes.size,
     camera: { x: +cam.position.x.toFixed(1), y: +cam.position.y.toFixed(1), z: +cam.position.z.toFixed(1), fov: +cam.fov.toFixed(1) },

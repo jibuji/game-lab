@@ -393,7 +393,9 @@ const order = race.standings.slice(0, 8);
 
   if (me && phase !== "waiting") {
     if (me.rescuedAt && now - me.rescuedAt < (RACE.rescue?.humans?.bannerMs ?? 1600)) out.push(`<div id="rs${me.rescuedAt}" class="banner sky mid" style="animation:rhin .25s">BACK ON TRACK</div>`);
-    if (me.wrongWay) out.push(`<div class="banner red mid" style="animation:rhblink .5s steps(1) infinite;font-size:calc(var(--fz-mid)*1.6)">WRONG WAY</div>`);
+    // Keyed like every other banner, or the HUD's diff never removes it and WRONG WAY survives into
+    // the next race's grid, long after the flag that raised it has fallen.
+    if (me.wrongWay) out.push(`<div id="ww${race.raceNo}" class="banner red mid" style="animation:rhblink .5s steps(1) infinite;font-size:calc(var(--fz-mid)*1.6)">WRONG WAY</div>`);
     if (me.finalLapAt && now - me.finalLapAt < 3200 && me.finishedAt == null) out.push(`<div id="fl${me.finalLapAt}" class="big" style="color:var(--gold);font-size:calc(var(--fz-big)*.6);animation:rhslide 3.2s forwards">FINAL LAP!</div>`);
   }
 
