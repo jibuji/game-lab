@@ -98,7 +98,8 @@ flag-ns-e-0:
   id: flag-ns-e-0
   tags: [scenery, marker]
 flag-ns-e-1:
-  feetPosition: {x: 63.5, y: {terrain: 0}, z: -125.28}
+  # moved clear of bridge-nesweep's south-east pier, which the wider span put here
+  feetPosition: {x: 71.5, y: {terrain: 0}, z: -122.0}
   primitive: {kind: scripted, params: {color: "#3a5f9e", h: 10, phase: 1.1}, script: scripts/gen/flag.js}
   id: flag-ns-e-1
   tags: [scenery, marker]
@@ -114,9 +115,14 @@ flag-gully-4:
   id: flag-gully-4
   tags: [scenery, marker]
 bridge-nesweep:
+  # The span sets where the piers stand: half of it is the pier's distance from the road centreline.
+  # At 34 they were 17 m out — three metres of grass past the verge, which is exactly where a tank that
+  # runs wide at the north-east sweep ends up, and a bare stone block 5.6 m tall stopped the race there
+  # twice. At 48 the piers stand 24 m out, clear of the whole runoff, and read as piers under a bridge
+  # instead of a wall in the middle of the racing view.
   feetPosition: {x: 50.4, y: {terrain: 0}, z: -147.74}
   physics: static
-  primitive: {kind: scripted, params: {span: 34}, script: scripts/gen/bridge.js}
+  primitive: {kind: scripted, params: {span: 48}, script: scripts/gen/bridge.js}
   rotation: {yaw: 120.26}
   id: bridge-nesweep
   tags: [scenery, landmark]

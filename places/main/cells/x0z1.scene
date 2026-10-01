@@ -1,9 +1,11 @@
 # scene v2 yaml x0z1
 bridge-west:
+  # Same reasoning as bridge-nesweep: the piers stand half the span off the centreline, and 17 m put a
+  # bare stone block three metres past the verge on the west loop. 48 puts them 24 m out, on the grass.
   feetPosition: {x: -40, y: 1.707, z: 90}
   id: bridge-west
   physics: static
-  primitive: {kind: scripted, params: {span: 34}, script: scripts/gen/bridge.js}
+  primitive: {kind: scripted, params: {span: 48}, script: scripts/gen/bridge.js}
   rotation: {yaw: -36.87}
   tags: [scenery, landmark]
   ui: "<div face=\"front\" at=\"0.5 0.66\" width=\"13.6m\" class=\"text-center font-black\" style=\"font-size:720px;line-height:1;color:#2a3a5a\">IRONBELT</div>"

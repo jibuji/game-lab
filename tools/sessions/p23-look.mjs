@@ -8,7 +8,7 @@ const PICK = readFileSync(new URL("./p23-pick.js", import.meta.url), "utf8");
 const CLOSE = `(() => { const p = window.__tankRally?.runtime?.place?.players?.[0]; if (p?.state?.helpOpen) { dispatchEvent(new KeyboardEvent("keydown", { key: "h" })); dispatchEvent(new KeyboardEvent("keyup", { key: "h" })); } return !!p?.state?.helpOpen; })()`;
 const steps = [];
 for (const s of plan) {
-  steps.push({ do: "eval", js: `(${LOOK})(${JSON.stringify({ x: s.x, z: s.z, yaw: s.yaw })})` });
+  steps.push({ do: "eval", js: `(${LOOK})(${JSON.stringify({ x: s.x, z: s.z, look: s.look, yaw: s.yaw })})` });
   steps.push({ do: "wait", ms: s.ms ?? 1200 });
   steps.push({ do: "eval", js: CLOSE });
   steps.push({ do: "wait", ms: 400 });

@@ -125,10 +125,14 @@ hedge-gully:
   id: hedge-gully
   tags: [scenery, planting]
 grandstand-gully:
-  feetPosition: {x: 140.11, y: {terrain: 0}, z: 43.64}
+  # This stand was turned the wrong way: its crowd faced the gully lane and its blank concrete back wall
+  # and dark roof faced the circuit, which is what put a grey slab on the skyline at the gully fork. It is
+  # turned to face the racing line now, and set 12 m closer to it with two metres less length so the whole
+  # stand — terracing, crowd and back wall — sits between the two fences and clear of the gully lane.
+  feetPosition: {x: 128, y: {terrain: 0}, z: 47}
   physics: static
-  primitive: {kind: scripted, params: {len: 30, overhang: 5, rows: 11, seed: 31}, script: scripts/gen/grandstand.js}
-  rotation: {yaw: -96.15}
+  primitive: {kind: scripted, params: {len: 26, overhang: 5, rows: 11, seed: 31}, script: scripts/gen/grandstand.js}
+  rotation: {yaw: 83.85}
   id: grandstand-gully
   tags: [scenery, landmark]
 chevron-gully-0:
