@@ -2,7 +2,7 @@ atmosphere:
   clouds:
     altitude: 520
     density: 0.42
-    enabled: false
+    enabled: true          # the renderer draws a cloud sheet from this; it was false while the sky was one flat colour
     opacity: 0.72
     thickness: 700
     color: "#c4ccd8"

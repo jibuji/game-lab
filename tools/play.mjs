@@ -84,6 +84,37 @@ const PROBE = `(async () => {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Frame rate as measured through requestAnimationFrame is worthless here: headless Chrome pins rAF to a
+// fixed cadence, so the number sits at ~56 whether the scene costs a tenth of a millisecond or a hundred.
+// This times real draws in a tight loop instead — same scene, same renderer, no rAF between them — so it
+// actually moves when the work moves. msPerFrame is the number to quote; lower is better.
+const GPU_PROBE = `(async () => {
+  const g = window.__tankRally;
+  if (!g) return null;
+  const r = g.renderer, n = 40;
+  const draw = () => { const c = r.composer; if (c) c.render(); else r.renderer.render(r.scene, r.camera); };
+  draw(); draw();                                   // warm: shaders compile, caches fill
+  await new Promise((res) => requestAnimationFrame(res));
+  // Draw calls for the SCENE alone: after a composer render, info holds only the final fullscreen quad.
+  r.renderer.render(r.scene, r.camera);
+  const sceneCalls = r.renderer.info.render.calls;
+  const sceneTris = r.renderer.info.render.triangles;
+  const t0 = performance.now();
+  for (let i = 0; i < n; i++) draw();
+  const dt = performance.now() - t0;
+  await new Promise((res) => requestAnimationFrame(res));
+  return {
+    msPerFrame: +(dt / n).toFixed(2),
+    impliedFps: Math.round(1000 / (dt / n)),
+    draws: n,
+    drawCalls: sceneCalls,
+    triangles: sceneTris,
+    geometries: r.renderer.info.memory.geometries,
+    programs: r.renderer.info.programs.length,
+    viewport: [r.canvas.clientWidth, r.canvas.clientHeight],
+  };
+})()`;
+
 // Another agent editing the tree makes vite reload the page under us, which quietly removes the running
 // game between two steps. Before anything that reads game state, wait for it to be back.
 async function ensureGame(page) {
@@ -142,6 +173,7 @@ async function main() {
     else if (kind === "shot") await shot(step.name ?? `frame-${++n}`);
     else if (kind === "eval") { await ensureGame(page); console.log("eval:", JSON.stringify(await page.evaluate(step.js))); }
     else if (kind === "probe") { await ensureGame(page); console.log("probe:", JSON.stringify(await page.evaluate(PROBE))); }
+    else if (kind === "gpu") { await ensureGame(page); console.log("gpu:", JSON.stringify(await page.evaluate(GPU_PROBE))); }
     else if (kind === "viewport") await page.setViewportSize({ width: step.width, height: step.height });
     if (slow) await sleep(slow);
   };
@@ -157,6 +189,18 @@ async function main() {
   }
   if (!booted) console.log("WARNING: the game never finished booting within 45 s");
 
+  // The how-to-play card opens on a first visit and its scrim dims every frame behind it, so a screenshot
+  // session that forgets it produces a dark, low-contrast picture that misrepresents the game. Close it
+  // unless the caller explicitly asked to photograph it (--keep-help).
+  if (!has("--keep-help")) {
+    const open = await page.evaluate(() => {
+      const p = window.__tankRally?.runtime?.place?.players?.[0];
+      const body = window.__tankRally?.runtime?.objects?.values?.()?.next?.().value;
+      return !!(p?.state?.helpOpen ?? body?.state?.helpOpen);
+    }).catch(() => false);
+    if (open) { await page.keyboard.press("h"); await sleep(300); }
+  }
+
   const wait0 = Number(flag("--wait") ?? 1500);
   if (wait0) await sleep(wait0);
 
@@ -171,6 +215,7 @@ async function main() {
       ...(flag("--shot") ? [{ do: "shot", name: flag("--shot") }] : []),
       ...(flag("--eval") ? [{ do: "eval", js: flag("--eval") }] : []),
       ...(has("--probe") ? [{ do: "probe" }] : []),
+      ...(has("--gpu") ? [{ do: "gpu" }] : []),
     ];
 
   // --shot-at pairs wait, then photograph: run them in order.
