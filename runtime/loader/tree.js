@@ -128,7 +128,9 @@ async function listCells(placeDir) {
   if (res.ok && (res.headers.get("content-type") || "").includes("json")) {
     try { return (await res.json()).files; } catch { /* fall through to the authored list */ }
   }
-  return DEFAULT_CELLS[placeDir] ?? [];
+  // The authored table is keyed by place name ("main"); the directory is "places/main". Try both so a
+  // lookup can never silently come back empty and leave the whole world undressed.
+  return DEFAULT_CELLS[placeDir] ?? DEFAULT_CELLS[placeDir.split("/").pop()] ?? [];
 }
 
 // The authored cell set, keyed by place. Kept as data so the game boots with no directory listing: a new
