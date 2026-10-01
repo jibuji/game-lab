@@ -80,11 +80,17 @@ export function parseYaml(text) {
   return v;
 }
 
-// A block node at exactly `indent`: a sequence, a mapping, or a bare scalar.
+// A block node at exactly `indent`: a sequence, a mapping, a bare flow collection or a bare scalar.
 function parseNode(r, indent) {
   const p = r.peek();
   if (!p || p.indent < indent) return null;
   if (p.text === "-" || p.text.startsWith("- ")) return parseSeq(r, p.indent);
+  // A bare scalar or a bare flow collection is a value in its own right — a whole document that is just
+  // "barrier-3" or "[0, 40]", and a sequence item written inline. It is not a mapping.
+  if (!isMapEntry(p.text)) {
+    r.next();
+    return parseFlowOrScalar(r, p.text, p.indent - 1);
+  }
   return parseMap(r, p.indent);
 }
 
@@ -144,18 +150,21 @@ function parseMap(r, indent) {
 }
 
 // Split "key: value" at the first top-level ": " (or a trailing ":"), respecting quotes and flow marks.
+// The comment is removed first: a "#" after whitespace ends the line, so a colon inside a comment must
+// never be mistaken for a separator. Without this, "- [1, 2]   # note: here" reads as a mapping.
 function splitKey(text) {
+  const t = stripComment(text);
   let inS = false, inD = false, depth = 0;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
     if (c === "'" && !inD) inS = !inS;
     else if (c === '"' && !inS) inD = !inD;
     else if (!inS && !inD) {
       if (c === "[" || c === "{") depth++;
       else if (c === "]" || c === "}") depth--;
       else if (c === ":" && depth === 0) {
-        const after = text[i + 1];
-        if (after === undefined || after === " ") return [text.slice(0, i), text.slice(i + 1)];
+        const after = t[i + 1];
+        if (after === undefined || after === " ") return [t.slice(0, i), t.slice(i + 1)];
       }
     }
   }
