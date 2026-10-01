@@ -45,6 +45,15 @@ const isTransparent = (m) => !!(m && (m.transparent || (m.opacity != null && m.o
 // dropped item) is small enough to test against its own bounding sphere every frame instead.
 const CELL = 4;
 
+// A tank and everything bolted to it. The hull carries the "racer" tag; its tracks, its barrel, its
+// exhaust and its number plates are separate world objects with their own tags, so the question has to be
+// asked of the whole parent chain — otherwise a rival keeps blocking the sightline through its own
+// undercarriage after the hull itself has been let past.
+function isRacer(obj) {
+  for (let o = obj; o; o = o.parent) if ((o.tags ?? []).includes("racer")) return true;
+  return false;
+}
+
 class OcclusionGrid {
   constructor(minX, minZ, maxX, maxZ, maxY = 40, minY = -3) {
     this.minX = minX; this.minZ = minZ; this.minY = minY;
@@ -1022,13 +1031,25 @@ export class Renderer {
     if ((obj?.tags ?? []).includes("scenery")) this._proxy = null;
   }
 
-  // Returns [{ id, t }] for everything in the way, nearest to `a` first; t is the fraction along a->b at
-  // which the obstruction starts, so the caller can stop in FRONT of it rather than inside it.
-  sightBlock(ax, ay, az, bx, by, bz, pad = 0.9, skip = null) {
+  // Returns [{ id, kind, t, r }] for everything standing in the way, nearest to `a` first; t is the fraction
+  // along a->b at which the obstruction starts, so the caller can stop in FRONT of it rather than inside it.
+  //
+  // `kind` is the point of the query, because the three answers are not the same answer. "scenery" is the
+  // merged static world, answered by the grid: a hedge, a bank, a tree line, a barrier. "racer" is another
+  // tank — and not just its hull, but the tracks, the barrel and the number plates bolted to it. "thing" is
+  // anything else that moves: a shell, a dropped item, a smoke puff.
+  //
+  // A hedge between the eye and the hull is a wall the chase camera has to get round, and it must keep
+  // getting round it. A rival on the same line is the race itself, and reading it as a wall is what pinned
+  // the rig to its 3.2 m floor — and filled the bottom of the frame with the player's own deck — every time
+  // six tanks packed up and the racing was best. `racers: false` is that rig asking its question without
+  // being told, once, that a tank trying to come alongside is scenery.
+  sightBlock(ax, ay, az, bx, by, bz, pad = 0.9, skip = null, opts = null) {
+    const withRacers = opts?.racers !== false;
     const out = [];
     const grid = this.ensureProxy();
     const gt = grid.hit(ax, ay, az, bx, by, bz, pad);
-    if (gt !== null) out.push({ id: null, obj: null, t: gt, r: 0, static: true });
+    if (gt !== null) out.push({ id: null, obj: null, kind: "scenery", t: gt, r: 0, static: true });
     const dx = bx - ax, dy = by - ay, dz = bz - az;
     const L2 = dx * dx + dy * dy + dz * dz;
     if (L2 < 1e-6) return out;
@@ -1039,13 +1060,15 @@ export class Renderer {
       if (!bw) continue;
       const obj = this.runtime.objects.get(id);
       if ((obj?.tags ?? []).includes("scenery")) continue;      // already answered by the grid
+      const racer = isRacer(obj);
+      if (racer && !withRacers) continue;                        // a rival is the race, not a wall
       const px = bw.x - ax, py = bw.y - ay, pz = bw.z - az;
       let t = (px * dx + py * dy + pz * dz) / L2;
       if (t < 0 || t > 1) continue;                       // behind the hull or past the eye: not in the way
       const cx = px - dx * t, cy = py - dy * t, cz = pz - dz * t;
       const r = bw.r + pad;
       if (cx * cx + cy * cy + cz * cz >= r * r) continue;
-      out.push({ id, obj, t: Math.max(0, t - r / L), r: bw.r });
+      out.push({ id, obj, kind: racer ? "racer" : "thing", t: Math.max(0, t - r / L), r: bw.r, static: false });
     }
     out.sort((a, b) => a.t - b.t);
     return out;

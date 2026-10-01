@@ -11,10 +11,16 @@ chase:
   sightClear: 0.9    # m the line from the eye to the aim point keeps above the ground it crosses
   sightSteps: 8      # samples along that line: a hill between the hull and the eye lifts the eye
   # What is between the eye and the hull is not ground, and the ground clearance above cannot see it: a
-  # lane hedge, a tyre wall, a grandstand, a boulder or a rival on your shoulder will sit squarely over the
-  # hull and the whole race becomes unreadable. The rig asks the renderer what is standing in the way and
-  # gives way to it — first by coming in closer, and if that is not enough by climbing over the top.
+  # lane hedge, a tyre wall, a grandstand, a boulder or a bank will sit squarely over the hull and the whole
+  # race becomes unreadable. The rig asks the renderer what is standing in the way and gives way to it —
+  # first by coming in closer, and if that is not enough by climbing over the top.
   occlude: true      # give way to whatever is standing in the sightline
+  occludeRacers: false
+                     # ...but a RIVAL in the sightline is the race, not scenery, and never moves the rig.
+                     # Six tanks on a 20 m road put a tank on this line constantly, and treating one as a wall
+                     # pulled the rig onto its 3.2 m floor and filled the bottom of the frame with the
+                     # player's own deck. A rival alongside, ahead, behind or overtaking changes nothing:
+                     # the framing on a three-wide straight at 80 km/h is the framing on an empty one.
   occludePad: 0.9    # m of slack around a blocker before the rig gives way to it at all
   occludeSteps: 5    # how many distances between dist and occludeNear are tried, nearest blocker first
   occludeNear: 3.2   # m: this close is as close as the rig will come before it tries climbing instead

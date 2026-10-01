@@ -13,12 +13,13 @@
 //             lifted until it clears every crest between them, which is what keeps a hillside on the far
 //             side of the loop from swallowing the camera.
 //   sightline the ground is not the only thing that can stand between the eye and the hull. A lane hedge,
-//             a tyre wall, a grandstand, a boulder or a rival on your shoulder sits squarely over the hull
-//             and the race becomes unreadable — the reference never lets that happen. The rig asks the
-//             renderer what is actually in the way (it is the only thing that knows a merged cell's real
-//             extent) and gives way: it comes in closer, and if that is not enough it climbs over the top.
-//             Neither of those costs the player a single thing they could see, because the world it would
-//             have hidden is still drawn — the rig is the thing that moves.
+//             a tyre wall, a grandstand, a boulder or a bank between them sits squarely over the hull and the
+//             race becomes unreadable — the reference never lets that happen. The rig asks the renderer what
+//             is actually in the way (it is the only thing that knows a merged cell's real extent) and gives
+//             way: it comes in closer, and if that is not enough it climbs over the top. Neither of those
+//             costs the player a single thing they could see, because the world it would have hidden is still
+//             drawn — the rig is the thing that moves. A RIVAL is not scenery and never gives way: the
+//             reference holds its 9 m with six tanks on the road, so this one does too.
 //   lens      widens with speed and again under turbo, so 30 m/s looks like 30 m/s.
 import CAM from "./lib/data/camera.yml";
 const C = CAM.chase;
@@ -41,10 +42,16 @@ var HULL_TOP = 2.3;
 // What the renderer knows is standing between two points. The renderer measures every object's real
 // bounding sphere at build time and keeps it up to date; nothing else in the game has that. If it is not
 // there the rig simply never gives way, which is the old behaviour and no worse.
+//
+// The query is asked for what it is: SCENERY. A hedge, a bank, a tree line, a barrier or a wall between the
+// eye and the hull is a wall, and the rig gives way to it. Another tank is not a wall — a rival alongside,
+// ahead, behind or overtaking is the race, and it must never move the rig a centimetre. camera.yml's
+// occludeRacers is the switch; the renderer answers the kind of every thing it finds either way, so the
+// rig can be told the difference without guessing.
 function blockers(ctx, fx, fy, fz, ex, ey, ez, skipId) {
   var r = ctx.__runtime?.renderer;
   if (!r || typeof r.sightBlock !== "function") return null;
-  try { return r.sightBlock(fx, fy, fz, ex, ey, ez, C.occludePad, skipId); } catch (e) { return null; }
+  try { return r.sightBlock(fx, fy, fz, ex, ey, ez, C.occludePad, skipId, { racers: C.occludeRacers !== false }); } catch (e) { return null; }
 }
 
 // The eye at a given distance and height behind the hull, with the ground clearance and the crest lift the
