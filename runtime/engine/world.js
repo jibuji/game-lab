@@ -9,6 +9,13 @@ import { loadModule, splitTemplateRef } from "../loader/tree.js";
 
 let nextId = 1;
 const newId = (p = "o") => `${p}-${nextId++}`;
+
+// A child's id is "<parent id>/<its own id>". Behaviour modules resolve them exactly that way —
+// `child(ctx, "barrel")` is `ctx.getObject(`${ctx.self.id}/barrel`)` — so a child spawned under any other
+// id exists, is drawn, and can never be found by the code that drives it.
+function childId(parentId, kid) {
+  return `${parentId}/${kid?.id ?? "child"}`;
+}
 // Fields a template definition never stamps over an object: the runtime owns them (see applyTemplate).
 const RESERVED = new Set(["id", "tags", "state", "behavior", "children", "behaviors"]);
 // Where a place does not author its own, the world falls back to the same number physics.js integrates with.
@@ -272,12 +279,14 @@ export class Runtime {
     // banner faces simply did not exist and nothing complained.
     for (const kid of toArray(spec.children)) {
       if (!kid || typeof kid !== "object") continue;
-      this.spawn({ ...kid, parent: obj.id });
+      const id = childId(obj.id, kid);
+      if (this.objects.has(id)) continue;
+      this.spawn(id, { ...kid, id, parent: obj.id });
     }
     return obj.id;
   }
 
-  // A placement may ask for the ground instead of a number:
+// A placement may ask for the ground instead of a number:
   //   feetPosition: { x: 12, y: { terrain: 1.5 }, z: -4 }   // 1.5 m above whatever the ground is there
   // Resolved here, at spawn, because the place's terrain generator is not loaded before then.
   // Left unresolved it is worse than wrong: the object reaches three.js as a Vector3 component that is an
@@ -340,6 +349,17 @@ export class Runtime {
     // carries whatever the spawn spec asked for. Without this the behaviour list never left the spawn,
     // and a template that arrived late left the object with none at all.
     obj.behaviors = toArray(obj.behavior ?? obj.behaviors);
+    // The definition's own children are objects in this one's frame. They are reserved above — copying them
+    // would overwrite the live child list with a list of unbuilt specs — and nothing else read them, so
+    // they were never instantiated at all: a tank's barrel, exhaust and dust have never existed, and every
+    // line in tank.js that swings or recoils a barrel has been running against nothing.
+    const kids = toArray(spec.children?.length ? spec.children : merged.children);
+    for (const kid of kids) {
+      if (!kid || typeof kid !== "object") continue;
+      const id = childId(obj.id, kid);
+      if (this.objects.has(id)) continue;              // already built, by the spawn spec or an earlier pass
+      this.spawn(id, { ...kid, id, parent: obj.id });
+    }
     this.resolveHooks(obj);
     // The mesh was built from a bare object and is an empty group. Drop it and build from what just landed.
     this.renderer?.rebuildMesh?.(obj);
