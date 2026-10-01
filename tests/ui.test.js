@@ -109,7 +109,187 @@ describe("the HUD", () => {
     const s = mk();
     s.forEach((r, i) => { r.finishedAt = NOW; r.time = 175000 - i * 1000; });
     const before = render(ctxWith(s, { phase: "finished", resultsAt: NOW - 500, winner: "i0" }), me);
-    expect(render(ctxWith(s, { phase: "finished", resultsAt: NOW - 500, winner: "i5" }), me)).toBe(before);
+    expect(render(ctxWith(s, { phase: "finished", resultsAt: NOW - 500, winner: "i0", finishAt: NOW - 9000 }), me)).toBe(before);
+  });
+});
+
+// --- the results screen -------------------------------------------------------------------------------
+// A critic who finished last was handed a 190x70 card drawn over their own tank at the one moment the whole
+// game is about. RACE.resultsMs keeps the results up for twelve seconds; a screen that uses those twelve
+// seconds has to survive being shown again for race 2 and race 3, and has to fit four windows.
+
+const finish = (n = 6) => {
+  const s = mk(n);
+  s.forEach((r, i) => { r.finishedAt = NOW - (4000 - i * 400); r.time = 178000 - i * 4000; });
+  return s;
+};
+// A finished field published the way the referee publishes one, with YOU (Driver0) in P3 rather than P1:
+// Driver5 quickest, times falling with the place. The array is in finishing order, so s[0] won.
+const youThird = () => {
+  const s = mk(6).map((r, i) => ({ ...r, pos: i + 1, finishedAt: NOW - 400, time: 176000 - i * 4000 }));
+  const order = [s[5], s[4], s[0], s[1], s[2], s[3]];
+  order.forEach((r, i) => { r.pos = i + 1; });
+  return order;
+};
+const youLast = () => {
+  const o = youThird();
+  const you = o.splice(2, 1)[0];
+  o.push(you);
+  o.forEach((r, i) => { r.pos = i + 1; });
+  return o;
+};
+const sheet = (s, over = {}, p = me) =>
+  render(ctxWith(s, { phase: "finished", resultsAt: NOW - 500, winner: s[0].id, nextAt: NOW + 12000, ...over }, { w: 1280, h: 720 }), p);
+const bodyRows = (html) => (html.split("<tbody>")[1] ?? "").match(/<tr/g)?.length ?? 0;
+
+describe("the results screen", () => {
+  test("it takes the whole frame, not a corner of it", () => {
+    const out = sheet(finish());
+    expect(out).toContain('<div class="veil screen">');
+    expect(out).toContain('<div class="sheet">');
+  });
+
+  test("it gives the finishing order, every place and every time", () => {
+    const s = finish();
+    const out = sheet(s);
+    expect(out).toMatch(/<th class="num">POS<\/th>/);
+    expect(out).toMatch(/<th class="num">TIME<\/th>/);
+    expect(out).toMatch(/<th class="num">GAP<\/th>/);
+    expect(out).toMatch(/<th class="num">BEST LAP<\/th>/);
+    for (const r of s) expect(out, r.name).toContain(`<span>${r.name}</span>`);
+    expect(bodyRows(out)).toBe(6);              // one row per racer, yours among them
+    expect(out).toContain("2:58.00");          // 178000 ms
+    expect(out).toContain("+4.0s");            // four seconds behind the winner
+    expect(out).toMatch(/<td class="num">—<\/td>/);   // the winner's own gap: the leader's
+  });
+
+  test("your own row is marked, and says so", () => {
+    const out = sheet(finish());
+    expect(out).toContain('<tr class="me">');
+    expect(out).toMatch(/<span class="you">YOU<\/span>/);
+  });
+
+  test("it names the winner and where you came", () => {
+    const out = sheet(youThird());
+    expect(out).toContain("Driver5 WINS");
+    expect(out).toContain("YOU FINISHED 3RD OF 6");
+    expect(out).toContain('<span class="win">WIN</span>');
+  });
+
+  test("a win says so, in its own words", () => {
+    expect(sheet(finish())).toContain("YOU WON");
+  });
+
+  test("the tank ahead and the tank behind, both, in seconds", () => {
+    const out = sheet(youThird());      // P3: 16 s off the tank ahead, 4 s up on the one behind
+    expect(out).toMatch(/<div class="gx up">.*?AHEAD.*?Driver4.*?16\.0s/s);
+    expect(out).toMatch(/<div class="gx dn">.*?BEHIND.*?Driver1.*?4\.0s/s);
+  });
+
+  test("the leader is told it leads, and the last is told it is last", () => {
+    expect(sheet(finish())).toContain("NOBODY — YOU LEAD");
+    expect(sheet(youLast())).toContain("NOBODY — YOU ARE LAST");
+  });
+
+  test("a racer still out on the track is a gap, not a time", () => {
+    const s = finish();
+    s[4].finishedAt = null; s[4].time = null; s[4].lap = 2; s[4].prog = 150;
+    const out = sheet(s, { winner: s[0].id });
+    expect(out).toContain("LAP 2/3");
+    expect(out).toContain("+12.5s");        // 250 m behind the winner, at the 20 m/s the gap rows use
+  });
+
+  test("it counts down to the next race, and offers the way back on", () => {
+    const out = sheet(finish(), { nextAt: NOW + 11500 });
+    expect(out).toContain("NEXT RACE IN");
+    expect(out).toMatch(/<span class="cd">12<\/span>/);
+    expect(out).toContain("the next race lines up on its own");
+    expect(out).toMatch(/<button class="btn go" onclick="sendAction\('quit'\)">RACE AGAIN<\/button>/);
+  });
+
+  test("race 2's screen cannot show race 1's rows", () => {
+    const s1 = finish(6);
+    const one = sheet(s1, { raceNo: 7 });
+    // race 2: a new field, new times, a different winner — the memo is keyed on the race number
+    const s2 = mk(6).map((r, i) => ({ ...r, name: "P2-" + r.name, finishedAt: NOW, time: 200000 - i * 9000 }));
+    const two = sheet(s2, { raceNo: 8, winner: "i0" });
+    expect(two).not.toBe(one);
+    expect(two).toContain("RACE 8 RESULTS");
+    for (const r of s1) expect(two, r.name).not.toContain(`<span>${r.name}</span>`);
+    expect(bodyRows(two)).toBe(6);
+  });
+
+  test("a shorter field leaves no row of the longer one behind", () => {
+    sheet(finish(6), { raceNo: 7 });
+    expect(bodyRows(sheet(finish(3), { raceNo: 8 }))).toBe(3);
+  });
+
+  test("every class it prints is one the stylesheet defines, at every viewport", () => {
+    for (const vp of [{ w: 1920, h: 1080 }, { w: 1280, h: 720 }, { w: 1024, h: 640 }, { w: 390, h: 844 }]) {
+      const out = render(ctxWith(finish(), { phase: "finished", resultsAt: NOW - 500, winner: "i0" }, vp), me);
+      const css = styleIn(out);
+      for (const c of new Set(classesIn(out))) {
+        if (["TH", "ST", "ND", "RD"].includes(c)) continue;
+        expect(css, `${vp.w}x${vp.h}: class "${c}" has no rule`).toContain(`.${c}`);
+      }
+    }
+  });
+
+  test("it is sized off the window and placed in a grid, like everything else", () => {
+    const css = styleIn(sheet(finish()));
+    expect(css).toMatch(/#rh \.sheet\{[^}]*max-height:100%/);
+    expect(css).toMatch(/#rh \.veil\{[^}]*place-items:center/);
+    expect(css).toMatch(/#rh \.veil\.screen\{/);
+    expect(css).toMatch(/#rh \.sheet\{[^}]*font-size:clamp\([^)]*vmin[^)]*\)/);
+    expect(css).toContain("#rh .sheet table{width:100%;border-collapse:collapse;table-layout:fixed");
+    // nothing in the sheet is pinned with an offset, and no row of it is positioned in the markup either
+    expect(css).not.toMatch(/#rh \.sheet\{[^}]*position:absolute/);
+    expect(sheet(finish())).not.toMatch(/<tr[^>]*style="/);
+  });
+});
+
+// --- one material, and a way out -------------------------------------------------------------------------
+
+describe("one material and a way out", () => {
+  test("every plate is the same cream paper: there is no dark plate left", () => {
+    const out = render(ctxWith(mk(6)), { ...me, state: { ...me.state, helpOpen: false } });
+    expect(out).not.toContain("plate dark");
+    expect(out).toMatch(/class="plate timer"/);      // the lap clock
+    expect(out).toMatch(/class="plate map"/);        // the minimap
+    expect(styleIn(out)).toMatch(/#rh \.plate\{[^}]*background:var\(--paper\)/);
+    expect(styleIn(out)).not.toContain(".plate.dark");
+  });
+
+  test("the map is drawn for cream paper, not for a dark one", () => {
+    const out = render(ctxWith(mk(6)), { ...me, state: { ...me.state, helpOpen: false } });
+    const map = out.slice(out.indexOf("<svg viewBox="), out.indexOf("</svg>"));
+    expect(map).toContain('stroke="#141a26"');        // the road's casing and the start line are ink
+    expect(map).not.toContain('stroke="#f6efdd"');    // nothing is paper-on-dark any more
+  });
+
+  test("the results sheet is cut from the same paper", () => {
+    expect(styleIn(sheet(finish()))).toMatch(/#rh \.sheet\{[^}]*background:var\(--paper\)/);
+  });
+
+  test("there is a QUIT tag for the whole race, and it is next to the help tag", () => {
+    const out = render(ctxWith(mk(6)), { ...me, state: { ...me.state, helpOpen: false } });
+    expect(out).toContain("QUIT RACE");
+    expect(out).toMatch(/<button onclick="sendAction\('quit'\)" class="hb quit">/);
+    expect(out).toContain("sendAction('help')");
+    // the bottom band holds both, and nothing else moved
+    expect(out).toMatch(/<div class="bot">[\s\S]*QUIT RACE[\s\S]*<\/div><\/div>/);
+  });
+
+  test("there is nothing to quit while there is no race to quit", () => {
+    const out = render(ctxWith(mk(6), { phase: "waiting" }), { ...me, state: { ...me.state, helpOpen: false } });
+    expect(out).not.toContain("QUIT RACE");
+  });
+
+  test("the quit tag takes clicks; the panels behind it still do not", () => {
+    const css = styleIn(render(ctxWith(mk(6)), { ...me, state: { ...me.state, helpOpen: false } }));
+    expect(css).toMatch(/#rh #rh\{|#hud #rh\{[^}]*pointer-events:none/);
+    expect(css).toMatch(/\.hb\{[^}]*pointer-events:auto/);
+    expect(css).toMatch(/\.btn\{[^}]*pointer-events:auto/);
   });
 });
 

@@ -45,6 +45,12 @@ export class Hud {
     this._last = "";
     this._themeInjected = false;
     this._scratch = typeof document === "undefined" ? null : document.createElement("div");
+    this._quit = null;
+    if (typeof window !== "undefined") {
+      // ESC is the way out of a race the player has lost. It lives here rather than in world.config.yaml
+      // because this is the HUD's own key: the QUIT tag and ESC are the same action, and the HUD owns both.
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); this.handleAction("quit"); } });
+    }
   }
 
   async load() {
@@ -79,6 +85,7 @@ export class Hud {
 
   frame() {
     if (!this.render) return;
+    if (this._quit) { this.stepQuit(); if (this._quit) return; }   // hold the last frame: the place is mid-exit
     if (!this._themeInjected) {
       const theme = this.runtime.world.config?.inputs?.touch?.style;
       if (theme && this.input.touchActive) {
@@ -114,5 +121,44 @@ export class Hud {
   }
 
   // The HUD's buttons call sendAction('help'); wire it to the input's pressed set.
-  handleAction(action) { this.input.pressed.add(action); }
+  handleAction(action) {
+    if (action === "quit") { this.beginQuit(); return; }
+    this.input.pressed.add(action);
+  }
+
+  // --- the way out ---------------------------------------------------------------------------------------
+  //
+  // A player who has lost a race can be stranded: beached, facing the wrong way, or simply finished last
+  // with three laps still to sit through while the referee logs a rescue every few seconds. There has to be
+  // a door, and it must not be a dead end.
+  //
+  // The referee already owns exactly that door. places/main/sim.js has a branch for a place with no human
+  // in it: it parks every tank on the grid, clears the race table and drops the phase back to `waiting` —
+  // and the moment a human is there again it builds the next grid and starts 3-2-1. That is the same thing
+  // that happens when the last player closes the tab, so leaving a race IS that path, and the game carries
+  // on by itself afterwards. Nothing here reaches into the referee's tables: the only thing touched is the
+  // list of players present, which the referee already reads to decide whether anyone is here at all.
+  //
+  // The list is restored as soon as the referee has actually taken the exit (its own signature: no humans
+  // in, phase waiting, no standings), or after a hard 3 s, so a referee that never ticks can never leave
+  // the place with nobody in it.
+  beginQuit() {
+    const rt = this.runtime;
+    const players = rt.place?.players;
+    if (!Array.isArray(players) || players.length === 0 || this._quit) return;
+    this._quit = { saved: players, until: rt.clock + 3000 };
+    rt.place.players = [];
+  }
+
+  stepQuit() {
+    const rt = this.runtime, q = this._quit;
+    const race = rt.place?.state?.race;
+    // the referee's own "nobody is here" signature: parked on the grid, phase waiting, no standings left
+    const parked = race && race.phase === "waiting" && (race.standings ?? []).length === 0;
+    if (parked || rt.clock >= q.until) {
+      rt.place.players = q.saved;
+      this._quit = null;
+      this._last = "";     // the next frame repaints from scratch: the exit changed everything on screen
+    }
+  }
 }

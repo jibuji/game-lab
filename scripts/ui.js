@@ -60,9 +60,13 @@ const THEME = `<style>
   font-variant-numeric:tabular-nums; font-weight:800; line-height:1.05;
   user-select:none; -webkit-user-select:none;
 }
+/* ONE MATERIAL. Every plate in this interface — position, lap, standings, the clock, the map, the speed,
+   the item slot, the results sheet — is this same cream paper with this same thick dark border and this
+   same hard offset shadow. Two plates used to be navy (the clock and the map) and read as a second, colder
+   interface bolted onto the first; nothing here is dark now. Colour is carried by ink, gold, red and the
+   racers' own paint, never by swapping the paper out. */
 #rh .plate{background:var(--paper);color:var(--ink);text-shadow:none;border-radius:4px;padding:7px 11px;
   box-shadow:0 0 0 3px var(--ink),4px 4px 0 3px var(--ink)}
-#rh .plate.dark{background:var(--ink);color:var(--paper);box-shadow:0 0 0 3px var(--paper),4px 4px 0 3px var(--ink)}
 #rh .lbl{font-size:var(--fz-lbl);letter-spacing:.14em;opacity:.72;line-height:1.2}
 #rh .pos{font-size:var(--fz-pos);font-weight:900;line-height:.88;letter-spacing:-.02em}
 #rh .of{font-size:.42em;font-weight:800;opacity:.55;margin-left:.3em}
@@ -99,7 +103,8 @@ const THEME = `<style>
 
 /* the clock */
 #rh .timer{text-align:center;min-width:clamp(92px,13vmin,150px)}
-#rh .timer .best{margin-top:4px}
+#rh .timer .mid{letter-spacing:-.01em}
+#rh .timer .best{margin-top:4px;opacity:.66}
 
 /* the map */
 #rh .map{padding:6px;line-height:0}
@@ -131,6 +136,10 @@ const THEME = `<style>
   color:var(--gold);font-size:1.1em;box-shadow:none}
 #rh .hb .k{font-size:.8em;opacity:.55}
 #rh .hb:hover{filter:brightness(1.07)}
+/* the way out: the same tag as HOW TO PLAY, in the paper colour, with a cross instead of a question mark.
+   It never stops being there — being stranded is exactly when a player needs to find it. */
+#rh .hb.quit{background:var(--paper);animation:none}
+#rh .hb.quit .q{background:var(--red);color:var(--paper);font-size:1em}
 
 /* banners live in the middle band and stack: they can never land on a panel or on each other */
 #rh .banner{padding:8px 16px;font-weight:900;letter-spacing:.06em;border-radius:4px;
@@ -171,13 +180,64 @@ const THEME = `<style>
   font-size:calc(var(--fz-sm)*.95);min-height:1.9em}
 #rh .card .ic{width:30px;height:30px;background:var(--gold);border-radius:3px;padding:3px;box-shadow:0 0 0 2px var(--ink)}
 #rh .card .irow b{font-weight:900}
-#rh .res{max-width:min(560px,100%)}
-#rh .res table{width:100%;border-collapse:collapse;font-size:calc(var(--fz-sm)*1.1)}
-#rh .res th{font-size:var(--fz-lbl);letter-spacing:.14em;text-align:left;opacity:.6;padding:0 6px 5px;font-weight:900}
-#rh .res td{padding:5px 6px;border-top:2px solid rgba(20,26,38,.18);white-space:nowrap}
-#rh .res tr.me td{background:var(--gold)}
-#rh .res .num{text-align:right}
-#rh .res .who{max-width:9em;overflow:hidden;text-overflow:ellipsis}
+/* --- the results screen ---------------------------------------------------------------------------
+   A sheet of the same paper as every other plate, filling the frame instead of hovering over the tank.
+   It is laid out top to bottom in five parts — who won, the finishing order, the two gaps that matter,
+   what happens next, and the way out — and every size between a 390-wide phone and a 1920 screen is
+   driven by vmin, so the sheet grows with the window instead of overflowing it. */
+#rh .veil.screen{padding:calc(var(--pad)*1.5);background:rgba(9,12,19,.88)}
+#rh .sheet{width:min(1120px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;
+  background:var(--paper);color:var(--ink);text-shadow:none;border-radius:6px;
+  padding:clamp(10px,2.1vmin,22px) clamp(12px,2.4vmin,26px) clamp(9px,1.8vmin,18px);
+  box-shadow:0 0 0 4px var(--ink),10px 10px 0 4px var(--ink);animation:rhin .28s;
+  font-size:clamp(11px,2.05vmin,19px);line-height:1.1}
+#rh .sheet .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:clamp(8px,1.6vmin,18px);flex-wrap:wrap}
+#rh .sheet h1{margin:0;font-size:clamp(17px,4.1vmin,42px);font-weight:900;letter-spacing:.03em;line-height:.92}
+#rh .sheet .sub{margin-top:5px;font-size:.86em;font-weight:800;letter-spacing:.11em;opacity:.72}
+#rh .sheet .sub b{opacity:1}
+#rh .sheet .sub .won{color:#8a4b00}
+
+#rh .sheet table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:clamp(6px,1.2vmin,12px)}
+#rh .sheet th{font-size:.68em;letter-spacing:.14em;text-align:left;opacity:.55;padding:0 .5em .45em 0;font-weight:900;
+  border-bottom:3px solid rgba(20,26,38,.28)}
+/* fixed layout: the five columns are the same width on a 390-wide phone and a 1920 screen, so the numbers
+   line up under their own headers instead of drifting with the racer's name */
+#rh .sheet th:nth-child(1){width:4.4em} #rh .sheet th:nth-child(3){width:6.6em}
+#rh .sheet th:nth-child(4){width:5.6em} #rh .sheet th:nth-child(5){width:5.8em}
+#rh .sheet td{padding:.3em .5em .3em 0;border-bottom:2px solid rgba(20,26,38,.15);white-space:nowrap;overflow:hidden}
+#rh .sheet tr.me td{background:var(--gold);font-weight:900}
+#rh .sheet tr.me td:first-child{border-radius:3px 0 0 3px} #rh .sheet tr.me td:last-child{border-radius:0 3px 3px 0}
+#rh .sheet .num{text-align:right;padding-right:0}
+#rh .sheet .who{display:flex;align-items:center;gap:.45em;min-width:0}
+#rh .sheet .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rh .sheet .chip{width:1.05em;height:1.05em;flex:none;border-radius:2px;box-shadow:0 0 0 2px var(--ink)}
+#rh .sheet .you{flex:none;font-size:.62em;letter-spacing:.1em;padding:.15em .4em;border-radius:2px;
+  background:var(--ink);color:var(--paper)}
+#rh .sheet .win{flex:none;font-size:.62em;letter-spacing:.1em;padding:.15em .4em;border-radius:2px;
+  background:var(--green);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+
+/* the two gaps: the tank ahead and the tank behind, always both or an honest reason there is not one */
+#rh .sheet .g2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.2vmin,12px);margin-top:clamp(6px,1.2vmin,12px)}
+#rh .sheet .gx{display:flex;align-items:center;gap:.5em;padding:.42em .6em;border-radius:4px;
+  box-shadow:inset 0 0 0 2px var(--ink)}
+#rh .sheet .gx .ar{font-size:.9em}
+#rh .sheet .gx.up{background:rgba(228,87,46,.13)} #rh .sheet .gx.dn{background:rgba(127,176,105,.2)}
+#rh .sheet .gx .lb{font-size:.66em;letter-spacing:.12em;opacity:.7;flex:none}
+#rh .sheet .gx .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#rh .sheet .gx .gs{margin-left:auto;font-weight:900;white-space:nowrap}
+
+/* what happens next, and the way out of it */
+#rh .sheet .ft{display:flex;align-items:center;justify-content:space-between;gap:clamp(8px,1.6vmin,18px);
+  flex-wrap:wrap;margin-top:clamp(7px,1.3vmin,14px);padding-top:clamp(6px,1.1vmin,12px);border-top:3px solid rgba(20,26,38,.28)}
+#rh .sheet .nx{display:flex;align-items:baseline;gap:.5em}
+#rh .sheet .nx .lb{font-size:.72em;letter-spacing:.14em;opacity:.7}
+#rh .sheet .nx .cd{font-size:1.9em;font-weight:900;line-height:.9;color:var(--red)}
+#rh .sheet .ft .acts{display:flex;gap:clamp(6px,1.2vmin,12px);flex-wrap:wrap}
+#rh .btn{pointer-events:auto;cursor:pointer;font:inherit;font-weight:900;letter-spacing:.06em;
+  border:0;border-radius:4px;padding:.62em 1em;background:var(--paper);color:var(--ink);
+  box-shadow:0 0 0 3px var(--ink),4px 4px 0 3px var(--ink);white-space:nowrap}
+#rh .btn.go{background:var(--gold)}
+#rh .btn:hover{filter:brightness(1.07)}
 
 @keyframes rhb{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes rhv{from{opacity:0}to{opacity:1}}
@@ -197,6 +257,12 @@ const THEME = `<style>
   #rh .hb .w,#rh .hb .k{display:none}
   #rh .hb{padding:12px 14px}
   #rh .gaps .gap.dn{display:none}
+  /* the results sheet stacks: one gap under the other, the header's button drops beneath the title */
+  #rh .sheet .g2{grid-template-columns:1fr}
+  #rh .sheet .hd{align-items:flex-start}
+  #rh .sheet .ft{align-items:flex-start}
+  #rh .sheet .acts{width:100%}
+  #rh .sheet .btn{flex:1 1 auto;text-align:center}
 }
 /* a short window (a phone in landscape): drop the table and the big type rather than overflow */
 @media (max-height:520px){
@@ -225,13 +291,15 @@ function cached(slot, key, build) {
   return slot.html;
 }
 
-// the track as a map: a light road on the dark plate, the gully dashed in, every tank a chip, you a bigger one
+// The track as a map, drawn for a CREAM plate: the road is a dark-cased blue ribbon, the gully is dashed in
+// along it, the start line is a dark dash, every rival is their own paint ringed in ink, and you are the
+// one ink disc with a gold ring around it. Nothing on this plate is light-on-dark any more.
 function minimap(ctx, race, myId) {
   const road = (w, c) => `<polygon points="${LOOP}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
   const dots = (race?.standings ?? []).map((s) => {
     const f = feet(ctx, s.id); if (!f || s.id === myId) return "";
     const [x, y] = mp(f.x, f.z).split(",");
-    return `<circle cx="${x}" cy="${y}" r="10" fill="${esc(s.color || "#f6efdd")}" stroke="#f6efdd" stroke-width="4"/>`;
+    return `<circle cx="${x}" cy="${y}" r="10" fill="${esc(s.color || "#f6efdd")}" stroke="#141a26" stroke-width="4"/>`;
   }).join("");
   let me = "";
   const f = myId && feet(ctx, myId);
@@ -239,23 +307,66 @@ function minimap(ctx, race, myId) {
     const [x, y] = mp(f.x, f.z).split(",");
     me = `<circle cx="${x}" cy="${y}" r="15" fill="#141a26" stroke="#f2c14e" stroke-width="7"/><circle cx="${x}" cy="${y}" r="5" fill="#f2c14e"/>`;
   }
-  const line = `<line x1="${SL.x - minX - 12}" y1="${SL.z - minZ}" x2="${SL.x - minX + 12}" y2="${SL.z - minZ}" stroke="#f6efdd" stroke-width="5" stroke-dasharray="5 5"/>`;
-  const cuts = CUTS.map((c) => `<polyline points="${c}" fill="none" stroke="#141a26" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>`
-    + `<polyline points="${c}" fill="none" stroke="#f2c14e" stroke-width="5" stroke-dasharray="7 6" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
-  return `<svg viewBox="-18 -18 ${(W + 36).toFixed(0)} ${(H + 36).toFixed(0)}">${road(24, "#f6efdd")}${road(12, "#8fb8de")}${cuts}${line}${dots}${me}</svg>`;
+  const line = `<line x1="${SL.x - minX - 12}" y1="${SL.z - minZ}" x2="${SL.x - minX + 12}" y2="${SL.z - minZ}" stroke="#141a26" stroke-width="5" stroke-dasharray="5 5"/>`;
+  const cuts = CUTS.map((c) => `<polyline points="${c}" fill="none" stroke="#141a26" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>`
+    + `<polyline points="${c}" fill="none" stroke="#f2c14e" stroke-width="4.5" stroke-dasharray="7 6" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+  return `<svg viewBox="-18 -18 ${(W + 36).toFixed(0)} ${(H + 36).toFixed(0)}">${road(22, "#141a26")}${road(11, "#8fb8de")}${cuts}${line}${dots}${me}</svg>`;
 }
 
+// How many seconds `a` is behind `b`. Two racers who have both finished are separated by their finishing
+// times; a racer still out on the track is separated from the rest by metres of track, at the same 20 m/s
+// the mid-race gap rows use. Null when neither number is known.
+function behind(a, b) {
+  if (a?.finishedAt != null && b?.finishedAt != null) return (b.time - a.time) / 1000;
+  if (a?.prog != null && b?.prog != null) return (b.prog - a.prog) / (RACE.gapSpeed ?? 20);
+  return null;
+}
+const secs = (v) => `${Math.abs(v).toFixed(1)}s`;
+const signed = (v) => `${v >= 0 ? "+" : "-"}${Math.abs(v).toFixed(1)}s`;
+
+// THE RESULTS SCREEN — the whole frame, not a card on the tank. Read top to bottom: who won and where you
+// came, the finishing order with every time, the two gaps that decide what you do next, the countdown to
+// the next race, and the buttons that get you back on a grid. Your own row is gold and carries a YOU tag.
 function results(race, myId, now) {
-  const rows = (race.standings ?? []).slice().sort((a, b) => a.pos - b.pos).map((s) => {
-    const t = s.finishedAt != null ? fmt(s.time) : `LAP ${s.lap}/${race.laps}`;
-    return `<tr class="${s.id === myId ? "me" : ""}"><td class="num">${ord(s.pos)}</td><td class="who">${esc(s.name)}${s.bot ? "" : " ★"}</td><td class="num">${t}</td><td class="num">${fmtLap(s.bestLap)}</td></tr>`;
+  const rows = (race.standings ?? []).slice().sort((a, b) => a.pos - b.pos);
+  const mine = rows.find((s) => s.id === myId);
+  const win = rows.find((s) => s.id === race.winner) ?? rows[0];
+  const body = rows.map((s) => {
+    const ran = s.finishedAt != null;
+    const g = s === win ? null : behind(s, win);
+    return `<tr${s.id === myId ? ' class="me"' : ""}>`
+      + `<td class="num">${ord(s.pos)}</td>`
+      + `<td><div class="who"><i class="chip" style="background:${esc(s.color)}"></i><span>${esc(s.name)}</span>`
+      + `${s.id === myId ? `<span class="you">YOU</span>` : ""}${s.id === win?.id ? `<span class="win">WIN</span>` : ""}</div></td>`
+      + `<td class="num">${ran ? fmt(s.time) : `LAP ${s.lap}/${race.laps}`}</td>`
+      + `<td class="num">${g == null ? "—" : signed(g)}</td>`
+      + `<td class="num">${fmtLap(s.bestLap)}</td></tr>`;
   }).join("");
-  const next = race.nextAt ? Math.max(0, Math.ceil((race.nextAt - now) / 1000)) : null;
-  return `<div class="card res" style="animation:rhin .3s">
-    <div class="mid" style="text-align:center;margin-bottom:9px">RESULTS</div>
-    <table><thead><tr><th class="num"></th><th>RACER</th><th class="num">TIME</th><th class="num">BEST LAP</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="lbl" style="text-align:center;margin-top:11px;opacity:1">${next != null ? `NEXT RACE IN ${next}` : "WAITING FOR THE PACK…"}</div>
-  </div>`;
+  // the two gaps: whoever is directly ahead of you and whoever is directly behind, in seconds. The arrow
+  // and the word carry the direction, so the number is just how far away they are.
+  const at = rows.findIndex((s) => s.id === myId);
+  const cell = (o, up) => {
+    const g = behind(mine, o);
+    return `<div class="gx ${up ? "up" : "dn"}"><span class="ar">${up ? "▲" : "▼"}</span>`
+      + `<span class="lb">${up ? "AHEAD" : "BEHIND"}</span>`
+      + `<span class="nm">${o ? esc(o.name) : (up ? "NOBODY — YOU LEAD" : "NOBODY — YOU ARE LAST")}</span>`
+      + `<span class="gs">${o ? (g == null ? "—" : secs(g)) : ""}</span></div>`;
+  };
+  const sec = race.nextAt ? Math.max(0, Math.ceil((race.nextAt - now) / 1000)) : null;
+  const head = !mine ? `${esc(win?.name ?? "")} WINS`
+    : mine.id === win?.id ? "YOU WON"
+      : `${esc(win?.name ?? "")} WINS · YOU FINISHED ${ord(mine.pos)} OF ${rows.length}`;
+  return `<div class="sheet"><div class="hd"><div><h1>RACE ${race.raceNo ?? ""} RESULTS</h1>`
+    + `<div class="sub">${mine?.id === win?.id ? `<b class="won">${head}</b>` : head}</div></div>`
+    + `<button class="btn go" onclick="sendAction('quit')">RACE AGAIN</button></div>`
+    + `<table><thead><tr><th class="num">POS</th><th>RACER</th><th class="num">TIME</th><th class="num">GAP</th><th class="num">BEST LAP</th></tr></thead>`
+    + `<tbody>${body}</tbody></table>`
+    + `<div class="g2">${cell(rows[at - 1], true)}${cell(rows[at + 1], false)}</div>`
+    + `<div class="ft"><div class="nx"><span class="lb">${sec != null ? "NEXT RACE IN" : "WAITING FOR THE PACK"}</span>`
+    + `${sec != null ? `<span class="cd">${sec}</span>` : ""}</div>`
+    + `<div class="acts"><button class="btn" onclick="sendAction('help')">HOW TO PLAY</button>`
+    + `<button class="btn" onclick="sendAction('quit')">QUIT</button></div></div>`
+    + `<div class="lb" style="margin-top:.7em;opacity:.6">the next race lines up on its own if you do nothing</div></div>`;
 }
 
 // the tank ahead and behind, in seconds of track, hung under the standings table
@@ -309,17 +420,17 @@ const order = race.standings.slice(0, 8);
       <div class="plate board"><div class="hd"><span>P</span><span></span><span>RACER</span></div>${rows}${gaps(race, me, phase)}</div>`;
   }
 
-  // top-centre: the lap clock and your best lap
+  // top-centre: the lap clock and your best lap — cream paper like every other plate
   let tc = "";
   if (me && (phase === "racing" || phase === "finished")) {
     const cur = me.finishedAt != null ? me.time : now - (me.lapStartAt ?? race.startAt);
-    tc = `<div class="plate dark timer"><div class="lbl">${me.finishedAt != null ? "RACE TIME" : "LAP TIME"}</div>`
+    tc = `<div class="plate timer"><div class="lbl">${me.finishedAt != null ? "RACE TIME" : "LAP TIME"}</div>`
       + `<div class="mid">${fmt(cur)}</div><div class="lbl best">BEST ${fmtLap(me.bestLap)}</div></div>`;
   }
 
-  // top-right: the map
+  // top-right: the map, on the same cream paper as everything else
   const tr = race && phase !== "waiting"
-    ? `<div class="plate dark map">${minimap(ctx, race, myId)}</div>` : "";
+    ? `<div class="plate map">${minimap(ctx, race, myId)}</div>` : "";
 
   // bottom-left: speed and turbo · bottom-centre: what you are carrying · bottom-right: the help tag
   let bot = "";
@@ -348,6 +459,10 @@ const order = race.standings.slice(0, 8);
         <div id="ic${rolling ? "roll" : (item ?? "none") + (ts.itemAt ?? "")}" class="cap${full ? " warn" : ""}">${rolling ? "…" : item ? ITEM_SHORT[item] ?? String(item).toUpperCase() : "EMPTY"}</div></div>`;
   }
   const helpBtn = `<button onclick="sendAction('help')" class="hb"><span class="q">?</span><span class="w">HOW TO PLAY</span>${touch || small ? "" : `<span class="k">[H]</span>`}</button>`;
+  // The way out of a race you have lost. It says what it does, it is in the corner the eye already goes to,
+  // and it costs one press: the referee parks everyone on the grid and the next countdown starts by itself.
+  const quitBtn = myId && phase !== "waiting"
+    ? `<button onclick="sendAction('quit')" class="hb quit"><span class="q">✕</span><span class="w">QUIT RACE</span>${touch || small ? "" : `<span class="k">[ESC]</span>`}</button>` : "";
 
   // incoming homing shell: a blinking red edge with the range, and a warning across the middle
   const hin = ts.homingIn;
@@ -399,21 +514,21 @@ const order = race.standings.slice(0, 8);
     if (me.finalLapAt && now - me.finalLapAt < 3200 && me.finishedAt == null) out.push(`<div id="fl${me.finalLapAt}" class="big" style="color:var(--gold);font-size:calc(var(--fz-big)*.6);animation:rhslide 3.2s forwards">FINAL LAP!</div>`);
   }
 
-  // the finish and the results
+  // the finish, and then the results screen
   let veil = "";
   if (race && phase === "finished") {
     const showResults = now >= (race.resultsAt ?? Infinity) || (me?.finishedAt != null && now - me.finishedAt > 4000);
     if (me?.finishedAt != null && !showResults) {
       const win = me.pos === 1;
-      out.push(`<div id="fin${race.raceNo}" class="big" style="color:${win ? "var(--gold)" : "var(--paper)"};font-size:${win ? "calc(var(--fz-big)*.8)" : "var(--fz-big)"};animation:rhin .35s">${win ? "YOU WIN!" : ord(me.pos)}</div>`);
+      out.push(`<div id="fin${race.raceNo}" class="big" style="color:var(--gold);font-size:${win ? "calc(var(--fz-big)*.8)" : "var(--fz-big)"};animation:rhin .35s">${win ? "YOU WIN!" : ord(me.pos)}</div>`);
       out.push(`<div class="banner paper mid">${fmt(me.time)}</div>`);
     } else if (me && me.finishedAt == null && !showResults) {
       const w = race.standings.find((s) => s.id === race.winner);
       const left = Math.max(0, Math.ceil((race.resultsAt - now) / 1000));
       out.push(`<div class="banner paper mid" style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="lbl" style="opacity:1">${esc(w?.name ?? "")} WINS · FINISH IN</span><span class="pos" style="color:var(--red)">${left}</span></div>`);
     }
-    if (showResults) veil = `<div class="veil">${cached(resMemo,
-      `${race.raceNo}|${myId}|${race.laps}|${race.nextAt}|${Math.max(0, Math.ceil(((race.nextAt ?? 0) - now) / 1000))}|${(race.standings ?? []).map((s) => `${s.pos}${s.name}${s.bot ? 1 : 0}${s.lap}${s.finishedAt}${s.time}${s.bestLap}`).join("|")}`,
+    if (showResults) veil = `<div class="veil screen">${cached(resMemo,
+      `${race.raceNo}|${myId}|${race.laps}|${race.winner}|${race.nextAt}|${Math.max(0, Math.ceil(((race.nextAt ?? 0) - now) / 1000))}|${(race.standings ?? []).map((s) => `${s.pos}${s.id}${s.name}${s.color}${s.lap}${s.finishedAt}${s.time}${s.bestLap}${s.prog}`).join("|")}`,
       () => results(race, myId, now))}</div>`;
   }
 
@@ -443,8 +558,10 @@ const order = race.standings.slice(0, 8);
   }
 
   // the ? tag is always in the bottom band: the how-to-play veil covers it while the card is open, so the
-  // bottom band never shifts and the tag is one keypress away the instant the card is closed
-  bot += helpBtn;
+  // bottom band never shifts and the tag is one keypress away the instant the card is closed. The quit tag
+  // sits beside it for the whole race, for the same reason: the moment you want to leave is the moment you
+  // are least willing to hunt for a menu.
+  bot += helpBtn + quitBtn;
 
   return `${THEME}<div id="rh"><div class="frame"><div class="top"><div class="tl">${tl}</div><div class="tc">${tc}</div><div class="tr">${tr}</div></div>`
     + `<div class="centre">${out.join("")}</div><div class="bot">${bot}</div></div>`
