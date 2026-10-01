@@ -185,7 +185,7 @@ const THEME = `<style>
    It is laid out top to bottom in five parts — who won, the finishing order, the two gaps that matter,
    what happens next, and the way out — and every size between a 390-wide phone and a 1920 screen is
    driven by vmin, so the sheet grows with the window instead of overflowing it. */
-#rh .veil.screen{padding:calc(var(--pad)*1.5);background:rgba(9,12,19,.88)}
+#rh .veil.screen{padding:calc(var(--pad)*1.5);background:rgba(9,12,19,.93)}
 #rh .sheet{width:min(1120px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;
   background:var(--paper);color:var(--ink);text-shadow:none;border-radius:6px;
   padding:clamp(10px,2.1vmin,22px) clamp(12px,2.4vmin,26px) clamp(9px,1.8vmin,18px);
@@ -198,13 +198,16 @@ const THEME = `<style>
 #rh .sheet .sub .won{color:#8a4b00}
 
 #rh .sheet table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:clamp(6px,1.2vmin,12px)}
-#rh .sheet th{font-size:.68em;letter-spacing:.14em;text-align:left;opacity:.55;padding:0 .5em .45em 0;font-weight:900;
+#rh .sheet th{font-size:.68em;letter-spacing:.14em;text-align:left;opacity:.55;padding:0 .7em .45em 0;font-weight:900;
   border-bottom:3px solid rgba(20,26,38,.28)}
-/* fixed layout: the five columns are the same width on a 390-wide phone and a 1920 screen, so the numbers
-   line up under their own headers instead of drifting with the racer's name */
-#rh .sheet th:nth-child(1){width:4.4em} #rh .sheet th:nth-child(3){width:6.6em}
-#rh .sheet th:nth-child(4){width:5.6em} #rh .sheet th:nth-child(5){width:5.8em}
-#rh .sheet td{padding:.3em .5em .3em 0;border-bottom:2px solid rgba(20,26,38,.15);white-space:nowrap;overflow:hidden}
+#rh .sheet th:nth-child(2){padding-left:0}
+/* The five columns, in em of the SHEET's own size. They are set on <col> rather than on the header cells:
+   an em on a th would be measured against the header's smaller font, and at a phone's size the time and
+   best-lap columns came out too narrow and clipped their own numbers. */
+#rh .sheet col.c1{width:3.6em} #rh .sheet col.c3{width:5.2em}
+#rh .sheet col.c4{width:4.4em} #rh .sheet col.c5{width:4.6em}
+#rh .sheet td{padding:.32em .7em .32em 0;border-bottom:2px solid rgba(20,26,38,.15);white-space:nowrap;overflow:hidden}
+#rh .sheet td:nth-child(2){padding-left:.1em}
 #rh .sheet tr.me td{background:var(--gold);font-weight:900}
 #rh .sheet tr.me td:first-child{border-radius:3px 0 0 3px} #rh .sheet tr.me td:last-child{border-radius:0 3px 3px 0}
 #rh .sheet .num{text-align:right;padding-right:0}
@@ -222,6 +225,7 @@ const THEME = `<style>
   box-shadow:0 0 0 2px var(--ink)}
 #rh .sheet .gx .ar{font-size:.9em}
 #rh .sheet .gx.up{background:rgba(228,87,46,.13)} #rh .sheet .gx.dn{background:rgba(127,176,105,.2)}
+#rh .sheet .gx.none{background:rgba(20,26,38,.07)}
 #rh .sheet .gx .lb{font-size:.66em;letter-spacing:.12em;opacity:.7;flex:none}
 #rh .sheet .gx .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #rh .sheet .gx .gs{margin-left:auto;font-weight:900;white-space:nowrap}
@@ -264,9 +268,9 @@ const THEME = `<style>
   #rh .sheet .ft{align-items:flex-start}
   #rh .sheet .acts{width:100%}
   #rh .sheet .btn{flex:1 1 auto;text-align:center}
-  #rh .sheet th:nth-child(1){width:3.2em} #rh .sheet th:nth-child(3){width:5.4em}
-  #rh .sheet th:nth-child(4){width:4.4em} #rh .sheet th:nth-child(5){width:4.6em}
-  #rh .sheet th{font-size:.62em;letter-spacing:.08em}
+  #rh .sheet col.c1{width:3.2em} #rh .sheet col.c3{width:4.8em}
+  #rh .sheet col.c4{width:3.8em} #rh .sheet col.c5{width:4em}
+  #rh .sheet th{font-size:.6em;letter-spacing:.06em}
 }
 /* a short window (a phone in landscape): drop the table and the big type rather than overflow */
 @media (max-height:520px){
@@ -321,7 +325,7 @@ function minimap(ctx, race, myId) {
 // times; a racer still out on the track is separated from the rest by metres of track, at the same 20 m/s
 // the mid-race gap rows use. Null when neither number is known.
 function behind(a, b) {
-  if (a?.finishedAt != null && b?.finishedAt != null) return (b.time - a.time) / 1000;
+  if (a?.finishedAt != null && b?.finishedAt != null) return (a.time - b.time) / 1000;
   if (a?.prog != null && b?.prog != null) return (b.prog - a.prog) / (RACE.gapSpeed ?? 20);
   return null;
 }
@@ -351,7 +355,7 @@ function results(race, myId, now) {
   const at = rows.findIndex((s) => s.id === myId);
   const cell = (o, up) => {
     const g = behind(mine, o);
-    return `<div class="gx ${up ? "up" : "dn"}"><span class="ar">${up ? "▲" : "▼"}</span>`
+    return `<div class="gx ${o ? (up ? "up" : "dn") : "none"}"><span class="ar">${up ? "▲" : "▼"}</span>`
       + `<span class="lb">${up ? "AHEAD" : "BEHIND"}</span>`
       + `<span class="nm">${o ? esc(o.name) : (up ? "NOBODY — YOU LEAD" : "NOBODY — YOU ARE LAST")}</span>`
       + `<span class="gs">${o ? (g == null ? "—" : secs(g)) : ""}</span></div>`;
@@ -364,10 +368,11 @@ function results(race, myId, now) {
   return `<div class="sheet"><div class="hd"><div><h1>RACE ${race.raceNo ?? ""} RESULTS</h1>`
     + `<div class="sub">${youWon ? `<b class="won">${head}</b>` : head}</div></div>`
     + `<button class="btn go" onclick="sendAction('quit')">RACE AGAIN</button></div>`
-    + `<table><thead><tr><th class="num">POS</th><th>RACER</th><th class="num">TIME</th><th class="num">GAP</th><th class="num">BEST LAP</th></tr></thead>`
+    + `<table><colgroup><col class="c1"><col><col class="c3"><col class="c4"><col class="c5"></colgroup>`
+    + `<thead><tr><th class="num">POS</th><th>RACER</th><th class="num">TIME</th><th class="num">GAP</th><th class="num">BEST LAP</th></tr></thead>`
     + `<tbody>${body}</tbody></table>`
     + `<div class="g2">${cell(rows[at - 1], true)}${cell(rows[at + 1], false)}</div>`
-    + `<div class="ft"><div class="nx"><span class="lb">${sec != null ? "NEXT RACE IN" : "WAITING FOR THE PACK"}</span>`
+    + `<div class="ft"><div class="nx"><span class="lb">${sec != null ? "NEXT RACE IN" : "THE PACK IS STILL CROSSING"}</span>`
     + `${sec != null ? `<span class="cd">${sec}</span>` : ""}</div>`
     + `<div class="acts"><button class="btn" onclick="sendAction('help')">HOW TO PLAY</button>`
     + `<button class="btn" onclick="sendAction('quit')">QUIT</button></div></div>`

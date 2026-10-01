@@ -120,15 +120,16 @@ describe("the HUD", () => {
 
 const finish = (n = 6) => {
   const s = mk(n);
-  s.forEach((r, i) => { r.finishedAt = NOW - (4000 - i * 400); r.time = 178000 - i * 4000; });
+  // a finished field the referee could have published: the fastest racer wins, times rise with the place
+  s.forEach((r, i) => { r.finishedAt = NOW - (4000 - i * 400); r.time = 154000 + i * 4000; });
   return s;
 };
-// A finished field published the way the referee publishes one, with YOU (Driver0) in P3 rather than P1:
-// Driver5 quickest, times falling with the place. The array is in finishing order, so s[0] won.
+// A finished field with YOU (Driver0) in P3 rather than P1, and times that rise with the place.
 const youThird = () => {
-  const s = mk(6).map((r, i) => ({ ...r, pos: i + 1, finishedAt: NOW - 400, time: 176000 - i * 4000 }));
+  const s = mk(6);
   const order = [s[5], s[4], s[0], s[1], s[2], s[3]];
-  order.forEach((r, i) => { r.pos = i + 1; });
+  const times = [196000, 200300, 205000, 208000, 212000, 215000];
+  order.forEach((r, i) => { r.pos = i + 1; r.finishedAt = NOW - 400; r.time = times[i]; });
   return order;
 };
 const youLast = () => {
@@ -158,8 +159,9 @@ describe("the results screen", () => {
     expect(out).toMatch(/<th class="num">BEST LAP<\/th>/);
     for (const r of s) expect(out, r.name).toContain(`<span>${r.name}</span>`);
     expect(bodyRows(out)).toBe(6);              // one row per racer, yours among them
-    expect(out).toContain("2:58.00");          // 178000 ms
-    expect(out).toContain("+4.0s");            // four seconds behind the winner
+    expect(out).toContain("2:34.00");          // 154000 ms, the winner
+    expect(out).toContain("+4.0s");            // four seconds behind the winner, and a plus
+    expect(out).not.toContain("-4.0s");         // nobody behind the winner is ever a negative gap
     expect(out).toMatch(/<td class="num">—<\/td>/);   // the winner's own gap: the leader's
   });
 
@@ -181,13 +183,14 @@ describe("the results screen", () => {
   });
 
   test("the tank ahead and the tank behind, both, in seconds", () => {
-    const out = sheet(youThird());      // P3: 16 s off the tank ahead, 4 s up on the one behind
-    expect(out).toMatch(/<div class="gx up">.*?AHEAD.*?Driver4.*?16\.0s/s);
-    expect(out).toMatch(/<div class="gx dn">.*?BEHIND.*?Driver1.*?4\.0s/s);
+    const out = sheet(youThird());      // P3: 4.7 s off the tank ahead, 3.0 s up on the one behind
+    expect(out).toMatch(/<div class="gx up">.*?AHEAD.*?Driver4.*?4\.7s/s);
+    expect(out).toMatch(/<div class="gx dn">.*?BEHIND.*?Driver1.*?3\.0s/s);
   });
 
   test("the leader is told it leads, and the last is told it is last", () => {
     expect(sheet(finish())).toContain("NOBODY — YOU LEAD");
+    expect(sheet(finish())).toContain('<div class="gx none">');   // no opponent, so no alarm colour
     expect(sheet(youLast())).toContain("NOBODY — YOU ARE LAST");
   });
 
@@ -242,6 +245,11 @@ describe("the results screen", () => {
     expect(css).toMatch(/#rh \.veil\.screen\{/);
     expect(css).toMatch(/#rh \.sheet\{[^}]*font-size:clamp\([^)]*vmin[^)]*\)/);
     expect(css).toContain("#rh .sheet table{width:100%;border-collapse:collapse;table-layout:fixed");
+    // the column widths hang off <col>, not off the header cells: an em on a th is measured against the
+    // header's smaller font, and at a phone's size that clipped the times
+    expect(css).toMatch(/#rh \.sheet col\.c3\{width:[\d.]+em\}/);
+    expect(css).not.toMatch(/#rh \.sheet th:nth-child\(\d\)\{width/);
+    expect(sheet(finish())).toContain("<colgroup>");
     // nothing in the sheet is pinned with an offset, and no row of it is positioned in the markup either
     expect(css).not.toMatch(/#rh \.sheet\{[^}]*position:absolute/);
     expect(sheet(finish())).not.toMatch(/<tr[^>]*style="/);
