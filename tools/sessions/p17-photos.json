@@ -1,0 +1,19 @@
+[
+  { "do": "eval", "js": "(async()=>{const m=await import('/tools/p17-probe.js'); window.__p17=m; m.install([]); return 'autopilot on'})()" },
+  { "do": "wait", "ms": 500 },
+  { "do": "shot", "name": "01-grid" },
+  { "do": "eval", "js": "new Promise(async r=>{const R=()=>window.__tankRally.runtime.place.state.race; const t0=Date.now(); while(R().phase!=='racing'&&Date.now()-t0<25000) await new Promise(s=>setTimeout(s,200)); r('GO')})" },
+  { "do": "wait", "ms": 5000 },
+  { "do": "shot", "name": "02-pack" },
+  { "do": "wait", "ms": 12000 },
+  { "do": "shot", "name": "03-pack-wide" },
+  { "do": "eval", "js": "(()=>{const G=window.__tankRally; const R=G.runtime.place.state.race; const T=[...G.runtime.objects.values()].filter(o=>(o.tags??[]).includes('tank')); const p=T.find(o=>o.controller!=null); const near=T.filter(o=>o!==p).map(o=>({n:R.standings.find(s=>s.id===o.id)?.name,d:+Math.hypot(o.feetPosition.x-p.feetPosition.x,o.feetPosition.z-p.feetPosition.z).toFixed(1)})).sort((a,b)=>a.d-b.d); return JSON.stringify({t:Math.round(G.runtime.clock), nearest:near.slice(0,4)})})()" },
+  { "do": "shot", "name": "04-alongside" },
+  { "do": "wait", "ms": 20000 },
+  { "do": "shot", "name": "05-mid" },
+  { "do": "wait", "ms": 30000 },
+  { "do": "shot", "name": "06-late" },
+  { "do": "eval", "js": "(()=>{const G=window.__tankRally; const r=G.runtime.place.state.race; const ai=[...G.runtime.objects.values()].filter(o=>o.state?.bot).map(o=>({n:o.state.racerName,hits:o.state.aiRace?.hits??0,by:o.state.aiRace?.by??null})); return JSON.stringify({t:Math.round(G.runtime.clock),phase:r.phase,st:r.standings.map(s=>s.name+':'+Math.round(s.prog)),ai})})()" },
+  { "do": "shot", "name": "07-bots-racing" },
+  { "do": "eval", "js": "JSON.stringify(window.__p17.current())" }
+]
