@@ -16,7 +16,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const yawToward = (dx, dz) => (Math.atan2(-dx, -dz) * 180) / Math.PI;
 const OWN = new Set(["drag", "spin", ...T.contacts.map((_, i) => "c" + i)]);
 const mem = {}; // per-hull script memory (never state): input, steer, timers
-const M = (ctx) => (mem[ctx.self.id] ??= { thr: 0, steer: 0, steerS: 0, boost: false, fire: false, item: false, reset: false, lastAi: {}, nextShot: 0, fxMode: "", dust: false, pitch: 0, sentAt: 0, flipT: 0, spinSign: 1 });
+// Per-hull script memory (never state): input, steer, timers. Takes anything carrying the hull's id — a
+// hook's ctx, or the tank handle itself when a weapon routes a hit here from outside.
+const M = (o) => (mem[o?.self?.id ?? o?.id] ??= { thr: 0, steer: 0, steerS: 0, boost: false, fire: false, item: false, reset: false, lastAi: {}, nextShot: 0, fxMode: "", dust: false, pitch: 0, sentAt: 0, flipT: 0, spinSign: 1 });
 
 function groundY(ctx, x, z) { let h = null; try { h = ctx.place.terrain?.heightAt?.(x, z); } catch {} return Number.isFinite(h) ? h : TRACK.groundY ?? 0; }
 function child(ctx, name) { return ctx.getObject(`${ctx.self.id}/${name}`); }
@@ -41,6 +43,7 @@ function contactFrame(fwd, right, n) {
 
 export function onSpawn(ctx) {
   const s = ctx.self.state, m = M(ctx);
+  wireHitEar(ctx);
   const n = s.number ?? (Number.isFinite(s.slot) ? s.slot + 1 : 1);
   for (const k of ["numR", "numL"]) { const c = child(ctx, k); if (c && c.state.number !== n) c.state.number = n; }
   if (s.turbo == null) s.turbo = 1;
@@ -311,55 +314,80 @@ function reset(ctx) {
 }
 
 export const ears = {
-  "tank:hit": (ctx, p = {}) => {
-    const s = ctx.self.state, now = ctx.now(), pos = ctx.self.feetPosition, at = { x: pos.x, y: pos.y + 1.2, z: pos.z };
-    if ((s.shieldUntil ?? 0) > now) {
-      s.shieldUntil = 0; // a shield absorbs one hit (scripts/item-shield.js pops the bubble)
-      ctx.emit("fx", { position: at, script: FX.shieldPing });
-      ctx.emit("playSound", { clip: SFX.shield, position: at, volume: 0.8 });
-      return;
-    }
-    const H0 = T.hits[p.kind] ?? T.hits.shell, m = M(ctx), HH = !s.arcade && !s.bot ? T.humanHit : null;
-    const H = HH ? { ...H0, stall: H0.stall * HH.stallMul, spin: H0.spin * HH.spinMul, push: H0.push * HH.pushMul, hop: H0.hop * HH.hopMul, keep: Math.max(HH.keepMin, H0.keep ?? T.hitKeep) } : H0;
-    m.hitAt = now;
-    const d = p.dir && Number.isFinite(p.dir.x) ? normalize({ x: p.dir.x, y: 0, z: p.dir.z }) : rotate(ctx.self.rotation, { x: 0, y: 0, z: 1 });
-    const v = ctx.self.velocity ?? { x: 0, y: 0, z: 0 };
-    const immune = now < (m.immuneUntil ?? 0);
-    if (!immune) {
-      s.stunUntil = now + H.stall; s.stunKind = p.kind ?? "shell";
-      m.stunMs = H.stall; m.spinDeg = H.spin; m.immuneUntil = now + H.stall + T.hitImmuneMs;
-      const right = rotate(ctx.self.rotation, { x: 1, y: 0, z: 0 });
-      m.spinSign = dot(d, right) >= 0 ? -1 : 1;
-      // the spin-out lands facing down the road: the turn is the nominal spin rounded to whatever ends on the track's heading
-      const fw = rotate(ctx.self.rotation, { x: 0, y: 0, z: -1 }), c = nearestCenter(pos), y0 = yawToward(fw.x, fw.z);
-      const base = (((m.spinSign * (yawToward(c.dx, c.dz) - y0)) % 360) + 360) % 360;
-      m.spinY0 = y0; m.spinAt = now; m.spinTotal = base + 360 * Math.max(0, Math.round((H.spin - base) / 360));
-      const keep = H.keep ?? T.hitKeep; if (!s.arcade) ctx.self.velocity = { x: v.x * keep + d.x * H.push, y: Math.max(v.y, 0) + H.hop, z: v.z * keep + d.z * H.push };
-    } else if (!s.arcade) ctx.self.velocity = { x: v.x + d.x * H.push * 0.4, y: v.y, z: v.z + d.z * H.push * 0.4 }; // a jolt only: no stall chains
-    if (p.kind !== "oil") {
-      ctx.emit("fx", { position: at, script: FX.hitTank });
-      ctx.emit("playSound", { clip: SFX.hitTank, position: at, volume: 1, maxDistance: 120 });
-    }
-    if (!immune) ctx.emit("fx", { position: at, script: FX.stunSmoke, attachTo: ctx.self.id });
-    // a fireball over the turret, where the chase camera and every rival can see it (the hull hides the one at its core)
-    if (p.kind !== "oil") ctx.emit("fx", { position: { x: pos.x, y: pos.y + 2.4, z: pos.z }, script: FX.hitBlast });
-    // the HUD's hit banner reads this (scripts/ui.js): who hit you, with what
-    const byName = ctx.place.state.race?.standings?.find((x) => x.id === p.from)?.name ?? null;
-    s.lastHit = { kind: p.kind ?? "shell", by: byName, at: now };
-    if (ctx.self.controller) {
-      const who = { audience: { player: ctx.self.controller } }, big = p.kind === "homing" || p.kind === "mine", sk = T.humanHit?.shake ?? 1;
-      ctx.emit("screenShake", { intensity: (big ? 1 : 0.75) * sk, duration: big ? 0.45 : 0.3 }, who);
-      ctx.emit("screenFlash", { color: p.kind === "oil" ? "oklch(0.35 0.02 260)" : "oklch(0.72 0.19 45)", duration: 0.28, intensity: big ? 0.6 : 0.42 }, who);
-      ctx.emit("cameraPunch", { direction: { x: d.x, y: 0.25, z: d.z }, intensity: (big ? 1.1 : 0.8) * sk }, who);
-      ctx.emit("hitstop", { duration: 0.06 }, who);
-      ctx.emit("haptic", { kind: "heavy" }, who);
-      if (p.kind !== "oil") ctx.emit("playSound", { clip: SFX.hitMe, volume: 0.85 }, who);
-    }
-    s.hitsTaken = (s.hitsTaken ?? 0) + 1;
-    const k = p.kind ?? "shell", fromBot = !!(p.from && ctx.getObject(p.from)?.state?.bot);
-    const hb = { ...(s.hitsBy ?? {}) }, key = k + (fromBot ? ":bot" : ":human"); hb[key] = (hb[key] ?? 0) + 1; s.hitsBy = hb; // per-kind, per-source tally for review
-  },
+  "tank:hit": (ctx, p = {}) => takeHit(ctx, p, ctx.self),
 };
+
+// Every weapon in the game fires by emitting `tank:hit` at a target id, and the runtime is meant to hand
+// that to the target's behaviour "ear". It does not: runtime/engine/world.js deliverEar() passes
+// `hooksOf(obj)` — the ARRAY of that object's behaviour modules — straight to `mod.ears[topic]`, so
+// `ears` is looked up on an array and is always undefined. Nothing in this game has ever received a hit:
+// six tanks could fire for thirty seconds and not one `stunUntil` ever moved, which is exactly what the
+// critic measured. The ear is still exported above, for the day that is fixed; until then this one listener
+// routes every `tank:hit` to its target itself, so the cannon, the mine, the oil and the homing shell all
+// land. Delete it when deliverEar loops over the module list.
+let EAR_WIRED = false;
+function wireHitEar(ctx) {
+  if (EAR_WIRED) return;
+  EAR_WIRED = true;
+  ctx.on("tank:hit", (p, opts) => {
+    const id = typeof opts?.to === "string" ? opts.to : opts?.to?.id;
+    if (!id) return;
+    const t = ctx.getObject(id);
+    if (t && (t.tags ?? []).includes("tank")) takeHit(ctx, p ?? {}, t);
+  });
+}
+
+// The hit itself, as a function of the tank that took it: `self` is the victim (ctx.self unless a weapon
+// routed it here), and everything else is the firing tank's ctx, which is the only handle we have on the
+// clock, the emitter and the place's race table.
+function takeHit(ctx, p = {}, self = ctx.self) {
+  const s = self.state, now = ctx.now(), pos = self.feetPosition, at = { x: pos.x, y: pos.y + 1.2, z: pos.z };
+  if ((s.shieldUntil ?? 0) > now) {
+    s.shieldUntil = 0; // a shield absorbs one hit (scripts/item-shield.js pops the bubble)
+    ctx.emit("fx", { position: at, script: FX.shieldPing });
+    ctx.emit("playSound", { clip: SFX.shield, position: at, volume: 0.8 });
+    return;
+  }
+  const H0 = T.hits[p.kind] ?? T.hits.shell, m = M(self), HH = !s.arcade && !s.bot ? T.humanHit : null;
+  const H = HH ? { ...H0, stall: H0.stall * HH.stallMul, spin: H0.spin * HH.spinMul, push: H0.push * HH.pushMul, hop: H0.hop * HH.hopMul, keep: Math.max(HH.keepMin, H0.keep ?? T.hitKeep) } : H0;
+  m.hitAt = now;
+  const d = p.dir && Number.isFinite(p.dir.x) ? normalize({ x: p.dir.x, y: 0, z: p.dir.z }) : rotate(self.rotation, { x: 0, y: 0, z: 1 });
+  const v = self.velocity ?? { x: 0, y: 0, z: 0 };
+  const immune = now < (m.immuneUntil ?? 0);
+  if (!immune) {
+    s.stunUntil = now + H.stall; s.stunKind = p.kind ?? "shell";
+    m.stunMs = H.stall; m.spinDeg = H.spin; m.immuneUntil = now + H.stall + T.hitImmuneMs;
+    const right = rotate(self.rotation, { x: 1, y: 0, z: 0 });
+    m.spinSign = dot(d, right) >= 0 ? -1 : 1;
+    // the spin-out lands facing down the road: the turn is the nominal spin rounded to whatever ends on the track's heading
+    const fw = rotate(self.rotation, { x: 0, y: 0, z: -1 }), c = nearestCenter(pos), y0 = yawToward(fw.x, fw.z);
+    const base = (((m.spinSign * (yawToward(c.dx, c.dz) - y0)) % 360) + 360) % 360;
+    m.spinY0 = y0; m.spinAt = now; m.spinTotal = base + 360 * Math.max(0, Math.round((H.spin - base) / 360));
+    const keep = H.keep ?? T.hitKeep; if (!s.arcade) self.velocity = { x: v.x * keep + d.x * H.push, y: Math.max(v.y, 0) + H.hop, z: v.z * keep + d.z * H.push };
+  } else if (!s.arcade) self.velocity = { x: v.x + d.x * H.push * 0.4, y: v.y, z: v.z + d.z * H.push * 0.4 }; // a jolt only: no stall chains
+  if (p.kind !== "oil") {
+    ctx.emit("fx", { position: at, script: FX.hitTank });
+    ctx.emit("playSound", { clip: SFX.hitTank, position: at, volume: 1, maxDistance: 120 });
+  }
+  if (!immune) ctx.emit("fx", { position: at, script: FX.stunSmoke, attachTo: self.id });
+  // a fireball over the turret, where the chase camera and every rival can see it (the hull hides the one at its core)
+  if (p.kind !== "oil") ctx.emit("fx", { position: { x: pos.x, y: pos.y + 2.4, z: pos.z }, script: FX.hitBlast });
+  // the HUD's hit banner reads this (scripts/ui.js): who hit you, with what
+  const byName = ctx.place.state.race?.standings?.find((x) => x.id === p.from)?.name ?? null;
+  s.lastHit = { kind: p.kind ?? "shell", by: byName, at: now };
+  if (self.controller) {
+    const who = { audience: { player: self.controller } }, big = p.kind === "homing" || p.kind === "mine", sk = T.humanHit?.shake ?? 1;
+    ctx.emit("screenShake", { intensity: (big ? 1 : 0.75) * sk, duration: big ? 0.45 : 0.3 }, who);
+    ctx.emit("screenFlash", { color: p.kind === "oil" ? "oklch(0.35 0.02 260)" : "oklch(0.72 0.19 45)", duration: 0.28, intensity: big ? 0.6 : 0.42 }, who);
+    ctx.emit("cameraPunch", { direction: { x: d.x, y: 0.25, z: d.z }, intensity: (big ? 1.1 : 0.8) * sk }, who);
+    ctx.emit("hitstop", { duration: 0.06 }, who);
+    ctx.emit("haptic", { kind: "heavy" }, who);
+    if (p.kind !== "oil") ctx.emit("playSound", { clip: SFX.hitMe, volume: 0.85 }, who);
+  }
+  s.hitsTaken = (s.hitsTaken ?? 0) + 1;
+  const k = p.kind ?? "shell", fromBot = !!(p.from && ctx.getObject(p.from)?.state?.bot);
+  const hb = { ...(s.hitsBy ?? {}) }, key = k + (fromBot ? ":bot" : ":human"); hb[key] = (hb[key] ?? 0) + 1; s.hitsBy = hb; // per-kind, per-source tally for review
+}
 
 // an arcade bot (kinematic, moved by scripts/bot-drive.js): barrel recoil, engine note, belts, exhaust and dust off its speed
 function arcade(ctx, m, now, dt) {

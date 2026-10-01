@@ -52,12 +52,16 @@ recover:               # getting back to racing: a spin-out ends pointing down t
   resetSpeed: 14       # m/s a reset bot is set down rolling at, along the road (a human's R: half)
 flipResetSec: 1.5
 hits:                  # tank:hit kinds: stall ms, spin deg over the stall, push m/s along the blow, hop m/s up
-  shell: { stall: 420, spin: 90, push: 4, hop: 1.2 }
+  # A shell has to cost a rival DISTANCE, which is the whole of what the cannon is for. Measured with the shot
+  # landing at last: at 420 ms the target was back to 17 m/s and had lost nothing by the time anyone looked,
+  # so the hit existed and changed nothing. 1300 ms is the second Tank Racer describes — the target covers
+  # ~20 m less road than the tank behind it, which is one place in a close pack.
+  shell: { stall: 1300, spin: 120, push: 5, hop: 1.2 }
   homing: { stall: 2200, spin: 540, push: 3, hop: 2.2, keep: 0.2 }   # items.yml homing shell: the pack-swinger; keep = speed share kept on impact (was 1500/0.4 ~35 m; now ~65-75 m, a leader drops places)
   mine: { stall: 1700, spin: 180, push: 1.5, hop: 4.5, keep: 0.2 }   # was 850/0.4 ~30 m; now ~60 m: a place or two
   oil: { stall: 900, spin: 300, push: 0, hop: 0 }
 humanHit:              # 2026-09-29 buji: getting shot/rammed hit the driver too hard. Scales T.hits for human tanks only (bots keep theirs)
-  stallMul: 0.6
+  stallMul: 0.8         # a human is still stalled about a second (was 0.6 of 420 = 0.25 s, which was not a hit)
   spinMul: 0.55
   pushMul: 0.45
   hopMul: 0.5
