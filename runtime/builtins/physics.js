@@ -52,12 +52,16 @@ export function raycastTerrain(rt, origin, dir, maxDist) {
 }
 
 // A physics body as an oriented box (the hull) or a sphere. Ray vs OBB in the body's local frame.
-function rayBody(obj, origin, dir, maxDist) {
+// `pad` inflates the box on every side: a shell's bore has a width, so a shot that passes inside it
+// connects even if it misses the hull centre. It also has to lift the box's centre, or padding only grows
+// the far side and a shot along the near face still slips through.
+function rayBody(obj, origin, dir, maxDist, pad = 0) {
   const phys = obj.physics;
   if (!phys) return null;
   if (phys.body === "kinematic" || phys.body === "dynamic" || phys.body === "character") {
     // Treat every moving body as a box of the authored size (default the tank's hull).
-    const half = bodyHalf(obj);
+    const h0 = bodyHalf(obj);
+    const half = { x: h0.x + pad, y: h0.y + pad, z: h0.z + pad };
     const feet = worldFeet(obj);
     // Build the local frame from the hull's yaw (pitched bodies use their up too, approximated by yaw).
     const rot = obj.rotation;
@@ -128,33 +132,19 @@ export function raycast(ctx, origin, direction, opts = {}) {
   const wantBodies = opts.bodies === "all" ? true
     : opts.bodies === "none" ? false
     : opts.physicsOnly || opts.bodies !== "static";
+  // `radius` fattens the BODY test and nothing else: a projectile with a bore has a physical width, and a
+  // near miss inside it should still connect. It never invents a hit against the ground. An earlier
+  // version walked the ray and called anything within `radius` of the height field a terrain hit, which
+  // meant a shell fired level from a muzzle two metres up found "ground" on its second sample and died
+  // less than a metre from its own gun.
+  const fatten = Number.isFinite(opts.radius) ? Math.max(0, opts.radius) : 0;
   if (wantBodies) {
     for (const obj of rt.objects.values()) {
       if (obj.dead) continue;
       if (ignore.has(obj.id)) continue;
       if (obj.tags.length && [...exclude].some((t) => obj.tags.includes(t))) continue;
-      const b = rayBody(obj, origin, dir, maxDist);
+      const b = rayBody(obj, origin, dir, maxDist, fatten);
       if (b && (best == null || b.distance < best.distance)) best = b;
-    }
-  }
-  if (opts.radius) {
-    // A fattened ray: sweep a sphere by stepping and re-testing, so a near miss still counts.
-    best = widenRay(rt, origin, dir, maxDist, opts, best);
-  }
-  return best;
-}
-
-function widenRay(rt, origin, dir, maxDist, opts, best) {
-  const r = opts.radius;
-  const step = Math.max(r, maxDist / 90);
-  for (let t = 0; t <= maxDist; t += step) {
-    const o = { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t };
-    if (opts.physicsOnly !== true) {
-      const gy = rt.terrainHeightAt(o.x, o.z);
-      if (o.y - gy <= r && (!best || t < best.distance)) {
-        best = { position: o, normal: rt.terrainNormalAt(o.x, o.z), distance: t, terrain: true };
-        break;
-      }
     }
   }
   return best;

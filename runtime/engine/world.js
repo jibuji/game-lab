@@ -494,11 +494,16 @@ export class Runtime {
     return true;
   }
 
-  deliverEar(obj, topic, payload) {
-    const mod = this.hooksOf(obj);
+  // Deliver an event to the object's own behaviours. `hooksOf` returns the ARRAY of behaviour modules, so
+// the ear has to be looked for on each one in turn. Reading `.ears` off the array is always undefined,
+// which silently meant no tank had ever received a hit — no cannon, no mine, no oil, no homing shell.
+deliverEar(obj, topic, payload) {
+  for (const mod of this.hooksOf(obj) ?? []) {
     const ear = mod?.ears?.[topic];
-    if (ear) { try { ear(this.makeCtx(obj), payload); } catch (e) { this.log("ear error", topic, String(e)); } }
+    if (typeof ear !== "function") continue;
+    try { ear(this.makeCtx(obj), payload); } catch (e) { this.log("ear error", topic, String(e)); }
   }
+}
 
   on(topic, fn, filter) {
     const l = { fn, filter };
