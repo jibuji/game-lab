@@ -1,16 +1,25 @@
 eyeHeight: 1.6
-# Tank chase camera (scripts/chase-camera.js). Units m, s, deg. Low chase that looks OVER the hull at the road ahead.
+# Tank chase camera (scripts/chase-camera.js). Units m, s, deg. Low chase that looks OVER the hull at the
+# road ahead. Every number here is read by that module and nowhere else — change it here, not in the script.
 chase:
   dist: 9.0          # m behind the hull
   height: 3.6        # m above the hull's feet (hull roof ~2.2 m: the eye looks just over it)
   aheadM: 12         # m ahead of the hull the camera aims at
-  aimY: 1.8          # m above the ground at that aim point: a shallow pitch puts the hull in the lower third, the road and horizon above it
-  groundClear: 1.4   # m the eye keeps above the terrain under it
-  headingRate: 8     # how fast the heading eases behind the hull (was 6: the view lagged the nose in turns)
-  lookSens: 3        # mouse swing
-  recenter: 1.8      # swing decay once the mouse rests
-  rest: 0.4          # s of mouse rest before recentering
-  fov0: 64           # fov standing
-  fov1: 80           # fov at fovTop m/s
+  aimY: 1.8          # m above the GROUND at that aim point: sampled on its own height, so the nose rises
+                     # over a crest and drops into a dip instead of pointing at the tarmac
+  groundClear: 1.4   # m the eye keeps above the terrain directly under it
+  sightClear: 0.9    # m the line from the eye to the aim point keeps above the ground it crosses
+  sightSteps: 8      # samples along that line: a hill between the hull and the eye lifts the eye
+  settle: 0.55       # s to glide to a pose the rig has been told to move to (a rebuild of the grid), rather
+                     # than teleporting to it. Normal driving never moves the rig far, so this never bites.
+  jumpM: 18          # m the rig has to be moved before it treats it as a rebuild rather than driving
+  headingRate: 8     # how fast the heading eases behind the hull: in a corner the view swings round AFTER
+                     # the nose, which is what reads as the tank turning rather than the world spinning
+  lookSwing: 0.26    # rad the cursor leans the view, tip to tip; eases back to centre on its own
+  lookRate: 6        # how fast the lean follows the cursor (1/s)
+  lookSens: 1.2      # rad per unit of a configured lookX axis, on top of the cursor lean
+  fov0: 64           # deg standing
+  fov1: 80           # deg at fovTop m/s
   fovTop: 28
-  turboFov: 6        # extra fov under turbo
+  fovRate: 3.5       # how fast the lens follows the speed (1/s)
+  turboFov: 6        # deg extra under turbo

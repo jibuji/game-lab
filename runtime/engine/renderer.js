@@ -107,11 +107,16 @@ export class BuildCtx {
     g.setAttribute("uv", new THREE.Float32BufferAttribute(this.uvs, 2));
     g.setIndex(this.indices);
     g.clearGroups();
-    for (const gr of this.groups) g.addGroup(gr.start, gr.count, this._materialKey(gr.mat));
+    // three.js addresses a multi-material mesh by INDEX into its material array, not by name. The renderer
+    // builds one material per group in the same order, so the index is the group's own place in this list.
+    // Handing addGroup a name string instead draws nothing at all: every scripted hull, barrier, gantry and
+    // grandstand in the game was being submitted with an undefined material.
+    this.groups.forEach((gr, i) => g.addGroup(gr.start, gr.count, i));
     g.computeBoundingSphere();
     return g;
   }
-  _materialKey(mat) { return (mat.albedo ?? "") + "|" + mat.color.join(",") + "|" + (mat.emissive ?? ""); }
+  // The material of draw group i, resolved the same way for the geometry and for the mesh that carries it.
+  groupMaterial(i) { return this.groups[i]?.mat ?? this._mat(); }
 }
 
 function sameColor(a, b) { return a && b && a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; }
@@ -139,6 +144,7 @@ export class Renderer {
     this.scene.add(this.objectRoot);
 
     this.meshes = new Map();      // objectId -> THREE.Object3D
+    this.building = new Map();   // objectId -> Promise, so one object is never built by two frames
     this.textureCache = new Map();
     this.materialCache = new Map();
 
@@ -274,8 +280,29 @@ export class Renderer {
   // --- objects ---------------------------------------------------------------------------------
 
   // Ensure a mesh exists for an object. Scripted primitives build through their geometry script.
+  // A build in flight is shared, not repeated: two frames must never build the same object twice.
   async ensureMesh(obj) {
-    if (this.meshes.has(obj.id) || obj.dead) return this.meshes.get(obj.id);
+    const live = this.meshes.get(obj.id);
+    if (live || obj.dead) return live;
+    const inFlight = this.building?.get(obj.id);
+    if (inFlight) return inFlight;
+    const p = this.buildMesh(obj)
+      .catch((e) => this.runtime.log("mesh build failed", obj.id, String(e)))
+      .finally(() => this.building.delete(obj.id));
+    (this.building ??= new Map()).set(obj.id, p);
+    return p;
+  }
+
+  // An object whose template definition arrives after its mesh was built is left holding the empty group
+  // it was handed, and ensureMesh would never revisit it. Drop that group and build from what landed, so
+  // a late definition cannot keep a tank or a piece of scenery invisible for the rest of the session.
+  rebuildMesh(obj) {
+    const m = this.meshes.get(obj.id);
+    if (m && m.children.length === 0) this.removeObject(obj);
+    return this.ensureMesh(obj);
+  }
+
+  async buildMesh(obj) {
     const three = new THREE.Group();
     three.userData.objId = obj.id;
     const prim = obj.primitive;
@@ -285,6 +312,7 @@ export class Renderer {
       this.buildPrimitive(three, obj, prim);
     }
     if (obj.tags.includes("scenery") || !obj.physics) three.matrixAutoUpdate = true;
+    if (obj.dead) return null;
     this.objectRoot.add(three);
     this.meshes.set(obj.id, three);
     obj.mesh = three;
@@ -328,10 +356,12 @@ export class Renderer {
     try { fn(ctx); } catch (e) { this.runtime.log("geometry error", prim.script, String(e)); return; }
     if (!ctx.indices.length) return;
     const geo = ctx.toGeometry();
-    // One mesh, multi-material via groups.
-    const mats = ctx.groups.map((g) => this.materialFor({
-      color: cssOf(g.mat.color), roughness: g.mat.roughness, metalness: g.mat.metalness,
-      emissive: g.mat.emissive, map: g.mat.albedo, transparent: g.mat.opacity < 1, opacity: g.mat.opacity,
+    // One mesh, multi-material via groups: the material array is in the geometry's own group order.
+    const mats = ctx.groups.map((_, i) => this.materialFor({
+      color: cssOf(ctx.groupMaterial(i).color), roughness: ctx.groupMaterial(i).roughness,
+      metalness: ctx.groupMaterial(i).metalness, emissive: ctx.groupMaterial(i).emissive,
+      map: ctx.groupMaterial(i).albedo, transparent: ctx.groupMaterial(i).opacity < 1,
+      opacity: ctx.groupMaterial(i).opacity,
     }, obj));
     const mesh = new THREE.Mesh(geo, mats.length === 1 ? mats[0] : mats);
     mesh.castShadow = obj.castShadow;
@@ -339,7 +369,19 @@ export class Renderer {
     group.add(mesh);
   }
 
+  // A scripted tank can draw seventy-odd material groups. Sharing one material per distinct recipe keeps
+  // that from becoming seventy-odd GPU programs per hull, which the phone budget could not carry.
   materialFor(mat, obj) {
+    const key = mat ? JSON.stringify([mat.kind ?? "", mat.color ?? "", mat.roughness ?? 0.8, mat.metalness ?? 0,
+      mat.emissive ?? "", mat.emissiveIntensity ?? 0, mat.map ?? "", mat.transparent ?? false, mat.opacity ?? 1]) : "";
+    const hit = this.materialCache.get(key);
+    if (hit) return hit;
+    const m = this._materialFor(mat, obj);
+    this.materialCache.set(key, m);
+    return m;
+  }
+
+  _materialFor(mat, obj) {
     if (!mat) return new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.8 });
     if (mat.kind === "scripted") {
       // A scripted material (the tread shader): approximate with a dark rubber for now.
@@ -401,8 +443,29 @@ export class Renderer {
 
   // --- camera ----------------------------------------------------------------------------------
 
-  // The chase camera: the camera object's own behaviour (scripts/chase-camera.js) writes its pose.
-  updateCamera(camObj) {
+  // A short kick laid on top of the rig's pose: a hull landing hard, a shell landing, a cannon going off.
+  // The game emits these (screenShake / cameraPunch) and they used to be dropped on the floor. They are
+  // applied here, AFTER the pose, so the rig never has to fight them and neither of them ever moves the
+  // rig itself — both decay on their own clock, so nothing in frame is inert.
+  addShake(intensity = 0.3, duration = 0.3) {
+    const amp = Math.max(0, Number(intensity) || 0), dur = Math.max(0.05, Number(duration) || 0.3);
+    if (amp <= 0) return;
+    const live = this.shake;
+    this.shake = { amp: Math.max(live?.amp ?? 0, amp), dur: Math.max(live?.left ?? 0, dur), left: Math.max(live?.left ?? 0, dur) };
+  }
+
+  addPunch(direction, intensity = 0.3) {
+    const d = direction ?? { x: 0, y: 0, z: 0 };
+    const l = Math.hypot(d.x ?? 0, d.y ?? 0, d.z ?? 0) || 1;
+    const k = Math.max(0, Number(intensity) || 0);
+    if (k <= 0) return;
+    this.punch = { x: (d.x ?? 0) / l * k, y: (d.y ?? 0) / l * k, z: (d.z ?? 0) / l * k, left: 0.28, dur: 0.28 };
+  }
+
+  // The chase camera: the camera object's own behaviour (scripts/chase-camera.js) writes its pose and its
+  // lens onto the object; this is where that pose becomes the camera. The rig's clip planes and fov are
+  // honoured from the same object, so the authored template and the running rig agree.
+  updateCamera(camObj, dt = 0) {
     if (!camObj) return;
     const feet = worldFeetPublic(camObj);
     this.camera.position.set(feet.x, feet.y, feet.z);
@@ -413,27 +476,64 @@ export class Renderer {
     } else {
       this.camera.rotation.set((r.pitch ?? 0) * Math.PI / 180, (r.yaw ?? 0) * Math.PI / 180, 0, "YXZ");
     }
-    if (camObj.fov) { this.camera.fov = camObj.fov; this.camera.updateProjectionMatrix(); }
+
+    let lens = false;
+    if (camObj.fov) { this.camera.fov = camObj.fov; lens = true; }
+    const clip = camObj.clip;
+    if (clip) {
+      if (clip.near != null && clip.near !== this.camera.near) { this.camera.near = clip.near; lens = true; }
+      if (clip.far != null && clip.far !== this.camera.far) { this.camera.far = clip.far; lens = true; }
+    }
+    if (lens) this.camera.updateProjectionMatrix();
+
+    // the kicks, decaying on their own clock
+    const sh = this.shake;
+    if (sh) { sh.left -= dt; if (sh.left <= 0) this.shake = null; }
+    const pu = this.punch;
+    if (pu) { pu.left -= dt; if (pu.left <= 0) this.punch = null; }
+    if (this.shake || pu) {
+      let kx = 0, ky = 0, kz = 0;
+      if (this.shake) {
+        const a = this.shake.amp * (this.shake.left / this.shake.dur) * 0.5; // metres, at full strength
+        const t = performance.now() / 1000 * 33;                              // a knock, not a strobe
+        kx += a * Math.sin(t); ky += a * Math.sin(t * 1.37 + 1.1); kz += a * Math.sin(t * 0.83 + 2.3);
+      }
+      if (pu) {
+        const f = pu.left / pu.dur;
+        kx += pu.x * f; ky += pu.y * f; kz += pu.z * f;
+      }
+      this.camera.position.x += kx; this.camera.position.y += ky; this.camera.position.z += kz;
+    }
+
+    // Keep the world matrix on the pose just applied: inputRay() and worldToScreen() are asked for a ray
+    // between frames, and three.js would otherwise hand them the pose from the last render.
+    this.camera.updateMatrixWorld();
   }
 
-  // The camera-to-cursor ray for click-to-aim. Null with no pointer.
+  // The camera-to-cursor ray for click-to-aim. Null with no pointer. It reads the same camera the frame
+  // was drawn through (viewCamera), so the shell lands where the player pointed, not where the camera was
+  // one post pass ago.
   inputRay(input) {
     if (!input?.pointer) return null;
+    const cam = this.viewCamera ?? this.camera;
     const ndc = new THREE.Vector2(input.pointer.x, input.pointer.y);
     const rc = new THREE.Raycaster();
-    rc.setFromCamera(ndc, this.camera);
+    rc.setFromCamera(ndc, cam);
     const o = rc.ray.origin, d = rc.ray.direction;
     return { source: "pointer", origin: { x: o.x, y: o.y, z: o.z }, direction: { x: d.x, y: d.y, z: d.z } };
   }
 
   worldToScreen(p) {
-    const v = new THREE.Vector3(p.x, p.y, p.z).project(this.camera);
+    const v = new THREE.Vector3(p.x, p.y, p.z).project(this.viewCamera ?? this.camera);
     const inFront = v.z < 1;
     return { x: (v.x * 0.5 + 0.5), y: (-v.y * 0.5 + 0.5), depth: v.z, onScreen: inFront && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 };
   }
 
   resize() {
     const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight;
+    // A canvas that is laid out at zero (a hidden tab, a phone rotating mid-frame) must not divide its
+    // aspect by zero: keep the last good size instead, and hand three.js numbers it can use.
+    if (!(w > 0) || !(h > 0)) return;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();

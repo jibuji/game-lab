@@ -9,6 +9,10 @@ import { loadModule, splitTemplateRef } from "../loader/tree.js";
 
 let nextId = 1;
 const newId = (p = "o") => `${p}-${nextId++}`;
+// Fields a template definition never stamps over an object: the runtime owns them (see applyTemplate).
+const RESERVED = new Set(["id", "tags", "state", "behavior", "children", "behaviors"]);
+// Where a place does not author its own, the world falls back to the same number physics.js integrates with.
+const DEFAULT_GRAVITY = { x: 0, y: -24, z: 0 };
 
 // --- the object model --------------------------------------------------------------------------
 
@@ -16,7 +20,7 @@ const newId = (p = "o") => `${p}-${nextId++}`;
 // so a script can read `ctx.self.state.hp` and write `ctx.self.state.hp = 3` without ceremony.
 class Obj {
   constructor(spec, world, parent = null) {
-    this.id = spec.id ?? newId();
+    this.id = idName(spec.id);
     this.spec = spec;
     this.world = world;
     this.parent = parent;          // parent Obj or null
@@ -44,10 +48,21 @@ class Obj {
     this.interpolation = spec.interpolation ?? null;
     this.spline = spec.spline ?? null;
     this.vector = spec.vector ?? null;
+    // The camera rig's own fields. A behaviour reads them through the handle (ctx.self.fov) and the
+    // renderer reads them off this object (camObj.fov); both views are the same storage, so a write
+    // through the handle lands where the renderer looks. `target` is a live object reference: the rig
+    // is handed the hull it follows and reads its pose from there each frame.
+    this.kind = spec.kind ?? "custom";
+    this.fov = spec.fov ?? null;
+    this.clip = spec.clip ? structuredCloneish(spec.clip) : null;
+    this.pointerLock = spec.pointerLock ?? false;
     this.target = null;
     this.grounded = false;
     this.bornAt = world.now();
-    this.hooks = null;              // resolved lazily on first tick
+    this.hooks = null;               // resolved lazily on first tick
+    this.hookGen = 0;                // a later resolve wins over an earlier one still in flight
+    this.hooksReady = Promise.resolve(); // the current resolve, so a caller can wait for the list
+    this.ready = Promise.resolve();  // resolves once this object's template definition has landed
     this.mesh = null;               // the renderer owns this
   }
 
@@ -57,6 +72,27 @@ class Obj {
 function toArray(v) {
   if (v == null) return [];
   return Array.isArray(v) ? v.slice() : [v];
+}
+
+// An id is a property name. The object table indexes by it, the place's table hands it out as a key and
+// the referee's roster compares it, so anything that is not a name is made into one here — and an id that
+// carries no name at all (a loader that re-parsed the authored string into a node) is replaced rather than
+// silently shared by every object that hit the same mistake.
+function idName(v) {
+  const s = typeof v === "string" ? v
+    : (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint") ? String(v)
+    : (v && typeof v === "object") ? String(v.id ?? v.name ?? "") : "";
+  return s && s !== "[object Object]" ? s : newId();
+}
+
+// One reference, whichever form it arrives in: a handle, a live object, or an id. Resolves to the object
+// the runtime's table holds, or null when the reference has gone (a destroyed tank must leave the camera
+// with nothing to follow rather than with a ghost hull).
+function resolveRef(v, runtime) {
+  if (v == null) return null;
+  if (typeof v === "string") return runtime.objects.get(v) ?? null;
+  const obj = v.__obj ?? v;
+  return runtime.objects.get(obj.id) === obj ? obj : null;
 }
 
 // State is a plain data bag: a deep clone on the way in so authored defaults are never aliased between
@@ -117,6 +153,16 @@ function handle(obj, runtime) {
     get overlapping() { return []; },
     get liquid() { return { in: false, level: 0 }; },
     get model() { return obj.model ?? null; },
+    // The camera rig: what it follows, and the lens it looks through. `target` accepts an object, a
+    // handle or an id and always stores the live object, so both sides of the rig read the same hull.
+    get target() { return obj.target ? handle(obj.target, runtime) : null; },
+    set target(v) { obj.target = resolveRef(v, runtime); },
+    get fov() { return obj.fov; },
+    set fov(v) { const n = Number(v); if (Number.isFinite(n) && n > 1 && n < 179) obj.fov = n; },
+    get clip() { return obj.clip; },
+    set clip(v) { obj.clip = v ? structuredCloneish(v) : null; },
+    get kind() { return obj.kind; },
+    get pointerLock() { return obj.pointerLock; },
     get anim() { return (obj.anim ??= {}); },
     get mixer() { return (obj.mixer ??= {}); },
     get ik() { return (obj.ik ??= {}); },
@@ -164,7 +210,7 @@ export class Runtime {
   constructor(world) {
     this.world = world;               // the loaded tree
     this.objects = new Map();          // id -> Obj
-    this.place = { state: {}, objects: new Proxy({}, {}), players: [] };
+    this.place = { state: {}, players: [], objects: this.makeObjectTable() };
     this.worldState = { state: {}, camera: {}, inputs: {}, assets: {}, files: world.files, defaultPlace: world.placeName, mode: "dev", id: null, address: null, players: [], places: {}, engine: {}, world: null };
     this.session = {};
     this.listeners = new Map();       // topic -> [{fn, filter}]
@@ -193,31 +239,32 @@ export class Runtime {
     if (typeof a === "string") { id = a; spec = b ?? {}; } else { spec = a ?? {}; id = spec.id; }
     if (!spec) return null;
 
-    // Resolve a template reference. Templates are modules, so this is async in general; the common case
-    // is already cached, and the caller (main.js) awaits ensureSpawn for anything not.
-    let base = {};
-    if (spec.template) {
-      const cached = this.templateCache?.get(spec.template);
+    // Resolve a template reference. Templates are modules, so this is async in general; a cached one is
+    // merged in before the object exists. A cold one gives the caller a bare object now, and obj.ready
+    // below is the promise everything else waits on — onSpawn and the mesh must not race the definition,
+    // or the object spends the whole session with no primitive, no material and no behaviours.
+    const ref = spec.template ?? null;
+    let base = {}, pending = false;
+    if (ref) {
+      const cached = this.templateCache?.get(ref);
       if (cached) base = cached;
-      else {
-        // Kick off the load and spawn a bare object now; the definition is applied on arrival.
-        this.loadTemplateInto(spec.template).then((def) => {
-          const obj = this.objects.get(this._pendingSpawnIds?.get(spec));
-          if (obj && def) this.applyTemplate(obj, def, spec);
-        });
-      }
+      else pending = true;
     }
+
     const merged = { ...structuredCloneish(base), ...spec, ...(spec.overrides ?? {}) };
     delete merged.template;
     const obj = new Obj({ ...merged, ...(id ? { id } : {}) }, this, this.resolveParent(spec.parent));
-    if (spec.template && !this.templateCache?.get(spec.template)) {
-      (this._pendingSpawnIds ??= new Map()).set(obj, obj.id);
-    }
     obj.controller = spec.controller ?? null;
     if (obj.parent) obj.parent.children.push(obj);
     this.objects.set(obj.id, obj);
+
     this.resolveHooks(obj);
-    queueMicrotask(() => this.callHook(obj, "onSpawn"));
+    obj.ready = !pending ? Promise.resolve() : this.loadTemplateInto(ref).then((def) => {
+      if (def && !obj.dead) this.applyTemplate(obj, def, spec);
+    });
+    // onSpawn runs once the object is whole. A template that has not landed yet must not swallow the
+    // hook: a tank that never sees onSpawn never puts a wheel down.
+    obj.ready.then(async () => { if (!obj.dead) { await obj.hooksReady; this.callHook(obj, "onSpawn"); } });
     return obj.id;
   }
 
@@ -243,11 +290,29 @@ export class Runtime {
 
   applyTemplate(obj, def, spec) {
     const merged = { ...structuredCloneish(def), ...(spec.overrides ?? {}) };
-    for (const [k, v] of Object.entries(merged)) if (!(k in spec)) obj[k] = v;
+    // id, tags, state, behavior and children are the object's own bookkeeping and are stamped by hand
+    // below. Copying the definition's id would put two objects in the table under one key; copying
+    // `children` would overwrite the live child list with a list of unbuilt specs.
+    for (const k of Object.keys(merged)) {
+      if (RESERVED.has(k) || k in spec) continue;
+      obj[k] = merged[k];
+    }
     obj.tags = spec.tags ?? merged.tags ?? obj.tags;
     obj.state = { ...(merged.state ?? {}), ...(spec.state ?? {}) };
-    if (spec.template && this._pendingSpawnIds) this._pendingSpawnIds.delete(obj);
-    this.renderer?.ensureMesh(obj);
+    // The authored field is `behavior`; the object table calls it `behaviors`, and the object already
+    // carries whatever the spawn spec asked for. Without this the behaviour list never left the spawn,
+    // and a template that arrived late left the object with none at all.
+    obj.behaviors = toArray(obj.behavior ?? obj.behaviors);
+    this.resolveHooks(obj);
+    // The mesh was built from a bare object and is an empty group. Drop it and build from what just landed.
+    this.renderer?.rebuildMesh?.(obj);
+  }
+
+  // Await every spawn still waiting on a template definition, so a caller about to build meshes waits for
+  // the objects to be whole rather than handing the renderer a queue of empty groups.
+  async settle() {
+    await Promise.allSettled([...this.objects.values()].map((o) => o.ready));
+    return this;
   }
 
   resolveParent(p) {
@@ -296,15 +361,34 @@ export class Runtime {
     return out;
   }
 
-  // The place's object table, indexed by id — the HUD reads ctx.place.objects[id].
-  get placeObjects() {
-    const t = this.place.objects;
-    return new Proxy(t, {
-      get: (_, k) => (typeof k === "string" && this.objects.has(k) ? handle(this.objects.get(k), this) : t[k]),
-      ownKeys: () => [...this.objects.keys()],
-      getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
+  // The place's object table — one Proxy, built once. It answers two shapes at the same time, because
+  // the tree asks for both: indexed by id (ctx.place.objects[id] — the HUD, ui.js) and iterable as a live
+  // list of handles ([...ctx.place.objects] — the referee's orphan sweep). Both traps below are needed:
+  // ownKeys alone lists the ids, but a spread also asks for Symbol.iterator (which must yield the
+  // handles, not the ids) and for a descriptor per key (which must carry a value, or the value reads
+  // back as undefined). The target is a plain, extensible, property-less object, so reporting keys that
+  // do not exist on it is legal and the proxy stays within its invariants.
+  makeObjectTable() {
+    const rt = this;
+    return new Proxy({}, {
+      get(target, k, recv) {
+        if (k === Symbol.iterator) return function* () { for (const o of rt.objects.values()) yield handle(o, rt); };
+        if (typeof k === "string" && rt.objects.has(k)) return handle(rt.objects.get(k), rt);
+        return Reflect.get(target, k, recv);
+      },
+      has(target, k) { return (typeof k === "string" && rt.objects.has(k)) || Reflect.has(target, k); },
+      ownKeys() { return [...rt.objects.keys()]; },
+      getOwnPropertyDescriptor(target, k) {
+        if (typeof k === "string" && rt.objects.has(k)) {
+          return { value: handle(rt.objects.get(k), rt), enumerable: true, configurable: true, writable: true };
+        }
+        return Reflect.getOwnPropertyDescriptor(target, k);
+      },
     });
   }
+
+  // Kept as its own name: readers outside a ctx still reach for runtime.placeObjects.
+  get placeObjects() { return this.place.objects; }
 
   playerById(id) { return this.place.players.find((p) => p.id === id) ?? null; }
 
@@ -377,14 +461,20 @@ export class Runtime {
 
   // --- behaviour dispatch -----------------------------------------------------------------------
 
-  async resolveHooks(obj) {
-    const mods = [];
-    for (const b of obj.behaviors) {
-      const path = typeof b === "string" ? b : b?.script;
-      if (!path) continue;
-      try { mods.push(await loadModule(path)); } catch (e) { this.log("behavior load failed", path, String(e)); }
-    }
-    obj.hooks = mods;
+  resolveHooks(obj) {
+    // Two resolves can overlap (one at spawn, one when a template lands). The later one wins, so an
+    // empty resolve that finishes last cannot strip the behaviours off a finished object.
+    const gen = (obj.hookGen = (obj.hookGen ?? 0) + 1);
+    obj.hooksReady = (async () => {
+      const mods = [];
+      for (const b of obj.behaviors) {
+        const path = typeof b === "string" ? b : b?.script;
+        if (!path) continue;
+        try { mods.push(await loadModule(path)); } catch (e) { this.log("behavior load failed", path, String(e)); }
+      }
+      if (obj.hookGen === gen) obj.hooks = mods;
+    })();
+    return obj.hooksReady;
   }
 
   hooksOf(obj) {
@@ -417,11 +507,24 @@ export class Runtime {
   makeCtx(self) {
     const rt = this;
     const selfH = handle(self, this);
+    // One live view of the place, built once per ctx: the state bag, the players, the object table by id,
+    // the terrain generator's queries, and the place's authored gravity. It has to be a single object — a
+    // getter that rebuilt the place on every read dropped `terrain` on the floor, because the property was
+    // defined on the copy and the copy was thrown away before anyone could read it.
+    const placeView = {
+      get state() { return rt.place.state; },
+      get players() { return rt.place.players; },
+      get objects() { return rt.place.objects; },
+      get terrain() { return rt.terrainApi; },
+      // The same source and the same default physics.js integrates with, so a behaviour that does its own
+      // gravity (the player body) cannot disagree with the bodies the integrator steps.
+      get gravity() { return rt.world.place?.gravity ?? DEFAULT_GRAVITY; },
+    };
     const ctx = {
       __runtime: rt,
       get self() { return selfH; },
       get world() { return rt.worldState; },
-      get place() { return { ...rt.place, objects: rt.placeObjects, players: rt.place.players }; },
+      get place() { return placeView; },
       get session() { return rt.session; },
       get view() { return { camera: rt.renderer?.viewCamera ?? null }; },
       now: () => rt.clock,
@@ -440,14 +543,15 @@ export class Runtime {
       changed: () => [],
       getWaterLevelAt: () => null,
       readField: () => 0,
+      // How high is the ground here? The one question a behaviour asks about the world (the camera's
+      // hillside clearance, an item box sitting on the verge), answered by the place's own generator —
+      // the same source the terrain mesh is built from, so a caller cannot disagree with what is drawn.
+      groundY: (x, z) => rt.terrainHeightAt(x, z),
       getTerrainNormal: (x, z) => rt.terrainNormalAt(x, z),
       worldToScreen: (p) => rt.renderer?.worldToScreen(p) ?? null,
       files: rt.world.files,
       music: rt.audio?.musicApi ?? { play() {}, stop() {}, now: () => null },
     };
-    // The place's terrain generator: scripts/terrain.js exports heightAt(ctx)/materialAt(ctx), and the
-    // engine calls it with {x, z, noise, seedOffset}. The game reads it defensively via ?.heightAt.
-    Object.defineProperty(ctx.place, "terrain", { get: () => rt.terrainApi, configurable: true });
     return ctx;
   }
 

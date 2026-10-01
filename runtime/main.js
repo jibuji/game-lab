@@ -21,8 +21,16 @@ async function boot() {
   const runtime = new Runtime(world);
   const renderer = new Renderer(runtime, canvas);
   runtime.renderer = renderer;
-  const audio = new Audio();
+  const audio = new Audio(runtime);
   runtime.audio = audio;
+  // A browser will not let a page make a sound until the player touches it, so the engine stays dark
+  // (and silent, and quiet in the console) until the first real key or click wakes it.
+  if (!audio.unlocked) {
+    const wake = () => audio.unlock();
+    addEventListener("pointerdown", wake, { once: true, capture: true });
+    addEventListener("keydown", wake, { once: true, capture: true });
+    addEventListener("touchstart", wake, { once: true, capture: true });
+  }
 
   bootMsg.textContent = "generating terrain…";
   await runtime.initTerrain();
@@ -49,9 +57,18 @@ async function boot() {
   window.sendAction = (a) => hud.handleAction(a);
   runtime.on("playSound", (p) => audio.play(p.clip, p));
   runtime.on("decal", () => {});        // scorch marks are cosmetic; accepted and ignored for now
-  runtime.on("screenShake", () => {});
+  // The camera's own feedback: a hull that lands hard or takes a shell knocks the view, and a cannon
+  // going off punches it. The game emits these and they used to land on a no-op. They reach the local
+  // camera unless they are addressed to another player; a blast nearby is on this screen — nobody else is.
+  const localId = runtime.place.players[0]?.id;
+  const forMe = (opts) => {
+    const a = opts?.audience;
+    if (a == null || a === "all") return true;
+    return a.player ? a.player === localId : true;
+  };
+  runtime.on("screenShake", (p, o) => { if (forMe(o)) renderer.addShake(p?.intensity, p?.duration); });
+  runtime.on("cameraPunch", (p, o) => { if (forMe(o)) renderer.addPunch(p?.direction, p?.intensity); });
   runtime.on("screenFlash", () => {});
-  runtime.on("cameraPunch", () => {});
   runtime.on("hitstop", () => {});
   runtime.on("haptic", () => {});
   runtime.on("fx", () => {});
@@ -80,13 +97,9 @@ async function boot() {
     runtime.deliverInput(frame);
     // attach the local player to the first controlled tank (the referee drives control)
     ensureControl(runtime);
-    // the player's camera: the camera object is driven by the controlled tank's onControlBegin; here we
-    // simply point the camera rig's target at the controlled tank each frame.
-    const controlled = runtime.controlledObject();
-    if (camObj) {
-      const cam = runtime.objects.get(camObj);
-      if (controlled) cam.target = controlled;
-    }
+    // The player's camera: point the rig at the hull THIS player drives, resolved every frame so it
+    // re-acquires across a results -> next-grid rebuild and lets go only when the hull is really gone.
+    if (camObj) { const cam = runtime.objects.get(camObj); if (cam) cam.target = playerTank(runtime); }
 
     // step the world
     runtime.frame(dtMs / 1);
@@ -97,11 +110,12 @@ async function boot() {
     for (const obj of runtime.objects.values()) if (!renderer.meshes.has(obj.id) && obj.id !== camObj) renderer.ensureMesh(obj);
     renderer.syncAll();
     if (camObj) {
-      // run the camera behaviour (chase-camera.js) with a ctx whose self is the camera object
+      // run the camera behaviour (chase-camera.js) with a ctx whose self is the camera object, then let
+      // the renderer take the pose and the lens from it — the same object the click-to-aim ray is built on
       runCamera(runtime, camObj, dtMs / 1000);
-      renderer.updateCamera(runtime.objects.get(camObj));
+      renderer.updateCamera(runtime.objects.get(camObj), dtMs / 1000);
     }
-    audio.setListener({ x: renderer.camera.position.x, y: renderer.camera.position.y, z: renderer.camera.position.z });
+    audio.setListener({ x: renderer.camera.position.x, y: renderer.camera.position.y, z: renderer.camera.position.z }, renderer.camera);
     renderer.render();
     hud.frame();
 
@@ -127,6 +141,20 @@ function ensureControl(runtime) {
   }
 }
 
+// The hull the camera follows. The referee's roster row carrying this player's id is the answer, because
+// it survives a grid rebuild that mints a new tank; the player's own tankId covers the moment before the
+// roster exists, and whoever holds control is the last resort. Null means there is genuinely no hull to
+// follow, which is the rig's signal to hold its last pose rather than snap back to its spawn point.
+function playerTank(runtime) {
+  const p = runtime.place.players[0];
+  if (!p) return null;
+  const row = (runtime.place.state.roster ?? []).find((r) => r.pid === p.id);
+  const id = row?.id ?? p.state.tankId;
+  if (id) { const o = runtime.objects.get(id); if (o && !o.dead) return o; }
+  const c = runtime.controlledObject();
+  return c && !c.dead ? c : null;
+}
+
 function runCamera(runtime, camObj, dt) {
   const obj = runtime.objects.get(camObj);
   if (!obj) return;
@@ -148,8 +176,10 @@ async function placeStatics(runtime, renderer) {
     delete spec.__raw;
     runtime.spawn(spec);
   }
-  // Let any template loads land, then build every mesh.
-  await new Promise((r) => setTimeout(r, 0));
+  // Let every template definition land, then build the meshes from whole objects. Building before the
+  // definitions arrive hands the renderer a queue of empty groups, which ensureMesh then refuses to
+  // revisit — the whole world ends up invisible.
+  await runtime.settle();
   for (const obj of runtime.objects.values()) await renderer.ensureMesh(obj);
 }
 
