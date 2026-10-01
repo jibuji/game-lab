@@ -6,7 +6,7 @@ const G = 3.6;
 // Trace for the cannon: set true and the game logs one line per shell — where it left the gun, what its first
 // long cast could see, and what killed it. This is how the shot's whole chain is checked, stage by stage,
 // without a debugger; it is off by default because a six-tank race fires four shells a second.
-const DEBUG = false;
+const DEBUG = true;
 function tankOf(ctx, id) {
   let o = id ? ctx.getObject(id) : null;
   for (let i = 0; o && i < 3; i++) { if (o.tags?.includes("tank")) return o; o = o.parent ? ctx.getObject(o.parent.id ?? o.parent) : null; }
@@ -18,11 +18,13 @@ export function update(ctx, dt) {
   const dir = { x: v.x / sp, y: v.y / sp, z: v.z / sp };
   if (DEBUG && !s.probed) {
     s.probed = true;
+    s.t0 = ctx.now();
     const gy = ctx.__runtime?.terrainHeightAt?.(p.x, p.z);
     const far = raycast(ctx, p, dir, { distance: 300, bodies: "all", ignoreEntities: [s.ownerId, ctx.self.id], excludeTags: ["shell", "player"] });
     const near = raycast(ctx, p, dir, { distance: step * 1.3 + 0.3, ignoreEntities: [s.ownerId, ctx.self.id], excludeTags: ["shell"] });
     ctx.log("shell spawn", ctx.self.id, "from", s.ownerId, "at", p.x.toFixed(1), p.y.toFixed(1), p.z.toFixed(1),
-      "ground", typeof gy === "number" ? gy.toFixed(2) : "?", "dt", dt.toFixed(4), "maxDist", (step * 1.3 + 0.3).toFixed(1),
+      "ground", typeof gy === "number" ? gy.toFixed(2) : "?", "dir", dir.x.toFixed(3), dir.y.toFixed(4), dir.z.toFixed(3),
+      "spd", sp.toFixed(1), "left", (s.left ?? 0).toFixed(0), "dt", dt.toFixed(4), "maxDist", (step * 1.3 + 0.3).toFixed(1),
       "| near:", near ? (near.id ?? "terrain") + "@" + near.distance.toFixed(1) : "nothing",
       "| 300 m:", far ? (far.id ?? "terrain") + "@" + far.distance.toFixed(0) : "nothing");
   }
@@ -36,7 +38,9 @@ export function update(ctx, dt) {
   if (hit) {
     s.done = true;
     const t = tankOf(ctx, hit.id);
-    if (DEBUG) ctx.log("shell end", ctx.self.id, "hit", hit.id, "tank:", t ? t.id : "no", "d=" + hit.distance.toFixed(1), "terrain:" + !!hit.terrain);
+    if (DEBUG) ctx.log("shell end", ctx.self.id, "at", hit.position.x.toFixed(1), hit.position.y.toFixed(2), hit.position.z.toFixed(1),
+      "t+", (((ctx.now() - (s.t0 ?? ctx.now())) / 1000)).toFixed(2) + "s",
+      "hit", hit.id, "tank:", t ? t.id : "no", "d=" + hit.distance.toFixed(1), "terrain:" + !!hit.terrain);
     if (t && t.id !== s.ownerId) {
       ctx.emit("tank:hit", { kind: "shell", from: s.ownerId, dir: { x: dir.x, z: dir.z } }, { to: t.id });
       const owner = ctx.getObject(s.ownerId);
@@ -58,7 +62,7 @@ export function update(ctx, dt) {
     return;
   }
   s.left -= step;
-  if (s.left <= 0) { if (DEBUG) ctx.log("shell end", ctx.self.id, "fizzle, spent,", s.left.toFixed(0), "m of range left"); ctx.emit("fx", { position: p, script: FX.fizzle }); ctx.destroy(ctx.self.id); return; }
+  if (s.left <= 0) { if (DEBUG) ctx.log("shell end", ctx.self.id, "fizzle, spent,", s.left.toFixed(0), "m of range left | at", p.x.toFixed(1), p.y.toFixed(2), p.z.toFixed(1), "t+" + (((ctx.now() - (s.t0 ?? ctx.now())) / 1000)).toFixed(2) + "s"); ctx.emit("fx", { position: p, script: FX.fizzle }); ctx.destroy(ctx.self.id); return; }
   v.y -= G * dt;
   s.vel = v;
   ctx.self.feetPosition = { x: p.x + v.x * dt, y: p.y + v.y * dt, z: p.z + v.z * dt };

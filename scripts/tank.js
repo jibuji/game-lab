@@ -164,22 +164,40 @@ function hullOf(ctx, id) {
   return null;
 }
 
+// How long the shell is in the air before it reaches a hull. This is the gunner's sight, and it is the
+// whole of a lead: the target is moving, the shell is not, and the two meet where |D + V t| = S t — the
+// positive root of (S^2 - |V|^2) t^2 - 2 (D.V) t - |D|^2 = 0.
+//
+// It used to be `range / muzzleSpeed`, which quietly assumes the target is standing still and running
+// sideways. Against a rival that is merely RACING AWAY from you that is badly short, and against a rival
+// crossing your line of fire it is short in a different way again, because the two cases want different
+// lead and the old formula gave both the same one. Measured over ten shots at rivals doing 20-22 m/s
+// across the line of fire, the old lead connected once: two shells sailed 46-88 m past their target and
+// three more ran on to the range limit without ever arriving. The root is exact for a hull holding its
+// course, which is the best any sight can do — a target that turns mid-flight is the game, not the gun.
+function flightTime(dx, dz, vx, vz, s) {
+  const dv = dx * vx + dz * vz, a = s * s - (vx * vx + vz * vz);
+  if (a <= 1) return Math.hypot(dx, dz) / s;             // degenerate: a target as quick as the shell
+  return (dv + Math.sqrt(dv * dv + a * (dx * dx + dz * dz))) / a;
+}
+
 // The point the gun is actually laid on. A cursor over a tank resolves to THAT TANK'S PREDICTED POSITION,
 // not the pixel under the cursor: the shell needs most of a second to cross the gun's range and the target
-// covers fifteen metres in that time, so a shot laid on where the tank is now misses it by a hull's width.
+// covers twenty metres in that time, so a shot laid on where the tank is now misses it by a hull's width.
 // Measured before this: a click dead on a tank 56 m away put the shell 1.8 m off its side at the moment it
 // arrived. A cursor over anything else resolves to the point it actually hit, so you can still shoot the road.
 function leadOn(ctx, hull, mul = 1) {
   const A = T.aim ?? {}, fwd = rotate(ctx.self.rotation, { x: 0, y: 0, z: -1 });
   const pivot = add(ctx.self.feetPosition, rotate(ctx.self.rotation, TRUNNION));
-  const d = Math.min(Math.hypot(hull.feetPosition.x - pivot.x, hull.feetPosition.z - pivot.z), A.range ?? 90);
+  const dx = hull.feetPosition.x - pivot.x, dz = hull.feetPosition.z - pivot.z;
   const v = ctx.self.velocity ?? { x: 0, y: 0, z: 0 };
-  const k = (A.lead ?? 1) * (mul ?? 1) * (d / Math.max(1, T.shellSpeed + Math.max(0, dot(v, fwd))));
+  const s = T.shellSpeed + Math.max(0, dot(v, fwd));      // the shell leaves at the muzzle's own speed
+  const k = (A.lead ?? 1) * (mul ?? 1) * clamp(flightTime(dx, dz, hull.velocity?.x ?? 0, hull.velocity?.z ?? 0, s), 0, A.range / s + 0.6);
   return {
     x: hull.feetPosition.x + (hull.velocity?.x ?? 0) * k,
     y: hull.feetPosition.y + (A.targetY ?? 1.2),
     z: hull.feetPosition.z + (hull.velocity?.z ?? 0) * k,
-    id: hull.id, d,
+    id: hull.id, d: Math.hypot(dx, dz), t: k,
   };
 }
 
