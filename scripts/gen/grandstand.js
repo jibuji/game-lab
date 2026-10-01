@@ -16,12 +16,11 @@ const TREAD = 1.18, RISE = 0.62, FRONT = 1.4;
 const SEAT_PITCH = 0.62;          // one spectator every 62 cm: shoulder to shoulder, the way a stand fills
 const OVERHANG = 5.0;             // how far the roof lip reaches out past the front row
 const ROOF_T = 0.28;              // how thick the roof deck is; the soffit hangs under it
-const SHIRT = [
-  "#d9483b", "#3a5f9e", "#f2c14e", "#4f8f52", "#f4f1e8",
-  "#26355c", "#e07a3a", "#7fb8de", "#b04a8a", "#d9d24a",
-];
-const SKIN = ["#f1c9a5", "#d9a57e", "#a8714f", "#6e4a33", "#f5d6bc"];
-const HAIR = ["#3a2a20", "#6b4a2a", "#151515", "#c8902e", "#8fb8de"];
+// Twelve, not twenty: a stand is three draw groups of structure and twelve of crowd, and the sixth
+// shade of the same red buys nothing a player can name from the far side of the circuit.
+const SHIRT = ["#d9483b", "#3a5f9e", "#f2c14e", "#4f8f52", "#f4f1e8", "#7fb8de"];
+const SKIN = ["#f1c9a5", "#a8714f", "#6e4a33"];
+const HAIR = ["#3a2a20", "#151515", "#c8902e"];
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const P4 = (x, y, z) => [x, y, z];
@@ -63,7 +62,7 @@ export function geometry(ctx) {
     box(c, 0, FRONT + 0.5, 0.12, len, 0.06, 0.06);
     for (let x = -hl + 0.4; x <= hl; x += 2) box(c, x, FRONT, 0.12, 0.07, 1.0, 0.07);
   });
-  b.add("roof", { color: "#3a5f9e", metalness: 0.3, roughness: 0.55 }, (c) => {
+  b.add("roof", { color: "#b6c0cb", metalness: 0.25, roughness: 0.6 }, (c) => {
     for (let x = -hl + 0.3; x <= hl; x += len / 5) {
       // the front post stands out on the verge carrying the cantilever: the silhouette the reference has
       box(c, x, FRONT, zf + 0.7, 0.34, yf - FRONT + 0.4, 0.34);
