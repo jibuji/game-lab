@@ -143,6 +143,11 @@ export function raycast(ctx, origin, direction, opts = {}) {
       if (obj.dead) continue;
       if (ignore.has(obj.id)) continue;
       if (obj.tags.length && [...exclude].some((t) => obj.tags.includes(t))) continue;
+      // A body with no primitive draws nothing, so there is nothing there to hit. The player's avatar is
+      // exactly this: a character controller with a collider and no mesh, left on the circuit at the origin
+      // where it stood before it took a tank. Raycasts were stopping on it — a shell died 2.5 m from its own
+      // muzzle, and a tank crossing the start line could scrape a wall nobody can see. Hit what is visible.
+      if (!obj.primitive) continue;
       const b = rayBody(obj, origin, dir, maxDist, fatten);
       if (b && (best == null || b.distance < best.distance)) best = b;
     }

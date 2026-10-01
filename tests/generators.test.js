@@ -58,6 +58,13 @@ describe("every scripted geometry in the scene builds", () => {
       // step that used to hand three.js a material *name* where it wanted an index.
       const geo = ctx.toGeometry();
       expect(geo.getAttribute("position").count).toBeGreaterThan(0);
+      // A vertex that is not finite produces a bounding sphere of NaN, and three.js then refuses to
+      // frustum-cull the whole mesh — it silently stops being drawn, with only a console warning. That
+      // warning is easy to miss and impossible to notice in a screenshot, so it is an assertion here.
+      const pos = geo.getAttribute("position").array;
+      let bad = 0;
+      for (let i = 0; i < pos.length; i++) if (!Number.isFinite(pos[i])) bad++;
+      expect(bad, `${p.script} emitted ${bad} non-finite vertex value(s) for ${p.id}`).toBe(0);
       for (const g of geo.groups) {
         expect(Number.isInteger(g.materialIndex), `${p.script} emitted a non-integer group index`).toBe(true);
         expect(g.materialIndex).toBeGreaterThanOrEqual(0);

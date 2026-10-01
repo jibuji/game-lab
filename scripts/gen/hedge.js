@@ -69,7 +69,10 @@ export function geometry(ctx) {
   const rolled = items.map((it) => ({ it, p: plan(it[3], it[4], rng((it[5] ?? 1) * 9176 + 13), lod) }));
   const b = new Batch(ctx);
   b.add("body", { color: HEDGE[0], roughness: 0.95 }, (c) => {
-    for (const it of items) box(atOf(c, it), -0.6, 0, it[3] * 0.75 + 0.6, it[4]);
+    // box(ctx, cx, y0, cz, sx, sy, sz). Dropping the leading 0 shifted every later argument, and `sy`/`sz`
+    // arrived as undefined: the body came out as NaN vertices, whose bounding sphere three.js refuses, so
+    // every scattered hedge silently had no body at all.
+    for (const it of items) box(atOf(c, it), 0, -0.6, 0, it[3], it[4] * 0.75 + 0.6, w);
   });
   if (lod >= 5) { b.flush(); return; }
   for (const key of CROWN) {
@@ -84,10 +87,10 @@ export function geometry(ctx) {
   }
   if (rolled.some((r0) => r0.p.thorn)) {
     b.add("twig", { color: TRUNK, roughness: 0.95 }, (c) => {
-      for (const r0 of rolled) if (r0.p.thorn) cyl(atOf(c, r0.it), 0.8, 0, 0.14, 0.1, 1.6, 5);
+      for (const r0 of rolled) if (r0.p.thorn) cyl(atOf(c, r0.it), r0.p.thorn.x, 0.8, 0, 0.14, 0.1, 1.6, 5);
     });
     b.add("hawthorn", { color: CROWN[0], roughness: 0.95 }, (c) => {
-      for (const r0 of rolled) if (r0.p.thorn) blob(atOf(c, r0.it), r0.it[4] + 1.1, 0, 1.3, 1.1, 1.2, lod >= 2 ? 0 : 1, 0.3, r0.p.thorn.seed, -0.5);
+      for (const r0 of rolled) if (r0.p.thorn) blob(atOf(c, r0.it), r0.p.thorn.x, r0.it[4] + 1.1, 0, 1.3, 1.1, 1.2, lod >= 2 ? 0 : 1, 0.3, r0.p.thorn.seed, -0.5);
     });
     if (lod <= 2) {
       b.add("blossom", { color: BLOSSOM, roughness: 0.95 }, (c) => {
