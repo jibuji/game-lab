@@ -38,3 +38,93 @@ grandstand-hill:
   primitive: {kind: scripted, params: {len: 36}, script: scripts/gen/grandstand.js}
   rotation: {yaw: 180}
   tags: [scenery, landmark]
+# ===== p20 dressing =====
+crowd-verge-1:
+  castShadow: false
+  feetPosition: {x: 163.78, y: {terrain: 0}, z: -70.1}
+  primitive: {kind: scripted, params: {fill: 0.86, gap: 0.72, go: [163.78,-70.1], lines: [{n:[0.88,-0.47],pts:[[5.29,-79.56],[9.08,-72.52],[12.87,-65.47],[16.67,-58.43],[20.46,-51.39],[24.25,-44.34],[28.05,-37.3],[31.84,-30.26],[35.63,-23.21]]},{n:[-0.88,0.47],pts:[[-29.05,-61.07],[-25.26,-54.03],[-21.46,-46.98],[-17.67,-39.94],[-13.88,-32.9],[-10.09,-25.85],[-6.29,-18.81],[-2.5,-11.77],[1.29,-4.72]]},{n:[0.96,0.27],pts:[[38.08,0.23],[35.89,7.93],[33.69,15.62],[31.49,23.31],[29.29,31],[27.1,38.7],[24.9,46.39],[22.7,54.08]]},{n:[-0.96,-0.27],pts:[[0.59,-10.48],[-1.61,-2.79],[-3.81,4.9],[-6.01,12.6],[-8.21,20.29],[-10.4,27.98],[-12.6,35.67],[-14.8,43.37]]},{n:[-0.51,-0.86],pts:[[-14.48,46.2],[-21.34,50.31],[-28.2,54.43],[-35.06,58.54],[-41.92,62.66],[-48.78,66.78],[-55.64,70.89]]}], pitch: 0.62, rows: 3, scale: 0.94, seed: 16}, script: scripts/gen/crowd.js}
+  id: crowd-verge-1
+  tags: [scenery, crowd]
+fence-ns-w-2:
+  feetPosition: {x: 97.33, y: {terrain: 0}, z: -175.65}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -15.95}
+  id: fence-ns-w-2
+  tags: [scenery, fence]
+fence-ns-w-3:
+  feetPosition: {x: 128.1, y: {terrain: 0}, z: -166.86}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -15.95}
+  id: fence-ns-w-3
+  tags: [scenery, fence]
+fence-ns-e-1:
+  feetPosition: {x: 74.52, y: {terrain: 0}, z: -142.12}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: 30.26}
+  id: fence-ns-e-1
+  tags: [scenery, fence]
+fence-ns-e-2:
+  feetPosition: {x: 90.46, y: {terrain: 0}, z: -144.33}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -15.95}
+  id: fence-ns-e-2
+  tags: [scenery, fence]
+fence-ns-e-3:
+  feetPosition: {x: 121.23, y: {terrain: 0}, z: -135.54}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -15.95}
+  id: fence-ns-e-3
+  tags: [scenery, fence]
+trees-ns-e:
+  feetPosition: {x: 132, y: {terrain: 0}, z: -142}
+  primitive: {kind: scripted, params: {go: [132,-142], items: [[1,-39.64,34.44,90,1.3,8741],[1,-39.77,10.4,273,1.11,2486],[1,-52,25.15,98,0.88,8925],[1,-61.8,20.26,252,1.32,2365],[2,-52.62,29.19,179,1.08,1028],[0,-42.22,36.44,271,1.19,351],[0,-51.43,10.43,206,0.85,5247],[1,-51.21,14.6,80,1.24,9471],[1,-70.25,45.48,171,1.23,346],[0,-7.81,25.22,256,1.03,4664],[1,-69.06,39.57,59,0.96,2604],[1,-12.74,20.65,296,0.92,5321],[1,-64.23,47.84,288,1,4489],[1,-61.6,40.45,343,1.09,279],[1,-25.96,15.93,289,1.35,865],[1,-18.79,27.26,176,1.15,1280],[1,-40.88,20.41,179,1.39,3842],[1,-54.99,30.17,24,1.14,2394],[0,-74.15,26.88,191,1.27,1439],[2,-47.45,40.9,165,0.89,5415],[1,-59.9,27.49,23,1.39,5947]]}, script: scripts/gen/tree.js}
+  id: trees-ns-e
+  tags: [scenery, planting]
+hedge-ns-e:
+  feetPosition: {x: 130, y: {terrain: 0}, z: -136}
+  primitive: {kind: scripted, params: {go: [130,-136], items: [[-87.44,26.41,30.26,10,1.8,4936],[-78.8,21.38,30.26,10,1.8,3040],[-71.89,17.34,30.26,10,1.8,3282],[-63.26,12.31,30.26,10,1.8,539],[-56.35,8.28,30.26,10,1.8,8830],[-47.71,3.24,30.26,10,1.8,6464],[-40.8,-0.79,30.26,10,1.8,3693],[-46.68,2.11,-15.95,10,1.8,8971],[-37.07,4.86,-15.95,10,1.8,3888],[-29.37,7.05,-15.95,10,1.8,3699],[-19.76,9.8,-15.95,10,1.8,5977],[-12.07,12,-15.95,10,1.8,6813],[-2.45,14.75,-15.95,10,1.8,7942]]}, script: scripts/gen/hedge.js}
+  id: hedge-ns-e
+  tags: [scenery, planting]
+flag-ns-e-2:
+  feetPosition: {x: 82.51, y: {terrain: 0}, z: -136.36}
+  primitive: {kind: scripted, params: {color: "#f2c14e", h: 10, phase: 2.2}, script: scripts/gen/flag.js}
+  id: flag-ns-e-2
+  tags: [scenery, marker]
+flag-ns-e-3:
+  feetPosition: {x: 82.22, y: {terrain: 0}, z: -137.33}
+  primitive: {kind: scripted, params: {color: "#4f8f52", h: 10, phase: 3.3}, script: scripts/gen/flag.js}
+  id: flag-ns-e-3
+  tags: [scenery, marker]
+flag-ns-e-4:
+  feetPosition: {x: 103.37, y: {terrain: 0}, z: -131.28}
+  primitive: {kind: scripted, params: {color: "#f4f1e8", h: 10, phase: 4.4}, script: scripts/gen/flag.js}
+  id: flag-ns-e-4
+  tags: [scenery, marker]
+flag-ns-e-5:
+  feetPosition: {x: 124.53, y: {terrain: 0}, z: -125.24}
+  primitive: {kind: scripted, params: {color: "#e07a3a", h: 10, phase: 5.5}, script: scripts/gen/flag.js}
+  id: flag-ns-e-5
+  tags: [scenery, marker]
+fence-east-e-0:
+  feetPosition: {x: 145.03, y: {terrain: 0}, z: -116.27}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -61.7}
+  id: fence-east-e-0
+  tags: [scenery, fence]
+fence-east-e-1:
+  feetPosition: {x: 160.2, y: {terrain: 0}, z: -88.1}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -61.7}
+  id: fence-east-e-1
+  tags: [scenery, fence]
+fence-east-e-2:
+  feetPosition: {x: 164.09, y: {terrain: 0}, z: -72.34}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -105.95}
+  id: fence-east-e-2
+  tags: [scenery, fence]
+trees-east-w:
+  feetPosition: {x: 172, y: {terrain: 0}, z: -104}
+  primitive: {kind: scripted, params: {go: [172,-104], items: [[0,43.49,-11.6,143,1.41,5162],[0,50.8,48.44,210,1.25,8932],[1,41.62,93.65,45,0.94,9255],[1,39.38,-38.92,57,1.4,7200],[1,46.84,95.15,40,1.26,8005],[0,27.72,-23.55,160,1.21,7197],[1,44.6,-3.11,240,1.32,828],[1,33.37,-33.41,261,1.24,1380],[1,55.65,49.82,209,0.81,8446],[1,45.34,96.8,198,1,2028],[0,37.58,-31.13,69,1.42,2856],[0,45.77,74.04,216,1.23,322],[2,27.77,75.14,328,1.44,5242],[1,11.26,-44.22,45,0.82,4186],[1,41.54,49.95,290,1.16,5662],[1,56,-4.71,188,1.16,6295],[0,24.7,-42.37,84,1,4368],[0,19.38,-28.15,248,1.24,7182],[1,41.34,39.49,92,1.07,7752],[1,27.98,-14.61,137,1.43,1104]]}, script: scripts/gen/tree.js}
+  id: trees-east-w
+  tags: [scenery, planting]

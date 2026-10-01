@@ -19,3 +19,48 @@ farm-2:
   rotation: {yaw: -42.27368900609373}
   tags: [scenery, farm]
   visibleRange: {max: 420}
+# ===== p20 dressing =====
+hamlet-sw-0:
+  feetPosition: {x: -78, y: {terrain: 0}, z: 158}
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.5, h: 3.2, kind: house, seed: 14, w: 7}, script: scripts/gen/cottage.js}
+  rotation: {yaw: 70}
+  id: hamlet-sw-0
+  tags: [scenery, hamlet]
+farm-sw:
+  feetPosition: {x: -106, y: {terrain: 0}, z: 190}
+  physics: static
+  primitive: {kind: scripted, params: {kind: stead, seed: 2}, script: scripts/gen/farm.js}
+  rotation: {yaw: 70}
+  id: farm-sw
+  tags: [scenery, farm]
+trees-west-w:
+  feetPosition: {x: -84, y: {terrain: 0}, z: 138}
+  primitive: {kind: scripted, params: {go: [-84,138], items: [[1,-6.1,-5.35,88,0.98,1657],[0,-13.83,8.34,298,1.25,9871],[0,5.09,-3.23,100,1,5425],[0,5.65,35.13,286,1.06,4665],[1,-1.7,-9.19,26,1.38,1408],[1,-11.61,9.63,110,0.92,4930],[1,2.68,-6.58,118,1.38,1144],[1,9.43,-0.61,322,1.06,5708],[1,1.03,-3.81,53,1.26,321],[1,-7.07,12.17,218,1.23,8002],[1,12.22,32.6,184,1.05,4887],[0,-7.62,-62.29,56,0.93,1981]]}, script: scripts/gen/tree.js}
+  id: trees-west-w
+  tags: [scenery, planting]
+chevron-west-1:
+  feetPosition: {x: -68.73, y: {terrain: 0}, z: 124.43}
+  primitive: {kind: scripted, params: {dir: -1}, script: scripts/gen/chevron.js}
+  rotation: {yaw: 111.04}
+  id: chevron-west-1
+  tags: [scenery, marker]
+rocks-west:
+  feetPosition: {x: -82, y: {terrain: 0}, z: 118}
+  primitive: {kind: scripted, params: {go: [-82,118], items: [[-4,34,2.4,3284],[-10,12,1.8,7263],[2,-2,2,3165],[12,-22,2.7,3504],[-2,-26,1.6,4984]]}, script: scripts/gen/boulder.js}
+  id: rocks-west
+  tags: [scenery, planting]
+hamlet-west-church:
+  feetPosition: {x: -92, y: {terrain: 0}, z: 116}
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.5, h: 3.2, kind: church, seed: 18, w: 8}, script: scripts/gen/cottage.js}
+  rotation: {yaw: 100}
+  id: hamlet-west-church
+  tags: [scenery, hamlet]
+hamlet-west-0:
+  feetPosition: {x: -86, y: {terrain: 0}, z: 104}
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.5, h: 3.2, kind: house, seed: 19, w: 7}, script: scripts/gen/cottage.js}
+  rotation: {yaw: 100}
+  id: hamlet-west-0
+  tags: [scenery, hamlet]

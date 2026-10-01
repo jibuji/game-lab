@@ -26,3 +26,113 @@ sign-gully:
   rotation: {lookAt: {x: 180, y: 0, z: -60}}
   tags: [scenery, sign]
   ui: "<div face=\"front\" at=\"0.5 0.72\" width=\"4.2m\" class=\"text-center font-black\" style=\"font-size:520px;line-height:1;color:#1c1f26\">SHORTCUT</div>"
+# ===== p20 dressing =====
+chevron-east-0:
+  feetPosition: {x: 152.55, y: {terrain: 0}, z: -46.51}
+  primitive: {kind: scripted, params: {dir: -1}, script: scripts/gen/chevron.js}
+  rotation: {yaw: -105.95}
+  id: chevron-east-0
+  tags: [scenery, marker]
+chevron-east-1:
+  feetPosition: {x: 148.71, y: {terrain: 0}, z: -33.05}
+  primitive: {kind: scripted, params: {dir: -1}, script: scripts/gen/chevron.js}
+  rotation: {yaw: -105.95}
+  id: chevron-east-1
+  tags: [scenery, marker]
+chevron-east-2:
+  feetPosition: {x: 146.78, y: {terrain: 0}, z: -19.04}
+  primitive: {kind: scripted, params: {dir: -1}, script: scripts/gen/chevron.js}
+  rotation: {yaw: -105.95}
+  id: chevron-east-2
+  tags: [scenery, marker]
+grandstand-hairpin:
+  feetPosition: {x: 148.16, y: {terrain: 0}, z: -60.25}
+  physics: static
+  primitive: {kind: scripted, params: {len: 46, overhang: 5, rows: 15, seed: 29}, script: scripts/gen/grandstand.js}
+  rotation: {yaw: 254.05}
+  id: grandstand-hairpin
+  tags: [scenery, landmark]
+crowd-hairpin:
+  castShadow: false
+  feetPosition: {x: 148.71, y: {terrain: 0}, z: -47.61}
+  primitive: {kind: scripted, params: {fill: 0.9, gap: 0.72, go: [148.71,-47.61], lines: [{n:[-0.96,-0.27],pts:[[8.24,-28.85],[6.59,-23.08],[4.94,-17.31],[3.29,-11.54],[1.64,-5.77],[0,0],[-1.65,5.77],[-3.3,11.54],[-4.95,17.3],[-6.6,23.07],[-8.25,28.84]]}], pitch: 0.62, rows: 3, scale: 0.94, seed: 19}, script: scripts/gen/crowd.js}
+  id: crowd-hairpin
+  tags: [scenery, crowd]
+fence-se-w-0:
+  feetPosition: {x: 153.59, y: {terrain: 0}, z: 14.34}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -149.04}
+  id: fence-se-w-0
+  tags: [scenery, fence]
+fence-se-w-1:
+  feetPosition: {x: 126.15, y: {terrain: 0}, z: 30.8}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -149.04}
+  id: fence-se-w-1
+  tags: [scenery, fence]
+fence-se-w-2:
+  feetPosition: {x: 115.89, y: {terrain: 0}, z: 51.75}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -116.57}
+  id: fence-se-w-2
+  tags: [scenery, fence]
+fence-se-w-3:
+  feetPosition: {x: 104.27, y: {terrain: 0}, z: 63.83}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -51.34}
+  id: fence-se-w-3
+  tags: [scenery, fence]
+trees-se-w:
+  feetPosition: {x: 106, y: {terrain: 0}, z: 26}
+  primitive: {kind: scripted, params: {go: [106,26], items: [[1,24.7,34.62,91,1.43,7201],[1,27.83,19.07,323,1.37,845],[1,36.42,18.89,275,1.39,4726],[0,30.16,38.12,60,1.16,2851],[1,33.03,18.49,219,0.89,7],[0,32.65,10.3,230,1.11,5682],[0,75.88,12.17,235,1.21,232],[1,33.24,45.72,145,1.23,49],[0,39.96,25.13,287,1.23,5007],[2,37.21,33.24,194,0.86,3479]]}, script: scripts/gen/tree.js}
+  id: trees-se-w
+  tags: [scenery, planting]
+chevron-se-0:
+  feetPosition: {x: 141.41, y: {terrain: 0}, z: 25.15}
+  primitive: {kind: scripted, params: {dir: -1}, script: scripts/gen/chevron.js}
+  rotation: {yaw: -149.04}
+  id: chevron-se-0
+  tags: [scenery, marker]
+hedge-se-w:
+  feetPosition: {x: 108, y: {terrain: 0}, z: 40}
+  primitive: {kind: scripted, params: {go: [108,40], items: [[55.19,-17.43,-149.04,10,1.8,9331],[46.62,-12.28,-149.04,10,1.8,9006],[39.76,-8.17,-149.04,10,1.8,1457],[31.18,-3.02,-149.04,10,1.8,7188],[24.32,1.09,-149.04,10,1.8,9196],[28.47,-2.56,-116.57,10,1.8,5776],[24.89,4.6,-116.57,10,1.8,1855],[20.42,13.54,-116.57,10,1.8,5328],[16.84,20.7,-116.57,10,1.8,3807],[12.37,29.64,-116.57,10,1.8,5517],[10.64,22.58,-51.34,10,1.8,2409],[16.89,30.39,-51.34,10,1.8,4145],[21.89,36.64,-51.34,10,1.8,4569],[28.13,44.45,-51.34,10,1.8,5055],[33.13,50.69,-51.34,10,1.8,9961]]}, script: scripts/gen/hedge.js}
+  id: hedge-se-w
+  tags: [scenery, planting]
+crowd-gully:
+  castShadow: false
+  feetPosition: {x: 153.09, y: {terrain: 0}, z: 54.89}
+  primitive: {kind: scripted, params: {fill: 0.8, gap: 0.78, go: [153.09,54.89], lines: [{n:[0.99,0.11],pts:[[23.2,-57.64],[22.56,-51.67],[21.91,-45.71],[21.27,-39.74],[20.63,-33.78],[19.99,-27.81],[19.34,-21.85],[18.7,-15.88],[18.06,-9.92],[17.42,-3.95],[15.68,5.43],[13.31,10.94],[10.94,16.45],[8.56,21.96],[6.19,27.47],[3.82,32.98],[1.44,38.49],[-0.93,44],[-3.31,49.51],[-5.68,55.03],[-8.05,60.54]]},{n:[-0.99,-0.11],pts:[[-2.09,-56.34],[-2.73,-50.37],[-3.37,-44.41],[-4.01,-38.44],[-4.66,-32.48],[-5.3,-26.51],[-5.94,-20.55],[-6.58,-14.58],[-7.23,-8.62],[-7.87,-2.65],[-8.86,-0.79],[-11.23,4.72],[-13.61,10.23],[-15.98,15.75],[-18.35,21.26],[-20.73,26.77],[-23.1,32.28],[-25.47,37.79],[-27.85,43.3],[-30.22,48.81]]}], pitch: 0.62, rows: 2, scale: 0.94, seed: 31}, script: scripts/gen/crowd.js}
+  id: crowd-gully
+  tags: [scenery, crowd]
+trees-gully-w:
+  feetPosition: {x: 152, y: {terrain: 0}, z: 18}
+  primitive: {kind: scripted, params: {go: [152,18], items: [[1,23.3,79.97,190,0.94,9969],[1,44.56,-12.53,63,1.2,9231],[1,7.55,92.79,38,0.86,6588],[1,30.38,14.1,91,0.74,801],[1,13.88,84.63,227,1.21,6699],[1,34.86,-9.55,150,0.75,6431],[2,18.11,69.03,182,1.28,7713],[2,48.5,-4.06,299,0.92,9749],[2,19.11,73.81,289,0.95,6050],[1,37.29,4.79,291,0.95,7529],[2,42.45,-18.79,270,0.93,4087],[1,28.18,35.99,120,0.86,2175],[1,32.52,70.88,218,0.77,125],[2,19.38,56.51,154,1.04,1952],[1,22.39,92.65,165,1.32,5176],[1,25.12,61.16,21,1.44,5094]]}, script: scripts/gen/tree.js}
+  id: trees-gully-w
+  tags: [scenery, planting]
+trees-gully-e:
+  feetPosition: {x: 176, y: {terrain: 0}, z: 44}
+  primitive: {kind: scripted, params: {go: [176,44], items: [[2,-44.56,-9.34,141,0.97,3439],[1,-49.7,30.69,269,1.2,3097],[1,-39.16,-2.72,174,1.15,3811],[1,-40.23,3.2,51,1.39,4712],[1,-54.81,13.24,273,0.97,3443]]}, script: scripts/gen/tree.js}
+  id: trees-gully-e
+  tags: [scenery, planting]
+rocks-gully:
+  feetPosition: {x: 142, y: {terrain: 0}, z: 40}
+  primitive: {kind: scripted, params: {go: [142,40], items: [[4,-46,2.2,9734],[-2,-22,1.7,9497],[6,0,2.6,1726],[-4,26,1.9,6067],[4,52,2.3,3827],[-6,78,2,6892]]}, script: scripts/gen/boulder.js}
+  id: rocks-gully
+  tags: [scenery, planting]
+hedge-gully:
+  feetPosition: {x: 146, y: {terrain: 0}, z: 50}
+  primitive: {kind: scripted, params: {go: [146,50], items: [[33.62,-46.36,-96.15,12,2.1,41],[29.77,-10.56,-96.15,12,2.1,42],[-10.98,15.38,-113.3,12,2.1,43],[-24.43,46.61,-113.3,12,2.1,44]]}, script: scripts/gen/hedge.js}
+  id: hedge-gully
+  tags: [scenery, planting]
+chevron-gully-0:
+  feetPosition: {x: 171.08, y: {terrain: 0}, z: 8.51}
+  primitive: {kind: scripted, params: {dir: 1}, script: scripts/gen/chevron.js}
+  rotation: {yaw: -149.04}
+  id: chevron-gully-0
+  tags: [scenery, marker]
+crowd-infield-1:
+  castShadow: false
+  feetPosition: {x: 66, y: {terrain: 0}, z: 40}
+  primitive: {kind: scripted, params: {fill: 0.9, gap: 0.8, go: [66,40], lines: [{n:[0.14,0.99],pts:[[-6.43,-31.91],[-3.13,-30.24],[0.88,-33.63],[4.79,-36.32],[7.84,-32.88],[11.81,-35.94],[14.85,-32.42],[19.23,-38.45]]},{n:[-0.14,0.99],pts:[[-33.24,-92.83],[-29.21,-87.51],[-26.78,-93.54],[-23.19,-91.35],[-20.61,-96.32],[-16.83,-92.77],[-13.39,-91.69],[-9.66,-88.48]]}], pitch: 0.68, rows: 3, scale: 0.94, seed: 61}, script: scripts/gen/crowd.js}
+  id: crowd-infield-1
+  tags: [scenery, crowd]

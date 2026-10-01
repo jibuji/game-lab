@@ -21,3 +21,54 @@ farm-3:
   rotation: {yaw: -41.185925165709655}
   tags: [scenery, farm]
   visibleRange: {max: 420}
+# ===== p20 dressing =====
+crowd-verge-4:
+  castShadow: false
+  feetPosition: {x: -27.13, y: {terrain: 0}, z: 166.92}
+  primitive: {kind: scripted, params: {fill: 0.86, gap: 0.72, go: [-27.13,166.92], lines: [{n:[-0.39,0.92],pts:[[54.81,53.47],[47.46,50.32],[40.11,47.17],[32.75,44.02],[25.4,40.87],[18.05,37.72],[10.69,34.56],[3.34,31.41],[-4.01,28.26]]},{n:[-0.93,0.36],pts:[[-22.43,10.14],[-25.31,2.67],[-28.18,-4.79],[-31.05,-12.26],[-33.92,-19.73],[-36.79,-27.19],[-39.67,-34.66],[-42.54,-42.13]]},{n:[0.93,-0.36],pts:[[13.97,-3.86],[11.09,-11.33],[8.22,-18.79],[5.35,-26.26],[2.48,-33.73],[-0.39,-41.2],[-3.27,-48.66],[-6.14,-56.13]]}], pitch: 0.62, rows: 3, scale: 0.94, seed: 31}, script: scripts/gen/crowd.js}
+  id: crowd-verge-4
+  tags: [scenery, crowd]
+crowd-verge-5:
+  castShadow: false
+  feetPosition: {x: -28.97, y: {terrain: 0}, z: 76.72}
+  primitive: {kind: scripted, params: {fill: 0.86, gap: 0.72, go: [-28.97,76.72], lines: [{n:[-0.8,-0.6],pts:[[-37.95,17.51],[-33.15,11.11],[-28.35,4.71],[-23.55,-1.69],[-18.75,-8.09],[-13.95,-14.49]]},{n:[0.8,0.6],pts:[[-6.75,40.91],[-1.95,34.51],[2.85,28.11],[7.65,21.71],[12.45,15.31],[17.25,8.91]]},{n:[-0.77,-0.64],pts:[[-7.13,-23.08],[-2.01,-29.22],[3.11,-35.37],[8.23,-41.52]]},{n:[0.77,0.64],pts:[[22.83,1.89],[27.95,-4.26],[33.07,-10.4],[38.19,-16.55]]}], pitch: 0.62, rows: 3, scale: 0.94, seed: 36}, script: scripts/gen/crowd.js}
+  id: crowd-verge-5
+  tags: [scenery, crowd]
+trees-sw-w:
+  feetPosition: {x: -58, y: {terrain: 0}, z: 172}
+  primitive: {kind: scripted, params: {go: [-58,172], items: [[1,69.93,59.76,284,1.26,7863],[1,81.87,62.36,36,0.82,8337],[0,77.22,63.06,330,0.86,7256],[1,17.36,50.42,104,0.96,5227],[2,39.86,63.91,354,0.86,784],[2,41.91,54.07,40,0.96,6656],[0,55.86,62.12,326,1.1,6853],[1,20.56,58.18,279,1.32,6960],[1,70.65,58.08,344,1.13,6971],[2,78.39,65.4,20,1.07,1732],[1,45.84,65.19,135,1.01,487],[1,42.95,66.86,159,0.82,5290]]}, script: scripts/gen/tree.js}
+  id: trees-sw-w
+  tags: [scenery, planting]
+fence-west-w-0:
+  feetPosition: {x: -50.86, y: {terrain: 0}, z: 162.56}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: 111.04}
+  id: fence-west-w-0
+  tags: [scenery, fence]
+fence-west-w-1:
+  feetPosition: {x: -62.34, y: {terrain: 0}, z: 132.69}
+  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: 111.04}
+  id: fence-west-w-1
+  tags: [scenery, fence]
+trees-west-e:
+  feetPosition: {x: -24, y: {terrain: 0}, z: 150}
+  primitive: {kind: scripted, params: {go: [-24,150], items: [[1,14.88,-7.78,166,0.96,7070],[0,21.73,-18.99,269,1.34,1799],[1,32.21,-18.73,340,1.3,8515],[2,40.24,-11.11,277,1.06,6137],[1,41.86,-3.16,259,1.44,4538],[1,33.31,0.13,246,1.25,5004],[0,27.29,-31.84,107,1.23,6069],[1,38.54,-10.45,338,1.38,4228],[0,16.42,-31.95,229,1.04,7502],[1,24.95,-9.51,322,1.02,8989],[1,10.86,-23.38,337,1.25,1792],[1,29.38,-0.5,297,1.29,4649]]}, script: scripts/gen/tree.js}
+  id: trees-west-e
+  tags: [scenery, planting]
+chevron-west-0:
+  feetPosition: {x: -62.27, y: {terrain: 0}, z: 141.23}
+  primitive: {kind: scripted, params: {dir: -1}, script: scripts/gen/chevron.js}
+  rotation: {yaw: 111.04}
+  id: chevron-west-0
+  tags: [scenery, marker]
+trees-home-w:
+  feetPosition: {x: -32, y: {terrain: 0}, z: 78}
+  primitive: {kind: scripted, params: {go: [-32,78], items: [[0,-13.09,-57.88,5,1,7266],[1,-38.1,-8.65,121,1.38,8176],[0,-3.79,-63.15,31,1.26,796],[0,-12.58,-28.82,149,1.17,4029],[0,-10.24,-42.49,142,1.28,1034]]}, script: scripts/gen/tree.js}
+  id: trees-home-w
+  tags: [scenery, planting]
+trees-home-e:
+  feetPosition: {x: 8, y: {terrain: 0}, z: 66}
+  primitive: {kind: scripted, params: {go: [8,66], items: [[1,-17.83,36.05,65,1.04,9696],[1,10.48,4.49,175,0.81,1858],[0,22.83,1.77,71,1.1,8588],[1,11.67,0.28,251,1.23,832],[0,26.56,7.47,88,0.8,2586],[0,8.86,13.55,90,1.28,242]]}, script: scripts/gen/tree.js}
+  id: trees-home-e
+  tags: [scenery, planting]
