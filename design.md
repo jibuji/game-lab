@@ -146,3 +146,36 @@ measurement that changed them. Most were not tuning: they were facts that had st
   undefined and **no tank had ever received a hit** — no cannon, no mine, no oil, no homing shell.
 - **A build that throws inside a geometry script vanishes silently.** `buildScripted` catches, logs and
   returns. A grandstand can disappear with nothing in the console. Smoke-test every generator.
+- **A child's id is `<parent>/<its own id>`.** Behaviour modules resolve children that way — `child(ctx,
+  "barrel")` is `ctx.getObject(`${ctx.self.id}/barrel`)` — so a child spawned under any other id exists,
+  draws, and can never be found by the code that drives it. `children` on a definition are objects in the
+  parent's frame, and they were never instantiated at all, which is why every tank's barrel, exhaust, dust
+  and number plates had to be rebuilt from nothing after a gun was written against them.
+- **An ear is per behaviour.** `deliverEar` read `.ears` off the *array* `hooksOf` returns, so it was
+  always undefined and **no tank had ever received a hit** — no cannon, no mine, no oil, no homing shell.
+- **A ray's `radius` is a bore width, not a terrain probe.** It fattens the body box on every side and
+  lifts its centre, and it never invents a hit against the ground. An earlier version called anything
+  within the radius of the height field a terrain hit, so a shell fired level from a muzzle 2 m up found
+  "ground" on its second sample and died under a metre from its own gun.
+- **A body with no primitive draws nothing, so there is nothing there to hit.** The player's avatar is a
+  character controller with a collider and no mesh, left standing on the circuit at the origin: an invisible
+  3.2 × 6 m box on the racing line that shells died on and that a tank could scrape.
+- **A scenery item's height is sampled where the item stands, never baked at authoring time.** The placer
+  measured the ground into the scene cell, the terrain was tuned afterwards, and nothing told the cell:
+  **921 of 1,636 countryside items — 56% — sat more than a metre off the ground**, up to fifteen metres out.
+  Most land below the horizon and are never seen; the ones that land above read as trees hanging in the sky.
+  Baked heights survive only where they are structural — the gully's arch, whose legs stand 21 m apart.
+- **A non-finite vertex is an assertion, not a console warning.** A NaN bounding sphere is something
+  three.js refuses to cull, so the mesh silently stops drawing. `tests/generators.test.js` runs every
+  scripted placement and fails on one.
+- **The lap's pace is set by `paceMul`, not by the circuit.** Thirteen of the circuit's fifteen points are
+  followed by a hard corner, which looked like the cause of a 68–80 s lap. Measured corner by corner, **81.6%
+  of the lap was limited by top speed or by the rubber band and only 2.8% by a corner** — the band
+  governed a clear bot to 69% of top speed for two-thirds of every lap. The circuit was never the problem
+  and was not changed; a bot's best lap went to ~53 s.
+- **A rescue names the rule it enforces.** "BACK ON TRACK", in soft blue, for 1.6 s said what had happened
+  and not why, and read as information rather than as a cost. It is now `TRACK LIMITS — RESET`, in the
+  wrong-way flag's own red and blink.
+- **A shortcut is only a shortcut if it is faster.** The gully is 42 m shorter than the road it cuts, which
+  at road pace is the reference's 3 s — and it measured **worth 0.00–0.34 s**, because 8 m of rough lane
+  made a bot do 11.6 m/s where the road allowed 15.2. The how-to-play card advertised it by name.
