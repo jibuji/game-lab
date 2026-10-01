@@ -1,0 +1,15 @@
+[
+  { "do": "wait", "ms": 900 },
+  { "do": "shot", "name": "grid" },
+  { "do": "probe" },
+  { "do": "hold", "key": "w", "ms": 1800 },
+  { "do": "shot", "name": "run-a" },
+  { "do": "probe" },
+  { "do": "hold", "key": "w", "ms": 1600 },
+  { "do": "shot", "name": "run-b" },
+  { "do": "probe" },
+  { "do": "hold", "key": "w", "ms": 1600 },
+  { "do": "shot", "name": "run-c" },
+  { "do": "probe" },
+  { "do": "gpu" }
+]

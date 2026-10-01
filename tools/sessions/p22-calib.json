@@ -1,0 +1,16 @@
+[
+  { "do": "wait", "ms": 600 },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.renderer; const grp = r.meshes.get('road-lines'); if (!grp) return 'no road-lines mesh'; const seen = []; grp.traverse(o => { if (o.isMesh) seen.push(Array.isArray(o.material) ? o.material.length : 1); }); return { meshes: seen }; })()" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.renderer; const grp = r.meshes.get('road-lines'); const v = 0.55; grp.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) { m.color.setRGB(v, v, v); m.emissive && m.emissive.setRGB(0, 0, 0); } }); return 'set ' + v; })()" },
+  { "do": "wait", "ms": 250 },
+  { "do": "shot", "name": "cal-055" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.renderer; const grp = r.meshes.get('road-lines'); const v = 0.75; grp.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) { m.color.setRGB(v, v, v); } }); return 'set ' + v; })()" },
+  { "do": "wait", "ms": 250 },
+  { "do": "shot", "name": "cal-075" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.renderer; const grp = r.meshes.get('road-lines'); const v = 1.0; grp.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) { m.color.setRGB(v, v, v); } }); return 'set ' + v; })()" },
+  { "do": "wait", "ms": 250 },
+  { "do": "shot", "name": "cal-100" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.renderer; const grp = r.meshes.get('road-lines'); const v = 1.3; grp.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) { m.color.setRGB(v, v, v); } }); return 'set ' + v; })()" },
+  { "do": "wait", "ms": 250 },
+  { "do": "shot", "name": "cal-130" }
+]

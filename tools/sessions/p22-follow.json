@@ -1,0 +1,19 @@
+[
+  { "do": "wait", "ms": 500 },
+  { "do": "hold", "key": "w", "ms": 2600 },
+  { "do": "shot", "name": "f1" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const me = [...r.objects.values()].find(o => o.controller); const rs = [...r.objects.values()].filter(o => o !== me && (o.tags ?? []).includes('tank')).map(t => +(Math.hypot(t.feetPosition.x - me.feetPosition.x, t.feetPosition.z - me.feetPosition.z) - 4).toFixed(0)).sort((a,b)=>a-b); return { z: +me.feetPosition.z.toFixed(1), gaps: rs }; })()" },
+  { "do": "hold", "key": "w", "ms": 900 },
+  { "do": "shot", "name": "f2" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const me = [...r.objects.values()].find(o => o.controller); const rs = [...r.objects.values()].filter(o => o !== me && (o.tags ?? []).includes('tank')).map(t => +(Math.hypot(t.feetPosition.x - me.feetPosition.x, t.feetPosition.z - me.feetPosition.z) - 4).toFixed(0)).sort((a,b)=>a-b); return { z: +me.feetPosition.z.toFixed(1), gaps: rs }; })()" },
+  { "do": "hold", "key": "w", "ms": 900 },
+  { "do": "shot", "name": "f3" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const me = [...r.objects.values()].find(o => o.controller); const rs = [...r.objects.values()].filter(o => o !== me && (o.tags ?? []).includes('tank')).map(t => +(Math.hypot(t.feetPosition.x - me.feetPosition.x, t.feetPosition.z - me.feetPosition.z) - 4).toFixed(0)).sort((a,b)=>a-b); return { z: +me.feetPosition.z.toFixed(1), gaps: rs }; })()" },
+  { "do": "hold", "key": "w", "ms": 900 },
+  { "do": "shot", "name": "f4" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const me = [...r.objects.values()].find(o => o.controller); const rs = [...r.objects.values()].filter(o => o !== me && (o.tags ?? []).includes('tank')).map(t => +(Math.hypot(t.feetPosition.x - me.feetPosition.x, t.feetPosition.z - me.feetPosition.z) - 4).toFixed(0)).sort((a,b)=>a-b); return { z: +me.feetPosition.z.toFixed(1), gaps: rs }; })()" },
+  { "do": "hold", "key": "w", "ms": 900 },
+  { "do": "shot", "name": "f5" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const me = [...r.objects.values()].find(o => o.controller); const rs = [...r.objects.values()].filter(o => o !== me && (o.tags ?? []).includes('tank')).map(t => +(Math.hypot(t.feetPosition.x - me.feetPosition.x, t.feetPosition.z - me.feetPosition.z) - 4).toFixed(0)).sort((a,b)=>a-b); return { z: +me.feetPosition.z.toFixed(1), gaps: rs }; })()" },
+  { "do": "gpu" }
+]

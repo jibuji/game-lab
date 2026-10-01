@@ -12,15 +12,34 @@ import T from "../lib/data/track.yml";
 import C from "../lib/data/circuit.yml";
 import { up } from "../lib/mesh.js";
 
-// the palette the terrain mesh uses for the same surfaces (places/main/config.yaml terrain.materials), so
-// a ribbon edge and the ground it lies on are the same colour and the join is invisible
-const ASPHALT = "oklch(0.50 0.013 255)";
-const COBBLE = "oklch(0.60 0.022 68)";
+// THE SURFACE PALETTE, chosen from pixels and not by eye. The reference's tarmac samples at (104, 109, 116):
+// light, and BLUE-tinted. Ours sampled at (60, 61, 63) — 45% down and dead neutral, which is why the white
+// lane dashes carried about half the contrast and the right-hand third of a frame went dead grey. The hue is
+// the point as much as the value: a cool grey road puts the warm cream paint and the red kerbs on top of it,
+// and a neutral one puts them on top of nothing. (The renderer stores a parsed colour as a LINEAR albedo, so
+// the number that lands at 109 on screen is far lighter than the number that looks right in a colour picker;
+// these were solved against sampled frames, and tools/p22-road.py re-measures them.)
+//
+// Every surface names its grain recipe outright below. It did not used to: Renderer._materialFor looks a
+// material's recipe up by matching its colour against the place's ground tints, so the road ribbon only had
+// its tarmac grain because it happened to be painted exactly the colour the terrain mesh paints the road.
+// That is a real trap — change the ribbon's colour without naming the recipe and the carriageway silently
+// becomes a flat untextured plane. Naming it decouples the two, which is what lets the road be its own value.
+const ASPHALT = "oklch(0.722 0.032 261)";
+// Two wheel tracks, a shade under the crown between them. Not decoration: a carriageway with one value across
+// it has no scale and no direction, and the reference's is not one value across it either.
+const ASPHALT_TRACK = "oklch(0.686 0.030 261)";
+const COBBLE = "oklch(0.62 0.022 68)";
 const DIRT = "oklch(0.52 0.075 60)";
 const GRASS_EDGE = "oklch(0.31 0.07 142)";
 const GRAVEL = "oklch(0.80 0.038 80)";
 const GRAVEL_RUT = "oklch(0.62 0.042 68)";
 const WHITE = "oklch(0.96 0.008 95)";
+// colour -> the grain recipe that goes with it (null = flat, which is right for paint)
+const GRAIN = {
+  [ASPHALT]: "asphalt", [ASPHALT_TRACK]: "asphalt", [COBBLE]: "cobblestone",
+  [DIRT]: "dirt", [GRAVEL]: "gravel", [GRAVEL_RUT]: "gravel", [WHITE]: null, [GRASS_EDGE]: null,
+};
 
 export function geometry(ctx) {
   const R = C.road ?? {};
@@ -77,7 +96,11 @@ export function geometry(ctx) {
   };
   // collect quads by colour so each surface is one contiguous draw group
   const buckets = new Map();
-  const quad = (col, a, b, c, d) => { let q = buckets.get(col); if (!q) buckets.set(col, q = []); q.push([a, b, c, d]); };
+  const quad = (col, a, b, c, d) => {
+    let q = buckets.get(col);
+    if (!q) buckets.set(col, q = { quads: [], grain: GRAIN[col] ?? null });
+    q.quads.push([a, b, c, d]);
+  };
 
   // one continuous strip between two offsets, split only where the ground bends
   const ribbon = (o0, o1, col, dz, only = null) => {
@@ -120,6 +143,9 @@ export function geometry(ctx) {
   }
   ribbon(-half - 0.15, half + 0.15, ASPHALT, lift.road, notTown);
   ribbon(-half - 0.15, half + 0.15, COBBLE, lift.road, town);
+  // the two wheel tracks, a hair above the tarmac they are worn into. Not on the cobbled High Street: the
+  // High Street is stone setts and wears no tracks.
+  for (const s of [-1, 1]) ribbon(s * 2.1, s * 4.3, ASPHALT_TRACK, lift.road + 0.008, notTown);
   dashes(-lineW / 2, lineW / 2, WHITE, lift.paint, dash, gap);
 
   // --- the gully: a narrow, rutted gravel cut, the risky line that saves the corner -------------------
@@ -161,9 +187,10 @@ export function geometry(ctx) {
     }
   }
 
-  for (const [col, quads] of buckets) {
-    ctx.color(col); ctx.roughness(col === WHITE ? 0.55 : 0.92); ctx.metalness(0);
-    for (const q of quads) up(ctx, q);
+  for (const [col, bucket] of buckets) {
+    ctx.color(col); ctx.albedo(bucket.grain);
+    ctx.roughness(col === WHITE ? 0.55 : 0.92); ctx.metalness(0);
+    for (const q of bucket.quads) up(ctx, q);
   }
 }
 export function collider() { return null; }

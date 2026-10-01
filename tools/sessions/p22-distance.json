@@ -1,0 +1,9 @@
+[
+  { "do": "wait", "ms": 4000 },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const objs = [...r.objects.values()]; const me = objs.find(o => o.controller); const rivals = objs.filter(o => o !== me && (o.tags ?? []).includes('tank')); window.__p22me = me; window.__p22r = rivals; rivals.forEach((t, i) => { t.feetPosition.x = -3.6; t.feetPosition.z = me.feetPosition.z - 40; t.velocity.x = 0; t.velocity.z = 0; t.rotation.yaw = 0; t.state.bot = false; t.state.frozen = true; }); const rest = rivals.slice(1); rest.forEach((t, i) => { t.feetPosition.x = 3.6; t.feetPosition.z = me.feetPosition.z - 80; t.state.bot = false; t.state.frozen = true; }); me.velocity.x = 0; me.velocity.z = 0; return { meZ: me.feetPosition.z }; })()" },
+  { "do": "wait", "ms": 900 },
+  { "do": "eval", "js": "(() => { const me = window.__p22me, rivals = window.__p22r; me.velocity.x = 0; me.velocity.z = 0; rivals.forEach((t, i) => { t.velocity.x = 0; t.velocity.z = 0; t.state.bot = false; t.state.frozen = true; }); rivals[0].feetPosition.x = -3.6; rivals[0].feetPosition.z = me.feetPosition.z - 40; rivals[0].rotation.yaw = 0; rivals.slice(1).forEach(t => { t.feetPosition.x = 3.6; t.feetPosition.z = me.feetPosition.z - 80; t.rotation.yaw = 0; }); return rivals.map(t => +(me.feetPosition.z - t.feetPosition.z).toFixed(1)); })()" },
+  { "do": "wait", "ms": 400 },
+  { "do": "eval", "js": "(() => { const me = window.__p22me, rivals = window.__p22r; rivals.forEach(t => { t.velocity.x = 0; t.velocity.z = 0; }); rivals[0].feetPosition.x = -3.6; rivals[0].feetPosition.z = me.feetPosition.z - 40; rivals.slice(1).forEach(t => { t.feetPosition.x = 3.6; t.feetPosition.z = me.feetPosition.z - 80; }); return rivals.map(t => +(me.feetPosition.z - t.feetPosition.z).toFixed(1)); })()" },
+  { "do": "shot", "name": "dist-40-80" }
+]

@@ -1,11 +1,18 @@
-// The racing tank's body: one scripted geometry, two parts. params.part "hull" (the dynamic hull row:
-// tracks, road wheels, skirts, sloped glacis, turret) or "barrel" (a child at the mantlet face, so it can
-// recoil). params.color paints the tank. Origin at the feet, -Z forward; the belts' visual ground is y -0.3
-// (the springs hold the feet 0.3 m over the road). The barrel child stands at (0, 1.47, -1.35); its
-// geometry rides BY (+0.33) so the bore axis is hull y 1.80. Muzzle tip: hull-local (0, 1.80, -4.85) (tank.yml muzzle).
-// Silhouette from behind (the chase view): two wide belt blocks standing 0.4 m past the hull sides with the
-// rounded tread band and toothed drive sprockets bare on the rear corners, a low bevelled rear deck, and a
-// tall turret standing proud over it with a fat barrel. Hull core |x| <= 1.15, belts 1.15..2.2, wheels to 2.32.
+// The racing tank's body: one scripted geometry, four parts. params.part "hull" (the dynamic hull row:
+// fenders, stepped stern, sloped glacis), "treads" (the belts), "turret" (its own child, so the gun can
+// traverse) or "barrel" (a child at the mantlet face, so it can recoil). params.color paints the tank.
+// Origin at the feet, -Z forward; the belts' visual ground is y -0.3 (the springs hold the feet 0.3 m over
+// the road). The barrel child stands at (0, 1.47, -1.35); its geometry rides BY (+0.33) so the bore axis is
+// hull y 1.80. Muzzle tip: hull-local (0, 1.80, -4.85) (tank.yml muzzle).
+//
+// SILHOUETTE. This is the whole of the tank's read at 40-80 m, so the shape is authored to match the
+// reference frame for frame rather than as a plausible hull: from directly behind, a *stepped toy*. The
+// stern is a ziggurat — a recessed dark-olive radiator grille framed in body colour, a proud plate of three
+// louvre slots, then a tail plate that steps out furthest and carries the warm cream lamps and the two
+// exhausts — the wide track guards flare past the belts on both sides, and the low domed turret stands clear
+// above the deck with a circular hatch. Every one of those steps is its own box, so each casts its own hard
+// edge: a bevelled silhouette is the one thing a single mass never has, and at 60 m the edges are all the
+// player gets. Hull core |x| <= 1.16, guards to 2.52, belts 1.15..2.2, wheels to 2.36.
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function shade(hex, k) {
   if (typeof hex !== "string" || !/^#[0-9a-f]{6}$/i.test(hex)) return null;
@@ -59,6 +66,27 @@ function cyl(ctx, axis, cx, cy, cz, r, h0, h1, seg) {
 }
 const oct = (hw, zf, zb, ch) => [[-hw + ch, zf], [hw - ch, zf], [hw, zf + ch], [hw, zb - ch], [hw - ch, zb], [-hw + ch, zb], [-hw, zb - ch], [-hw, zf + ch]];
 
+// THE SIX VALUES. Every tank wears the same six whatever its paint, which is what makes one read at 40 m in
+// a pack of six: body, body-shade, body-light, the dark olive of grille and stowage, black, and the warm
+// cream of the lamps. Only the first three move with P.color. The olive and the cream are fixed ON PURPOSE —
+// they are the reference's own non-paint values, and a tail lamp in a colour that occurs nowhere else in the
+// palette is the loudest thing in a frame and the cheapest thing to get wrong.
+// (ctx.emissive takes a COLOUR STRING. It was being handed three numbers, which parseColor cannot read and
+// answers with its [1,0,1] fallback — so both the stern lamps and the headlights have been rendering pure
+// magenta on every tank in the game.)
+// The shade factor is 0.68 and not 0.55 because 0.55 was measurably too dark against the reference: the lit
+// body sampled at luma 97 (the reference's: 98) but the shaded rear plate at 44 against the reference's 62.
+// That is a contrast of 2.2 to 1 where the reference has 1.6 to 1 — the tank was reading as a hard little
+// silhouette with no form on it. The olive is set by the same measurement: the reference's grille is luma 30
+// and ours came out at 27, and the reference's track is luma 25 against our 15 — near-black, but COOL
+// near-black, which is why the rubber below is #31353c and not the neutral #1c1e21 it was.
+const OLIVE = "#4a5547";      // the radiator grille
+const STOWAGE = "#72834a";   // olive stowage boxes on the guards
+const STOWAGE_D = "#4a5730"; // their strap lines
+const BLACK = "#1c1e21";
+const LAMP = "#f7e3a6";      // the warm cream lamp glass
+const LAMP_GLOW = "#ffcf80";
+
 // The gun. The tube is deliberately PALE: it is the one long, light, straight shape on a dark hull, and the
 // chase camera looks at the tank from directly behind, so the bore has to be the thing that separates the
 // turret from the road beyond it. Grey steel, a darker collar, a near-black muzzle brake.
@@ -89,7 +117,7 @@ function barrel(ctx, lod) {
 // what they look like: dark rubber, a steel link every PITCH metres, the same palette the shader used.
 const BX0 = 1.15, BX1 = 2.2, SPZ = 2.05, SPY = 0.22;
 const TP = [[-2.6, 0.16], [-2.15, -0.3], [2.05, -0.3], [2.418, -0.148], [2.57, 0.22], [2.418, 0.588], [2.05, 0.74], [-2.45, 0.74], [-2.65, 0.55]];
-const RUBBER = "#191a1c", RUBBER2 = "#232528", CLEAT = "#4d5157";
+const RUBBER = "#31353c", RUBBER2 = "#3a3f47", CLEAT = "#5c636c";
 function treads(ctx, lod) {
   ctx.roughness(0.9); ctx.metalness(0.1);
   for (const s of [1, -1]) {
@@ -102,13 +130,24 @@ function treads(ctx, lod) {
     for (let i = 0; i < n; i++) {
       const z = -2.5 + i * P;
       if (z > 2.05) break;
-      box(ctx, s > 0 ? BX1 - 0.01 : -BX1 - 0.09, -0.24, z, s > 0 ? BX1 + 0.09 : -BX1 + 0.01, 0.68, z + P * 0.42);
+      box(ctx, s > 0 ? BX1 - 0.01 : -BX1 - 0.13, -0.26, z, s > 0 ? BX1 + 0.13 : -BX1 + 0.01, 0.70, z + P * 0.55);
       if (lod <= 3) box(ctx, s * 1.44, 0.72, z, s * 1.86, 0.8, z + P * 0.42);
     }
     if (lod <= 3) { // guide horns along the top run
       ctx.color(RUBBER2); const xc = (BX0 + BX1) / 2;
       for (let i = 0; i < 8; i++) { const z = -1.9 + i * 0.52; box(ctx, s * xc - 0.04, 0.74, z, s * xc + 0.04, 0.78, z + 0.12); }
     }
+    // THE REAR WRAP, as a chain of square links. The reference track does not end in a smooth band: from
+    // behind it is a stepped outline of separate blocks round the drive sprocket, and that jagged edge is
+    // most of what says "track" rather than "black slab" in the one frame the player actually looks at. The
+    // band itself stays behind at radius 0.52; these stand 0.09 further out and 0.21 square.
+    ctx.color(RUBBER2); ctx.roughness(0.55); ctx.metalness(0.45);
+    const xa = s > 0 ? BX1 - 0.03 : -BX1 - 0.11, xb = s > 0 ? BX1 + 0.11 : -BX1 + 0.03;
+    for (let i = 0; i <= 6; i++) {
+      const a = -Math.PI / 2 + (i / 6) * Math.PI, y = SPY + Math.sin(a) * 0.60, z = SPZ + Math.cos(a) * 0.60;
+      box(ctx, xa, y - 0.105, z - 0.105, xb, y + 0.105, z + 0.105);
+    }
+    ctx.roughness(0.9); ctx.metalness(0.1);
   }
 }
 
@@ -127,15 +166,30 @@ function turret(ctx, lod, C, L, D) {
   const seg = lod >= 5 ? 5 : lod >= 4 ? 6 : lod >= 3 ? 8 : 14;
   const CREAM = "#f4efe2";
   ctx.roughness(0.55);
-  ctx.color(C); loftY(ctx, oct(1.6, -1.6, 1.9, 0.46), 1.05, oct(1.42, -1.38, 1.7, 0.42), 1.82);
-  ctx.color(L); loftY(ctx, oct(1.42, -1.38, 1.7, 0.42), 1.82, oct(1.22, -1.14, 1.48, 0.38), 1.94);
-  ctx.color(D); box(ctx, -0.66, 1.34, -1.8, 0.66, 2.02, -1.3);
-  ctx.color(D); cyl(ctx, "y", 0.5, 0, 0.55, 0.44, 1.94, 2.06, seg);
-  ctx.color("#4a4d42"); box(ctx, -1.0, 1.3, 1.75, 1.0, 1.86, 2.25);
+  ctx.color(C); loftY(ctx, oct(1.62, -1.62, 1.86, 0.46), 1.05, oct(1.46, -1.42, 1.68, 0.42), 1.78);
+  // The dome. Three rings, each a step in, so the turret reads as a low rounded cap rather than a drum with
+  // a lid: the reference's turret is broad and squat, and it is the shoulder line at 1.78 that the eye picks
+  // up against the deck at 40 m, not the height.
+  ctx.color(C); loftY(ctx, oct(1.46, -1.42, 1.68, 0.42), 1.78, oct(1.30, -1.26, 1.52, 0.38), 1.90);
+  ctx.color(L); loftY(ctx, oct(1.30, -1.26, 1.52, 0.38), 1.90, oct(1.02, -0.98, 1.22, 0.30), 1.98);
+  ctx.color(D); box(ctx, -0.66, 1.34, -1.82, 0.66, 2.02, -1.3);
+  // THE HATCH. A ring sixteen sides round with a domed disc inside it and a handle bar across: the one round
+  // shape on the tank, and the reference puts it right on the turret's shoulder where the chase camera sees
+  // it. Round matters — the old one was drawn at the facet count of the surrounding prisms and read as a
+  // hexagon, which is what made the whole turret look like a box with a lid.
+  ctx.color(L); cyl(ctx, "y", 0.52, 0, 0.52, 0.50, 1.955, 2.005, 16);
+  ctx.color(D); cyl(ctx, "y", 0.52, 0, 0.52, 0.42, 1.99, 2.055, 16);
+  ctx.color(L); box(ctx, 0.40, 2.05, 0.50, 0.64, 2.10, 0.54);
+  // the bin across the turret's back: the body SHADE, not olive. The reference carries exactly two olive
+  // marks on a tank — one box on each fender — and painting this one olive as well put a row of three boxes
+  // across the back of every vehicle in the game, which is the single thing that most made the stern read as
+  // a shelf rather than a stepped toy.
+  ctx.color(D); box(ctx, -0.62, 1.36, 1.86, 0.62, 1.68, 2.08);
+  ctx.color(BLACK); box(ctx, -0.64, 1.34, 1.94, 0.64, 1.70, 2.00);
   if (lod <= 4) { ctx.color(CREAM); box(ctx, -1.45, 1.64, -0.6, 1.45, 1.74, 0.9); } // turret band, reads at range
   if (lod <= 3) {
     ctx.color(L); box(ctx, 0.4, 1.98, 0.5, 0.6, 2.03, 0.6);
-    ctx.color("#1d1e21"); box(ctx, -0.92, 1.94, 1.2, -0.88, 3.5, 1.24);
+    ctx.color(BLACK); box(ctx, -0.92, 1.94, 1.2, -0.88, 3.5, 1.24);
     ctx.color("#6b8fb3"); ctx.metalness(0.5); box(ctx, -0.45, 1.94, -0.78, -0.15, 2.06, -0.64); ctx.metalness(0.15); // periscope
   }
   if (lod <= 2) {
@@ -148,7 +202,10 @@ export function geometry(ctx) {
   const P = ctx.params ?? {}, lod = ctx.lod ?? 1;
   if (P.part === "barrel") return barrel(ctx, lod);
   if (P.part === "treads") return treads(ctx, lod);
-  const C = P.color ?? "#d9442b", D = shade(C, 0.55) ?? "#4d5156", L = shade(C, 1.25) ?? C;
+  const C = P.color ?? "#d9442b", D = shade(C, 0.68) ?? "#6b7076", L = shade(C, 1.25) ?? C;
+  // A louvre blade is the body in shadow, not a black slot: the reference's three slats sample at luma 37
+  // against its tail plate's 46, and black-on-blue ones measured 19 and read as three painted stripes.
+  const SLAT = shade(C, 0.60) ?? "#4a4f55";
   const STEEL = "#3a3d42", CREAM = "#f4efe2";
   const seg = lod >= 5 ? 5 : lod >= 4 ? 6 : lod >= 3 ? 8 : 14;
   if (P.part === "turret") return turret(ctx, lod, C, L, D);
@@ -171,33 +228,48 @@ export function geometry(ctx) {
     for (let i = 0; i < nT; i++) { const a = (i / nT) * Math.PI * 2, y = SPY + Math.sin(a) * 0.56, z = SPZ + Math.cos(a) * 0.56; box(ctx, sx0, y - 0.07, z - 0.07, sx1, y + 0.07, z + 0.07); }
     ctx.metalness(0.15);
   }
-  // lower hull and the upper hull between the belts: sloped glacis, deck at 1.05, rear deck bevelled down
-  // to a low stern (0.82) so the turret stands proud over it
+  // lower hull and the upper hull between the belts: sloped glacis, deck at 1.05, a flat stern face at 2.26
+  // for the grille to sit in. The bevel that used to run down to the stern is gone — a sloped rear deck
+  // turned the back of the tank into one large soft ramp, and the reference's is a vertical face with the
+  // grille pressed into it.
   ctx.roughness(0.55); ctx.metalness(0.15);
-  ctx.color(D); box(ctx, -1.15, -0.1, -2.35, 1.15, 0.6, 2.3);
-  ctx.color(C); prismX(ctx, [[-2.75, 0.55], [2.5, 0.55], [2.5, 0.82], [1.85, 1.05], [-1.3, 1.05], [-2.75, 0.8]], -1.15, 1.15);
-  if (lod <= 3) { ctx.color(D); for (let i = 0; i < 3; i++) { const z = 2.0 + i * 0.16, y = 1.05 - (z - 1.85) * 0.354; box(ctx, -0.8, y - 0.04, z, 0.8, y + 0.02, z + 0.08); } } // louvres down the bevel
+  ctx.color(D); box(ctx, -1.15, -0.1, -2.35, 1.15, 0.6, 2.2);
+  ctx.color(C); prismX(ctx, [[-2.75, 0.55], [2.26, 0.55], [2.26, 1.05], [-1.3, 1.05], [-2.75, 0.8]], -1.16, 1.16);
+
+  // --- THE STERN, as a ziggurat. Four steps, four hard edges, and they are what the tank IS from behind.
+  // Top down: a recessed dark-olive radiator grille inside a body-colour frame, the louvre plate standing
+  // 0.16 proud of it, then the tail plate standing 0.14 proud of that and carrying the lamps and the stacks.
+  ctx.color(OLIVE); box(ctx, -0.96, 0.62, 2.24, 0.96, 0.96, 2.34);          // the grille, sunk between its lips
+  ctx.color(L); box(ctx, -1.06, 0.98, 2.26, 1.06, 1.06, 2.40);             // the lip over it, lit from above
+  ctx.color(C); box(ctx, -1.06, 0.52, 2.26, 1.06, 0.60, 2.40);             // and the one under it
+  ctx.color(C); box(ctx, -1.12, 0.26, 2.26, 1.12, 0.52, 2.42);             // the louvre plate
+  ctx.color(SLAT);                                                          // three blades, proud of the plate
+  for (let i = 0; i < 3; i++) { const y = 0.31 + i * 0.07; box(ctx, -0.84, y, 2.42, 0.84, y + 0.045, 2.428); }
+  ctx.color(C); box(ctx, -1.18, -0.12, 2.20, 1.18, 0.26, 2.54);            // the tail plate
+
   for (const s of [1, -1]) {
-    const xi = s * BX0, xo = s * 2.4;
-    // track guard over each belt, raked up at the bow, ending short of the stern so the sprocket and the
-    // tread's rear wrap stand bare; a cream racing stripe on its outer face
-    ctx.color(C); prismX(ctx, [[-2.85, 0.64], [-2.6, 0.78], [1.45, 0.78], [1.6, 0.9], [-2.6, 0.9], [-2.85, 0.78]], Math.min(xi, xo), Math.max(xi, xo));
-    ctx.color(CREAM); box(ctx, s > 0 ? 2.4 : -2.42, 0.8, -2.5, s > 0 ? 2.42 : -2.4, 0.87, 1.5);
-    ctx.color(D); box(ctx, s > 0 ? 2.32 : -2.42, 0.72, -2.6, s > 0 ? 2.42 : -2.32, 0.78, 1.45);
-    // amber convoy lamp on the stern plate
-    ctx.color("#6a4a10"); ctx.emissive(2.2, 1.2, 0.2); box(ctx, s > 0 ? 0.82 : -1.02, 0.6, 2.5, s > 0 ? 1.02 : -0.82, 0.72, 2.53); ctx.emissive(null);
+    const xi = s * BX0, xo = s * 2.52;
+    // track guard over each belt, raked up at the bow and widened out past the wheels, ending short of the
+    // stern so the sprocket and the tread's rear wrap stand bare; a cream racing stripe on its outer face
+    ctx.color(C); prismX(ctx, [[-2.92, 0.66], [-2.72, 0.82], [1.30, 0.82], [1.62, 0.92], [-2.72, 0.92], [-2.92, 0.80]], Math.min(xi, xo), Math.max(xi, xo));
+    ctx.color(CREAM); box(ctx, s > 0 ? 2.52 : -2.545, 0.84, -2.4, s > 0 ? 2.545 : -2.52, 0.9, 1.4);
+    ctx.color(D); box(ctx, s > 0 ? 2.44 : -2.545, 0.72, -2.6, s > 0 ? 2.545 : -2.44, 0.78, 1.35);
+    // the tail lamp: warm cream, the reference's own colour, lit from inside. It used to be handed to
+    // ctx.emissive as three numbers, which is not a colour, and every tank in the game has worn two magenta
+    // rectangles on its tail ever since — the loudest thing in the frame and in no other part of the palette.
+    ctx.color(LAMP); ctx.emissive(LAMP_GLOW);
+    box(ctx, s > 0 ? 0.84 : -1.14, 0.00, 2.54, s > 0 ? 1.14 : -0.84, 0.15, 2.578);
+    ctx.emissive(null);
     // headlights on the guard fronts
     const ha = s > 0 ? 1.5 : -1.9, hb = s > 0 ? 1.9 : -1.5;
-    ctx.color("#e8e4d8"); box(ctx, ha, 0.9, -2.6, hb, 1.12, -2.38);
-    ctx.emissive(3.2, 2.8, 1.9); box(ctx, ha + 0.04, 0.94, -2.63, hb - 0.04, 1.08, -2.6); ctx.emissive(null);
-    if (lod <= 3) { // exhausts out of the stern plate
-      ctx.metalness(0.6); ctx.color(STEEL); cyl(ctx, "z", s * 0.45, 0.68, 0, 0.12, 2.45, 2.75, seg);
-      ctx.color("#111"); cyl(ctx, "z", s * 0.45, 0.68, 0, 0.08, 2.75, 2.755, seg); ctx.metalness(0.15);
-    }
-    if (lod <= 2) { // tow hooks, headlight guards, guard toolbox, smoke dischargers on the turret cheeks
+    ctx.color(LAMP); box(ctx, ha, 0.9, -2.6, hb, 1.12, -2.38);
+    ctx.emissive("#fff0cc"); box(ctx, ha + 0.04, 0.94, -2.63, hb - 0.04, 1.08, -2.6); ctx.emissive(null);
+    // exhausts out of the tail plate, between the lamps: black tubes with a blacker bore
+    ctx.metalness(0.6); ctx.color(BLACK); cyl(ctx, "z", s * 0.44, 0.06, 0, 0.11, 2.54, 2.86, seg);
+    ctx.color("#0b0c0d"); cyl(ctx, "z", s * 0.44, 0.06, 0, 0.072, 2.855, 2.862, seg); ctx.metalness(0.15);
+    if (lod <= 2) { // tow hooks, headlight guards, smoke dischargers on the turret cheeks
       ctx.color(STEEL); box(ctx, s * 0.6 - 0.08, 0.36, -2.95, s * 0.6 + 0.08, 0.5, -2.84);
       ctx.color(D); box(ctx, ha - 0.03, 1.12, -2.64, hb + 0.03, 1.15, -2.38);
-      ctx.color(shade(C, 0.8) ?? D); box(ctx, s > 0 ? 1.45 : -2.05, 0.9, -1.2, s > 0 ? 2.05 : -1.45, 1.12, -0.2);
       ctx.color("#2e3136"); for (let i = 0; i < 3; i++) cyl(ctx, "z", s * 1.25, 1.98 + i * 0.1, 0, 0.06, -1.1 - i * 0.02, -1.4, 8);
     }
   }
@@ -207,26 +279,25 @@ export function geometry(ctx) {
     ctx.color(D); for (let i = 0; i < 4; i++) box(ctx, -0.85 + i * 0.45, 0.95, -2.5, -0.63 + i * 0.45, 1.07, -2.34);
     ctx.color("#1c1d20"); for (let i = 0; i < 4; i++) box(ctx, -0.9 + i * 0.45, 0.64, -2.72, -0.58 + i * 0.45, 0.86, -2.66);
   }
-  // fuel drums on the track guards ahead of the bare sprockets, every level
-  ctx.color("#5d6b3e"); ctx.roughness(0.6);
-  cyl(ctx, "x", 0, 1.12, 0.9, 0.22, 1.4, 2.1, seg); cyl(ctx, "x", 0, 1.12, 0.9, 0.22, -2.1, -1.4, seg);
-  if (lod <= 3) { ctx.color("#3e4829"); for (const x of [1.62, 1.88, -1.62, -1.88]) cyl(ctx, "x", 0, 1.12, 0.9, 0.235, x - 0.02, x + 0.02, seg); }
-  // turret, 1.5x: ring, faceted body (bevelled top) 1.32..2.2, mantlet round the bore axis (1.80), hatch,
-  // basket, antenna with a pennant
-  ctx.roughness(0.55);
-  ctx.color(D); cyl(ctx, "y", 0, 0, 0.1, 1.36, 1.02, 1.1, seg + 4);
-  ctx.color(C); loftY(ctx, oct(1.6, -1.6, 1.9, 0.46), 1.08, oct(1.42, -1.38, 1.7, 0.42), 2.0);
-  ctx.color(L); loftY(ctx, oct(1.42, -1.38, 1.7, 0.42), 2.0, oct(1.22, -1.14, 1.48, 0.38), 2.2);
-  ctx.color(D); box(ctx, -0.66, 1.34, -1.8, 0.66, 2.26, -1.3);
-  ctx.color(D); cyl(ctx, "y", 0.5, 0, 0.55, 0.44, 2.2, 2.34, seg);
-  ctx.color("#4a4d42"); box(ctx, -1.0, 1.3, 1.75, 1.0, 1.9, 2.25);
-  if (lod <= 4) { ctx.color(CREAM); box(ctx, -1.45, 1.86, -0.6, 1.45, 1.98, 0.9); } // turret band, reads at range
-  if (lod <= 3) {
-    ctx.color(L); box(ctx, 0.4, 2.34, 0.5, 0.6, 2.39, 0.6);
-    ctx.color("#1d1e21"); box(ctx, -0.92, 2.2, 1.2, -0.88, 3.7, 1.24);
-    ctx.color("#6b8fb3"); ctx.metalness(0.5); box(ctx, -0.45, 2.2, -0.78, -0.15, 2.32, -0.64); ctx.metalness(0.15); // periscope
+  // THE STOWAGE BOXES on the guards. Olive boxes lying fore-and-aft with two strap lines round them, which is
+  // the reference's mark and the strongest read the fenders have at 60 m. They were fuel drums lying across:
+  // from behind, a cylinder end-on is a circle, and a circle there reads as nothing at all. They sit well
+  // outboard so the guard's own top plate — the broad lit surface either side of the hull, which is most of
+  // what the reference's wide winged fenders contribute to the silhouette — is left showing.
+  ctx.color(STOWAGE); ctx.roughness(0.6);
+  for (const s of [1, -1]) {
+    box(ctx, s > 0 ? 1.66 : -2.34, 0.94, -0.80, s > 0 ? 2.34 : -1.66, 1.26, 0.26);
+    ctx.color(STOWAGE_D);
+    for (const z of [-0.44, -0.06]) box(ctx, s > 0 ? 1.63 : -2.37, 0.91, z, s > 0 ? 2.37 : -1.63, 1.29, z + 0.07);
+    ctx.color(STOWAGE);
   }
-  if (lod <= 2) { ctx.color(L); ctx.tri(-0.9, 3.7, 1.23, -0.9, 3.4, 1.23, -0.9, 3.55, 1.8); }
+  // THE TURRET IS NOT DRAWN HERE. It used to be: the hull carried a second, slightly taller copy of the same
+  // faceted drum that the "turret" child also draws, so two near-coincident surfaces z-fought along every
+  // silhouette edge and chewed notches out of the one shape a player identifies the tank by. The drum is its
+  // own part now (turret(), above) and the hull stops at the deck; all that is left up here is the ring the
+  // drum turns on, which shows as a dark collar where the turret meets the deck.
+  ctx.roughness(0.55);
+  ctx.color(D); cyl(ctx, "y", 0, 0, 0.1, 1.38, 1.00, 1.10, seg + 4);
 }
 
 export function collider(ctx) {

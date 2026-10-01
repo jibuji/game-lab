@@ -13,8 +13,10 @@
 import { positionLocal, time, select, float, color, mix, smoothstep, fract, sign } from "builtin/tsl";
 import { MeshStandardNodeMaterial } from "builtin/three";
 
-// rubber, steel cleat — the two colours scripts/gen/tank.js draws the belts in
-export const TREAD = { rubber: "#191a1c", cleat: "#4d5157", pitch: 0.28 };
+// Rubber, steel cleat — the two colours scripts/gen/tank.js draws the belts in. Kept in step with it: the
+// reference's track samples at luma 25 and is a COOL near-black, so neither value here is a neutral #1a1a1a
+// any more. If the belts are repainted, repaint this with them or the shader and the geometry disagree.
+export const TREAD = { rubber: "#31353c", cleat: "#5c636c", pitch: 0.28 };
 
 export function material(ctx) {
   const m = new MeshStandardNodeMaterial();
