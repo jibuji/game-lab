@@ -91,6 +91,33 @@ function shed(ctx, lod) {
   gable(ctx, w, d, h, 1.2, 0.35, "oklch(0.45 0.02 240)");
   for (const s of [-1, 1]) { ctx.color("oklch(0.55 0.05 60)"); face(ctx, [0, h, 0], [[-w / 2, h, s * d / 2], [w / 2, h, s * d / 2], [0, h + 1.2, s * d / 2]]); }
 }
+// A market stall: four posts, a striped awning and a counter of crates. Race days have a paddock full
+// of these, and the reference straight has a row of them behind the fence.
+const STALL_STRIPE = ["#d9483b", "#f4f1e8", "#3a5f9e", "#f2c14e", "#4f8f52"];
+function stall(ctx, lod) {
+  const { w = 3.2, d = 2.4, h = 2.3, stripe = 0 } = ctx.params;
+  ctx.roughness(0.85);
+  // the frame: four posts and a counter board
+  ctx.color("#6b4a2a");
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(ctx, sx * (w / 2 - 0.12), -0.4, sz * (d / 2 - 0.12), 0.14, h + 0.5, 0.14);
+  ctx.color("#8a5a3f"); box(ctx, 0, h - 0.95, -d / 2 + 0.1, w, 0.12, 0.7);
+  ctx.color("#f4f1e8"); box(ctx, 0, 0.4, 0, w - 0.1, 0.9, d - 0.3);
+  // the awning: alternating stripes, sloping to the front, the thing that reads at 80 m
+  const n = Math.max(4, Math.round(w / 0.5));
+  for (let i = 0; i < n; i++) {
+    const u0 = -w / 2 + (i * w) / n, u1 = -w / 2 + ((i + 1) * w) / n;
+    ctx.color(STALL_STRIPE[(i + stripe) % STALL_STRIPE.length]);
+    face(ctx, [0, h - 0.2, 0], [[u0, h, d / 2], [u1, h, d / 2], [u1, h + 0.55, -d / 2], [u0, h + 0.55, -d / 2]]);
+    if (lod <= 2) face(ctx, [0, h - 0.2, 0], [[u0, h + 0.55, -d / 2], [u1, h + 0.55, -d / 2], [u1, h, d / 2], [u0, h, d / 2]]);
+  }
+  ctx.color(STALL_STRIPE[(stripe + 2) % STALL_STRIPE.length]); box(ctx, 0, h + 0.5, -d / 2 - 0.02, w + 0.1, 0.2, 0.08, 0, false);
+  if (lod <= 3) { // crates and a barrel on the counter, so it is a stall and not a tent
+    ctx.color("#8a5a3f");
+    box(ctx, -w / 4, h - 0.88, -d / 2 + 0.35, 0.5, 0.3, 0.4);
+    box(ctx, w / 5, h - 0.88, -d / 2 + 0.3, 0.45, 0.3, 0.45);
+    ctx.color("#4f8f52"); box(ctx, w / 5 - 0.02, h - 0.68, -d / 2 + 0.3, 0.4, 0.1, 0.4);
+  }
+}
 function tractor(ctx, lod) {
   // a chunky toy tractor, bonnet to -Z
   const n = lod >= 4 ? 6 : 8;
@@ -125,6 +152,7 @@ export function geometry(ctx) {
   else if (kind === "silo") silo(ctx, lod);
   else if (kind === "bales") bales(ctx, lod);
   else if (kind === "shed") shed(ctx, lod);
+  else if (kind === "stall") stall(ctx, lod);
   else tractor(ctx, lod);
 }
 export function collider(ctx) {
@@ -134,5 +162,6 @@ export function collider(ctx) {
   else if (kind === "silo") cyl(ctx, 0, -1, 0, 2.6, 2.6, 16, 8, true, true);
   else if (kind === "bales") box(ctx, 0, 0, -0.5, 5, 1.5, 5);
   else if (kind === "shed") box(ctx, 0, -1, 0, 6, 5, 4.5);
+  else if (kind === "stall") box(ctx, 0, -0.2, 0, 3.4, 2.6, 2.6);
   else box(ctx, 0, 0, 0, 2.2, 2.8, 3.8);
 }

@@ -3,6 +3,6 @@ cty-x2z1:
   feetPosition: {x: 256, y: 0, z: 128}
   id: cty-x2z1
   physics: static
-  primitive: {kind: scripted, params: {items: [[0, -48.05, 4.33, -7.61, 21, 1.37, 0], [0, 4.9, 38.07, -49.06, -10, 1.37, 1], [0, 1.61, 33.85, -41.25, 3, 1.21, 2], [0, -50.86, 3.4, -24.18, 92, 1.12, 3]]}, script: scripts/gen/countryside.js, seed: 1}
+  primitive: {kind: scripted, params: {ox: 256, oz: 128, items: [[0, -48.05, 4.33, -7.61, 21, 1.37, 0], [0, 4.9, 38.07, -49.06, -10, 1.37, 1], [0, 1.61, 33.85, -41.25, 3, 1.21, 2], [0, -50.86, 3.4, -24.18, 92, 1.12, 3]]}, script: scripts/gen/countryside.js, seed: 1}
   tags: [scenery, countryside]
   visibleRange: {max: 380}

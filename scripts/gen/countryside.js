@@ -29,48 +29,73 @@ function xf(ctx, x, y, z, yawDeg, s) {
 }
 function rng(seed) { let s = seed | 0; return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-function pine(ctx, g, lod, r) {
-  const h = 7 + r() * 4;
-  ctx.color("oklch(0.44 0.06 55)");
-  if (lod <= 4) stick(g, 0, -0.4, 0, 0.32, 0.18, h * 0.35);
+// THE WOOD, as a palette rather than a formula. A jittered oklch per crown is what made this cell cost
+// 180-odd draw groups: every crown was its own material, and the renderer had to quantise colour to
+// 1/64 a channel to cope. Four named greens per species cost four groups and still read as a wood,
+// because the variety a player reads at 60 m is WHICH green, not how many shades of it there are.
+const PINE = ["oklch(0.34 0.09 154)", "oklch(0.40 0.10 150)", "oklch(0.46 0.11 146)", "oklch(0.29 0.08 156)"];
+const OAK = ["oklch(0.50 0.13 128)", "oklch(0.57 0.14 122)", "oklch(0.44 0.11 136)", "oklch(0.62 0.13 118)"];
+const POPLAR = ["oklch(0.47 0.12 138)", "oklch(0.54 0.13 132)"];
+const BUSH = ["oklch(0.44 0.12 134)", "oklch(0.51 0.13 128)", "oklch(0.38 0.10 140)"];
+const HEDGE = ["oklch(0.38 0.11 142)", "oklch(0.45 0.12 136)", "oklch(0.33 0.10 146)"];
+const TRUNK = "oklch(0.42 0.06 55)";
+const STONE = ["oklch(0.64 0.015 245)", "oklch(0.71 0.015 255)"];
+const g = (pal, r) => pal[Math.min(pal.length - 1, Math.floor((r < 0 ? r + 1 : r) * pal.length))];
+
+// A conifer: a tapered trunk and three or four skirts of needles, the height varying tree to tree.
+function pine(ctx, c, lod, r, s) {
+  const h = (7 + r() * 4) * s;
+  ctx.color(TRUNK);
+  if (lod <= 4) stick(c, 0, -0.4, 0, 0.32, 0.18, h * 0.35);
   const tiers = lod <= 3 ? 3 : 2, n = lod <= 2 ? 5 : 4; // load budget: 5-sided tiers read the same from a tank
   for (let i = 0; i < tiers; i++) {
-    const f = tiers === 1 ? 0 : i / tiers, y = h * (0.2 + f * 0.6), rad = (2.6 - f * 1.7) * (0.9 + r() * 0.2);
-    ctx.color(`oklch(${0.44 + f * 0.07 + r() * 0.03} 0.1 ${148 + r() * 10})`);
-    cyl(g, 0, y, 0, rad, 0, tiers === 1 ? h * 0.8 : h * 0.42, n, false, true);
+    const f = i / tiers, y = h * (0.2 + f * 0.6), rad = (2.6 - f * 1.7) * (0.9 + r() * 0.2);
+    ctx.color(g(PINE, r() * 0.5 + f * 0.5));   // the top of a conifer is always the lighter green
+    cyl(c, 0, y, 0, rad, 0, h * 0.42, n, false, true);
   }
 }
-function oak(ctx, g, lod, r) {
-  const h = 4.5 + r() * 2;
-  ctx.color("oklch(0.44 0.06 55)");
-  if (lod <= 4) stick(g, 0, -0.4, 0, 0.42, 0.28, h * 0.65);
-  const n = lod <= 1 && r() < 0.4 ? 2 : 1; // one big crown; a side lobe on a few, up close only (load budget)
+// A broadleaf: a short trunk and two or three overlapping crowns, wide and lumpy — the round-canopy
+// tree the reference lines its verges with, and the half of a wood that is not conifer.
+function oak(ctx, c, lod, r, s) {
+  const h = (4.5 + r() * 2.4) * s;
+  ctx.color(TRUNK);
+  if (lod <= 4) stick(c, 0, -0.4, 0, 0.44, 0.3, h * 0.62);
+  const n = lod <= 1 && r() < 0.5 ? 3 : lod <= 2 ? 2 : 1; // more lobes up close: a crown, not a ball
   for (let i = 0; i < n; i++) {
-    const a = r() * 6.28, d = i ? 1.4 + r() * 0.5 : 0, s = i ? 2.0 + r() * 0.5 : 2.9;
-    ctx.color(`oklch(${0.52 + r() * 0.08} 0.13 ${126 + r() * 16})`);
-    blob(g, Math.cos(a) * d, h + (i ? r() * 0.8 - 0.2 : 0.5), Math.sin(a) * d, s, s * 0.82, s, 0, 0.25, r() * 50);
+    const a = r() * 6.28, d = i ? 1.3 + r() * 0.7 : 0, sz = (i ? 1.9 + r() * 0.6 : 3.1) * s;
+    ctx.color(g(OAK, r()));
+    blob(c, Math.cos(a) * d, h + (i ? r() * 0.9 - 0.2 : 0.5) * s, Math.sin(a) * d, sz, sz * 0.84, sz, 0, 0.26, r() * 50);
   }
 }
-function bush(ctx, g, lod, r) {
-  const n = 1;
+// A poplar: tall, narrow and dark — the tree that breaks a line of round canopies.
+function poplar(ctx, c, lod, r, s) {
+  const h = (10 + r() * 3) * s;
+  ctx.color(TRUNK);
+  if (lod <= 4) stick(c, 0, -0.4, 0, 0.28, 0.16, h * 0.3);
+  for (let i = 0; i < (lod <= 2 ? 3 : 2); i++) {
+    const f = i / (lod <= 2 ? 3 : 2);
+    ctx.color(g(POPLAR, r()));
+    blob(c, 0, h * (0.42 + f * 0.5), 0, 1.5 * (1 - f * 0.45) * s, h * 0.22, 1.5 * (1 - f * 0.45) * s, 0, 0.2, r() * 50);
+  }
+}
+function bushItem(ctx, c, lod, r, s) {
+  const n = lod <= 2 && r() < 0.5 ? 2 : 1;
   for (let i = 0; i < n; i++) {
-    const a = r() * 6.28, d = i ? 0.8 : 0, s = i ? 0.9 : 1.2;
-    ctx.color(`oklch(${0.52 + r() * 0.08} 0.13 ${124 + r() * 18})`);
-    blob(g, Math.cos(a) * d, s * 0.5, Math.sin(a) * d, s * 1.1, s * 0.8, s, 0, 0.3, r() * 50, -0.6);
+    const a = r() * 6.28, d = i ? 0.9 : 0, sz = (i ? 1.0 : 1.35) * s;
+    ctx.color(g(BUSH, r()));
+    blob(c, Math.cos(a) * d, sz * 0.5, Math.sin(a) * d, sz * 1.1, sz * 0.8, sz, 0, 0.3, r() * 50, -0.6);
   }
 }
-function hedge(ctx, g, lod, r) {
-  ctx.color("oklch(0.5 0.12 138)");
-  open(g, 0, -0.7, 0, 8, 1.9, 1.5, true);
+function hedge(ctx, c, lod, r) {
+  ctx.color(g(HEDGE, 0.2));
+  open(c, 0, -0.7, 0, 8, 1.9, 1.5, true);
   if (lod >= 4) return;
-  const n = 1;
-  for (let i = 0; i < n; i++) {
-    ctx.color(`oklch(${0.53 + r() * 0.07} 0.13 ${130 + r() * 14})`);
-    blob(g, -4 + (i + 0.5) * (8 / n), 1.25, 0, (8 / n) * 0.62, 0.55, 0.9, 0, 0.3, r() * 40, -0.5);
+  for (let i = 0; i < (lod <= 1 ? 3 : 2); i++) {
+    ctx.color(g(HEDGE, 0.5 + r() * 0.4));
+    blob(c, -4 + (i + 0.5) * (8 / (lod <= 1 ? 3 : 2)), 1.25, 0, (8 / (lod <= 1 ? 3 : 2)) * 0.62, 0.55, 0.9, 0, 0.3, r() * 40, -0.5);
   }
   if (lod <= 1 && r() < 0.25) { // a hawthorn standing out of the row
-    const x = (r() - 0.5) * 5;
-    ctx.color("oklch(0.56 0.13 132)"); blob(g, x, 2.6, 0, 1.3, 1.1, 1.2, 0, 0.3, r() * 40);
+    ctx.color(g(HEDGE, 0.1)); blob(c, (r() - 0.5) * 5, 2.6, 0, 1.3, 1.1, 1.2, 0, 0.3, r() * 40);
   }
 }
 function fence(ctx, g, lod) {
@@ -79,9 +104,9 @@ function fence(ctx, g, lod) {
   if (lod <= 3) for (let i = 0; i < 4; i++) stick(g, -4 + i * 2.667, -0.5, 0, 0.11, 0.11, 1.75); // the next panel's first post closes this one
   for (const y of lod <= 3 ? [0.5, 1.05] : [0.9]) open(g, 0, y - 0.07, 0.1, 8, 0.14, 0.06);
 }
-function boulder(ctx, g, lod, r) {
-  ctx.color(`oklch(${0.62 + r() * 0.08} 0.015 ${240 + r() * 40})`);
-  blob(g, 0, 0.35, 0, 0.9 + r() * 0.3, 0.6 + r() * 0.2, 0.85, lod <= 2 ? 1 : 0, 0.35, r() * 40);
+function boulder(ctx, c, lod, r) {
+  ctx.color(g(STONE, r()));
+  blob(c, 0, 0.35, 0, 0.9 + r() * 0.3, 0.6 + r() * 0.2, 0.85, lod <= 2 ? 1 : 0, 0.35, r() * 40);
 }
 // a pitch/roll about a local pivot, fed into the item's yaw transform
 function tilt(g, px, py, pz, pitchDeg, rollDeg) {
@@ -158,41 +183,61 @@ function arch(ctx, g, lod, r) {
   }
   if (lod <= 3) { ctx.color("oklch(0.88 0.17 132)"); box(g, 0, 15.1, 0, 5, 0.3, 3.6); }
 }
-function crowns(ctx, g, lod, r, y, rz) {
+function crowns(ctx, c, lod, r, y, rz) {
   if (lod >= 3) return; // mid-distance the flat top reads the same: crowns only up close
-  const n = 1;
+  const n = lod <= 1 ? 3 : 2;
   for (let i = 0; i < n; i++) {
-    ctx.color(`oklch(${0.47 + r() * 0.07} 0.12 ${132 + r() * 14})`);
-    blob(g, -4 + (i + 0.5) * (8 / n), y, (r() - 0.5) * 0.2, (8 / n) * 0.58, 0.42, rz, 0, 0.3, r() * 40, -0.4);
+    ctx.color(g(HEDGE, 0.45 + r() * 0.45));
+    blob(c, -4 + (i + 0.5) * (8 / n), y, (r() - 0.5) * 0.2, (8 / n) * 0.58, 0.42, rz, 0, 0.3, r() * 40, -0.4);
   }
 }
-function laneHedge(ctx, g, lod, r) {
-  ctx.color(`oklch(${0.4 + r() * 0.05} 0.11 ${136 + r() * 8})`);
-  open(g, 0, -0.6, 0, 8.1, 2.8, 1.6);
-  crowns(ctx, g, lod, r, 2.2, 0.85);
+function laneHedge(ctx, c, lod, r) {
+  ctx.color(g(HEDGE, 0.3 + r() * 0.2));
+  open(c, 0, -0.6, 0, 8.1, 2.8, 1.6);
+  crowns(ctx, c, lod, r, 2.2, 0.85);
 }
-function laneWall(ctx, g, lod, r) {
-  ctx.color(`oklch(${0.64 + r() * 0.05} 0.02 ${65 + r() * 20})`);
-  open(g, 0, -0.6, 0, 8.1, 1.75, 1.7);
-  if (lod <= 2) { ctx.color("oklch(0.56 0.02 60)"); open(g, 0, 1.15, 0, 8.1, 0.2, 1.8); } // one coping course over the stones
-  ctx.color(`oklch(${0.43 + r() * 0.05} 0.11 ${134 + r() * 8})`);
-  open(g, 0, 1.35, 0, 8.1, 0.75, 1.3);
-  crowns(ctx, g, lod, r, 2.05, 0.7);
+function laneWall(ctx, c, lod, r) {
+  ctx.color(g(STONE, r() * 0.5 + 0.35));
+  open(c, 0, -0.6, 0, 8.1, 1.75, 1.7);
+  if (lod <= 2) { ctx.color("oklch(0.56 0.02 60)"); open(c, 0, 1.15, 0, 8.1, 0.2, 1.8); } // one coping course over the stones
+  ctx.color(g(HEDGE, 0.2 + r() * 0.25));
+  open(c, 0, 1.35, 0, 8.1, 0.75, 1.3);
+  crowns(ctx, c, lod, r, 2.05, 0.7);
 }
-const DRAW = [pine, oak, bush, hedge, fence, boulder, cliff, scree, wreck, drums, arch, laneHedge, laneWall];
+const DRAW = [pine, oak, bushItem, hedge, fence, boulder, cliff, scree, wreck, drums, arch, laneHedge, laneWall, poplar];
 const ROCK = new Set([5, 6, 7, 10]); // wear the rock picture
+const TREE = new Set([0, 1, 2, 13]);
 
 export function geometry(ctx) {
   const items = ctx.params.items ?? [], lod = ctx.lod <= 1 ? 1 : Math.min(5, ctx.lod + 2); // a merged cell spans 128 m: step down two levels early (laptop GPU budget)
+  // items are local to the cell; ox/oz is where the cell stands in the world, so one noise field can
+  // decide a stand that runs across a cell boundary instead of restarting at every one of them
+  const OX = ctx.params.ox ?? 0, OZ = ctx.params.oz ?? 0;
   ctx.roughness(0.92);
   // boulders last: they alone wear the rock picture (a second material, still one draw)
   for (const pass of [0, 1]) {
     if (pass === 1) { ctx.albedo("assets/textures/terrain-rock-realistic-albedo.png"); }
-    items.forEach(([t, x, y, z, yaw, s, v], i) => {
-      if (ROCK.has(t) !== (pass === 1)) return;
-      if (lod >= 5 && t === 2) return;
+    items.forEach(([t0, x, y, z, yaw, s, v], i) => {
+      if (ROCK.has(t0) !== (pass === 1)) return;
+      if (lod >= 5 && t0 === 2) return;
       const r = rng((v ?? 1) * 7919 + i * 104729 + Math.round(x * 13 + z * 7));
-      DRAW[t](ctx, xf(ctx, x, y, z, yaw, s), lod, r);
+      let t = t0, h = 1;
+      // WHICH species grows here is not the placer's per-tree choice: it is a stand. A field of
+      // identical cones is what this used to look like, and the reference lines its verges with tall
+      // conifers AND round canopies side by side. One coarse noise field decides the stand, the
+      // authored type only decides the mixed ground between two stands, and poplars and low bushes
+      // come up where a stand thins out — which is where a clearing reads as a clearing.
+      if (TREE.has(t0)) {
+        const clump = ctx.noise3d((OX + x) / 52 + 11.3, 0.5, (OZ + z) / 52 - 4.1);
+        if (t0 !== 2) {
+          if (clump > 0.2) t = r() < 0.76 ? 0 : 13;
+          else if (clump < -0.18) t = 1;
+          else if (r() < 0.16) t = 13;
+          else if (r() < 0.32) t = 2;
+        } else if (clump > 0.4) t = r() < 0.5 ? 2 : 1;
+        h = 0.72 + r() * 0.62;                                        // and no two trees the same height
+      }
+      DRAW[t](ctx, xf(ctx, x, y, z, yaw, s * h), lod, r, s * h);
     });
   }
   ctx.albedo(null);
