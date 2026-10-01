@@ -76,8 +76,17 @@ function glOf(scene) {
   return null;
 }
 
-export function grade(scene, opts = {}) {
+// grade(scene, opts, camera) — idempotent: calling it again with new numbers retunes the pass already
+// there rather than stacking passes. The camera is required: a WebGLRenderer has no camera of its own,
+// and a RenderPass built without one throws inside the first draw. The renderer picks the composer up
+// from the scene it is given (see Renderer.render), so a look script never has to know about the loop.
+export function grade(scene, opts = {}, camera = null) {
   if (!scene) return null;
+  const cam = camera ?? glOf(scene)?.camera ?? null;
+  if (!cam) {
+    console.warn("[postfx] no camera given; the grade was skipped.");
+    return null;
+  }
   let rig = installed.get(scene);
   if (!rig) {
     const renderer = glOf(scene);
@@ -86,7 +95,7 @@ export function grade(scene, opts = {}) {
       return null;
     }
     const composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(scene, renderer.camera));
+    composer.addPass(new RenderPass(scene, cam));
     const pass = new ShaderPass(GradeShader);
     composer.addPass(pass);
     rig = { composer, pass };

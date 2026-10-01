@@ -45,9 +45,14 @@ const dir = resolve(ROOT, flag("--dir") ?? ".shots");
 mkdirSync(dir, { recursive: true });
 
 // --- the game state a critic actually wants: where the race is, who is where --------------------
-const PROBE = `(() => {
+// Frame rate is measured, not inferred: with a post chain installed the renderer's draw-call counter
+// reports the composer's final fullscreen quad, so `info` is useless and only a timed rAF loop counts.
+// Headless Chrome renders in software, so treat this as a lower bound, not a verdict.
+const PROBE = `(async () => {
   const g = window.__tankRally;
   if (!g) return { booted: false, boot: document.getElementById("boot")?.textContent ?? null };
+  let n = 0; const t0 = performance.now();
+  await new Promise((res) => { const f = () => { n++; if (performance.now() - t0 < 1200) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
   const r = g.runtime, race = r.place.state?.race ?? null;
   const objs = [...r.objects.values()];
   const tanks = objs.filter(o => (o.tags ?? []).includes("tank")).map(o => ({
@@ -61,15 +66,16 @@ const PROBE = `(() => {
   const cam = g.renderer.camera;
   return {
     booted: true, clockMs: Math.round(r.clock),
+    fps: +(n / ((performance.now() - t0) / 1000)).toFixed(1),
     phase: race?.phase ?? null, lap: race?.lap ?? null, number: race?.number ?? null,
     winner: race?.winner ?? null,
     standings: (race?.standings ?? []).map(s => ({ pos: s.pos, id: s.id, name: s.name, lap: s.lap, prog: Math.round(s.progress ?? 0) })),
     playerId: r.place.players?.[0]?.state?.tankId ?? null,
     tanks, objectCount: objs.length, meshCount: g.renderer.meshes.size,
     camera: { x: +cam.position.x.toFixed(1), y: +cam.position.y.toFixed(1), z: +cam.position.z.toFixed(1), fov: +cam.fov.toFixed(1) },
-    drawCalls: g.renderer.renderer.info.render.calls,
+    grade: !!g.renderer.composer,
     triangles: g.renderer.renderer.info.render.triangles,
-    fps: g.__fps ?? null,
+    audio: g.audio?.debugState ? (() => { const a = g.audio.debugState(); return { unlocked: a.unlocked, faults: a.faults, engines: a.engines?.length ?? 0 }; })() : null,
   };
 })()`;
 
@@ -98,7 +104,7 @@ async function main() {
 
   const logs = [];
   page.on("console", (m) => logs.push(`[${m.type()}] ${m.text()}`.slice(0, 400)));
-  page.on("pageerror", (e) => logs.push(`[pageerror] ${e.message}`));
+  page.on("pageerror", (e) => logs.push(`[pageerror] ${e.stack ?? e.message}`.slice(0, 900)));
 
   let n = 0;
   const shot = async (name) => {
