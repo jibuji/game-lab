@@ -23,6 +23,34 @@ node tools/check-imports.mjs   # every import and tree path resolves (assets/* w
 npm run build                  # the static bundle still builds
 ```
 
+## Measuring is a trap in this project. Read this before you quote a number.
+
+**The dev server can serve a build from before your edit.** A data file (`bots.yml`, `tank.yml`, any
+`config.yaml`) replaced on disk does not always invalidate vite's transform cache, so `localhost:5173` can
+keep running the *previous* file — and a measurement taken right after an edit then measures an edit you
+did not make. This caught a builder whose change appeared to have worked: its telemetry came back with the
+wrong column count and a tuning value was bimodal at exactly the old number.
+
+**So stamp the running config out of the live module and print it in your log**, and assert something you
+changed is actually loaded. That check is the only reason it was caught. If a result looks like it ignored
+your edit, say so rather than reporting it as a result.
+
+**Do not quote a frame rate.** Headless Chrome pins `requestAnimationFrame` to a fixed cadence, so
+`--probe`'s `fps` measures nothing. Use `tools/play.mjs --gpu` and quote `msPerFrame` — and remember a
+whole-frame probe is dominated by whatever scenery happens to be in view rather than by your change: two
+consecutive probes with *identical* draw calls and triangle counts have differed 2x. The numbers that
+reproduce are geometry counts and behavioural measurements, not frame times. Claiming a frame-rate win you
+cannot reproduce is worse than claiming nothing.
+
+**Units.** `ctx.now()` is **milliseconds**. A harness that reads it as seconds silently disables every
+rate-limited system in a behaviour — sense loops, rubber bands, state rows, cooldowns — and produces a
+confident wrong answer. This has happened twice on this project, both times leading to a conclusion that
+had to be publicly retracted. Check your units before concluding anything is broken.
+
+**Long runs die.** Vite reloads the page when any agent saves, which restarts the race and throws away a
+three-minute measurement. `tools/play.mjs` now waits for the game to come back and re-runs the session,
+printing that it did; `--no-retry` opts out. Prefer that over quoting a partial run.
+
 ## Playing and photographing it — this is how you prove anything
 
 `tools/play.mjs` launches a **throwaway headless Chrome with its own temporary profile**. It never
