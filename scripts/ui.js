@@ -219,7 +219,7 @@ const THEME = `<style>
 /* the two gaps: the tank ahead and the tank behind, always both or an honest reason there is not one */
 #rh .sheet .g2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.2vmin,12px);margin-top:clamp(6px,1.2vmin,12px)}
 #rh .sheet .gx{display:flex;align-items:center;gap:.5em;padding:.42em .6em;border-radius:4px;
-  box-shadow:inset 0 0 0 2px var(--ink)}
+  box-shadow:0 0 0 2px var(--ink)}
 #rh .sheet .gx .ar{font-size:.9em}
 #rh .sheet .gx.up{background:rgba(228,87,46,.13)} #rh .sheet .gx.dn{background:rgba(127,176,105,.2)}
 #rh .sheet .gx .lb{font-size:.66em;letter-spacing:.12em;opacity:.7;flex:none}
@@ -257,12 +257,16 @@ const THEME = `<style>
   #rh .hb .w,#rh .hb .k{display:none}
   #rh .hb{padding:12px 14px}
   #rh .gaps .gap.dn{display:none}
-  /* the results sheet stacks: one gap under the other, the header's button drops beneath the title */
+  /* the results sheet stacks: one gap under the other, the header's button drops beneath the title, and the
+     five columns give up their slack so a racer's name is still readable on a phone */
   #rh .sheet .g2{grid-template-columns:1fr}
   #rh .sheet .hd{align-items:flex-start}
   #rh .sheet .ft{align-items:flex-start}
   #rh .sheet .acts{width:100%}
   #rh .sheet .btn{flex:1 1 auto;text-align:center}
+  #rh .sheet th:nth-child(1){width:3.2em} #rh .sheet th:nth-child(3){width:5.4em}
+  #rh .sheet th:nth-child(4){width:4.4em} #rh .sheet th:nth-child(5){width:4.6em}
+  #rh .sheet th{font-size:.62em;letter-spacing:.08em}
 }
 /* a short window (a phone in landscape): drop the table and the big type rather than overflow */
 @media (max-height:520px){
