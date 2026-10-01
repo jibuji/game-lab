@@ -210,7 +210,8 @@ const THEME = `<style>
 #rh .sheet td:nth-child(2){padding-left:.1em}
 #rh .sheet tr.me td{background:var(--gold);font-weight:900}
 #rh .sheet tr.me td:first-child{border-radius:3px 0 0 3px} #rh .sheet tr.me td:last-child{border-radius:0 3px 3px 0}
-#rh .sheet .num{text-align:right;padding-right:0}
+#rh .sheet .num{text-align:right}
+#rh .sheet th:last-child,#rh .sheet td:last-child{padding-right:0}
 #rh .sheet .who{display:flex;align-items:center;gap:.45em;min-width:0}
 #rh .sheet .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rh .sheet .chip{width:1.05em;height:1.05em;flex:none;border-radius:2px;box-shadow:0 0 0 2px var(--ink)}
