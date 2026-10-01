@@ -10,6 +10,16 @@ chase:
   groundClear: 1.4   # m the eye keeps above the terrain directly under it
   sightClear: 0.9    # m the line from the eye to the aim point keeps above the ground it crosses
   sightSteps: 8      # samples along that line: a hill between the hull and the eye lifts the eye
+  # What is between the eye and the hull is not ground, and the ground clearance above cannot see it: a
+  # lane hedge, a tyre wall, a grandstand, a boulder or a rival on your shoulder will sit squarely over the
+  # hull and the whole race becomes unreadable. The rig asks the renderer what is standing in the way and
+  # gives way to it — first by coming in closer, and if that is not enough by climbing over the top.
+  occlude: true      # give way to whatever is standing in the sightline
+  occludePad: 0.9    # m of slack around a blocker before the rig gives way to it at all
+  occludeSteps: 5    # how many distances between dist and occludeNear are tried, nearest blocker first
+  occludeNear: 3.2   # m: this close is as close as the rig will come before it tries climbing instead
+  occludeClimb: 3.0  # m: how far above the normal eye height it will climb over a tall blocker
+  occludeEase: 7     # 1/s: how fast the rig moves once it has decided to give way (no snap)
   settle: 0.55       # s to glide to a pose the rig has been told to move to (a rebuild of the grid), rather
                      # than teleporting to it. Normal driving never moves the rig far, so this never bites.
   jumpM: 18          # m the rig has to be moved before it treats it as a rebuild rather than driving

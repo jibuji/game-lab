@@ -1,0 +1,10 @@
+[
+  {
+    "do": "wait",
+    "ms": 800
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  const g = window.__tankRally; if (!g) return { booted: false };\n  const R = g.renderer;\n  const { BuildCtx } = await import('/runtime/engine/renderer.js');\n  const before = {}, after = {}, tris = {};\n  let bTot = 0, aTot = 0, tTot = 0, n = 0;\n  for (const o of R.runtime.objects.values()) {\n    const p = o.primitive;\n    if (!p || p.kind !== 'scripted') continue;\n    let mod; try { mod = await import('/' + p.script); } catch (e) { continue; }\n    const fn = mod.geometry ?? mod.default;\n    if (typeof fn !== 'function') continue;\n    const ctx = new BuildCtx(R, p.params ?? {}, 0);\n    try { fn(ctx); } catch (e) { continue; }\n    if (!ctx.indices.length) continue;\n    ctx._flushGroup();                       // what HEAD would have emitted, to the last triangle\n    const b = ctx.groups.length;\n    const geo = ctx.toGeometry();\n    const a = geo.groups.length;\n    const t = geo.index.count / 3;\n    const k = p.script.replace('scripts/gen/', '');\n    before[k] = (before[k] || 0) + b; after[k] = (after[k] || 0) + a; tris[k] = (tris[k] || 0) + t;\n    bTot += b; aTot += a; tTot += t; n++;\n  }\n  const rows = Object.keys(before).map((k) => ({ gen: k, before: before[k], after: after[k], tris: Math.round(tris[k]) }))\n    .sort((x, y) => y.before - x.before);\n  return { objects: n, before: bTot, after: aTot, triangles: Math.round(tTot), rows };\n})()"
+  }
+]

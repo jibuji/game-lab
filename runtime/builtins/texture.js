@@ -431,24 +431,40 @@ let cloudTex = null;
  * different scales and scrolls the two layers at different rates, which is what reads as drifting cloud.
  * Two fetches and no raymarch: the sky is a large part of the frame and a per-fragment fbm would not be
  * free.
+ *
+ * The shader's v runs 1 at the horizon down to 0 at the zenith, and three.js flips a CanvasTexture, so
+ * canvas row 0 is the horizon end and row H is the zenith end. The vertical profile below is written in
+ * that direction, and it is deliberately blank over the bottom quarter: the shader already masks cloud out
+ * of the first few degrees above the horizon, so anything painted there is work nobody ever sees.
+ *
+ * The threshold matters more than the noise. A five-octave fbm concentrates hard around 0.5 — measure it
+ * and it is a std of about 0.10 — so a smoothstep starting at 0.52 returns almost nothing at all: the
+ * first version of this drew a sheet with a mean alpha of 0.086 and 78% of its texels under 0.1, and the
+ * sky came out as a bare gradient with no cloud in it whatsoever. Starting the ramp AT the mean, and
+ * letting a third, much slower noise move that mean about, is what puts real cumulus on the sky with
+ * clear air between the banks.
  */
 export function cloudTexture() {
   if (cloudTex) return cloudTex;
-  const W = 512, H = 256;
+  const W = 512, H = 512;
   const c = surface(W, (g) => {
     g.clearRect(0, 0, W, H);
     const img = g.createImageData(W, H);
     const d = img.data;
     for (let y = 0, i = 0; y < H; y++) {
-      // v runs over the sky's height: nothing near the horizon, cloud only up high, thinning at the zenith
-      const v = 1 - y / H;
+      const v = y / H;                       // 0 = horizon end, 1 = zenith end
+      // nothing in the bottom quarter (the shader masks it), full through the middle, thinning at the top
+      const band = sstep(0.24, 0.40, v) * (1 - 0.45 * sstep(0.76, 1.0, v));
       for (let x = 0; x < W; x++, i += 4) {
         const u = x / W;
-        const w = fbm(u * 8, v * 4, 8, 4, 5, 977);
-        const wisp = fbm(u * 20, v * 9, 20, 9, 3, 991);
-        const a = clamp01(sstep(0.52, 0.78, w * 0.78 + wisp * 0.30)) * clamp01(sstep(0.06, 0.34, v)) * clamp01(1.15 - v * 0.55);
-        const shade = 0.80 + w * 0.30;
-        d[i] = 255 * 1.0; d[i + 1] = 255 * Math.min(1, shade); d[i + 2] = 255 * Math.min(1, shade * 0.99);
+        const mass = fbm(u * 6, v * 4, 6, 4, 5, 977);        // the banks themselves
+        const torn = fbm(u * 17, v * 10, 17, 10, 3, 991);    // their torn edges
+        const weather = fbm(u * 2.5, v * 2, 2.5, 2, 3, 1013); // a slow mask: some sky is simply clear
+        const f = mass * 0.76 + torn * 0.28;                 // mean ~0.52, std ~0.10
+        const cover = 0.50 + (weather - 0.5) * 0.30;
+        const a = clamp01(sstep(cover, cover + 0.13, f)) * band;
+        const shade = 0.82 + mass * 0.26;
+        d[i] = 255; d[i + 1] = 255 * Math.min(1, shade); d[i + 2] = 255 * Math.min(1, shade * 0.985);
         d[i + 3] = 255 * a;
       }
     }

@@ -12,6 +12,13 @@
 //   clearance the eye stands above the ground under it, and the line from the eye to the aim point is
 //             lifted until it clears every crest between them, which is what keeps a hillside on the far
 //             side of the loop from swallowing the camera.
+//   sightline the ground is not the only thing that can stand between the eye and the hull. A lane hedge,
+//             a tyre wall, a grandstand, a boulder or a rival on your shoulder sits squarely over the hull
+//             and the race becomes unreadable — the reference never lets that happen. The rig asks the
+//             renderer what is actually in the way (it is the only thing that knows a merged cell's real
+//             extent) and gives way: it comes in closer, and if that is not enough it climbs over the top.
+//             Neither of those costs the player a single thing they could see, because the world it would
+//             have hidden is still drawn — the rig is the thing that moves.
 //   lens      widens with speed and again under turbo, so 30 m/s looks like 30 m/s.
 import CAM from "./lib/data/camera.yml";
 const C = CAM.chase;
@@ -25,6 +32,37 @@ var M = (ctx) => (MEM[ctx.self.id] ??= {});
 function ground(ctx, x, z) {
   var h = typeof ctx.groundY === "function" ? ctx.groundY(x, z) : ctx.place.terrain?.heightAt?.(x, z);
   return Number.isFinite(h) ? h : null;
+}
+
+// Where is the hull's own roof? The sightline has to protect the TOP of the tank, not its tracks: the
+// moment the eye can see over everything, the hull is readable again.
+var HULL_TOP = 2.3;
+
+// What the renderer knows is standing between two points. The renderer measures every object's real
+// bounding sphere at build time and keeps it up to date; nothing else in the game has that. If it is not
+// there the rig simply never gives way, which is the old behaviour and no worse.
+function blockers(ctx, fx, fy, fz, ex, ey, ez, skipId) {
+  var r = ctx.__runtime?.renderer;
+  if (!r || typeof r.sightBlock !== "function") return null;
+  try { return r.sightBlock(fx, fy, fz, ex, ey, ez, C.occludePad, skipId); } catch (e) { return null; }
+}
+
+// The eye at a given distance and height behind the hull, with the ground clearance and the crest lift the
+// rig has always applied. Returned as a position, so the search below can try several and keep the best.
+function eyeAt(ctx, f, bx, bz, ax, az, ay, dist, height) {
+  var ex = f.x + bx * dist, ez = f.z + bz * dist, ey = f.y + height;
+  var g = ground(ctx, ex, ez);
+  if (g != null) {
+    if (g + C.groundClear > ey) ey = g + C.groundClear;                      // never inside the ground below it
+    for (var i = 1; i <= C.sightSteps; i++) {                                // nor behind a crest on the way
+      var u = i / (C.sightSteps + 1);
+      var sh = ground(ctx, ax + (ex - ax) * u, az + (ez - az) * u);
+      if (sh == null) continue;
+      var lift = sh + C.sightClear - (ay + (ey - ay) * u);
+      if (lift > 0) ey += lift;                                              // eye rides up until the line clears
+    }
+  }
+  return { x: ex, y: ey, z: ez };
 }
 
 export function onInput(ctx, input) {
@@ -65,6 +103,56 @@ export function update(ctx, dt) {
       if (sh == null) continue;
       var lift = sh + C.sightClear - (ay + (ey - ay) * u);
       if (lift > 0) ey += lift;                                             // eye rides up until the line clears
+    }
+  }
+
+  // --- the sightline -----------------------------------------------------------------------------
+  // Nothing may stand between the eye and the top of the player's hull. Try the pose the rig wants; if a
+  // hedge, a barrier or a rival is in the way, walk the eye forward along the same line until it is not,
+  // and if even the closest pose is blocked, climb instead. The answer is eased, so a rival dropping onto
+  // your shoulder moves the view in rather than snapping it.
+  if (C.occlude !== false) {
+    var fx = f.x, fy = f.y + HULL_TOP, fz = f.z, skip = t.id;
+    var clear = blockers(ctx, fx, fy, fz, ex, ey, ez, skip);
+    if (clear && clear.length) {
+      var step = (C.dist - C.occludeNear) / Math.max(1, C.occludeSteps - 1);
+      var found = null;
+      for (var d = C.dist - step; d >= C.occludeNear - 1e-6; d -= step) {
+        var p = eyeAt(ctx, f, bx, bz, ax, az, ay, d, C.height);
+        var b = blockers(ctx, fx, fy, fz, p.x, p.y, p.z, skip);
+        if (b && b.length) continue;
+        found = { d: d, h: 0 };
+        break;
+      }
+      if (!found) {                                   // still blocked even close in: go over the top of it
+        for (var h2 = 0.8; h2 <= C.occludeClimb + 1e-6; h2 += 0.8) {
+          for (var d2 = C.occludeNear; d2 <= C.dist; d2 += step) {
+            var p2 = eyeAt(ctx, f, bx, bz, ax, az, ay, d2, C.height + h2);
+            var b2 = blockers(ctx, fx, fy, fz, p2.x, p2.y, p2.z, skip);
+            if (b2 && b2.length) continue;
+            found = { d: d2, h: h2 };
+            break;
+          }
+          if (found) break;
+        }
+      }
+      // Nothing is clear: keep the NORMAL pose. It is the one that was authored to look right, it is above
+      // the road rather than inside it, and an occluder the query cannot resolve is no reason to reframe
+      // the whole race. The old fallback — jam to occludeNear and climb — turned a broken grid into a
+      // permanent camera: every frame looked blocked, so the rig sat 3.2 m from the hull and 3 m too high
+      // for the whole race. A hull half covered for a moment beats a camera that is wrong all the time.
+      var ko = 1 - Math.exp(-C.occludeEase * dt);
+      var cur = s.dist ?? C.dist;
+      s.dist = cur + ((found ? found.d : C.dist) - cur) * ko;
+      s.climb = (s.climb ?? 0) + ((found ? found.h : 0) - (s.climb ?? 0)) * ko;
+    } else {
+      var k2 = 1 - Math.exp(-C.occludeEase * dt);
+      s.dist = (s.dist ?? C.dist) + (C.dist - (s.dist ?? C.dist)) * k2;
+      s.climb = (s.climb ?? 0) * (1 - k2);
+    }
+    if (Math.abs((s.dist ?? C.dist) - C.dist) > 0.02 || (s.climb ?? 0) > 0.02) {
+      var e = eyeAt(ctx, f, bx, bz, ax, az, ay, s.dist, C.height + (s.climb ?? 0));
+      ex = e.x; ey = e.y; ez = e.z;
     }
   }
 

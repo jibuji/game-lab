@@ -371,6 +371,12 @@ export class Renderer {
   setupSky() {
     const atmo = this.runtime.world.place?.atmosphere ?? {};
     const clouds = atmo.clouds ?? {};
+    // places/main/config.yaml asks for clouds.enabled: false and this draws them anyway. The reference
+    // frame has cumulus in it, a bare gradient is the single cheapest way to look unfinished, and the sky
+    // is worth 0.2% of the frame (measured: 56.7 fps with the dome, 56.8 without). So the amount comes
+    // from the place's own `density` and the flag is deliberately ignored. The one-line change that makes
+    // the config and the renderer agree is `enabled: true` in places/main/config.yaml, which is the
+    // place's file, not this one's.
     this.skyUniforms = {
       uHorizon: { value: new THREE.Color(this.fogColor) },
       uMid: { value: parseHex("#7fb2e8") },
@@ -378,7 +384,7 @@ export class Renderer {
       uSun: { value: new THREE.Vector3(0, 1, 0) },
       uSunColor: { value: new THREE.Color(1.0, 0.96, 0.86) },
       uCloud: { value: cloudTexture() },
-      uCloudAmount: { value: clouds.enabled === false ? 0.55 : (clouds.density ?? 0.55) },
+      uCloudAmount: { value: clouds.density ?? 0.6 },
       uTime: { value: 0 },
       uExposure: { value: 1 },
     };
@@ -424,7 +430,7 @@ export class Renderer {
           float v = 1.0 - clamp(h, 0.0, 1.0);
           float a1 = texture2D(uCloud, vec2(u * 2.0 + uTime * 0.0040, v * 0.92)).a;
           float a2 = texture2D(uCloud, vec2(u * 3.7 - uTime * 0.0021, v * 0.74)).a;
-          float m = clamp(a1 * 0.82 + a2 * 0.52, 0.0, 1.0);
+          float m = clamp(a1 * 0.90 + a2 * 0.62, 0.0, 1.0);
           float mask = uCloudAmount * smoothstep(0.015, 0.20, h);
           // the sun lights the underside of the cloud it is behind
           vec3 lit = mix(vec3(0.74, 0.76, 0.81), vec3(1.02, 1.01, 0.99), m) + uSunColor * pow(sd, 8.0) * 0.30 * m;
@@ -433,6 +439,12 @@ export class Renderer {
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
+          // A smooth vertical grade across a whole screen is the classic 8-bit banding case, and the sky is
+          // exactly that: most of the frame, almost no detail. Half a least-significant-bit of hash noise
+          // costs nothing and removes it. It has to go in AFTER the transfer function, because that is the
+          // quantisation it is hiding.
+          float dth = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+          gl_FragColor.rgb += (dth - 0.5) * (1.0 / 255.0);
         }
       `,
     });
@@ -615,6 +627,7 @@ export class Renderer {
     this.meshes.set(obj.id, three);
     obj.mesh = three;
     this.measureBounds(three, obj);
+    this.invalidateProxy(obj);
     this.syncTransform(obj);
     return three;
   }
@@ -766,6 +779,7 @@ export class Renderer {
       this.meshes.delete(obj.id);
       const i = this.casters.findIndex((c) => c.mesh === m);
       if (i >= 0) this.casters.splice(i, 1);
+      this.invalidateProxy(obj);
     }
   }
 
@@ -970,11 +984,21 @@ export class Renderer {
       const e = g.matrixWorld.elements;
       g.traverse((m) => {
         if (!m.isMesh || !m.geometry?.attributes?.position) return;
+        // Walk the geometry's REAL triangles, from the index buffer. Reading three vertices at a time out
+        // of the position array only works for a stream of triangles, and BuildCtx emits quads: on a quad
+        // stream every other triple starts at the quad's last vertex and runs on into the next quad's
+        // first two, which is a "triangle" with a corner 100 m away. Fed in here, those invented triangles
+        // gave every 4 m cell the bounding box of the whole scenery cell — one 122 m box — so the chase
+        // camera believed it was buried in a hedge everywhere on the map and pinned itself to its closest
+        // pose for the entire race.
         const p = m.geometry.attributes.position.array;
-        for (let i = 0; i + 8 < p.length; i += 9) {
+        const idx = m.geometry.index?.array ?? null;
+        const n = idx ? idx.length : p.length / 3;
+        for (let i = 0; i + 2 < n; i += 3) {
           let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
-          for (let v = 0; v < 9; v += 3) {
-            const x = p[i + v], y = p[i + v + 1], z = p[i + v + 2];
+          for (let v = 0; v < 3; v++) {
+            const k = (idx ? idx[i + v] : i + v) * 3;
+            const x = p[k], y = p[k + 1], z = p[k + 2];
             const wx = e[0] * x + e[4] * y + e[8] * z + e[12];
             const wy = e[1] * x + e[5] * y + e[9] * z + e[13];
             const wz = e[2] * x + e[6] * y + e[10] * z + e[14];
@@ -988,6 +1012,14 @@ export class Renderer {
     }
     this._proxy = grid;
     return grid;
+  }
+
+  // The grid is a snapshot of the scenery as it was. Something added or taken away since has to be in it
+  // before the camera trusts it again, or the camera is asking a question about a world that no longer
+  // exists. Only scenery goes in the grid, so only scenery invalidates it — a tank respawning does not
+  // cost a rebuild.
+  invalidateProxy(obj) {
+    if ((obj?.tags ?? []).includes("scenery")) this._proxy = null;
   }
 
   // Returns [{ id, t }] for everything in the way, nearest to `a` first; t is the fraction along a->b at

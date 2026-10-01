@@ -1,0 +1,38 @@
+[
+  {
+    "do": "wait",
+    "ms": 1500
+  },
+  {
+    "do": "eval",
+    "js": "(async()=>{const R=window.__tankRally.renderer;let g=0;for(const [,x] of R.meshes)x.traverse(o=>{if(o.isMesh)g+=(o.geometry?.groups?.length||(o.material?1:0));});return{when:\"merged\",groups:g,meshes:R.meshes.size};})()"
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  let n = 0; const t0 = performance.now();\n  await new Promise((res) => { const f = () => { n++; if (performance.now() - t0 < 2500) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });\n  return +(n / ((performance.now() - t0) / 1000)).toFixed(1);\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  const M = await import('/runtime/engine/renderer.js');\n  const sample = window.__tankRally.renderer.terrain.children[0].geometry;\n  const BufferGeometry = sample.constructor;\n  const Float32BufferAttribute = sample.attributes.position.constructor;\n  const B = M.BuildCtx.prototype;\n  window.__p8NewToGeo = window.__p8NewToGeo ?? B.toGeometry;\n  B.toGeometry = function () {\n    this._flushGroup();\n    const g = new BufferGeometry();\n    g.setAttribute(\"position\", new Float32BufferAttribute(this.positions, 3));\n    g.setAttribute(\"normal\", new Float32BufferAttribute(this.normals, 3));\n    g.setAttribute(\"uv\", new Float32BufferAttribute(this.uvs, 2));\n    g.setIndex(this.indices);\n    g.clearGroups();\n    this.groups.forEach((gr, i) => g.addGroup(gr.start, gr.count, i));\n    g.computeBoundingSphere();\n    return g;\n  };\n  return \"old toGeometry installed\";\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  const R = window.__tankRally.renderer;\n  for (const obj of [...R.runtime.objects.values()]) { R.removeObject(obj); }\n  for (const obj of [...R.runtime.objects.values()]) { await R.ensureMesh(obj); }\n  let groups = 0;\n  for (const [, g] of R.meshes) g.traverse((o) => { if (o.isMesh) groups += (o.geometry?.groups?.length || (o.material ? 1 : 0)); });\n  return { meshes: R.meshes.size, groups };\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  let n = 0; const t0 = performance.now();\n  await new Promise((res) => { const f = () => { n++; if (performance.now() - t0 < 2500) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });\n  return +(n / ((performance.now() - t0) / 1000)).toFixed(1);\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  const M = await import('/runtime/engine/renderer.js');\n  if (window.__p8NewToGeo) M.BuildCtx.prototype.toGeometry = window.__p8NewToGeo;\n  return \"merged toGeometry restored\";\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  const R = window.__tankRally.renderer;\n  for (const obj of [...R.runtime.objects.values()]) { R.removeObject(obj); }\n  for (const obj of [...R.runtime.objects.values()]) { await R.ensureMesh(obj); }\n  let groups = 0;\n  for (const [, g] of R.meshes) g.traverse((o) => { if (o.isMesh) groups += (o.geometry?.groups?.length || (o.material ? 1 : 0)); });\n  return { meshes: R.meshes.size, groups };\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  let n = 0; const t0 = performance.now();\n  await new Promise((res) => { const f = () => { n++; if (performance.now() - t0 < 2500) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });\n  return +(n / ((performance.now() - t0) / 1000)).toFixed(1);\n})()"
+  }
+]
