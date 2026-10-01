@@ -228,7 +228,7 @@ function aimPoint(ctx, m) {
 // The bearing of a world point from the hull's nose, in degrees, right positive, clamped to the cone.
 function aimBearing(ctx, at) {
   const A = T.aim ?? {}, rot = ctx.self.rotation, f = ctx.self.feetPosition;
-  const fwd = rotate(rot, { x: 0, y: 0, z: -1 }), rt = rotate(rot, { x: 1, y: 0, z: 0 });
+  const fwd = rotate(rot, { x: 0, y: 0, z: -1 });
   const pivot = add(f, rotate(rot, TRUNNION));
   const dx = at.x - pivot.x, dz = at.z - pivot.z, d = Math.hypot(dx, dz);
   if (d < 1.5) return null;
@@ -261,10 +261,11 @@ function gun(ctx, m, dt) {
   if (!Number.isFinite(m.aimWant)) m.aimWant = 0;
   if (!Number.isFinite(m.turretYaw)) m.turretYaw = 0;
   if (!Number.isFinite(m.gunPitch)) m.gunPitch = 0;
-  // hold the last bearing briefly (a cursor that has not moved), then ease home to the nose
+  // hold the last bearing briefly (a cursor that has not moved), then the drum is walked back to the nose —
+  // slower than the slew, so letting go of a target reads as the gunner relaxing the turret, not a snap back
   const idle = now - (m.aimSeen ?? 0) > (A.holdMs ?? 900);
   const want = idle ? 0 : (m.aimWant ?? 0);
-  const step = (A.traverse ?? 85) * dt;
+  const step = (idle ? (A.returnDeg ?? 45) : (A.traverse ?? 85)) * dt;
   m.turretYaw += clamp(want - m.turretYaw, -step, step);
   if (Math.abs(m.turretYaw) < 0.2 && want === 0) m.turretYaw = 0;
   // the bore's elevation: enough to carry the shell's own drop over the distance, capped like the old shot

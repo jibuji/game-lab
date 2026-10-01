@@ -52,7 +52,8 @@ aim:                   # the gun (tank.js gun/aimPoint): the drum slews to what 
   botCone: 60          # deg off the nose a bot will take a shot at: the gun punishes the leader, not the
                        # tank 6 m off its shoulder, which is what picking the nearest rival in the cone did
   botMin: 12           # m: closer than this and a shot is a shout
-  returnRate: 5        # 1/s it eases home
+  returnDeg: 45       # deg/s the drum walks back to the nose once there is nothing to point at, against 85
+                       # deg/s to slew onto a target: letting go of a rival should not look like a snap-back
 recoil: 1.4            # m/s shoved back per shot
 spinGain: 10
 recover:               # getting back to racing: a spin-out ends pointing down the road; a reset rolls away
