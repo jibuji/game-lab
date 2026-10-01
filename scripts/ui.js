@@ -518,7 +518,11 @@ const order = race.standings.slice(0, 8);
   }
 
   if (me && phase !== "waiting") {
-    if (me.rescuedAt && now - me.rescuedAt < (RACE.rescue?.humans?.bannerMs ?? 1600)) out.push(`<div id="rs${me.rescuedAt}" class="banner sky mid" style="animation:rhin .25s">BACK ON TRACK</div>`);
+    // A rescue costs a player fifteen metres and comes with no explanation. "BACK ON TRACK" said what had
+    // happened and not why, in a soft sky-blue that reads as information rather than as a penalty. It now
+    // names the rule, in the wrong-way flag's own red and blink, because being put back on the road should
+    // be a rule the player can see themselves break.
+    if (me.rescuedAt && now - me.rescuedAt < (RACE.rescue?.humans?.bannerMs ?? 2600)) out.push(`<div id="rs${me.rescuedAt}" class="banner red mid" style="animation:rhblink .5s steps(1) infinite;font-size:calc(var(--fz-mid)*1.2)">TRACK LIMITS — RESET</div>`);
     // Keyed like every other banner, or the HUD's diff never removes it and WRONG WAY survives into
     // the next race's grid, long after the flag that raised it has fallen.
     if (me.wrongWay) out.push(`<div id="ww${race.raceNo}" class="banner red mid" style="animation:rhblink .5s steps(1) infinite;font-size:calc(var(--fz-mid)*1.6)">WRONG WAY</div>`);

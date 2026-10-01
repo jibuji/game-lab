@@ -24,7 +24,7 @@ rescue:                   # bots and humans: stuck is judged by progress along t
     offMs: 4000           # beyond offTrackM this long
     stuckMs: 6000         # no gainM of progress this long AND past edgeM off the centreline
     edgeM: 8              # m off the centreline (road half-width 9): idling on the tarmac never snaps
-    bannerMs: 1600        # the HUD's RECOVERED flash
+    bannerMs: 2600        # the HUD's TRACK LIMITS — RESET flag; long enough to be seen at a glance
 gapSpeed: 20              # m/s used to turn a metre gap into the HUD's seconds
 humanSlots: [3, 2, 4, 1, 5, 0, 6, 7]   # grid slots humans take first: mid-pack, bots ahead to chase
 humanColors: ["#e8871e", "#3f7fd6", "#7fb069", "#b06fd6", "#35b5b0", "#f08a4b", "#d64f8f", "#9aa7b8"]
