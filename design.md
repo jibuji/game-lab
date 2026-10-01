@@ -84,3 +84,48 @@ These are lap-by-lap observations from real races, not theory — the number aft
   against the hedge at (-9,-66), the points[9] merge, and (49,-140).
 - A stopped human on the road is a wall to bots: race 37 piled them onto a parked tank at 6,-101, which was
   roughly 40% of that race's resets.
+
+## Repairs, and the decisions they moved (2026-10-01)
+
+The tree this document describes had not run in a long time. These are the decisions that changed, and the
+measurement that changed them. Most were not tuning: they were facts that had stopped being true.
+
+- **The tarmac is asphalt.** `terrain.marks` was never read by the mesh builder, and `materialAt` returned
+  `dirt 0.85 / grass 0.15` on the carriageway — the road was 85% dirt by weight, and the `asphalt` material
+  was dead code nothing asked for. `road-lines.js` was painting a dark band along each road edge to hide
+  the seam, which is why the middle 15 m of every road was bare sand. `asphalt` is now retinted from a
+  near-white placeholder (0.98 — an albedo map that does not exist) to a real surface (0.50).
+- **Two different tanks, not two driving models.** The human hull is a physics body with belt contacts,
+  side grip and suspension. Bots are kinematic: `bot-drive.js` moves them along the racing line and they
+  never beach. So `tank.yml`'s `botAssist`, `hits`, `glance` and `unstick` describe behaviour on a path no
+  bot exercises. Read them as the human's, or do not trust them.
+- **Belt contacts ask for the terrain explicitly.** `raycast(..., { physicsOnly: true })` means bodies but
+  *not* terrain, so the six contact rays never found the road: `grounded` was 0 and the hull slid like a
+  puck at 4–7 m/s with its nose ~100° from its direction of travel. Now `{ terrain: true, bodies: "none" }`.
+  0–22 m/s in 2.1 s; heading-vs-velocity error 1.1° over a lap.
+- **`humanTurn.latAccel` 34 → 15.** The belts can hold `sideGrip 1.1 × load × 6 / 2500 kg` = 26.4 m/s²
+  sideways; asking for 31 at 20 m/s is a guaranteed drift. At 15 the tank pulls a 32 m radius at top speed
+  and the circuit's tightest corner (56 m) is takeable flat out.
+- **The noise hash is 32-bit.** It multiplied hash constants in float64, where a product wider than 2^53
+  has its low bits rounded away — and those low bits are the hash. `fbm2` returned −0.91…−0.62 across the
+  whole circuit, so every hill and grass tone was driven by a constant. `Math.imul` fixes it: −0.76…0.73,
+  mean 0.01.
+- **`feetPosition: { y: { terrain: N } }` is resolved at spawn.** It never was. The object reached three.js
+  with a Vector3 component that was an object, its matrix went NaN, and the renderer frustum-culled it:
+  28 placements — both grandstands, the start gantry, the grid paint, every flag pole, all five
+  farmsteads, the bridge, all four chevrons — built their whole mesh every frame and drew nothing, with
+  nothing in the console to say so. (The cells still carry baked heights as well; they are redundant and
+  will go stale if the terrain is retuned.)
+- **`children:` on a spawn spec are built.** They were authored and never instantiated: a gantry's five
+  lamps and both banner faces did not exist, and the script meant to animate them animated nothing.
+- **Colour is quantised to 1/64 per channel in `toGeometry`.** This is a real coupling: `countryside.js`
+  wrote a jittered `oklch` per crown, so every crown was its own material and the cell cost 4,680 draw
+  groups. The quantisation is the renderer's half of the bargain; the generator's half is a named palette
+  per species. Change one and you have changed the other's frame cost.
+- **Draw calls are the frame budget, not triangles.** 11,468 → 1,394 draw groups across the generators;
+  the live scene is ~860 calls and ~256k triangles at ~3.5–4 ms a frame at 1280×720 in a software
+  rasteriser. Frame rate measured through `requestAnimationFrame` in a headless browser is meaningless —
+  rAF is pinned to a fixed cadence and reads the same across a 9× cut in draw calls. `tools/play.mjs --gpu`
+  times real draws instead.
+- **A build that throws inside a geometry script vanishes silently.** `buildScripted` catches, logs and
+  returns. A grandstand can disappear with nothing in the console. Smoke-test every generator.
