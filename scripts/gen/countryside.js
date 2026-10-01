@@ -212,11 +212,29 @@ const DRAW = [pine, oak, bushItem, hedge, fence, boulder, cliff, scree, wreck, d
 const ROCK = new Set([5, 6, 7, 10]); // wear the rock picture
 const TREE = new Set([0, 1, 2, 13]);
 
+// A scenery item's y is the ground height the PLACER measured, baked into the scene cell. The terrain is
+// tuned after a cell is written, and nothing ever told the cell: 921 of this circuit's 1,636 countryside
+// items — 56% — ended up more than a metre from the ground they stand on, up to fifteen metres out. Most
+// of that lands below the horizon and nobody sees it, but the ones that land above show as whole trees and
+// rocks hanging in the sky with clear air under them, and that is what breaks the skyline against the
+// reference. So the ground is sampled where the item actually is, exactly as tree.js and hedge.js do, and
+// the baked number is only kept where it is doing structural work: the gully's cliffs, scree, wreck, drum
+// dump and the arch spanning the lane, whose two legs are 21 m apart and cannot both sit on one sample.
+const STRUCTURAL = new Set([6, 7, 8, 9, 10]);
+function groundOf(ctx, ox, oz) {
+  const gy0 = ctx.groundY(ox, oz);
+  return {
+    feet: gy0,
+    at: (t, lx, lz, baked) => (STRUCTURAL.has(t) || !Number.isFinite(baked) ? baked : ctx.groundY(ox + lx, oz + lz) - gy0),
+  };
+}
+
 export function geometry(ctx) {
   const items = ctx.params.items ?? [], lod = ctx.lod <= 1 ? 1 : Math.min(5, ctx.lod + 2); // a merged cell spans 128 m: step down two levels early (laptop GPU budget)
   // items are local to the cell; ox/oz is where the cell stands in the world, so one noise field can
   // decide a stand that runs across a cell boundary instead of restarting at every one of them
   const OX = ctx.params.ox ?? 0, OZ = ctx.params.oz ?? 0;
+  const { feet, at } = groundOf(ctx, OX, OZ);
   ctx.roughness(0.92);
   // boulders last: they alone wear the rock picture (a second material, still one draw)
   for (const pass of [0, 1]) {
@@ -241,14 +259,16 @@ export function geometry(ctx) {
         } else if (clump > 0.4) t = r() < 0.5 ? 2 : 1;
         h = 0.72 + r() * 0.62;                                        // and no two trees the same height
       }
-      DRAW[t](ctx, xf(ctx, x, y, z, yaw, s * h), lod, r, s * h);
+      DRAW[t](ctx, xf(ctx, x, at(t0, x, z, y), z, yaw, s * h), lod, r, s * h);
     });
   }
   ctx.albedo(null);
 }
 export function collider(ctx) {
+  const OX = ctx.params.ox ?? 0, OZ = ctx.params.oz ?? 0;
+  const { at } = groundOf(ctx, OX, OZ);
   for (const [t, x, y, z, yaw, s] of ctx.params.items ?? []) {
-    const g = xf(ctx, x, y, z, yaw, s);
+    const g = xf(ctx, x, at(t, x, z, y), z, yaw, s);
     if (t === 0 || t === 1) box(g, 0, -0.5, 0, 0.8, 4.5, 0.8);
     else if (t === 3) box(g, 0, -0.7, 0, 8, 2.4, 1.5);
     else if (t === 4) box(g, 0, -0.5, 0, 8, 1.7, 0.3);
