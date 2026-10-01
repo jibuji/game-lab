@@ -6,7 +6,9 @@
 // Motion, like the flags: one object per span with its feet at ONE pole, so a few degrees of yaw reads
 // as a line being buffeted rather than a string being torn off its anchors.
 import { beam, box, Batch, pick } from "../lib/mesh.js";
-const COL = ["#d9483b", "#f2c14e", "#3a5f9e", "#f4f1e8", "#4f8f52", "#e07a3a", "#b04a8a"];
+// Bright, never dark: a pennant seen from underneath is backlit, and a navy triangle reads as a hole
+// in the sky rather than as bunting.
+const COL = ["#d9483b", "#f2c14e", "#7fb8de", "#f4f1e8", "#4f8f52", "#e07a3a", "#b04a8a"];
 const CORD = "#2a3a5a";
 const TIMBER = "#6b4a2a";
 

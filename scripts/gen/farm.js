@@ -1,7 +1,14 @@
-// Farmstead pieces for the Ironbelt countryside. params.kind: "barn" | "silo" | "bales" | "shed" | "tractor".
+// Farmstead pieces for the Ironbelt countryside. params.kind: "barn" | "silo" | "bales" | "shed" |
+// "stall" | "tractor" | "stead". params.seed picks the paint and the roof, so five farmsteads in one
+// valley are five different farms rather than the same one stamped five times.
 // Origin mid-footprint at ground level, front (door) on the -Z face. Footings run below ground for slopes.
 import { box, face, cyl, beam } from "../lib/mesh.js";
 const TRIM = "oklch(0.95 0.01 90)";
+// what a farm is painted, as a small set: galvanised, cream, oxide red, barn green, slate
+const WALLC = ["oklch(0.62 0.02 70)", "oklch(0.86 0.02 80)", "oklch(0.50 0.17 28)", "oklch(0.45 0.07 150)", "oklch(0.72 0.02 60)"];
+const ROOFC = ["oklch(0.5 0.04 245)", "oklch(0.28 0.03 250)", "oklch(0.42 0.09 45)", "oklch(0.34 0.05 30)", "oklch(0.58 0.03 240)"];
+const SILOC = ["oklch(0.78 0.02 240)", "oklch(0.88 0.015 95)", "oklch(0.6 0.05 200)", "oklch(0.72 0.03 230)"];
+function rng(seed) { let s = (seed | 0) + 977; return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function gable(ctx, w, d, top, rh, ov, color) {
   // ridge along Z; two slopes crossing the wall plane and hanging below it as eaves
   ctx.color(color);
@@ -12,17 +19,24 @@ function gable(ctx, w, d, top, rh, ov, color) {
   }
   return { yr, ye };
 }
-function barn(ctx, lod) {
+function barn(ctx, lod, P) {
   const w = 11, d = 15, h = 5;
   ctx.roughness(0.85);
   ctx.color("oklch(0.62 0.02 70)"); box(ctx, 0, -2, 0, w + 0.4, 2.4, d + 0.4);
-  ctx.color("oklch(0.5 0.17 28)"); box(ctx, 0, 0.4, 0, w, h - 0.4, d);
+  ctx.color(P.wall); box(ctx, 0, 0.4, 0, w, h - 0.4, d);
   const rh = 3.6;
   // gable ends
   for (const s of [-1, 1]) face(ctx, [0, h, 0], [[-w / 2, h, s * d / 2], [w / 2, h, s * d / 2], [0, h + rh, s * d / 2]]);
   ctx.roughness(0.5); ctx.metalness(0.3);
-  gable(ctx, w, d, h, rh, 0.6, "oklch(0.58 0.03 240)");
+  gable(ctx, w, d, h, rh, 0.6, P.roof);
   ctx.metalness(0); ctx.roughness(0.8);
+  // a brick chimney and a roof vent: two pieces of punctuation that make a roof read as a roof from 80 m
+  ctx.albedo("assets/textures/red-brick-wall-weathered.png"); ctx.color("oklch(0.9 0.02 40)");
+  box(ctx, -w / 2 + 1.4, h + 0.6, d / 6, 0.9, rh + 1.6, 0.9);
+  ctx.albedo(null);
+  ctx.color("oklch(0.3 0.02 250)"); ctx.metalness(0.4); ctx.roughness(0.5);
+  box(ctx, w / 2 - 1.6, h + rh - 0.2, -d / 4, 0.7, 0.7, 0.7);
+  ctx.metalness(0); ctx.roughness(0.85);
   if (lod >= 4) return;
   // white corner boards, eave trim and the big cross-braced doors on both gable ends
   ctx.color(TRIM);
@@ -47,10 +61,10 @@ function barn(ctx, lod) {
     }
   }
 }
-function silo(ctx, lod) {
+function silo(ctx, lod, P) {
   const n = lod >= 4 ? 8 : lod >= 3 ? 10 : 12, r = 2.6, h = 13;
   ctx.roughness(0.45); ctx.metalness(0.5);
-  ctx.color("oklch(0.8 0.02 240)"); cyl(ctx, 0, -1.5, 0, r, r, h + 1.5, n);
+  ctx.color(P.silo); cyl(ctx, 0, -1.5, 0, r, r, h + 1.5, n);
   ctx.color("oklch(0.7 0.02 240)"); cyl(ctx, 0, h, 0, r * 1.02, 0.4, 2.4, n, true);
   if (lod <= 3) {
     ctx.color("oklch(0.62 0.03 240)");
@@ -147,9 +161,12 @@ function at(ctx, x, z, yawDeg) {
 const STEAD = [[barn, 0, 0, 0], [silo, 10, -5, 0], [silo, 10, 1.5, 0], [shed, -11, -3, 90], [shed, -12, 9, 180], [bales, -6, -17, 20], [tractor, 5, -12, 35]];
 export function geometry(ctx) {
   const { kind = "barn" } = ctx.params, lod = ctx.lod;
-  if (kind === "stead") { for (const [fn, x, z, y] of STEAD) if (lod <= 3 || fn === barn || fn === silo) fn(at(ctx, x, z, y), lod); ctx.metalness(0); return; }
-  if (kind === "barn") barn(ctx, lod);
-  else if (kind === "silo") silo(ctx, lod);
+  // the seed the placer gave the farmstead picks its paint: five farms in one valley are five farms
+  const R = rng(ctx.params.seed ?? 1);
+  const P = { wall: WALLC[Math.floor(R() * WALLC.length)], roof: ROOFC[Math.floor(R() * ROOFC.length)], silo: SILOC[Math.floor(R() * SILOC.length)] };
+  if (kind === "stead") { for (const [fn, x, z, y] of STEAD) if (lod <= 3 || fn === barn || fn === silo) fn(at(ctx, x, z, y), lod, P); ctx.metalness(0); return; }
+  if (kind === "barn") barn(ctx, lod, P);
+  else if (kind === "silo") silo(ctx, lod, P);
   else if (kind === "bales") bales(ctx, lod);
   else if (kind === "shed") shed(ctx, lod);
   else if (kind === "stall") stall(ctx, lod);

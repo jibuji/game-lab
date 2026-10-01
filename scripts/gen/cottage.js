@@ -1,8 +1,17 @@
-// Village buildings on the back straight. params.kind: "house" | "pub" | "church"; w, d, h; wall/roof
-// colours. Origin mid-floor at ground level, door on the -Z face (turn it to the road).
+// Village buildings on the back straight and in the hamlets beside it. params.kind: "house" | "pub" |
+// "church"; w, d, h; wall/roof colours. params.seed picks the paint when none is given, so a row of
+// houses is a row of houses and not one house eleven times. Origin mid-floor at ground level, door on
+// the -Z face (turn it to the road).
 import { box, face, cyl } from "../lib/mesh.js";
+const WALLC = ["#f4f1e8", "#e9dcc0", "#dfe6ea", "#f2e0b8", "#e6d3b3", "#f0d2c0", "#d6e2cc", "#e8c29a"];
+const ROOFC = ["#9a3b2e", "#7a3226", "#4a4540", "#2a3a5a", "#5b4a3f", "#8a4a32", "#6b3f52"];
+function rng(seed) { let a = ((seed | 0) + 5171) >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 export function geometry(ctx) {
-  const { kind = "house", w = 7, d = 5.5, h = 3.2, wall = "#f4f1e8", roof = "#9a3b2e" } = ctx.params;
+  const R = rng(ctx.params.seed ?? 1);
+  const { kind = "house" } = ctx.params;
+  const wall = ctx.params.wall ?? WALLC[Math.floor(R() * WALLC.length)];
+  const roof = ctx.params.roof ?? ROOFC[Math.floor(R() * ROOFC.length)];
+  const { w = 7, d = 5.5, h = 3.2 } = ctx.params;
   // stone footing reaching down the slope
   ctx.albedo("assets/textures/rough-fieldstone-wall.png"); ctx.color("oklch(0.9 0.01 80)"); ctx.roughness(0.9);
   box(ctx, 0, -2, 0, w + 0.3, 2.35, d + 0.3);
@@ -51,7 +60,14 @@ export function geometry(ctx) {
     // chimney
     ctx.albedo("assets/textures/old-red-brick-wall.png"); ctx.color("oklch(0.9 0.02 40)");
     box(ctx, w / 2 - 1, top, d / 5, 0.7, rh + 1.1, 0.7);
+    // a pair of pots on it, and a guttering strip under the eaves: the roof line stops being a bare edge
     ctx.albedo(null);
+    if (ctx.lod <= 3) {
+      ctx.color("oklch(0.62 0.06 40)");
+      cyl(ctx, w / 2 - 1.18, top + rh + 1.05, d / 5, 0.13, 0.13, 0.34, 6);
+      cyl(ctx, w / 2 - 0.82, top + rh + 1.05, d / 5, 0.13, 0.13, 0.34, 6);
+      ctx.color("oklch(0.35 0.02 250)"); box(ctx, 0, top - 0.1, -d / 2 - ov + 0.06, w + ov * 2, 0.14, 0.12);
+    }
   }
   // door with a little porch roof
   ctx.color(kind === "pub" ? "#2a3a5a" : "oklch(0.42 0.09 40)"); ctx.roughness(0.6);

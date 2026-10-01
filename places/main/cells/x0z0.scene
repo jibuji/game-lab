@@ -644,3 +644,59 @@ flag-east-3-cloth:
   primitive: {kind: scripted, params: {"amp":12,"color":"#b04a8a","hh":1.5,"phase":5.4,"pole":false,"rate":0.5,"w":2.7,"color2":"#f2c14e"}, script: scripts/gen/flag.js}
   rotation: {yaw: 140}
   tags: [scenery, flag]
+hamlet-church:
+  feetPosition: {x: 50, y: 1.041, z: 2}
+  id: hamlet-church
+  physics: static
+  primitive: {kind: scripted, params: {d: 7, h: 5.2, kind: church, seed: 3, w: 12}, script: scripts/gen/cottage.js}
+  rotation: {yaw: -14}
+  tags: [scenery, village]
+hamlet-pub:
+  feetPosition: {x: 44, y: 0.95, z: -12}
+  id: hamlet-pub
+  physics: static
+  primitive: {kind: scripted, params: {d: 6.5, h: 4.4, kind: pub, seed: 7, w: 8.5}, script: scripts/gen/cottage.js}
+  rotation: {yaw: 28}
+  tags: [scenery, village]
+hamlet-0:
+  feetPosition: {x: 56, y: 1.9, z: -8}
+  id: hamlet-0
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.6, h: 3.3, kind: house, seed: 1, w: 7.4}, script: scripts/gen/cottage.js}
+  rotation: {yaw: 112}
+  tags: [scenery, village]
+hamlet-1:
+  feetPosition: {x: 63, y: 1.35, z: 1}
+  id: hamlet-1
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.2, h: 3.6, kind: house, seed: 2, w: 6.8}, script: scripts/gen/cottage.js}
+  rotation: {yaw: -66}
+  tags: [scenery, village]
+hamlet-2:
+  feetPosition: {x: 47, y: 1.35, z: -22}
+  id: hamlet-2
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.8, h: 3.2, kind: house, seed: 4, w: 7.8}, script: scripts/gen/cottage.js}
+  rotation: {yaw: 44}
+  tags: [scenery, village]
+hamlet-3:
+  feetPosition: {x: 58, y: 3.2, z: -19}
+  id: hamlet-3
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.4, h: 4, kind: house, seed: 5, w: 7}, script: scripts/gen/cottage.js}
+  rotation: {yaw: 100}
+  tags: [scenery, village]
+hamlet-4:
+  feetPosition: {x: 39, y: 0.55, z: -6}
+  id: hamlet-4
+  physics: static
+  primitive: {kind: scripted, params: {d: 5, h: 3.1, kind: house, seed: 6, w: 6.6}, script: scripts/gen/cottage.js}
+  rotation: {yaw: -140}
+  tags: [scenery, village]
+hamlet-5:
+  feetPosition: {x: 68, y: 2.1, z: -9}
+  id: hamlet-5
+  physics: static
+  primitive: {kind: scripted, params: {d: 5.5, h: 3.4, kind: house, seed: 8, w: 7.2}, script: scripts/gen/cottage.js}
+  rotation: {yaw: 24}
+  tags: [scenery, village]
