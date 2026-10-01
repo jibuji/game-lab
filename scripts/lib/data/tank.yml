@@ -20,7 +20,8 @@ grip: 1.3              # x load: enough bite to drive up a verge
 sideGrip: 1.1
 sideLever: 0.3         # how much of the contact's fore/aft lever the side slip reads (1 = true tyre, low = tank pivots)
 sideLift: 0.7          # side force lifted toward the balance point (anti roll)
-driveCap: 4400         # per contact: 8 x 3300 / 2500 kg = 10.5 m/s^2
+driveCap: 4400         # per contact: 8 x 3300 / 2500 kg = 10.5 m/s^2 (2026-09-30 P4: measured with the six contacts
+                       # actually finding the road, 0 -> 21.9 m/s takes 2.2 s and the hull holds 21.91 m/s flat out)
 turboDriveMul: 1.7
 coastCap: 1600
 brakeCap: 8670
@@ -117,11 +118,23 @@ botAssist:             # bots only (tank.js): yaw servo toward state.ai.hdg + si
 humanTurn:             # 2026-09-30 buji: left/right answered late (belts had to spin 7600 kg m^2 of hull up through grip, ~0.4 s).
                        # Driven tanks now servo the yaw rate straight to the stick: nose turns the moment you push, stops when you let go.
   pivot: 0.85          # rad/s full steer standing (1.2 still too big at the start; was 2.0: 115 deg/s swung the nose too far at the start; 2026-09-30 buji)
-  moving: 1.8          # rad/s full steer at top speed (was 1.6: hairpins felt slow)
-  latAccel: 34         # m/s^2 (was 26): yaw rate never exceeds this / speed, so a flat-out turn stays a racing line
+  moving: 1.3          # rad/s full steer at top speed. 2026-09-30 P4: was 1.8, which only ever bit on the latAccel
+                       # cap below; the corner is set by that cap, so this now shapes the low/mid range instead.
+  latAccel: 15         # m/s^2 — the number that decides how tight a corner is: full lock at v gives r = v^2/latAccel.
+                       # 2026-09-30 P4: was 34. Measured: the six belts can hold sideGrip 1.1 x 10000 N x 6 / 2500 kg
+                       # = 26.4 m/s² sideways, so asking for 34 made a full-lock turn at 20 m/s need 31 m/s² of
+                       # cornering, ran out of grip and slid the hull right across its own nose (heading-vs-velocity
+                       # error hit 180 deg). 15 keeps half the grip in hand: 32 m radius at top speed, 13 m at 14 m/s,
+                       # pivot on the spot at a crawl — which is what the circuit's 56 m hairpin needs.
   rate: 14             # 1/s how fast the yaw rate follows the stick (0.07 s to settle)
   side: 5              # 1/s side slip bled into the new heading, so the tank goes where the nose points
   keep: 0.6            # share of that slip kept as forward speed
+surface:               # the tarmac vs everything past it (tank.js): leaving the road must cost you, not stop you
+  roadM: 9.0           # m from the centreline the tarmac ends (the road is 20 wide; the last metre is kerb)
+  grip: 0.62           # x every belt force off the road: measured 6.5 m/s^2 of acceleration instead of 10.6
+  speed: 0.6           # x belt speed off the road: the grass tops out near 13 m/s against 22 on the tarmac
+  bump: 0.035          # m the ride height wanders per belt off the road (the hull rocks; the camera shakes with it)
+  bumpHz: 4.5          # 1/s that wander, slow enough that the hull rocks rather than buzzes
 touchSteer:            # phone stick (tank.js onInput): steer = sideways slide, not stick angle
   dead: 0.12           # sideways throw ignored (thumb wobble; was 0.08)
   full: 0.7            # sideways throw for full lock

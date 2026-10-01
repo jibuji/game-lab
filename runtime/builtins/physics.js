@@ -107,6 +107,12 @@ function slabHit(o, d, c, half, maxDist) {
 
 // The public raycast: terrain always, bodies when asked. Honours ignoreEntities / excludeTags /
 // physicsOnly / bodies:"all" exactly as the tree's calls pass them.
+//
+// Two flags name the surfaces explicitly, because "physicsOnly" on its own is ambiguous: the wall probes in
+// scripts/tank.js use it to mean "walls, not the floor they stand on", while the hull's six belt-contact
+// rays need the opposite — the floor, and not the bodies it is standing next to.
+//   terrain: include the height field. Defaults to !physicsOnly.
+//   bodies:  "all" | "none" | undefined. "none" skips the object table entirely.
 export function raycast(ctx, origin, direction, opts = {}) {
   const rt = ctx.__runtime ?? ctx;
   const dir = rayDir(direction);
@@ -115,11 +121,14 @@ export function raycast(ctx, origin, direction, opts = {}) {
   const exclude = new Set(opts.excludeTags ? toArray(opts.excludeTags) : []);
 
   let best = null;
-  if (!opts.physicsOnly) {
+  if (opts.terrain ?? !opts.physicsOnly) {
     const th = raycastTerrain(rt, origin, dir, maxDist);
     if (th) best = th;
   }
-  if (opts.bodies !== "static" || opts.bodies === "all" || opts.physicsOnly) {
+  const wantBodies = opts.bodies === "all" ? true
+    : opts.bodies === "none" ? false
+    : opts.physicsOnly || opts.bodies !== "static";
+  if (wantBodies) {
     for (const obj of rt.objects.values()) {
       if (obj.dead) continue;
       if (ignore.has(obj.id)) continue;
@@ -169,6 +178,8 @@ export function getInputRay(ctx, input) {
 
 // Semi-implicit Euler with the authored force/torque entries and gravity. Dynamic and kinematic bodies
 // both run it; a kinematic body simply has its forces cleared each tick (the bot driver moves it).
+// Forces first, then body-vs-body shoving, then poses: a shove applied after the poses would move a hull
+// that has already spent this tick's velocity.
 export function integrate(rt, dt) {
   const gravity = rt.world.place?.gravity ?? { x: 0, y: -24, z: 0 };
   for (const obj of rt.objects.values()) {
@@ -180,7 +191,6 @@ export function integrate(rt, dt) {
       // Driven by script: clear any forces and just apply gravity + keep the pose.
       obj.forces = {};
       obj.velocity = { ...obj.velocity, y: obj.velocity.y + gravity.y * dt };
-      applyPose(rt, obj, dt);
       continue;
     }
 
@@ -206,7 +216,64 @@ export function integrate(rt, dt) {
       y: (obj.angularVelocity.y + (ty / inertia) * dt) * (1 - ad * dt),
       z: (obj.angularVelocity.z + (tz / inertia) * dt) * (1 - ad * dt),
     };
+  }
+  shove(rt, dt);
+  for (const obj of rt.objects.values()) {
+    if (obj.dead || !obj.physics?.body) continue;
     applyPose(rt, obj, dt);
+  }
+}
+
+// --- one body leaning on another -------------------------------------------------------------------
+// Nothing else in the tree exchanges force between two moving bodies, so without this six tanks on a
+// twenty-metre road drive straight through each other. This is a shove, not a bounce: the two hulls are
+// separated along whichever XZ axis they overlap least, with a spring on the overlap and a dashpot on the
+// closing speed, and the force is CAPPED so a pile-up can never fire a tank across the map. Only dynamic
+// bodies are moved here: a bot is kinematic and scripts/bot-drive.js owns it, so a bot is never pushed.
+const SHOVE = { k: 120000, c: 12000, cap: 11000, stack: 3 }; // N/m, N per m/s, N ceiling, overlaps summed
+const MOVING = new Set(["dynamic", "kinematic", "character"]);
+
+function shove(rt, dt) {
+  const list = [];
+  for (const obj of rt.objects.values()) {
+    if (obj.dead || !MOVING.has(obj.physics?.body)) continue;
+    const h = bodyHalf(obj), yaw = (obj.rotation?.yaw ?? 0) * D2R;
+    list.push({ obj, hx: h.x, hz: h.z, c: Math.cos(yaw), s: Math.sin(yaw) });
+  }
+  if (list.length < 2) return;
+  for (let i = 0; i < list.length; i++) {
+    const A = list[i];
+    if (A.obj.physics.body !== "dynamic") continue; // a bot is driven kinematically; it is never pushed
+    let ax = 0, az = 0, hits = 0;
+    for (let j = 0; j < list.length && hits < SHOVE.stack; j++) {
+      if (i === j) continue;
+      const B = list[j], sh = A.obj.physics.shove ?? SHOVE;
+      const dx = B.obj.feetPosition.x - A.obj.feetPosition.x, dz = B.obj.feetPosition.z - A.obj.feetPosition.z;
+      if (dx * dx + dz * dz > (A.hx + A.hz + B.hx + B.hz) ** 2) continue; // reject on the bounding circle first
+      if (Math.abs(B.obj.feetPosition.y - A.obj.feetPosition.y) > 4) continue; // the other hull is in the air
+      // Oriented-box overlap on the ground plane. A hull's own axes in world space: local x -> (c, -s),
+      // local z -> (s, c); the same convention rayBody()'s toLocal() uses.
+      const lx = dx * A.c - dz * A.s, lz = dx * A.s + dz * A.c;
+      const ex = Math.abs(A.c * B.c + A.s * B.s) * (A.hx + B.hx) + Math.abs(A.c * B.s - A.s * B.c) * (A.hz + B.hz);
+      const ez = Math.abs(A.s * B.c - A.c * B.s) * (A.hx + B.hx) + Math.abs(A.s * B.s + A.c * B.c) * (A.hz + B.hz);
+      const px = ex - Math.abs(lx), pz = ez - Math.abs(lz);
+      if (px <= 0 || pz <= 0) continue; // clear on at least one axis: not touching
+      hits++;
+      // separate along the axis they overlap least, which is the direction a shove actually reads as
+      const onX = px <= pz, pen = onX ? px : pz, n = (onX ? Math.sign(lx) : Math.sign(lz)) || 1;
+      const ux = onX ? A.c : A.s, uz = onX ? -A.s : A.c; // that axis, in world
+      const rel = (A.obj.velocity.x - B.obj.velocity.x) * ux + (A.obj.velocity.z - B.obj.velocity.z) * uz; // closing
+      // Two dynamic hulls each take the force and separate at 2f/m. A kinematic partner cannot move at all
+      // (scripts/bot-drive.js owns it), so the same RELATIVE separation means this hull takes twice the force.
+      // The cap is applied after that doubling, so a bot ramming a tank shoves it at most 2 x cap.
+      const share = B.obj.physics.body === "dynamic" ? 1 : 2;
+      const f = Math.min(sh.cap, sh.k * pen + sh.c * Math.min(0, rel)) * share;
+      ax -= ux * f * n; az -= uz * f * n;
+    }
+    if (ax || az) {
+      const m = Math.max(1, A.obj.physics.mass ?? 1000);
+      A.obj.velocity = { ...A.obj.velocity, x: A.obj.velocity.x + (ax / m) * dt, z: A.obj.velocity.z + (az / m) * dt };
+    }
   }
 }
 

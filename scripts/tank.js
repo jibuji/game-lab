@@ -41,13 +41,23 @@ function contactFrame(fwd, right, n) {
 
 export function onSpawn(ctx) {
   const s = ctx.self.state, m = M(ctx);
-  const col = s.color;
-  if (col && ctx.self.primitive?.params && ctx.self.primitive.params.color !== col) ctx.self.primitive.params.color = col;
   const n = s.number ?? (Number.isFinite(s.slot) ? s.slot + 1 : 1);
   for (const k of ["numR", "numL"]) { const c = child(ctx, k); if (c && c.state.number !== n) c.state.number = n; }
   if (s.turbo == null) s.turbo = 1;
   m.fxMode = ""; m.dust = false;
   if (!child(ctx, "treads")) ctx.spawn("treads", { parent: ctx.self.id, feetPosition: { x: 0, y: 0, z: 0 }, primitive: { kind: "scripted", script: "scripts/gen/tank.js", params: { part: "treads" } }, material: { kind: "scripted", script: "scripts/material-tread.js", params: { rateL: 0, rateR: 0, offL: 0, offR: 0 } } });
+}
+// The hull's paint is the racer's colour (race.yml humanColors / bots), and it is baked into the mesh by
+// scripts/gen/tank.js when it runs. onSpawn is too early to fix it: the object model has not applied the
+// template yet, so ctx.self.primitive is still null and the mesh gets built from the template's default red —
+// six tanks in one colour, the player's indistinguishable. So the paint is corrected on the first update,
+// where the primitive exists, and the mesh is rebuilt from the corrected params. Once per tank.
+function paint(ctx) {
+  const s = ctx.self.state, col = s.color, P = ctx.self.primitive?.params;
+  if (!col || !P || P.color === col) return;
+  P.color = col;
+  const r = ctx.__runtime?.renderer;
+  if (r) { r.removeObject?.(ctx.self); r.ensureMesh?.(ctx.self); }
 }
 // the belts' cleats run at each side's ground speed; the phase stays continuous across a rate change
 // (the shader's clock is (now/1000) % 3600, so off += t*(old - new)), written only on a 0.25 m/s step
@@ -372,6 +382,7 @@ function arcade(ctx, m, now, dt) {
 
 export function update(ctx, dt) {
   const self = ctx.self, s = self.state, m = M(ctx), now = ctx.now();
+  paint(ctx);
   const driven = self.controller != null;
   if (!driven && s.bot) readAi(ctx, m);
   else if (!driven) { m.thr = 0; m.steer = 0; m.boost = false; }
@@ -409,9 +420,18 @@ export function update(ctx, dt) {
   if (turbo && !m.wasTurbo) ctx.emit("playSound", { clip: SFX.turbo, position: f, volume: 0.7, follow: true, maxDistance: 60 });
   m.wasTurbo = turbo;
 
+  // The surface under the belts (tank.yml surface): on the tarmac everything is as tuned, off it the track
+  // digs in — less grip, a lower belt speed and a ride that wanders — so leaving the road costs you the lap
+  // time without stopping you dead. The gully lane counts as off-road too, which is what "narrow, rough"
+  // means in the track's own description.
+  const SU = T.surface;
+  const road = !SU || nearestCenter(f).d <= SU.roadM;
+  const gripK = road ? 1 : SU.grip;
+  const rough = road ? 0 : SU.bump;
+
   // belts: throttle x top, split by steer (pivot turn standing, gentler at speed), shifted under the cap
   m.steerS += (m.steer - m.steerS) * Math.min(1, T.steerRate * dt);
-  const top = (turbo ? T.turboSpeed : T.topSpeed) * ((s.blindUntil ?? 0) > now ? (IT.smoke?.slow ?? 1) : 1);
+  const top = (turbo ? T.turboSpeed : T.topSpeed) * ((s.blindUntil ?? 0) > now ? (IT.smoke?.slow ?? 1) : 1) * (road ? 1 : SU.speed);
   const base = m.thr >= 0 ? m.thr * top : m.thr * T.reverse;
   const k = clamp(Math.abs(vf) / T.topSpeed, 0, 1);
   const split = m.steerS * (T.pivotTurn + (T.speedTurn - T.pivotTurn) * k);
@@ -426,22 +446,27 @@ export function update(ctx, dt) {
   for (let i = 0; i < T.contacts.length; i++) {
     const [cx, cz] = T.contacts[i], key = "c" + i;
     const origin = add(f, rotate(rot, { x: cx, y: T.rayH, z: cz }));
-    const hit = raycast(ctx, origin, { x: -up.x, y: -up.y, z: -up.z }, { distance: T.rest + 0.25, physicsOnly: true, ignoreEntities: [self.id] });
+    // The belt presses on the ROAD, so this ray asks for the terrain and nothing else: physicsOnly alone would
+    // mean "bodies but no ground" (the wall probes' sense of it) and the hull would find no contacts at all,
+    // fall through its own suspension and slide across the map sideways at walking pace.
+    const hit = raycast(ctx, origin, { x: -up.x, y: -up.y, z: -up.z }, { distance: T.rest + 0.25, terrain: true, bodies: "none" });
     if (!hit || hit.distance >= T.rest) { if (self.forces[key]) self.forces[key] = null; continue; }
     grounded++;
     const n = hit.normal ?? { x: 0, y: 1, z: 0 }, p = hit.position;
     const r = sub(p, com), pv = add(vel, cross(w, r));
-    const comp = T.rest - hit.distance;
+    // off the road each belt rides over ground that is not flat: a slow wander in the ride height, so the
+    // hull rocks and the camera shakes without the contact ever dropping out
+    const comp = T.rest - hit.distance + (rough ? rough * Math.sin(now * 0.006 * i + now * 0.001 * SU.bumpHz * 6.283) : 0);
     const load = Math.max(0, T.spring * comp - T.damper * dot(pv, n));
     // belt drive / brake along the hull forward projected on the ground
     const { fg, sg } = contactFrame(fwd, right, n); // sg = right on the ground
     const vfc = dot(pv, fg);
     let Fx;
-    if (active) { const tgt = cx < 0 ? vL : vR; const cap = Math.min(capD, T.grip * load); Fx = clamp(T.kx * (tgt - vfc), -cap, cap); }
-    else { const cap = Math.min(frozen || parked ? T.brakeCap : stunned ? T.coastCap * 0.5 : T.coastCap, T.grip * load * (parked ? 0.35 : 1)); Fx = clamp(-T.kx * vfc * (frozen || parked ? 3 : 1), -cap, cap); }
+    if (active) { const tgt = cx < 0 ? vL : vR; const cap = Math.min(capD, T.grip * load); Fx = clamp(T.kx * (tgt - vfc), -cap, cap) * gripK; }
+    else { const cap = Math.min(frozen || parked ? T.brakeCap : stunned ? T.coastCap * 0.5 : T.coastCap, T.grip * load * (parked ? 0.35 : 1)); Fx = clamp(-T.kx * vfc * (frozen || parked ? 3 : 1), -cap, cap) * gripK; }
     // side grip: slip read mostly at the hull, so the tank pivots; stunned tanks slide
     const vs = dot(vel, sg) + T.sideLever * dot(cross(w, r), sg);
-    const gs = T.sideGrip * (stunned ? 0.2 : now < (m.glanceUntil ?? 0) ? T.glance.skidGrip : 1); // glancing off a face: the belts skid along it
+    const gs = T.sideGrip * gripK * (stunned ? 0.2 : now < (m.glanceUntil ?? 0) ? T.glance.skidGrip : 1); // glancing off a face: the belts skid along it
     const Fy = clamp(-T.ky * vs, -gs * load, gs * load);
     const force = { x: n.x * load + fg.x * Fx + sg.x * Fy, y: n.y * load + fg.y * Fx + sg.y * Fy, z: n.z * load + fg.z * Fx + sg.z * Fy };
     const lift = T.sideLift;
@@ -463,14 +488,20 @@ export function update(ctx, dt) {
     const vs = v2.x * -hz + v2.z * hx, vfw = v2.x * hx + v2.z * hz, k = Math.min(1, dt * BA.side), gain = Math.abs(vs) * k * BA.keep * (vfw >= 0 ? 1 : 0);
     self.velocity = { x: v2.x - (-hz) * vs * k + hx * gain, y: v2.y, z: v2.z - hx * vs * k + hz * gain };
   }
-  // human turn servo (tank.yml humanTurn): the yaw rate follows the stick directly instead of waiting on belt torque
+  // human turn servo (tank.yml humanTurn): the yaw rate follows the stick directly instead of waiting on belt torque.
+  // It is NOT gated on glanceUntil, the way the bot's line servo is. A glancing tank refreshes glanceUntil every
+  // frame it is alongside a face, so gating on it took the driver's steering away for as long as the tank was
+  // scraping the verge — measured: a tank pushed out to 11.5 m from the centreline asked for full lock and the
+  // nose never moved, sliding down the outside of every corner until R. Bounce off the hedge and drive on means
+  // the driver steers off it again; the slide itself is sold by glance.skidGrip easing the side grip, not by
+  // taking the stick away. glance() runs above, so this servo has the last word on the yaw rate.
   const HT = T.humanTurn;
-  if (HT && driven && grounded >= 3 && !stunned && !frozen && now >= (m.glanceUntil ?? 0)) {
+  if (HT && driven && grounded >= 3 && !stunned && !frozen) {
     const spH = Math.hypot(vel.x, vel.z), kk = clamp(spH / T.topSpeed, 0, 1);
     const full = Math.min(HT.pivot + (HT.moving - HT.pivot) * kk, HT.latAccel / Math.max(1, spH));
     const tgt = m.steerS * full, w2 = self.angularVelocity ?? w;
     self.angularVelocity = { x: w2.x, y: w2.y + (tgt - w2.y) * Math.min(1, dt * HT.rate), z: w2.z };
-    if (spH > 1 && vf > 0) {
+    if (spH > 1 && vf > 0 && now >= (m.glanceUntil ?? 0)) {
       const fl = Math.hypot(fwd.x, fwd.z) || 1, hx = fwd.x / fl, hz = fwd.z / fl, v2 = self.velocity ?? vel;
       const vs = v2.x * -hz + v2.z * hx, kS = Math.min(1, dt * HT.side), gain = Math.abs(vs) * kS * HT.keep;
       self.velocity = { x: v2.x - (-hz) * vs * kS + hx * gain, y: v2.y, z: v2.z - hx * vs * kS + hz * gain };

@@ -2,7 +2,12 @@
 // spawn({ template: "templates/tank.js#tank", feetPosition, rotation, state: { racerName, color, bot } })
 export const tank = {
   tags: ["tank", "racer"],
-  physics: { body: "dynamic", mass: 2500, centerOfMass: [0, 0.5, 0], friction: 0.3, restitution: 0.1, linearDamping: 0.02, angularDamping: 0.8 },
+  physics: { body: "dynamic", mass: 2500, centerOfMass: [0, 0.5, 0], friction: 0.3, restitution: 0.1, linearDamping: 0.02, angularDamping: 0.8,
+    // Hull vs hull (runtime/builtins/physics.js shove): a spring on the overlap and a dashpot on the closing
+    // speed, both capped so six tanks leaning on each other on a 20 m road shove and settle instead of
+    // firing one of them off the map. 11 kN on 2500 kg is 4.4 m/s^2; doubled for an immovable partner (a bot),
+    // so a ram shoves the tank at most 8.8 m/s^2 — a couple of metres a second over a clip, never a launch.
+    shove: { k: 120000, c: 12000, cap: 11000 } },
   primitive: { kind: "scripted", script: "scripts/gen/tank.js", params: { part: "hull", color: "#d9442b" } },
   material: { pbr: true },
   behavior: ["scripts/tank.js"],
