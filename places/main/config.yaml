@@ -8,9 +8,9 @@ atmosphere:
     color: "#c4ccd8"
     speed: 5
   fog:
-    far: 380
+    far: 400
     kind: linear
-    near: 170
+    near: 150
   look:
     script: scripts/look-default.js
   moon:
@@ -22,15 +22,15 @@ atmosphere:
     density: 0.6
     enabled: false
     milkyWay: 0.6
-  timeOfDay: 16.4
+  timeOfDay: 15.2      # the sun sits ~49 deg up, not overhead: trees and gantries throw shadows you can read
   ambient:
     light:
       color: "#dfe8f5"
-      intensity: 0.65
+      intensity: 0.48   # fill light, kept low so the shadows on the grass are still shadows
   hemisphere:
     skyColor: "#bcd6f2"
     groundColor: "#8aa860"
-    intensity: 0.85
+    intensity: 0.72
   wind:
     direction: 230
     speed: 6
@@ -118,13 +118,18 @@ terrain:
             seed: 1
   generator: scripts/terrain.js
   kind: heightmap
+  # The tint IS the surface: assets/textures/ holds nothing, and the terrain mesh is painted per vertex
+  # from these ids (scripts/terrain.js materialAt). So each tint is the colour the ground actually is —
+  # a road you can see is grey, not a pale placeholder waiting for an albedo map that does not exist.
   materials:
-    - {albedo: assets/textures/texture-terrain-grass-realistic-albedo-summer-exploration.png, id: grass, pbr: false, tint: oklch(0.80 0.15 136)}
-    - {albedo: assets/textures/texture-terrain-gravel-realistic-albedo.png, id: gravel, pbr: false, tint: oklch(0.92 0.04 80)}
-    - {albedo: assets/textures/texture-terrain-rock-realistic-albedo.png, id: rock, pbr: false, tint: oklch(0.86 0.03 70)}
-    - {albedo: assets/textures/texture-terrain-asphalt-light-grey-dry-weathered-realistic-albedo.png, id: asphalt, pbr: false, textureScale: 4, tint: oklch(0.98 0.008 260)}
-    - {albedo: assets/textures/texture-terrain-cobblestone-pavement-realistic-albedo.png, id: cobble, pbr: false, textureScale: 3, tint: oklch(0.9 0.02 70)}
-    - {albedo: assets/textures/texture-terrain-dirt-realistic-albedo.png, id: dirt, pbr: false, textureScale: 3, tint: oklch(0.84 0.06 70)}
+    - {albedo: assets/textures/texture-terrain-grass-realistic-albedo-summer-exploration.png, id: grass, pbr: false, tint: oklch(0.58 0.135 140)}
+    - {albedo: assets/textures/texture-terrain-grass-realistic-albedo-summer-exploration.png, id: grassLit, pbr: false, tint: oklch(0.71 0.15 118)}
+    - {albedo: assets/textures/texture-terrain-grass-realistic-albedo-summer-exploration.png, id: grassShade, pbr: false, tint: oklch(0.40 0.085 145)}
+    - {albedo: assets/textures/texture-terrain-gravel-realistic-albedo.png, id: gravel, pbr: false, tint: oklch(0.80 0.038 80)}
+    - {albedo: assets/textures/texture-terrain-rock-realistic-albedo.png, id: rock, pbr: false, tint: oklch(0.52 0.055 52)}
+    - {albedo: assets/textures/texture-terrain-asphalt-light-grey-dry-weathered-realistic-albedo.png, id: asphalt, pbr: false, textureScale: 4, tint: oklch(0.50 0.013 255)}
+    - {albedo: assets/textures/texture-terrain-cobblestone-pavement-realistic-albedo.png, id: cobble, pbr: false, textureScale: 3, tint: oklch(0.60 0.022 68)}
+    - {albedo: assets/textures/texture-terrain-dirt-realistic-albedo.png, id: dirt, pbr: false, textureScale: 3, tint: oklch(0.52 0.075 60)}
   seed: 1
   marks:
     circuit: {clearScatter: true, closed: true, edgeMaterial: dirt, edgeWidth: 2, falloff: 10, kind: road, material: asphalt, points: [[0, 40], [0, -60], [20, -130], [80, -165], [150, -145], [185, -80], [165, -10], [115, 20], [90, 70], [130, 120], [110, 185], [40, 205], [-30, 175], [-55, 110], [-25, 70]], width: 20}

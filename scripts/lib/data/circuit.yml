@@ -1,4 +1,22 @@
-# Ironbelt ground shape (scripts/terrain.js). Units m. Every rise, dip and jump on the loop is a row here.
+# Ironbelt ground shape (scripts/terrain.js) and the road's cross-section (scripts/gen/road-lines.js).
+# Units m. Every rise, dip and jump on the loop is a row here.
+
+# THE CROSS-SECTION, one number per boundary, measured out from the racing centreline (track.yml width 20).
+# scripts/terrain.js blends the terrain vertex colours to these numbers; scripts/gen/road-lines.js lays the
+# opaque ribbons on top to the same numbers, so the two never disagree about where the road ends.
+# The two `blend` values are the one place the 2 m terrain grid is allowed to change colour: both fall well
+# inside the opaque ribbon drawn over them, so the grid's soft edge is never the edge a player can see.
+road:
+  half: 10.0             # the carriageway edge, where the kerb starts
+  asphaltBlend: [10.0, 8.6]    # terrain: asphalt out to 8.6 m, dirt by 10.0 m — under the kerb and ribbon
+  vergeBlend: [12.4, 10.9]     # terrain: dirt out to 10.9 m, grass by 12.4 m — under the verge ribbon
+  vergeOuter: 12.8       # the dirt ribbon ends here and the grass takes over, in one hard line
+  edgeLine: [9.6, 9.15] # the white edge line, inner then outer offset
+  dash: 3.4              # a centre dash is 3.4 m of white…
+  gap: 4.6               # …then 4.6 m of nothing, phased along the whole loop
+  lineW: 0.46
+  townSegs: [11, 12]     # the High Street through town is laid in cobbles, not tarmac
+
 # crest: a ridge laid ACROSS the road at track.yml segment `seg`, fraction `t` along it.
 #   broad: [height, width2] a long swell, h*exp(-s^2/width2) along the road (s = m along)
 #   sharp: [height, width2] a tight lip on top: its curvature is what throws a tank into the air
@@ -9,15 +27,30 @@ crests:
   - { name: mill-roller, seg: 7,  t: 0.45, broad: [2.2, 320],  sharp: [0, 1],    fade: [17, 33] }
   - { name: brook-dip,   seg: 9,  t: 0.50, broad: [-2.6, 650], sharp: [0, 1],    fade: [17, 33] }
   - { name: west-rise,   seg: 12, t: 0.55, broad: [5.5, 1700], sharp: [0, 1],    fade: [19, 39] }
-  - { name: east-dip,    seg: 3,  t: 0.85, broad: [-1.2, 500], sharp: [0, 1],    fade: [17, 33] }
+  - { name: east-dip,    seg: 3,  t: 0.85, broad: [-1.2, 500],  sharp: [0, 1],    fade: [17, 33] }
+
 # hill: a round rise the road climbs over: full height inside `inner`, gone past `outer`
 hills:
   - { name: hairpin-brow, x: 85, z: -152, h: 8, inner: 40, outer: 125 }
+  - { name: mill-climb,   x: 74, z: -108, h: 4.5, inner: 34, outer: 110 }
+
+# backdrop: the country the circuit sits in. `h` is how high the land stands once it is `far` m from the
+# hill's own centre, `rise` how far back it starts to lift. `h / (far - rise)` is the hillside grade and is
+# kept under ~0.28 on every row, so the far country is grass and not a cliff. scripts/terrain.js weights
+# these by how far the column is from BOTH corridors, so the loop and the gully are carved flat and the
+# horizon lifts only once you are well clear of the road. These are the hills that do the lifting: from
+# the dip at Brook the east ridge stands a long way above the tank.
+backdrop:
+  - { name: west-shoulder, x: -95, z: 70,   h: 30, rise: 130, far: 260 }
+  - { name: north-downs,   x: 35,  z: 235,  h: 34, rise: 140, far: 300 }
+  - { name: east-crag,     x: 265, z: -80,  h: 40, rise: 140, far: 310 }
+  - { name: south-moor,    x: 85,  z: -235, h: 30, rise: 130, far: 280 }
+  - { name: infield-knoll, x: 60,  z: 25,   h: 12, rise: 55,  far: 150 }
+
 # the start straight stays level: land swell fades in from `flatInner` to `flatOuter` m off it
 start: { halfLength: 65, zCentre: -5, flatInner: 20, flatOuter: 70 }
 # the town: High Street runs seg 10 into seg 11 between terraced rows (scene: town-row-*). Its ground is
 # level cobbles out to `reach` m off the street line, blended over `edge` m; the jump is a built ramp there.
 town: { pts: [[104.2, 186.6], [40, 205], [-0.4, 187.7]], reach: 30.5, edge: 4 }
-# the dirt verge: terrain.js paints dirt out to `outer` m off the centreline (road edge 10), grass beyond;
-# the lane walls (countryside types 11/12) stand from ~11.7 m
-verge: { outer: 12 }
+# the dirt verge between the kerb and the grass; kept in step with `road` above for readers who want one number
+verge: { outer: 12.8 }
