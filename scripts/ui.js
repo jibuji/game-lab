@@ -353,11 +353,12 @@ function results(race, myId, now) {
       + `<span class="gs">${o ? (g == null ? "—" : secs(g)) : ""}</span></div>`;
   };
   const sec = race.nextAt ? Math.max(0, Math.ceil((race.nextAt - now) / 1000)) : null;
+  const youWon = !!mine && mine.id === win?.id;
   const head = !mine ? `${esc(win?.name ?? "")} WINS`
-    : mine.id === win?.id ? "YOU WON"
+    : youWon ? "YOU WON"
       : `${esc(win?.name ?? "")} WINS · YOU FINISHED ${ord(mine.pos)} OF ${rows.length}`;
   return `<div class="sheet"><div class="hd"><div><h1>RACE ${race.raceNo ?? ""} RESULTS</h1>`
-    + `<div class="sub">${mine?.id === win?.id ? `<b class="won">${head}</b>` : head}</div></div>`
+    + `<div class="sub">${youWon ? `<b class="won">${head}</b>` : head}</div></div>`
     + `<button class="btn go" onclick="sendAction('quit')">RACE AGAIN</button></div>`
     + `<table><thead><tr><th class="num">POS</th><th>RACER</th><th class="num">TIME</th><th class="num">GAP</th><th class="num">BEST LAP</th></tr></thead>`
     + `<tbody>${body}</tbody></table>`
