@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tank Rally — progress</title>
+<style>
+  :root {
+    --ink: #e8e2d4; --dim: #9aa0a8; --line: #2a3038; --panel: #14181e; --bg: #0b0e13;
+    --ok: #6fd08c; --doing: #f2c14e; --todo: #6b7480; --bad: #e4572e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; padding: 32px 24px 80px; }
+  main { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: .02em; }
+  .sub { color: var(--dim); margin-bottom: 28px; }
+  a { color: #7fb8f0; }
+  code { background: #1b2028; padding: 1px 5px; border-radius: 4px; }
+
+  .wave { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 18px;
+          background: var(--panel); overflow: hidden; }
+  .wave > header { display: flex; align-items: baseline; gap: 12px; padding: 14px 18px;
+                   border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .wave h2 { font-size: 17px; margin: 0; flex: 1 1 auto; }
+  .goal { padding: 10px 18px 0; color: var(--dim); font-size: 13px; }
+  .piece { display: grid; grid-template-columns: 16px 1fr auto; gap: 12px; align-items: start;
+           padding: 12px 18px; border-top: 1px solid #1c2129; }
+  .piece:first-of-type { border-top: none; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; }
+  .dot.done { background: var(--ok); } .dot.building { background: var(--doing);
+             animation: pulse 1.4s ease-in-out infinite; }
+  .dot.planned { background: var(--todo); } .dot.blocked { background: var(--bad); }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+  .pname { font-weight: 700; }
+  .pnote { color: var(--dim); font-size: 13px; margin-top: 3px; }
+  .pstate { font-size: 12px; color: var(--dim); white-space: nowrap; padding-top: 2px; }
+  .critic { border-top: 1px solid var(--line); padding: 12px 18px; background: #10141a; font-size: 13px; }
+  .critic b { color: var(--bad); }
+  .critic .win { color: var(--ok); }
+  .verdict { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 12px;
+             font-weight: 700; letter-spacing: .04em; }
+  .verdict.ours { background: #2a4a30; color: #8fe0a8; }
+  .verdict.theirs { background: #4a2a2a; color: #f0a08e; }
+  h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .1em; color: var(--dim);
+       margin: 32px 0 12px; }
+  .howto { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+           padding: 16px 18px; font-size: 13px; color: var(--dim); }
+  .howto b { color: var(--ink); }
+  .howto pre { color: #b9c0c8; background: #10141a; padding: 10px 12px; border-radius: 6px;
+               overflow-x: auto; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tank Rally — build progress</h1>
+  <div class="sub" id="sub">loading…</div>
+  <div id="waves"></div>
+
+  <h3>history</h3>
+  <div id="history"></div>
+
+  <h3>how to judge this yourself</h3>
+  <div class="howto">
+    <b>Play it:</b> <a id="gamelink" href="/">open the game</a>, then
+    <code>npm run dev</code> serves it at <code>http://localhost:5173/</code>.
+    <b>Photograph it without touching your own browser:</b>
+    <pre>node tools/play.mjs --dir .shots/manual --hold w:6000 --shot drive --probe</pre>
+    That launches a throwaway headless Chrome with its own profile, drives the keys, writes a PNG
+    into the folder and prints the race state as JSON.
+    <b>Logic checks:</b> <code>npm test</code> · <b>tree checks:</b> <code>node tools/check-imports.mjs</code>
+  </div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+async function load() {
+  let p;
+  try { p = await (await fetch("/progress.json?ts=" + Date.now())).json(); }
+  catch { $("#sub").textContent = "could not read progress.json"; return; }
+  $("#sub").textContent = `${p.target} · started ${p.started}`;
+  $("#gamelink").href = p.url;
+
+  $("#waves").innerHTML = p.waves.map((w) => `
+    <section class="wave">
+      <header><h2>${esc(w.name)}</h2><span class="pstate">${esc(w.status)}</span></header>
+      <div class="goal">${esc(w.goal)}</div>
+      ${w.pieces.map((pc) => `
+        <div class="piece">
+          <div class="dot ${pc.state}"></div>
+          <div><div class="pname">${esc(pc.name)}${pc.owner ? ` <span class="pstate">· ${esc(pc.owner)}</span>` : ""}</div>
+               ${pc.note ? `<div class="pnote">${esc(pc.note)}</div>` : ""}</div>
+          <div class="pstate">${esc(pc.state)}</div>
+        </div>`).join("")}
+      ${w.critic ? `<div class="critic">${w.critic}</div>` : ""}
+    </section>`).join("");
+
+  $("#history").innerHTML = (p.history ?? []).length
+    ? p.history.map((h) => `<section class="wave"><header><h2>${esc(h.title)}</h2></header>
+        <div class="goal">${esc(h.body)}</div></section>`).join("")
+    : `<div class="pnote">No critic verdicts yet. The first one lands when Wave 1 is finished and played
+       end to end by an agent that never saw a builder's summary.</div>`;
+}
+load();
+setInterval(load, 4000);
+</script>
+</body>
+</html>

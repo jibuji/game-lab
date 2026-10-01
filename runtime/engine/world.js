@@ -209,7 +209,7 @@ export class Runtime {
     }
     const merged = { ...structuredCloneish(base), ...spec, ...(spec.overrides ?? {}) };
     delete merged.template;
-    const obj = new Obj({ ...merged, ...(id ? { id } : {}) }, this.world, this.resolveParent(spec.parent));
+    const obj = new Obj({ ...merged, ...(id ? { id } : {}) }, this, this.resolveParent(spec.parent));
     if (spec.template && !this.templateCache?.get(spec.template)) {
       (this._pendingSpawnIds ??= new Map()).set(obj, obj.id);
     }

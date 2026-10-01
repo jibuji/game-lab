@@ -111,7 +111,7 @@ export async function loadWorld() {
     const text = await fetchText(`${placeDir}/cells/${f}`);
     const cell = parseScene(text, `${placeDir}/cells/${f}`);
     cells[cell.cellKey || f.replace(/\.scene$/, "")] = cell;
-    for (const o of cell.objects) placements.push({ ...o, cell: cell.cellKey });
+    for (const o of Object.values(cell.objects)) placements.push({ ...o, id: o.id, cell: cell.cellKey });
   }
 
   const assets = await loadAssetIndex();
@@ -123,8 +123,11 @@ export async function loadWorld() {
 async function listCells(placeDir) {
   // The dev server does not answer a directory request with a listing, so the cell set is authored:
   // cells/index.json when present (generated for a bigger world), otherwise the shipped default below.
+  // A dev server falls back to index.html for a missing file, so the content type is checked too.
   const res = await fetch(treeUrl(`${placeDir}/cells/index.json`));
-  if (res.ok) return (await res.json()).files;
+  if (res.ok && (res.headers.get("content-type") || "").includes("json")) {
+    try { return (await res.json()).files; } catch { /* fall through to the authored list */ }
+  }
   return DEFAULT_CELLS[placeDir] ?? [];
 }
 
@@ -142,7 +145,9 @@ const DEFAULT_CELLS = {
 
 async function listTreeFiles() {
   const res = await fetch(treeUrl("tree.json"));
-  if (res.ok) return (await res.json()).files;
+  if (res.ok && (res.headers.get("content-type") || "").includes("json")) {
+    try { return (await res.json()).files; } catch { /* fall through to the authored list */ }
+  }
   // Without a manifest, the runtime only needs to know which paths exist; the files it touches are the
   // ones the game names. Returning the authored list keeps ctx.world.files honest for the referee.
   return [

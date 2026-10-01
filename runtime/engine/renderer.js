@@ -6,6 +6,8 @@ import * as THREE from "three";
 import { parseColor } from "../loader/color.js";
 import { loadModule } from "../loader/tree.js";
 import { makeNoiseKit } from "./world.js";
+import { setSun } from "../builtins/lighting.js";
+import { composerOf } from "../builtins/postfx.js";
 
 // A geometry builder handed to a scripted primitive. The game draws with ctx.tri / ctx.quad and sets a
 // material with ctx.color / ctx.albedo / ctx.roughness / ctx.metalness / ctx.emissive, plus ctx.groundY,
@@ -129,6 +131,7 @@ export class Renderer {
     this.renderer.toneMappingExposure = 1.1;
 
     this.scene = new THREE.Scene();
+    this.scene.userData.renderer = this;   // builtin/postfx finds the renderer through this
     this.camera = new THREE.PerspectiveCamera(64, 1, 0.2, 400);
     this.viewCamera = this.camera;
 
@@ -160,6 +163,8 @@ export class Renderer {
     this.scene.add(sun);
     this.scene.add(sun.target);
     this.sun = sun;
+    // The shader side of the same sun: one source of truth, so materials and the light agree.
+    setSun(sun.position, { r: sun.color.r * sun.intensity, g: sun.color.g * sun.intensity, b: sun.color.b * sun.intensity });
 
     const amb = atmo.ambient?.light;
     this.scene.add(new THREE.HemisphereLight(
@@ -432,9 +437,31 @@ export class Renderer {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    const c = composerOf(this.scene);
+    if (c) c.setSize(w, h);
   }
 
-  render() { this.renderer.render(this.scene, this.camera); }
+  // The place's look script (places/<p>/config.yaml atmosphere.look.script) gets the scene and returns
+  // whatever post chain it installed; from then on render() draws through it.
+  async applyLook() {
+    const ref = this.runtime.world.place?.atmosphere?.look?.script;
+    if (!ref) return;
+    try {
+      const mod = await loadModule(ref);
+      const look = mod.look ?? mod.default;
+      if (typeof look !== "function") return;
+      const composer = look({ scene: this.scene, camera: this.camera, renderer: this.renderer });
+      this.composer = composer ?? composerOf(this.scene);
+    } catch (e) {
+      console.warn("[renderer] look script failed:", e?.message ?? e);
+    }
+  }
+
+  render() {
+    const c = this.composer ?? composerOf(this.scene);
+    if (c) { c.render(); return; }
+    this.renderer.render(this.scene, this.camera);
+  }
 }
 
 function parseHex(h) { const c = parseColor(h, [0.5, 0.5, 0.5]); return new THREE.Color(c[0], c[1], c[2]); }

@@ -11,7 +11,16 @@ const root = dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   root,
   publicDir: false,
-  server: { port: 5173, open: true },
+  server: {
+    port: 5173,
+    strictPort: true,
+    open: false,
+    // Editors and agents write through `<name>.<uuid>.tmpdir` scratch folders next to the real file.
+    // Watching those makes the watcher hit EBUSY on Windows and die, so they are ignored outright.
+    watch: {
+      ignored: ["**/node_modules/**", "**/.git/**", "**/dist/**", "**/*.tmpdir/**", "**/.?.?*.tmpdir/**", "**/.*/**"],
+    },
+  },
   plugins: [yaml()],
   resolve: {
     alias: [
@@ -21,4 +30,6 @@ export default defineConfig({
     ],
   },
   build: { target: "es2022", outDir: "dist", emptyOutDir: true },
+  // tests/ is the suite; .spawn/tests/ is the platform's own copy (bun:test) and is not ours to run.
+  test: { include: ["tests/**/*.test.js"], exclude: [".spawn/**", "node_modules/**", "dist/**"] },
 });

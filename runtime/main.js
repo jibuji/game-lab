@@ -63,6 +63,11 @@ async function boot() {
 
   addEventListener("resize", () => renderer.resize());
   renderer.resize();
+  await renderer.applyLook();
+
+  // A single handle on the running game, for the browser console and for the screenshot harness the
+  // critics drive: window.__tankRally.runtime.place.state.race is the referee's table.
+  window.__tankRally = { runtime, renderer, input, hud, audio, world, camId: camObj };
 
   // Hand the controlled object to the renderer and audio each frame.
   let last = performance.now();

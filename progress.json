@@ -1,0 +1,72 @@
+{
+  "project": "Tank Rally — a local 2.5D third-person tank racer",
+  "target": "Tank Racer (1991) quality bar, judged blind, side by side",
+  "url": "http://localhost:5173/",
+  "started": "2026-10-01",
+  "waves": [
+    {
+      "id": 0,
+      "name": "Wave 0 — make it run at all",
+      "status": "done",
+      "goal": "The repository did not boot. Fix the foundations so the game renders, plays and can be measured.",
+      "pieces": [
+        { "name": "YAML parser", "state": "done", "note": "Flow collections ate one char per comma and comments after a key killed the value; both fixed, 53/53 tests green." },
+        { "name": "Tree loader", "state": "done", "note": "Missing JSON manifests made the dev server's HTML fallback crash the boot; content type now checked." },
+        { "name": "Object model", "state": "done", "note": "Every object was born with the tree data instead of the runtime, so ctx.now() was undefined." },
+        { "name": "Missing builtins", "state": "done", "note": "builtin/math, builtin/lighting and builtin/postfx did not exist; written and wired into the renderer." },
+        { "name": "Vite watcher", "state": "done", "note": "Editor scratch folders crashed the watcher (EBUSY) and the server died mid-session." }
+      ],
+      "critic": null
+    },
+    {
+      "id": 1,
+      "name": "Wave 1 — a race you can actually watch and play",
+      "status": "active",
+      "goal": "The camera never leaves its spawn point, the grid spawns every tank twice, and the HUD overflows the screen. Fix the three, then judge.",
+      "pieces": [
+        { "name": "P1 Chase camera", "state": "building", "owner": "camera", "note": "Camera sits at (0,6,12) all race; nothing frames the tank." },
+        { "name": "P2 Grid & referee", "state": "building", "owner": "referee", "note": "12 tank objects for a 6-tank field; two tanks claim control." },
+        { "name": "P3 HUD layout", "state": "building", "owner": "hud", "note": "Standings text clipped, how-to-play card runs off the left edge at 1280x720." }
+      ],
+      "critic": null
+    },
+    {
+      "id": 2,
+      "name": "Wave 2 — the tank races like a tank",
+      "status": "planned",
+      "goal": "Driving feel, tank readability, terrain and the circuit, scenery and sky.",
+      "pieces": [
+        { "name": "P4 Driving feel", "state": "planned", "note": "Throttle, steering, drift, turbo, off-track, contact." },
+        { "name": "P5 The tank", "state": "planned", "note": "Chunky readable hull, tracking turret, animated treads, damage read." },
+        { "name": "P6 Circuit & terrain", "state": "planned", "note": "Readable road, verges, gully shortcut, jumps, banking." },
+        { "name": "P7 Scenery & sky", "state": "planned", "note": "Grandstands, crowds, flags, farms, town, light and air." }
+      ],
+      "critic": null
+    },
+    {
+      "id": 3,
+      "name": "Wave 3 — the fighting and the field",
+      "status": "planned",
+      "goal": "Cannon, items, opponent AI, audio, screen feel.",
+      "pieces": [
+        { "name": "P8 Cannon combat", "state": "planned", "note": "Aim, reload, shells, stall/spin/push, tracers, explosions." },
+        { "name": "P9 Items", "state": "planned", "note": "Boxes, six items, HUD slot, effects, bot use." },
+        { "name": "P10 Opponent AI", "state": "planned", "note": "Racing line, overtaking, defending, targeting the leader." },
+        { "name": "P11 Audio", "state": "planned", "note": "Synthesised engine, cannon, explosions, pickups, music. No assets exist." },
+        { "name": "P12 Screen feel", "state": "planned", "note": "Shake, hitstop, skid marks, dust, sparks, speed lines." }
+      ],
+      "critic": null
+    },
+    {
+      "id": 4,
+      "name": "Wave 4 — more than one tank on the track",
+      "status": "planned",
+      "goal": "A second player. Local split-screen, plus a second browser tab on the same machine.",
+      "pieces": [
+        { "name": "P13 Two players", "state": "planned", "note": "Local split-screen 2P and same-machine second tab. No server, nothing leaves the computer." }
+      ],
+      "critic": null
+    }
+  ],
+  "history": []
+}

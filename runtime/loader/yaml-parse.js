@@ -102,8 +102,11 @@ function parseSeq(r, indent) {
       const nx = r.peek();
       out.push(nx && nx.indent > indent ? parseNode(r, nx.indent) : null);
     } else if (isMapEntry(rest)) {
-      // "- key: value" — an inline mapping whose remaining keys are indented to the text column.
-      out.push(parseInlineMapEntry(r, rest, p.indent + 2, rest.search(/\S/) - 2 + indent + 2));
+      // "- key: value" — an inline mapping whose remaining keys line up under `key`, which starts at
+      // the column just past "- " (and past any extra spaces the author typed after the dash).
+      const lead = rest.search(/\S/);
+      const contIndent = p.indent + 2 + (lead < 0 ? 0 : lead);
+      out.push(parseInlineMapEntry(r, rest, contIndent, contIndent));
     } else {
       out.push(parseFlowOrScalar(r, rest, indent));
     }
@@ -170,8 +173,9 @@ function applyEntry(r, map, text, indent) {
 }
 
 // The value after "key:" — inline on this line, or a block below.
+// A trailing comment is not part of the value: "points:   # the centreline" has no inline value.
 function parseValue(r, rest, indent) {
-  const v = rest.trim();
+  const v = stripComment(rest).trim();
   if (v === "|" || v === ">" || /^[|>][-+]?\d*$/.test(v)) return parseBlockScalar(r, v, indent);
   if (v === "") {
     const nx = r.peek();
@@ -281,7 +285,9 @@ function parseFlow(s) {
   return v;
 }
 
-function flowSkip(p) { while (p.i < p.s.length && /[\s,]/.test(p.s[p.i])) p.i++; }
+// Whitespace only. Commas are structure, not filler: the collection loops below must see them to know
+// where one item ends, so they are never eaten here.
+function flowSkip(p) { while (p.i < p.s.length && /\s/.test(p.s[p.i])) p.i++; }
 
 function flowValue(p) {
   flowSkip(p);
@@ -296,13 +302,14 @@ function flowSeq(p) {
   const out = [];
   for (;;) {
     flowSkip(p);
-    if (p.s[p.i] === "]") { p.i++; break; }
     if (p.i >= p.s.length) break;
+    if (p.s[p.i] === "]") { p.i++; break; }
     out.push(flowValue(p));
     flowSkip(p);
+    if (p.i >= p.s.length) break;
     if (p.s[p.i] === ",") { p.i++; continue; }
     if (p.s[p.i] === "]") { p.i++; break; }
-    p.i++;
+    p.i++; // junk between items
   }
   return out;
 }
@@ -312,16 +319,18 @@ function flowMap(p) {
   const out = {};
   for (;;) {
     flowSkip(p);
-    if (p.s[p.i] === "}") { p.i++; break; }
     if (p.i >= p.s.length) break;
+    if (p.s[p.i] === "}") { p.i++; break; }
     const key = flowScalar(p, true);
     flowSkip(p);
     if (p.s[p.i] === ":") p.i++;
-    out[typeof key === "string" ? key : String(key)] = flowValue(p);
+    const name = typeof key === "string" ? key : String(key);
+    out[name === "__proto__" ? "_proto_" : name] = flowValue(p);
     flowSkip(p);
+    if (p.i >= p.s.length) break;
     if (p.s[p.i] === ",") { p.i++; continue; }
     if (p.s[p.i] === "}") { p.i++; break; }
-    p.i++;
+    p.i++; // junk between entries
   }
   return out;
 }
