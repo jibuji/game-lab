@@ -218,13 +218,27 @@ async function main() {
       ...(has("--gpu") ? [{ do: "gpu" }] : []),
     ];
 
-  // --shot-at pairs wait, then photograph: run them in order.
-  for (const step of plan) await act(step);
-  for (const pair of all("--shot-at")) {
-    const [ms, name] = pair.split(":");
-    await sleep(Math.max(0, Number(ms) - plan.reduce((a, s) => a + (s.ms ?? 0), 0)));
-    await shot(name);
+  // Another agent saving a file makes vite reload the page, which restarts the race and silently throws
+  // away a three-minute measurement. A run long enough to notice — a full race, a 30 s control — is exactly
+  // the run that gets killed. So a reload is not a failure: wait for the game to come back and run the
+  // session again from the top. `--no-retry` opts out for a run that must not repeat.
+  let reloads = 0;
+  page.on("load", () => { if (booted) reloads++; });
+  const MAX_RETRIES = has("--no-retry") ? 0 : Number(flag("--reloads") ?? 3);
+  for (let attempt = 0; ; attempt++) {
+    const before = reloads;
+    for (const step of plan) {
+      await act(step);
+      if (reloads > before) { console.log(`reload ${reloads}: another agent saved; re-running the session from the top`); break; }
+    }
+    for (const pair of all("--shot-at")) {
+      const [ms, name] = pair.split(":");
+      await sleep(Math.max(0, Number(ms) - plan.reduce((a, s) => a + (s.ms ?? 0), 0)));
+      await shot(name);
+    }
+    if (reloads === before || attempt >= MAX_RETRIES) break;
   }
+  if (reloads) console.log(`NOTE: the page reloaded ${reloads} time(s) during this run`);
 
   const errs = logs.filter((l) => /pageerror|\[error\]/i.test(l));
   if (errs.length) {
