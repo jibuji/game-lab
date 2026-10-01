@@ -12,7 +12,11 @@ accel: 7                 # m/s^2 on the throttle (0 -> 22 in ~3.5 s, tapering ne
 brake: 12                # m/s^2 braking
 ride: 0.27               # m the hull's feet sit above the ground (tank.js springs at rest)
 latency: 0.35            # s ahead the corner cap is read
-pace: [0.985, 1.0]       # wave 15 (items): was [0.975, 1.0]: pace dice (~100 m a race) outweighed a hit. top-speed share per bot, rolled once (was 0.95: a 5% roll = ~65 m a lap, the procession)
+pace: [0.97, 1.0]        # 2026-10-02 P24: was [0.985, 1.0] (1.5%: ~2.5 s of pace over a 3-lap race). With the band relaxed
+                         # the field ran 53 s laps but one bot won 3 races in a row and a third race had ONE lead
+                         # change: 1.5% is not enough spread to reorder a field that is otherwise identical. 3% is
+                         # ~5 s of pace across a 3-lap race, which is what a place fight is made of. Top-speed share
+                         # per bot, rolled once. (was 0.95: a 5% roll = ~65 m a lap, the procession)
 lapWobble: 0.015         # wave 15 (items): was 0.04 (+/-50 m a lap of dice drowned a 90 m item hit: race 105 5664 took h1 twice and won). +/- top-speed share re-rolled every lap, so the order shuffles lap to lap
 laneBias: 1.3            # m either side of the line a bot's own lane sits
 latRate: 3.5             # m/s a bot eases sideways
@@ -91,18 +95,33 @@ hit:
 band:                    # rubber band by standings prog (m since GO): the fight stays around the human
   dead: 12
   range: 70
-  aheadSlow: 0.32        # 2026-09-29 player judge: was 0.14, a new driver fell 100-220 m behind and never saw a rival again. top-speed cut for a bot well ahead of the leading human
+  aheadSlow: 0.10        # 2026-10-02 P24: was 0.32, and that was not a band, it was a speed limit. Measured in the
+                         # running game over a whole race: 81.6% of the bots' best clean lap had "top/band" as the
+                         # binding limit, against 2.8% corner and 15.2% traffic — the corner cap was 21-31 m/s at
+                         # all 51 stations, i.e. above the tank's 22 m/s top speed almost everywhere, so the circuit
+                         # never limited a bot at all. paceMul sat at 0.68 for two-thirds of the lap and the field
+                         # ran 15.2 m/s: best clean laps 69.6-78.0 s, race 231 s. 0.06 gave 53.5 s laps and 170-193 s
+                         # races but one bot won 3 in a row, so the leash went back up to 10%: a bot 82 m clear is
+                         # 10% slower, not 32%, and the field still has 3% of pace spread between its cars.
   packDead: 6            # wave 11: was 12 (race 85: Ironside led wire to wire, 1st-5th 110-190 m)
   packRange: 30          # wave 11: was 60: the cut is full by 36 m ahead of the median
   packSlow: 0.06         # top-speed cut for a bot well ahead of the field's median. Raised to 0.12 and back:
                          # it closed nothing (the flag spread stayed ~8 s — that is the cost of the cannon,
                          # which the band's `debt` rule deliberately does not hand back) and it squeezed the
                          # field close enough for hulls to lean on each other again (2.5 m centre to centre)
-  behindTop: 0.05        # top-speed lift for a bot well behind
+  behindTop: 0.09        # 2026-10-02 P24: was 0.05. aheadSlow governs the LEADER's absolute pace (the thing that was
+                         # broken); this is what actually closes a gap, and at 0.05 plus liftCap 0.06 the whole
+                         # catch-up budget was 1.3 m/s, so a 100 m gap took 77 s to close. The critic measured a
+                         # leader opening 549 m in a race and never being reeled in; this is that number's cause.
   behindCorner: 0.04     # corner-grip lift for a bot well behind
   finishedPace: 0.6
   holdPace: 1.0           # wave 10: top-speed share while an item hit's hold runs (homing/mine: the rest of the race): the victim can't re-pass the pack it fell into
-  liftCap: 0.06           # wave 15 (rivals): was 0.10: behind/chase/draft won back about half an item hit's metres. wave 10: behindTop + chase + draft summed never exceed this share of top speed (~1 m/s, ~60 m/min; was up to +29%: race 80 Major Tom gained 130 m in 60 s)
+  liftCap: 0.11           # 2026-10-02 P24: was 0.06 (~1.3 m/s, a 100 m gap took 77 s to close). Now behind+chase+draft
+                         # together can buy 2.4 m/s, against a leader 82 m clear being slowed 10% (-2.1 m/s): a 4.5 m/s
+                         # differential closes 100 m in 22 s, so the last lap is run rather than watched. wave 15
+                         # (rivals): was 0.10. wave 10: the sum never exceeds this share of top speed (was up to
+                         # +29%: race 80 Major Tom gained 130 m in 60 s). The cap is what keeps this a reel-in and
+                         # not a teleport, and `draftHeld` below keeps a hit bot from drafting its way back.
   hitNoCatchMs: 5000     # after a stun ends: no behindTop/behindCorner lift, so an item hit keeps its cost
   recover:               # by hit kind, after the stun ends: [hold ms with NO catch-up (behind + chase lifts), ramp ms back to full]
     homing: [600000, 0]  # wave 13: to the flag again (was [25000, 10000]: the catch-up erased a homing hit within a lap), now with packSlow 0.10 + victimHold.packK 0.5 so the field no longer stretches to 190 m. wave 11: was [600000, 0]: a hit bot never rejoined, the field stretched to 190 m # wave 10: the rest of the race (was [30000, 15000]: race 80, pack + draft erased it in ~60 s) # wave 8: was [9000, 9000] (race 77: Ironside hit 3rd, back to 2nd in 33 s). A homing hit costs a place for most of a lap (~55 s)
@@ -122,7 +141,13 @@ gully:
   chance: 0.3            # per lap
   decideAt: 70           # m before the lead-in
   leadIn: 30
-  maxSpeed: 16
+  maxSpeed: 22           # 2026-10-02 P24: was 16, and at 16 the shortcut paid NOTHING. Measured in the running game:
+                         # the gully's own corner caps average 31.9 m/s and never bind, so this cap was the only
+                         # thing in the way. A bot drives 166 m of gully against 208 m of road (the 42 m saving is
+                         # real), but at 16 m/s that is 10.4 s against 9.9 s on the road: the saving was eaten
+                         # whole, and over 3 races one bot used the gully once, at 16.5 m/s against 16.6 on the
+                         # road. 22 lets a bot that commits convert 42 m into ~2.5 s. It stays a gamble because
+                         # `chance` and the one-car-at-a-time check below still decide whether it is taken.
   abandonSpeed: 11       # m/s: slower than this inside the gully, the bot is losing the gamble
   abandonSec: 2.0        # s of that before it drops back onto the circuit. The shortcut is worth ~3 s; a bot
                          # that sat in an 8 m gully lost a whole lap (measured: a 60 s finishing spread)
