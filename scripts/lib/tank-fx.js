@@ -24,7 +24,14 @@ pop grit rate=?mobile:6|12 on=box(1.5,.05,.2) life=.3..0.6 v=up(1.5..3)+sdir()*1
 pop flash burst=1 life=.08 size=1.5 sz=$size*(1>1.7) col=hdr(7,4.5,1.6) a=1>0 r=sprite(soft-disc,add)
 pop fire burst=10..14 life=.08..0.18 v=<%dir|0,0,-1>*(8..16)+sdir()*1.6 size=.35..0.6 sz=$size*(1>.3) col=hdr(5,2.6,.7)>hdr(1.6,.4,.08) a=1>0 rot=spin(.5) r=sprite(flame-wisp,add)
 pop smoke burst=12..16 life=.9..1.8 v=<%dir|0,0,-1>*(2..5)+sdir()*1.1 size=.4..0.7 acc=buoy(.3)+drag(2) sz=$size*(.6>2.8) col=<.55,.53,.5> a=0>.5:.1>.6:.2>0 rot=spin(.3) r=sprite(smoke-puff,alpha)
+pop dust burst=14..20 life=.5..1 v=<%dir|0,0,-1>*(3..7)+sdir()*3.4+up(.4..1.6) size=.28..0.6 acc=buoy(.2)+drag(2.2) sz=$size*(.5>1.8) col=<.6,.55,.45> a=0>.3:.35>.7:.12>0 rot=spin(.35) r=sprite(smoke-puff,alpha)
+pop grit burst=8..12 life=.3..0.6 v=<%dir|0,0,-1>*(6..12)+sdir()*3 size=.04..0.08 acc=grav()*.6 col=<.42,.36,.28> a=1 sz=$size floor=die r=sprite(grain,alpha)
 pop light burst=1 life=.1 r=light(<1,.6,.25>,40,12)`,
+  // the road under the muzzle, not the muzzle itself: a big gun throws the ground up in front of it, and
+  // this is the dust that says the shot had WEIGHT rather than merely appeared
+  muzzleBlast: `fx
+pop dust burst=18..26 life=.7..1.4 on=box(1.1,.1,1.1) v=<%dir|0,0,-1>*(5..11)+sdir()*4+up(.6..2.2) size=.4..0.9 acc=buoy(.25)+drag(1.8) sz=$size*(.5>2.4) col=<.62,.56,.45> a=0>.28:.4>.7:.14>0 rot=spin(.3) r=sprite(smoke-puff,alpha)
+pop clods burst=10..16 life=.5..1 v=<%dir|0,0,-1>*(7..14)+sdir()*4+up(2..5) size=.05..1 spin=-9..9 acc=grav() col=<.38,.31,.22> a=1 sz=$size rot=$age*$spin floor=bounce(.3) r=sprite(chip,alpha)`,
   shellTrail: `fx
 pop core n=1 local at=point() size=.55 sz=$size*flick(14,.2) col=hdr(6,3.6,1.2) a=1 r=sprite(soft-disc,add)
 pop trail rate=?mobile:40|70 on=point() life=.25..0.45 v=sdir()*.2 size=.12..0.2 acc=drag(2) sz=$size*(1>2.4) col=<.85,.8,.74> a=.55>0 r=sprite(smoke-puff,alpha)`,

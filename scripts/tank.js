@@ -306,8 +306,7 @@ function fire(ctx) {
   s.shotsFired = (s.shotsFired ?? 0) + 1;
   const rot = ctx.self.rotation, f = ctx.self.feetPosition;
   const v = ctx.self.velocity ?? { x: 0, y: 0, z: 0 };
-  const B = bore(ctx);
-  // the shell leaves the muzzle tip along the bore, with just enough lift to carry its own drop
+  const B = bore(ctx);  // the shell leaves the muzzle tip along the bore, with just enough lift to carry its own drop
   const flat = normalize({ x: B.dir.x, y: clamp(B.dir.y, -0.2, 0.25), z: B.dir.z });
   const along = Math.max(0, dot(v, flat));
   const vel = { x: flat.x * (T.shellSpeed + along), y: flat.y * (T.shellSpeed + along), z: flat.z * (T.shellSpeed + along) };
@@ -319,6 +318,10 @@ function fire(ctx) {
     state: { vel, ownerId: ctx.self.id, left: T.shellRange },
   });
   ctx.emit("fx", { position: B.tip, script: FX.muzzle, params: { dir: flat } });
+  // the ground under the muzzle takes the blast too: dust and grit thrown forward and out, so the shot has a
+  // picture at the moment it leaves and not only a flash
+  const gy = groundY(ctx, B.tip.x, B.tip.z);
+  ctx.emit("fx", { position: { x: B.tip.x, y: gy + 0.15, z: B.tip.z }, script: FX.muzzleBlast, params: { dir: flat } });
   ctx.emit("playSound", { clip: SFX.cannon, position: B.tip, volume: 0.9, pitch: 0.92 + ctx.random() * 0.14, maxDistance: 140 });
   // recoil: the barrel slams back and eases home, the hull rocks back
   m.recoil = 1;
