@@ -690,10 +690,16 @@ export class Runtime {
 // The terrain generator's noise kit: fbm2 (2D fractal brownian motion), ridged (ridged multifractal) and
 // the 3D value noise the mesh helpers use. Deterministic for a given seed so the world is stable.
 
+// A 32-bit integer hash. Every step stays inside int32 on purpose: Math.imul is the only multiply that
+// wraps at 2^32 instead of running into float64, and a product wider than 2^53 has its low bits rounded
+// away — which is not a detail, because those low bits are the hash. Doing this in plain arithmetic made
+// fbm2 return very nearly the same number everywhere, so every hill, dune and grass tone in the world was
+// driven by a constant offset.
 function hash2(x, y, seed) {
-  let h = x * 374761393 + y * 668265263 + seed * 1442695040888963407;
-  h = (h ^ (h >> 13)) * 1274126177;
-  return ((h ^ (h >> 16)) >>> 0) / 4294967296;
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(seed | 0, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
 }
 function smooth(t) { return t * t * (3 - 2 * t); }
 
@@ -733,7 +739,8 @@ export function makeNoiseKit(baseSeed = 1) {
       },
       noise3d(x, y, z) { return value3(x, y, z, baseSeed) * 2 - 1; },
     },
-    seedOffset: (n) => baseSeed * 1013 + n * 7919,
+    // Kept small on purpose: a seed is mixed with Math.imul, so it only needs to be an int32.
+    seedOffset: (n) => (baseSeed * 1013 + n * 7919) | 0,
   };
 }
 
