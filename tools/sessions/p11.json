@@ -4,8 +4,6 @@
   { "do": "shot", "name": "01-silent-before-first-input" },
 
   { "do": "tap", "key": "h" },
-  { "do": "wait", "ms": 400 },
-  { "do": "tap", "key": "h" },
   { "do": "wait", "ms": 600 },
   { "do": "eval", "js": "JSON.stringify({unlocked: window.__tankRally.audio.unlocked, state: window.__tankRally.audio.ctx?.state, faults: window.__tankRally.audio.faults ?? 0})" },
   { "do": "eval", "js": "window.__tankRally.audio.debug = true; 'debug on'" },
