@@ -70,13 +70,23 @@
     },
     {
       "id": 3,
-      "name": "Wave 3 — waiting on the first verdict",
-      "status": "planned",
-      "goal": "Nothing is dispatched until a critic who never saw a builder's summary has played a whole race and said, bluntly, whether we beat Tank Racer and on what single gap.",
+      "name": "Wave 3 — the cannon has to work",
+      "status": "active",
+      "goal": "Critic 1 said we lose because no tank has a gun. The gun now exists; the second judgement says the shell passes through everything. Severity 5 -> 6.",
       "pieces": [
-        { "name": "known, queued", "state": "planned", "note": "Dress the eastern half, the gully and the hairpin — pure placement, the generators are ready. Opponent AI: bots drive through you, closest approach 0.3 m. Dead generators: tree, hedge, boulder placed nowhere. Stands too low, crowd figures too coarse, only the flags move. Horizon is one green knoll where the reference has downland." }
+        { "name": "P16 The gun", "state": "building", "owner": "gun", "note": "Barrel now exists and traverses on the shot. Shell collision is dead: 30 s of bots racing produced zero stun events. Turbo meter never depletes. Treads render as white slabs." },
+        { "name": "P17 Opponents", "state": "building", "owner": "ai", "note": "Bots drive through you at 0.3 m and have never been judged in a running game." },
+        { "name": "P18 Camera", "state": "building", "owner": "camera", "note": "Dives to its 3.2 m floor when a rival is within 10 m behind, so your own deck fills the frame exactly when the racing is best." },
+        { "name": "P19 HUD & results", "state": "building", "owner": "hud", "note": "The results screen is a 190x70 px toast over your own tank. Twelve seconds of payoff for twelve seconds of nothing." },
+        { "name": "P20 Dress the circuit", "state": "building", "owner": "dress", "note": "Only the start straight and the town are dressed. Gully, hairpin, west loop and the whole eastern half are bare." }
       ],
-      "critic": null
+      "critic": {
+        "round": 2,
+        "verdict": "theirs",
+        "severity": "5 -> 6",
+        "gap": "The cannon cannot hit anything, for anyone. The gun tracks the click — the barrel swings 0 to 61 degrees within 40 ms — so the aim is wired and the shell's collision is dead.",
+        "better": "The vehicles read as tanks now: a rival in profile with a dark barrel and muzzle brake. The HUD is all one material. Plus the standings with deltas, a quit chip, items that arrive, a 20 m road that takes two abreast."
+      }
     }
   ],
   "history": []
