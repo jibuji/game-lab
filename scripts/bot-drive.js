@@ -420,14 +420,14 @@ export function update(ctx, dt) {
   const dx = fx2 - f.x, dz = fz2 - f.z;
   // The velocity this hull reports. It used to be the raw per-frame step divided by dt, which turns any
   // one-frame line jump — a gully hand-off, a rescue snap, the de-overlap nudge above — into a reported
-  // 167-316 m/s on a body that never moved, and the HUD's gap readout showed that nonsense. The honest
-  // value is the speed the driver is asking for along the direction it actually travelled, and it is never
-  // allowed past what a tank can do.
-  const step = Math.hypot(dx, dz), sMax = VMAX * CT.velSlack;
+  // The velocity this hull reports. It used to be the raw per-frame step divided by dt, which turns any
+  // one-frame line jump — a gully hand-off, a rescue snap, the de-overlap nudge above — into a reported
+  // 167 m/s (and, in the headless race, 316) on a body that never moved, and the HUD's gap readout showed
+  // that nonsense. The honest value is the speed the driver is asking for — m.v — along the direction the
+  // hull actually travelled, so a shove sideways shows up as a shove and never as a 300 m/s dash.
+  const step = Math.hypot(dx, dz), spd = m.v;
   if (!Number.isFinite(step) || step > 6) { self.feetPosition = { x: fx2, y, z: fz2 }; self.velocity = { x: 0, y: 0, z: 0 }; }
-  else if (step > sMax * Math.max(dt, 1 / 60)) {
-    self.velocity = { x: (dx / step) * sMax, y: cl((y - f.y) / Math.max(dt, 1 / 60), -14, 14), z: (dz / step) * sMax };
-  } else { const k = 1 / Math.max(dt, 1 / 60); self.velocity = { x: dx * k, y: cl((y - f.y) / Math.max(dt, 1 / 60), -14, 14), z: dz * k }; }
+  else { const ux = dx / (step || 1), uz = dz / (step || 1); self.velocity = { x: ux * spd, y: cl((y - f.y) / Math.max(dt, 1 / 60), -14, 14), z: uz * spd }; }
   self.rotation = { yaw, pitch: m.pitch, roll: m.roll };
   m.set = { x: fx2, z: fz2 };
 

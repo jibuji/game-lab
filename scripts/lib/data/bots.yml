@@ -79,8 +79,8 @@ contact:                 # the hull is 3.2 m wide (templates/tank.js). Every fra
   yield: 0.5             # share of a brake applied per metre of hull still inside a rival's, for the case
                          # the road edge leaves nowhere to slide: the bot gives ground instead of grinding
   yieldGap: 0.5          # m/s a giving bot drops to below the hull ahead of it, so it is behind, not inside
-  velSlack: 1.2          # ×top speed: the ceiling on the velocity a bot reports. The old bookkeeping was
-                         # step/dt, so a single frame's line jump read 167-316 m/s and the HUD gap showed it
+  # (velSlack is gone: a bot now reports the speed the driver asked for, m.v, along the direction it
+  #  travelled, so a one-frame line jump cannot read as a 167 m/s dash and the HUD gap stays honest)
 hit:
   decel: 14              # m/s^2 while stunned
   keepMin: 0.35          # share of pre-hit speed it slows to at most (a hits row keep below this floors there instead)
