@@ -1,7 +1,5 @@
 [
-  {"do":"wait","ms":1200},
-  {"do":"tap","key":"h"},
-  {"do":"wait","ms":3200},
+  {"do":"wait","ms":4500},
   {"do":"shot","name":"01-grid"},
   {"do":"probe"},
   {"do":"eval","js":"(()=>{const rt=window.__tankRally.runtime;const id=rt.place.players[0].state.tankId;const o=rt.getObject(id);window.__go=(x,z,yaw)=>{o.feetPosition={x,y:6,z};o.rotation.yaw=yaw;o.velocity={x:0,y:0,z:0};};return 'ok';})()"},
