@@ -127,5 +127,22 @@ measurement that changed them. Most were not tuning: they were facts that had st
   rasteriser. Frame rate measured through `requestAnimationFrame` in a headless browser is meaningless —
   rAF is pinned to a fixed cadence and reads the same across a 9× cut in draw calls. `tools/play.mjs --gpu`
   times real draws instead.
+- **A rival is not scenery.** The chase rig's anti-occlusion query answered with one word for everything
+  standing between the eye and the hull, so a tank alongside, ahead, behind or overtaking read as a hedge.
+  In a six-tank pack the rig walked in toward its 3.2 m floor and the player's own deck filled the bottom
+  third of the frame — the camera failed exactly when the racing was best. The query now answers with the
+  kind of thing it found, and racer-ness is asked over the whole parent chain, because a tank's tracks,
+  barrel and number plates are separate objects. Measured on both sides of that flag with the same driving:
+  with a rival inside 10 m behind, median eye-to-hull **7.33 m → 9.00 m**, and **60.8 % → 0.0 %** of those
+  frames under 8.9 m; a hedge in the sightline still lifts the rig to 6.51 m exactly as before. No authored
+  camera number changed — `camera.yml` gained one flag.
+- **A hit that exists and changes nothing is not a hit.** The cannon's stall was 420 ms, which cost a rival
+  under 5 m and was gone before the tank behind had finished reacting. 1300 ms. The combat economy is in
+  metres lost, not in whether an effect played.
+- **A shell's `radius` is a bore width, not a terrain probe.** An earlier runtime read it as "anything
+  within the radius of the height field is a hit", so a shell fired level from a muzzle 2 m up found ground
+  on its second sample and died under a metre from its own gun. `radius` now fattens the body box.
+- **Ears are per behaviour.** `deliverEar` read `.ears` off the array `hooksOf` returns, so it was always
+  undefined and **no tank had ever received a hit** — no cannon, no mine, no oil, no homing shell.
 - **A build that throws inside a geometry script vanishes silently.** `buildScripted` catches, logs and
   returns. A grandstand can disappear with nothing in the console. Smoke-test every generator.

@@ -1,9 +1,19 @@
 import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
+import { dirname, resolve, join } from "node:path";
+import { mkdirSync } from "node:fs";
 import { yaml } from "./runtime/loader/yaml-plugin.js";
 
 const root = dirname(fileURLToPath(import.meta.url));
+
+// esbuild's service deletes its scratch file when it exits. On Windows that delete fails with
+// "Access is denied" if anything else is holding the shared %TEMP%, and the build then aborts *after*
+// reporting "modules transformed" — a failure that has nothing to do with the code. Give esbuild a
+// private directory inside the repository, created here because this runs before esbuild starts.
+const buildTmp = join(root, ".build-tmp");
+mkdirSync(buildTmp, { recursive: true });
+process.env.TEMP = buildTmp;
+process.env.TMP = buildTmp;
 
 // The game tree (scripts/, places/, templates/, ui/, *.yaml) is authored data, not source: it is served
 // as-is so a module can import a .yml data file or a .scene placement at runtime, exactly as it would in
