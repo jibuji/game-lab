@@ -231,6 +231,14 @@ async function main() {
     console.log(`--- ${errs.length} console error(s) ---`);
     for (const e of [...new Set(errs)].slice(0, 15)) console.log(e);
   }
+  // The runtime's own log — a geometry script that threw and was dropped, a rescue, a template that
+  // failed to load — arrives as console.log("[tank-rally]", …). It is the only place some real failures
+  // are ever mentioned, so it is surfaced rather than left in the file.
+  const runtimeLines = [...new Set(logs.filter((l) => /\[tank-rally\]/.test(l)))];
+  if (runtimeLines.length) {
+    console.log(`--- ${runtimeLines.length} runtime log line(s) ---`);
+    for (const l of runtimeLines.slice(0, 20)) console.log(l.slice(0, 300));
+  }
   writeFileSync(join(dir, "console.log"), logs.join("\n"), "utf8");
 
   await context.close();

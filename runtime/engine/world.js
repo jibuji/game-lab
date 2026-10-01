@@ -266,6 +266,14 @@ export class Runtime {
     // onSpawn runs once the object is whole. A template that has not landed yet must not swallow the
     // hook: a tank that never sees onSpawn never puts a wheel down.
     obj.ready.then(async () => { if (!obj.dead) { await obj.hooksReady; this.callHook(obj, "onSpawn"); } });
+
+    // `children:` on a spec are child objects, in the parent's frame. They were authored for decades and
+    // never built: `Obj` allocated the list and nothing read the spec field, so a gantry's lamps and its
+    // banner faces simply did not exist and nothing complained.
+    for (const kid of toArray(spec.children)) {
+      if (!kid || typeof kid !== "object") continue;
+      this.spawn({ ...kid, parent: obj.id });
+    }
     return obj.id;
   }
 
