@@ -150,6 +150,18 @@ surface:               # the tarmac vs everything past it (tank.js): leaving the
   speed: 0.6           # x belt speed off the road: the grass tops out near 13 m/s against 22 on the tarmac
   bump: 0.035          # m the ride height wanders per belt off the road (the hull rocks; the camera shakes with it)
   bumpHz: 4.5          # 1/s that wander, slow enough that the hull rocks rather than buzzes
+  lane:                # the gully shortcut is neither. It is a graded gravel haul road, cut flat on purpose,
+                       # 136.2 m long against the road's 178.2 m. 2026-09-30 P25, measured: on the grass row
+                       # the lane held 13.4 m/s (the 0.6 cap is 13.2), so 136.2 m took 10.2 s against the
+                       # road's 10.9 s from the same start — a 42 m saving worth 0.7 s, and nobody took it.
+                       # Being worth the reference's three seconds means covering 136.2 m in 8.70 s, which is
+                       # 15.65 m/s sustained = 0.71 of tarmac. This is that number and no more: the lane is
+                       # quicker than the grass and slower than the road, so it is a route with a price.
+    speed: 0.75         # 16.5 m/s, 18.4 on turbo
+    grip: 0.8           # the belts bite on a made surface, so it can be taken flat and cornered rather than
+                        # crawled at; the grass keeps 0.62 and the field is no easier to leave
+    bump: 0.012        # loose gravel, not a bog: the ride still wanders and the camera still shakes
+    shoulderM: 1.5      # m past the lane's edge the gravel ends and the grass row takes over again
 touchSteer:            # phone stick (tank.js onInput): steer = sideways slide, not stick angle
   dead: 0.12           # sideways throw ignored (thumb wobble; was 0.08)
   full: 0.7            # sideways throw for full lock

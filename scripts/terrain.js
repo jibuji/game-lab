@@ -11,6 +11,10 @@ import C from "./lib/data/circuit.yml";
 
 const P = T.points;
 const G = T.shortcuts[0].points;
+// The lane's own half-width, from the one number every reader uses. The gully's rock and gravel are painted
+// from hardcoded bands below; when the lane was widened from 8 m to 14 m they were not, and the walls came
+// up through the middle of a 14 m road. Reading the file keeps the ground and the lane the same width.
+const GHW = (T.shortcuts[0].width ?? 8) / 2;
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -137,7 +141,7 @@ function land(ctx) {
   base *= smooth(S.flatInner, S.flatOuter, dStart);
   // rolling country: starts just past the verge, only at full strength 150 m out, so the hillside grade
   // never passes ~0.35 and the hills stay grass rather than turning to rock
-  const wH = smooth(26, 150, corr), wW = smooth(6, 10, dG) * (1 - smooth(19, 36, dG)) * smooth(22, 44, dT);
+  const wH = smooth(26, 150, corr), wW = smooth(GHW + 1, GHW + 5, dG) * (1 - smooth(GHW + 13, GHW + 30, dG)) * smooth(22, 44, dT);
   const wE = edge(Math.min(x - GX0, GX1 - x, z - GZ0, GZ1 - z));
   const lump = wH > 0 || wW > 0 ? fbm(x, z, 1 / 110, 3, 23) : 0;
   const rg = wH > 0 ? ridge(x, z, 1 / 380, 4, 37) : 0;
@@ -168,10 +172,11 @@ export function materialAt(ctx) {
     if (c > 0.02) return { cobble: c, grass: (1 - c) * (1 - rock), rock: (1 - c) * rock };
   }
   // The gully is a gravel cut, not a sand one: gravel gets the lane and rock climbs the walls. The rock band
-// is kept tight to the centreline — the lane has to read as a narrow cut you can see the width of from the
-// loop, not as a wide brown floor.
-if (dG < 18 && dT > 20) {
-    const g = clamp01((dG - 4.5) / 4.5 + n * 0.35);
+  // is kept tight to the EDGE of the lane, not the centreline: the cut has to read as a cut you can see
+  // the width of from the loop. Both edges come off the lane own half-width, so widening the lane widens
+  // the floor with it instead of bringing the walls up through the middle of the road.
+  if (dG < GHW + 13 && dT > 20) {
+    const g = clamp01((dG - GHW) / 4.5 + n * 0.35);
     return { rock: Math.max(rock, g), gravel: 1 - Math.max(rock, g) };
   }
   // The road corridor, straight off circuit.yml. Both blends tuck under the opaque ribbons road-lines.js lays

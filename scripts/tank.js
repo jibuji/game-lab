@@ -584,16 +584,25 @@ export function update(ctx, dt) {
 
   // The surface under the belts (tank.yml surface): on the tarmac everything is as tuned, off it the track
   // digs in — less grip, a lower belt speed and a ride that wanders — so leaving the road costs you the lap
-  // time without stopping you dead. The gully lane counts as off-road too, which is what "narrow, rough"
-  // means in the track's own description.
+  // time without stopping you dead.
+  //
+  // The gully lane is a THIRD surface, not the grass. It is a graded gravel haul road, cut and levelled on
+  // purpose, and it is off the loop by construction (nearestCenter only knows the loop's own points), so it
+  // used to inherit the grass row wholesale — including its 0.6 speed cap, which pinned the lane at 13.2 m/s
+  // and measured 13.4. A shortcut 42 m shorter is worth nothing at 13.4: it needs 15.65 m/s sustained to be
+  // worth the reference's three seconds, and that is 0.71 of tarmac. `surface.lane` is the lane's own row.
+  // The grass is left exactly as rough as it was, which is the point: the shortcut is a gamble you take at a
+  // cost, not a field that happens to be short.
   const SU = T.surface;
-  const road = !SU || nearestCenter(f).d <= SU.roadM;
-  const gripK = road ? 1 : SU.grip;
-  const rough = road ? 0 : SU.bump;
+  const inGully = !!GPTS.length && nearestGully(f).d <= GHW + (SU.lane?.shoulderM ?? 0);
+  const surf = inGully ? (SU.lane ?? SU) : SU;
+  const road = !SU || (!inGully && nearestCenter(f).d <= SU.roadM);
+  const gripK = road ? 1 : surf.grip;
+  const rough = road ? 0 : surf.bump;
 
   // belts: throttle x top, split by steer (pivot turn standing, gentler at speed), shifted under the cap
   m.steerS += (m.steer - m.steerS) * Math.min(1, T.steerRate * dt);
-  const top = (turbo ? T.turboSpeed : T.topSpeed) * ((s.blindUntil ?? 0) > now ? (IT.smoke?.slow ?? 1) : 1) * (road ? 1 : SU.speed);
+  const top = (turbo ? T.turboSpeed : T.topSpeed) * ((s.blindUntil ?? 0) > now ? (IT.smoke?.slow ?? 1) : 1) * (road ? 1 : surf.speed);
   const base = m.thr >= 0 ? m.thr * top : m.thr * T.reverse;
   const k = clamp(Math.abs(vf) / T.topSpeed, 0, 1);
   const split = m.steerS * (T.pivotTurn + (T.speedTurn - T.pivotTurn) * k);

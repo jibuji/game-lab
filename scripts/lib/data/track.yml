@@ -36,7 +36,14 @@ shortcuts:           # risky alternates: narrower, rougher, a jump or a gap; the
   - name: gully
     from: 6            # leaves the loop near points[6]
     to: 9              # rejoins near points[9]
-    width: 8
+    # 8 -> 14 m, 2026-09-30 P25. At 8 m two hulls could not pass and the field treated the lane as a trap:
+    # three of five bots never came within 46 m of its midpoint in two races, so the one decision the
+    # reference's whole racing game is built around did not exist. 14 m still takes a decision (it is 70% of
+    # the road) but two hulls fit and it can be contested. This ONE number is read by the gravel the lane is
+    # drawn with (scripts/gen/road-lines.js), the lane the bots drive (scripts/bot-drive.js), the hedge the
+    # player's verge is measured from (scripts/tank.js) and the cliffs and scree that dress it
+    # (scripts/gen/countryside.js) — so they all widen together and none of them is left describing an 8 m cut.
+    width: 14
     points: [[165, -10], [158, 55], [130, 120]]
 itemRows:            # item box rows across the road, as a point index + t (0..1 toward next point)
   - { seg: 1, t: 0.5 }
