@@ -43,7 +43,6 @@ function contactFrame(fwd, right, n) {
 
 export function onSpawn(ctx) {
   const s = ctx.self.state, m = M(ctx);
-  wireHitEar(ctx);
   const n = s.number ?? (Number.isFinite(s.slot) ? s.slot + 1 : 1);
   for (const k of ["numR", "numL"]) { const c = child(ctx, k); if (c && c.state.number !== n) c.state.number = n; }
   if (s.turbo == null) s.turbo = 1;
@@ -318,28 +317,8 @@ export const ears = {
   "tank:hit": (ctx, p = {}) => takeHit(ctx, p, ctx.self),
 };
 
-// Every weapon in the game fires by emitting `tank:hit` at a target id, and the runtime is meant to hand
-// that to the target's behaviour "ear". It does not: runtime/engine/world.js deliverEar() passes
-// `hooksOf(obj)` — the ARRAY of that object's behaviour modules — straight to `mod.ears[topic]`, so
-// `ears` is looked up on an array and is always undefined. Nothing in this game has ever received a hit:
-// six tanks could fire for thirty seconds and not one `stunUntil` ever moved, which is exactly what the
-// critic measured. The ear is still exported above, for the day that is fixed; until then this one listener
-// routes every `tank:hit` to its target itself, so the cannon, the mine, the oil and the homing shell all
-// land. Delete it when deliverEar loops over the module list.
-let EAR_WIRED = false;
-function wireHitEar(ctx) {
-  if (EAR_WIRED) return;
-  EAR_WIRED = true;
-  ctx.on("tank:hit", (p, opts) => {
-    const id = typeof opts?.to === "string" ? opts.to : opts?.to?.id;
-    if (!id) return;
-    const t = ctx.getObject(id);
-    if (t && (t.tags ?? []).includes("tank")) takeHit(ctx, p ?? {}, t);
-  });
-}
-
 // The hit itself, as a function of the tank that took it: `self` is the victim (ctx.self unless a weapon
-// routed it here), and everything else is the firing tank's ctx, which is the only handle we have on the
+// routed it here). Everything else comes from the firing tank's ctx, which is the handle we have on the
 // clock, the emitter and the place's race table.
 function takeHit(ctx, p = {}, self = ctx.self) {
   const s = self.state, now = ctx.now(), pos = self.feetPosition, at = { x: pos.x, y: pos.y + 1.2, z: pos.z };

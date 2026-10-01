@@ -25,12 +25,11 @@ export function update(ctx, dt) {
     ctx.log("shell spawn", ctx.self.id, "from", s.ownerId, "at", p.x.toFixed(1), p.y.toFixed(1), p.z.toFixed(1),
       "| long cast:", far ? far.id + "@" + far.distance.toFixed(0) + "m" : "nothing", "| tanks:", tanks.join(" "));
   }
-  // The cast goes ahead by 1.3 ticks, so the shell cannot step over a hull between frames. It must NOT carry
-  // `radius`: that option is a TERRAIN probe, not a body fatten (runtime/builtins/physics.js widenRay samples
-  // the height field and calls anything within `radius` of it a hit), so a shell that leaves the muzzle two
-  // metres up found "ground" on its second sample and died on its own blast — 0.7-1.8 m from the gun, which
-  // is why six tanks could fire for thirty seconds and never once land a shot on anybody.
-  const hit = raycast(ctx, p, dir, { distance: step * 1.3 + 0.3, ignoreEntities: [s.ownerId, ctx.self.id], excludeTags: ["shell"] });
+  // The cast goes ahead by 1.3 ticks, so the shell cannot step over a hull between frames, and `radius` is
+  // the bore's own width: a shot that passes within a shell's width of a hull connects. It is deliberately
+  // small. A shell is 3.6 m/s² heavier than nothing, and a generous bore turns every near miss into a
+  // 1.3-second stall, which is not interference, it is a blockade.
+  const hit = raycast(ctx, p, dir, { distance: step * 1.3 + 0.3, radius: 0.16, ignoreEntities: [s.ownerId, ctx.self.id], excludeTags: ["shell"] });
   if (hit) {
     s.done = true;
     const t = tankOf(ctx, hit.id);
