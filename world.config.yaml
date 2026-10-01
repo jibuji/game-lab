@@ -1,0 +1,71 @@
+# name: the game's name: fill it once you know what this is. description: one line for the box art.
+name: "Tank Rally"
+description: "Tanks race three laps. Shoot the leader, take the gully, first across the line wins."
+camera: templates/camera.js#camera
+lighting: scripts/lighting.js
+defaultPlace: main
+engine:
+  behaviors:
+    - scripts/arrival.js
+  networking:
+    mode: multiplayer
+  ui:
+    theme:
+      font: Geist Pixel Square
+inputs:
+  actions:
+    jump:
+      keys:
+        - space
+    fire:
+      keys:
+        - f
+      mouse: left
+    item:
+      keys:
+        - e
+      mouse: right
+    boost:
+      keys:
+        - shift
+    reset:
+      keys:
+        - r
+    help:
+      keys:
+        - h
+  axes:
+    moveX:
+      keys: a/d
+    moveZ:
+      keys: s/w
+    aimX: {}
+    aimY: {}
+  touch:
+    surfaces:
+      default:
+        orientation: any
+        look: false
+        pinch: false
+        sticks:
+          - { x: moveX, y: moveZ, zone: left, anchor: floating }
+        buttons:
+          - { action: fire, drag: { x: aimX, y: aimY }, slot: 1, size: primary, label: FIRE, icon: "🎯" }
+          - { action: boost, slot: 2, label: TURBO, icon: "⚡" }
+          - { action: item, slot: 3, label: ITEM, icon: "🎁" }
+          - { action: reset, slot: 4, label: RESET, icon: "↺" }
+    style: |
+      [data-part="button"] { background: #f4ecd8; color: #1a1f2e; border: 3px solid #1a1f2e; box-shadow: 4px 4px 0 #1a1f2e; border-radius: 10px; text-shadow: none; font-weight: 900; letter-spacing: .04em; }
+      [data-part="button"][data-size="primary"] { background: #e4572e; color: #f4ecd8; }
+      [data-part="button"][data-action="boost"] { background: #f2c14e; }
+      [data-part="button"][data-pressed] { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #1a1f2e; filter: brightness(.92); }
+      [data-part="stick"] { background: rgba(244, 236, 216, .35); border: 3px solid #1a1f2e; }
+      [data-part="thumb"] { background: #f2c14e; border: 3px solid #1a1f2e; }
+player: templates/player.js#player
+ui:
+  render: scripts/ui.js
+# nametag: the tag over other players' heads: this file, yours to edit: export default function (ctx, tag) { return html }, the shape ui.js has.
+nametag: ui/nametag.js
+authoring:
+  starter:
+    id: 3d

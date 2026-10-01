@@ -1,0 +1,95 @@
+# Arcade bot driving (scripts/bot-drive.js). A bot is a kinematic hull that rides the racing line: it never
+# steers a physics body, so it never beaches, jams or needs a rescue. Units m, s, m/s, m/s^2.
+line:
+  step: 2
+  margin: 2.6            # m kept from the road edge by the line itself (13 m road -> line swings 3.9 m)
+  iterations: 400
+  relax: 0.5
+  curveSpan: 5
+  latAccel: 15           # m/s^2 cornering grip: sets every corner's speed
+  brake: 9               # m/s^2 baked into the line: a corner's cap reaches back this far
+accel: 7                 # m/s^2 on the throttle (0 -> 22 in ~3.5 s, tapering near top)
+brake: 12                # m/s^2 braking
+ride: 0.27               # m the hull's feet sit above the ground (tank.js springs at rest)
+latency: 0.35            # s ahead the corner cap is read
+pace: [0.985, 1.0]       # wave 15 (items): was [0.975, 1.0]: pace dice (~100 m a race) outweighed a hit. top-speed share per bot, rolled once (was 0.95: a 5% roll = ~65 m a lap, the procession)
+lapWobble: 0.015         # wave 15 (items): was 0.04 (+/-50 m a lap of dice drowned a 90 m item hit: race 105 5664 took h1 twice and won). +/- top-speed share re-rolled every lap, so the order shuffles lap to lap
+laneBias: 1.3            # m either side of the line a bot's own lane sits
+latRate: 3.5             # m/s a bot eases sideways
+edgeM: 2.1               # hull centre never closer than this to the road edge (hull half-width 1.8)
+rivals:
+  look: 16               # m ahead a rival in my lane is passed or followed
+  passGap: 4.2           # m beside a rival when passing
+  passHold: 1.4          # s a pass line holds
+  clearM: 3.8            # m sideways kept from a rival alongside
+  followGap: 7           # m kept behind a rival I can't get round
+  draft: { from: 2, to: 30, lat: 5, lift: 0.08 }     # slipstream: a rival this far ahead (m, m sideways) lifts my top speed, so the follower can pull past (was to 18, lift 0.06)
+  chase: { from: 6, range: 40, lift: 0.09 }          # the car directly ahead in the standings pulls me: top-speed lift ramps in from 6 m gap to full at 46 m, so 3rd-5th close on each other and the leaders
+  defend: { from: 3, to: 12, share: 0.45, limpOff: true }   # wave 15 (items): limpOff: a stunned/limping bot no longer weaves to block the car it slowed in front of.         # a bot a few m behind in my lane: I drift toward its line to block (share of the gap per decision)
+bump:                    # a human tank rubbing a bot: the bot is shoved aside and slowed
+  radius: 4.2
+  shove: 3.0             # m/s sideways
+  keep: 0.88             # share of speed kept
+  cooldownSec: 0.5
+  bots: { radius: 3.9, shove: 2.6, keep: 0.95, cooldownSec: 0.7 }   # bot rubbing bot: both are knocked apart and lose a little speed (was: hulls passed through)
+hit:
+  decel: 14              # m/s^2 while stunned
+  keepMin: 0.35          # share of pre-hit speed it slows to at most (a hits row keep below this floors there instead)
+  gravity: 24
+  limp: { homing: [0.5, 8000], mine: [0.5, 7500], oil: [0.5, 7500] }   # wave 15 (items, race 109): oil was [0.55, 6000] (flag: 1 of 8 oil hits left the victim lower). wave 15: was [0.65, 4500] (race 105: oil flag o2>3, o4>4, o3>2: ~55 m, no place).   # wave 15 (race 103): was homing [0.55,5000], mine [0.55,4500], oil [0.7,3000]: the P1 bot took h1+m1 and won, 4 of 10 item hits left the victim lower. wave 15: after an item stun, top speed x share for ms (race 100: a homing hit cost ~40 m against 40-80 m pack gaps, 9 of 14 item hits changed no place)
+  kindKeep: { oil: 0.45, shell: 0.5 }   # wave 15 (rivals): cannon shell 0.5 was none (a 0.42 s stall off full speed cost ~5 m: 31 of 46 hits in race 98 changed nothing).  # wave 15: oil had no keep (a 0.9 s stall off full speed, ~15 m: oil victims went o5>2); share of speed kept on an oil hit
+  leader: { keep: 0.3, floor: 0.12, limpMul: { k: 0.8, ms: 1.25 } }   # wave 15 (items): limpMul new: the leader's limp share x0.8, length x1.25 (race 105: h1>1 twice, the leader held P1).   # wave 13: keep was 0.15 (race 91: the leader lost ~30 m a hit, 4 hits in the last lap folded the field back). a hit on the race leader: speed cut to this share of pre-hit, stun floor this share (~25-35 m lost, a place in the pack)
+band:                    # rubber band by standings prog (m since GO): the fight stays around the human
+  dead: 12
+  range: 70
+  aheadSlow: 0.32        # 2026-09-29 player judge: was 0.14, a new driver fell 100-220 m behind and never saw a rival again. top-speed cut for a bot well ahead of the leading human
+  packDead: 6            # wave 11: was 12 (race 85: Ironside led wire to wire, 1st-5th 110-190 m)
+  packRange: 30          # wave 11: was 60: the cut is full by 36 m ahead of the median
+  packSlow: 0.06         # wave 15 (rivals): was 0.10 (race 103: 104 m spread at 145 s folded to 5.3 s at the flag; the leader's cut handed hit metres back). wave 13: was 0.20 (races 88-89: the leader's cut folded every item hit back into a photo finish, 5 bots within 2 s). wave 11: was 0.10 (0.16 in race 87: spread 45-62 m, 4 lead changes); cut for a bot well ahead of the field's median
+  behindTop: 0.05        # top-speed lift for a bot well behind
+  behindCorner: 0.04     # corner-grip lift for a bot well behind
+  finishedPace: 0.6
+  holdPace: 1.0           # wave 10: top-speed share while an item hit's hold runs (homing/mine: the rest of the race): the victim can't re-pass the pack it fell into
+  liftCap: 0.06           # wave 15 (rivals): was 0.10: behind/chase/draft won back about half an item hit's metres. wave 10: behindTop + chase + draft summed never exceed this share of top speed (~1 m/s, ~60 m/min; was up to +29%: race 80 Major Tom gained 130 m in 60 s)
+  hitNoCatchMs: 5000     # after a stun ends: no behindTop/behindCorner lift, so an item hit keeps its cost
+  recover:               # by hit kind, after the stun ends: [hold ms with NO catch-up (behind + chase lifts), ramp ms back to full]
+    homing: [600000, 0]  # wave 13: to the flag again (was [25000, 10000]: the catch-up erased a homing hit within a lap), now with packSlow 0.10 + victimHold.packK 0.5 so the field no longer stretches to 190 m. wave 11: was [600000, 0]: a hit bot never rejoined, the field stretched to 190 m # wave 10: the rest of the race (was [30000, 15000]: race 80, pack + draft erased it in ~60 s) # wave 8: was [9000, 9000] (race 77: Ironside hit 3rd, back to 2nd in 33 s). A homing hit costs a place for most of a lap (~55 s)
+    mine: [600000, 0]    # wave 13: to the flag (was [20000, 10000]). wave 11: was [600000, 0] # wave 10: the rest of the race (was [24000, 12000])   # was [7000, 7000]
+    oil: [600000, 0]     # wave 15 (items, race 107): was [50000, 20000]: 8 oil flag entries, 0 lost a place, 1 gained 3 (o5>2). wave 13: was [30000, 15000]: nearly a lap with no catch-up (oil lands ~7 a race, so it is not held to the flag). wave 10: was [10000, 8000]     # was [4000, 5000]
+    shell: [30000, 10000]  # wave 15 (rivals): was [5000, 0]: draft/chase won a cannon hit straight back.  # the cannon: as before (hitNoCatchMs); a later shell never shortens an item hit's hold (longest debt stands)
+  lock:                  # wave 15: an item victim may not re-pass the racers that passed it during the hit (race 98: 11 of 18 item hits changed nothing at the flag, 3 gained)
+    settleMs: 10000      # wave 15 (race 103): was 7000, now past the 8 s limp. wave 15: was 5000. ms after the stun ends: whoever is ahead now that was behind at the hit is locked ahead
+    gap: 7               # m the victim holds behind a locked racer (it follows, never passes)
+    closeK: 0.8          # m/s shed per m inside that gap
+    freeBy: [homing, mine]   # wave 15 (items): was any item: an oil hit on a locked racer freed the lock (race 105: 1 of 13 item hits held a lock at the flag).
+    kinds: { homing: 600000, mine: 600000, oil: 600000 }   # wave 15 (items, race 107): oil was 70000: the lock ran out and the oil victim re-passed.   # ms a lock holds by hit kind (homing/mine: to the flag; oil: over a lap); a locked racer that takes an item hit itself frees the lock
+  debt: { kinds: [homing, mine, oil, shell], cap: 600 }   # wave 15 (rivals): shell joins, cap was 400 (the band refolded cannon metres: Ironside lost 255 m, finished 7.5 s back).  # wave 15: oil joins (was [homing, mine]: the band handed oil's metres back)   # wave 14: the band (median, pack cut, chase) reads prog + the m a bot lost to these hits, so the band never hands them back (race 91: 1068 m lost, flag spread 1.5 s)
+  victimHold: { packK: 1, chaseK: 1 }   # wave 14: neutral (was 0.5/0: debt replaces it).    # wave 13: packK was 0 (with holds to the flag someone is always held, so 0 switched the pack cut off all race). wave 12: while a bot behind me sits in an item hit's recover hold, packSlow and the chase lift x these (race 88: 11 item hits, 601 m lost, all 5 bots within 2.2 s at the flag)
+  draftHeld: true          # the slipstream lift waits out the hold too (race 77: the hit bot drafted the pack it fell into straight back)
+gully:
+  chance: 0.3            # per lap
+  decideAt: 70           # m before the lead-in
+  leadIn: 30
+  maxSpeed: 16
+fire:
+  range: 70
+  halfLat: 1.8
+  humanLat: 3.2          # 2026-09-29 player judge: bots never fired at the human all race. m sideways a shot at a human still takes
+  humanRange: 90
+  gridHold: [12, 22]     # wave 15 (rivals): was [8, 16] (race 108: 3 cannon hits in the first 18 s, the grid pack still nose to tail). s after GO before a bot's first cannon shot (wave 9: was ~0: race 82 opened with 5 cannon hits in the first seconds)
+  cooldown: [2.5, 4.5]   # race 58: [1.8,3.5] x5 on bots gave 1-11 hits a bot in 128 s with the human parked
+  botMul: 20 # wave 15 (rivals): was 8 (race 98: 46 hits in 170 s, one every 3.7 s). # wave 11: was 20 (race 85: 2 cannon of 26 hits). wave 9: was 3 (race 78: 23 of 31 hits were cannon);              # cooldown x this at another bot far up the road (was 14: race 76 = 13 bot cannon hits in 166 s, the pack barely fought)
+  closeM: 30             # a bot ahead inside this many m is fought for the place: cooldown x closeMul instead
+  closeMin: 4            # m: nearer than this the muzzle is past it
+  closeLat: 2.6          # m sideways the close shot still takes
+  leaderLat: 2.8          # m sideways a shot at the race leader still takes (halfLat for anyone else)
+  leaderMul: 8            # wave 15 (rivals): was 3: fewer, heavier hits. # (was 6) cooldown x this when the rival lined up is the race leader (any range): the leader is everyone's mark
+  closeMul: 20         # wave 15 (rivals): was 14 after 5 (race 103: 10 of 21 hits still cannon, each costing little).  was 5 (cannon ~2/3 of race 98's hits; each bot shot every 12-22 s at the car ahead). # wave 11: was 20. wave 9: was 2.2 (races 80-83 at 5 then 9: cannon still 0.7x item hits). wave 8: was 12 (pack traded one cannon hit per ~13 s); 1.6 before that: bot-vs-bot cannon hits (33 a race, every close shot lands in the tight pack) drowned the homing shells (6)
+items:
+  minHold: [0.3, 1.2]   # wave 9: was [1, 3]: items fired on pickup
+  dropBehind: 45         # wave 9: was 35
+  shootAhead: 90
+  shootMin: 2             # m: a shell item fires at a rival this close ahead (was 8: a leader 1-3 m ahead was never shot)
+  giveUp: 3.5              # s held -> use it anyway
+  shellLock: 60          # m: a homing shell is saved until its mark (the leader, or the racer one place ahead) is this close ahead (items.yml shell.lock)
+  shellGiveUp: 9        # s: a homing shell held this long goes anyway

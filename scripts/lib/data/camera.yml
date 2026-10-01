@@ -1,0 +1,16 @@
+eyeHeight: 1.6
+# Tank chase camera (scripts/chase-camera.js). Units m, s, deg. Low chase that looks OVER the hull at the road ahead.
+chase:
+  dist: 9.0          # m behind the hull
+  height: 3.6        # m above the hull's feet (hull roof ~2.2 m: the eye looks just over it)
+  aheadM: 12         # m ahead of the hull the camera aims at
+  aimY: 1.8          # m above the ground at that aim point: a shallow pitch puts the hull in the lower third, the road and horizon above it
+  groundClear: 1.4   # m the eye keeps above the terrain under it
+  headingRate: 8     # how fast the heading eases behind the hull (was 6: the view lagged the nose in turns)
+  lookSens: 3        # mouse swing
+  recenter: 1.8      # swing decay once the mouse rests
+  rest: 0.4          # s of mouse rest before recentering
+  fov0: 64           # fov standing
+  fov1: 80           # fov at fovTop m/s
+  fovTop: 28
+  turboFov: 6        # extra fov under turbo

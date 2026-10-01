@@ -1,0 +1,46 @@
+# THE shared track contract. Every lane reads this; only the track lane may reshape it (and then every
+# reader follows the file, never a copy). Units m. Closed loop, driven in point order. Start line at
+# points[0], heading toward points[1] (-Z, north).
+name: Ironbelt Circuit
+laps: 3
+width: 20            # drivable road width: two tanks abreast with room to pass (2026-09-30, was 13)
+groundY: 0           # the road sits at terrain height ~0 around the start; terrain lane keeps the road graded
+points:              # [x, z] racing centerline, closed
+  - [0, 40]
+  - [0, -60]
+  - [20, -130]
+  - [80, -165]
+  - [150, -145]
+  - [185, -80]
+  - [165, -10]
+  - [115, 20]
+  - [90, 70]
+  - [130, 120]
+  - [110, 185]
+  - [40, 205]
+  - [-30, 175]
+  - [-55, 110]
+  - [-25, 70]
+checkpoints: [1, 3, 5, 7, 9, 11, 13]   # point indices a racer must pass in order; lap counts on crossing points[0]
+startLine: { x: 0, z: 0, yaw: 0 }      # yaw 0 = facing -Z
+grid:                # 8 slots behind the line, 2 abreast, facing -Z
+  - { x: -5.5, z: 10 }
+  - { x: 5.5, z: 16 }
+  - { x: -5.5, z: 22 }
+  - { x: 5.5, z: 28 }
+  - { x: -5.5, z: 34 }
+  - { x: 5.5, z: 40 }
+  - { x: -5.5, z: 46 }
+  - { x: 5.5, z: 52 }
+shortcuts:           # risky alternates: narrower, rougher, a jump or a gap; they rejoin the loop
+  - name: gully
+    from: 6            # leaves the loop near points[6]
+    to: 9              # rejoins near points[9]
+    width: 8
+    points: [[165, -10], [158, 55], [130, 120]]
+itemRows:            # item box rows across the road, as a point index + t (0..1 toward next point)
+  - { seg: 1, t: 0.5 }
+  - { seg: 4, t: 0.5 }
+  - { seg: 8, t: 0.3 }
+  - { seg: 11, t: 0.5 }
+  - { seg: 13, t: 0.6 }

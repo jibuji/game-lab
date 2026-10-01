@@ -1,0 +1,534 @@
+// The racing tank (templates/tank.js#tank). A dynamic box hull the engine integrates; this script holds
+// six belt-contact rays (spring + damper), two belts (vL, vR) that drive at the contacts clamped by grip x load,
+// a side-grip tyre law, turbo, the cannon, the hit spin-out, R reset. Human: controller = player.id (onInput).
+// Bot: state.bot + state.ai written by scripts/bot-drive.js. Every number lives in scripts/lib/data/tank.yml.
+import { rotate, cross, add, sub, dot, normalize } from "builtin/vec3";
+import T from "./lib/data/tank.yml";
+import TRACK from "./lib/data/track.yml";
+import { FX, SFX } from "./lib/tank-fx.js";
+import { useItem } from "./lib/items.js";
+import IT from "./lib/data/items.yml";
+
+const PTS = TRACK.points.map(([x, z]) => ({ x, z }));
+const CHASE = { kind: "custom", behavior: ["scripts/chase-camera.js"], orientation: { source: "look" }, pointerLock: true, fov: 64, clip: { near: 0.2, far: 400 }, state: { yaw: 0 } }; // far = the haze edge (config fog far 380), phone budget
+const SEAT = { x: 0, y: 1.95, z: 0.45 };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const yawToward = (dx, dz) => (Math.atan2(-dx, -dz) * 180) / Math.PI;
+const OWN = new Set(["drag", "spin", ...T.contacts.map((_, i) => "c" + i)]);
+const mem = {}; // per-hull script memory (never state): input, steer, timers
+const M = (ctx) => (mem[ctx.self.id] ??= { thr: 0, steer: 0, steerS: 0, boost: false, fire: false, item: false, reset: false, lastAi: {}, nextShot: 0, fxMode: "", dust: false, pitch: 0, sentAt: 0, flipT: 0, spinSign: 1 });
+
+function groundY(ctx, x, z) { let h = null; try { h = ctx.place.terrain?.heightAt?.(x, z); } catch {} return Number.isFinite(h) ? h : TRACK.groundY ?? 0; }
+function child(ctx, name) { return ctx.getObject(`${ctx.self.id}/${name}`); }
+const FRAME = { fg: null, sg: null };
+// Belt drive acts along forward on the contact plane, side grip along its perpendicular. Nose-first into a
+// wall, forward has no ground component and zero drive there is right — but the side vector must not collapse
+// with it, or that contact keeps the normal push and loses every gram of grip. When forward lies along the
+// normal the hull's own right is already in the plane, so it is the honest side vector.
+function contactFrame(fwd, right, n) {
+  const df = dot(fwd, n);
+  const ax = fwd.x - n.x * df, ay = fwd.y - n.y * df, az = fwd.z - n.z * df;
+  if (Math.hypot(ax, ay, az) > 1e-4) {
+    const fg = normalize({ x: ax, y: ay, z: az });
+    FRAME.fg = fg; FRAME.sg = normalize(cross(fg, n)); return FRAME;
+  }
+  const dr = dot(right, n);
+  const bx = right.x - n.x * dr, by = right.y - n.y * dr, bz = right.z - n.z * dr;
+  FRAME.fg = { x: 0, y: 0, z: 0 };
+  FRAME.sg = Math.hypot(bx, by, bz) > 1e-4 ? normalize({ x: bx, y: by, z: bz }) : { x: 0, y: 0, z: 0 };
+  return FRAME;
+}
+
+export function onSpawn(ctx) {
+  const s = ctx.self.state, m = M(ctx);
+  const col = s.color;
+  if (col && ctx.self.primitive?.params && ctx.self.primitive.params.color !== col) ctx.self.primitive.params.color = col;
+  const n = s.number ?? (Number.isFinite(s.slot) ? s.slot + 1 : 1);
+  for (const k of ["numR", "numL"]) { const c = child(ctx, k); if (c && c.state.number !== n) c.state.number = n; }
+  if (s.turbo == null) s.turbo = 1;
+  m.fxMode = ""; m.dust = false;
+  if (!child(ctx, "treads")) ctx.spawn("treads", { parent: ctx.self.id, feetPosition: { x: 0, y: 0, z: 0 }, primitive: { kind: "scripted", script: "scripts/gen/tank.js", params: { part: "treads" } }, material: { kind: "scripted", script: "scripts/material-tread.js", params: { rateL: 0, rateR: 0, offL: 0, offR: 0 } } });
+}
+// the belts' cleats run at each side's ground speed; the phase stays continuous across a rate change
+// (the shader's clock is (now/1000) % 3600, so off += t*(old - new)), written only on a 0.25 m/s step
+function treadRates(ctx, m, vf, wy) {
+  const q = (v) => Math.round(v * 4) / 4, rL = q(vf - wy * T.beltHalf), rR = q(vf + wy * T.beltHalf);
+  if (rL === m.rL && rR === m.rR) return;
+  const tr = child(ctx, "treads"), p = tr?.material?.params; if (!p) return;
+  const t = (ctx.now() / 1000) % 3600, P = 0.28, wrapP = (x) => ((x % P) + P) % P;
+  m.oL = wrapP((m.oL ?? 0) + t * ((m.rL ?? 0) - rL)); m.oR = wrapP((m.oR ?? 0) + t * ((m.rR ?? 0) - rR));
+  m.rL = rL; m.rR = rR;
+  p.rateL = rL; p.rateR = rR; p.offL = m.oL; p.offR = m.oR;
+}
+
+export function onControlBegin(ctx, player) {
+  player.camera = { ...CHASE, state: { yaw: 0 } };
+  const body = ctx.getObject(player.id);
+  if (body) { body.parent = ctx.self.id; body.feetPosition = SEAT; body.visible = false; }
+  return true;
+}
+export function onControlEnd(ctx, player) {
+  player.camera = null;
+  const body = ctx.getObject(player.id);
+  if (body) {
+    body.parent = null; body.visible = true;
+    const f = ctx.self.feetPosition, r = rotate(ctx.self.rotation, { x: 1, y: 0, z: 0 });
+    body.feetPosition = { x: f.x + r.x * 3, y: f.y + 0.5, z: f.z + r.z * 3 };
+  }
+  const m = M(ctx); m.thr = 0; m.steer = 0; m.boost = false;
+}
+
+export function onInput(ctx, input) {
+  const m = M(ctx), a = input.axes ?? {};
+  m.thr = clamp(a.moveZ ?? 0, -1, 1);
+  m.steer = clamp(-(a.moveX ?? 0), -1, 1);
+  if (a.touchActive) { // phone stick = where the thumb points: 40% throw is full throttle, sideways turns while rolling (no pivot-in-place stall)
+    const x = a.moveX ?? 0, z = a.moveZ ?? 0, mag = Math.hypot(x, z);
+    if (mag < 0.12) { m.thr = 0; m.steer = 0; }
+    else {
+      const ang = Math.atan2(x, z) * 180 / Math.PI, go = clamp((mag - 0.12) / 0.3, 0, 1);
+      if (Math.abs(ang) <= 120) { // 2026-09-30 buji: steer by how FAR the thumb slides sideways, on a soft curve (small nudge = fine trim,
+        // full slide = full lock), and a hard turn eases the throttle so a hairpin bites instead of running wide
+        const TS = T.touchSteer, ax = Math.abs(x), r = clamp((ax - TS.dead) / (TS.full - TS.dead), 0, 1), st = Math.pow(r, TS.curve);
+        m.steer = -Math.sign(x) * st;
+        m.thr = go * (st > TS.easeFrom ? 1 - TS.ease * (st - TS.easeFrom) / (1 - TS.easeFrom) : 1);
+      }
+      else { const back = ang > 0 ? 180 - ang : -180 - ang; m.thr = -go; m.steer = clamp(-back / 45, -1, 1); }
+    }
+  }
+  m.boost = !!input.held?.boost;
+  if (input.pressed?.fire) { // 2026-09-30 buji: the shot goes where the mouse clicked
+    let aim = null; const ray = getInputRay(ctx, input);
+    if (ray && ray.source === "pointer") {
+      const R = T.aim?.range ?? 90, hit = raycast(ctx, ray.origin, ray.direction, { distance: 400, ignoreEntities: [ctx.self.id], excludeTags: ["shell", "item-hazard"] });
+      aim = hit ? hit.position : { x: ray.origin.x + ray.direction.x * R, y: ray.origin.y + ray.direction.y * R, z: ray.origin.z + ray.direction.z * R };
+    }
+    const drag = input.actionData?.fire; // touch: hold FIRE, drag to aim, release shoots (up = ahead, sideways = turret swing)
+    if (!aim && drag && (drag.magnitude ?? 0) > 0.15) {
+      const rot = ctx.self.rotation, f = ctx.self.feetPosition, R = T.aim?.range ?? 90;
+      const fw = rotate(rot, { x: 0, y: 0, z: -1 }), rt = rotate(rot, { x: 1, y: 0, z: 0 });
+      const dx = fw.x * (drag.y ?? 0) + rt.x * (drag.x ?? 0), dz = fw.z * (drag.y ?? 0) + rt.z * (drag.x ?? 0), l = Math.hypot(dx, dz) || 1;
+      aim = { x: f.x + (dx / l) * R, y: f.y + 1, z: f.z + (dz / l) * R };
+    }
+    fire(ctx, aim);
+  }
+  if (input.pressed?.item) item(ctx);
+  if (input.pressed?.reset) reset(ctx);
+  if (input.pressed?.help) { // H / the HUD's ? button: the how-to-play card, open until first closed
+    const p = ctx.place.players.find((q) => q.id === ctx.self.controller);
+    if (p) p.state.helpOpen = !(p.state.helpOpen ?? true);
+  }
+}
+
+function readAi(ctx, m) {
+  const ai = ctx.self.state.ai; if (!ai) { m.thr = 0; m.steer = 0; m.boost = false; return; }
+  m.hdg = Number.isFinite(ai.hdg) ? ai.hdg : null; m.thr = clamp(ai.throttle ?? 0, -1, 1); m.steer = clamp(ai.steer ?? 0, -1, 1); m.boost = !!ai.boost;
+  const L = m.lastAi;
+  if (ai.fire && !L.fire) fire(ctx);
+  if (ai.item && !L.item) item(ctx);
+  if (ai.reset && !L.reset) reset(ctx);
+  m.lastAi = { fire: !!ai.fire, item: !!ai.item, reset: !!ai.reset };
+}
+
+function item(ctx) {
+  const s = ctx.self.state;
+  if (!s.item || s.frozen) return;
+  try { useItem(ctx, ctx.self, s.item); } catch (e) { ctx.log("useItem failed", String(e)); s.item = null; }
+}
+
+function fire(ctx, aimAt = null) {
+  const s = ctx.self.state, m = M(ctx), now = ctx.now();
+  if (s.frozen || now < m.nextShot || now < (s.stunUntil ?? 0)) return;
+  m.nextShot = now + T.reloadMs;
+  s.reloadAt = m.nextShot;
+  const rot = ctx.self.rotation, f = ctx.self.feetPosition;
+  const fwd = rotate(rot, { x: 0, y: 0, z: -1 });
+  let mz = rotate(rot, { x: 0, y: T.muzzle.y, z: T.muzzle.z });
+  let muzzle = add(f, mz);
+  let flat = normalize({ x: fwd.x, y: clamp(fwd.y, -0.15, 0.15), z: fwd.z });
+  const v = ctx.self.velocity ?? { x: 0, y: 0, z: 0 };
+  // mouse aim (tank.yml aim): a driver's shot goes to the point under the cursor at the click (gravity drop
+  // allowed for); the turret swings up to aim.cone either side of the nose. Blinded in smoke: down the nose
+  const A = T.aim;
+  if (A && aimAt && ctx.self.controller && !s.bot && !((s.blindUntil ?? 0) > now)) {
+    const pivot = add(f, rotate(rot, { x: 0, y: T.muzzle.y, z: -1.35 })), blen = -1.35 - T.muzzle.z;
+    const fl = Math.hypot(fwd.x, fwd.z) || 1, fx = fwd.x / fl, fz = fwd.z / fl;
+    let dx = aimAt.x - pivot.x, dz = aimAt.z - pivot.z, d = Math.hypot(dx, dz);
+    if (d > 2) {
+      const cr = -fz, cz = fx; // the hull's right, flat
+      let ang = Math.atan2(dx * cr + dz * cz, dx * fx + dz * fz); const lim = (A.cone * Math.PI) / 180;
+      if (Math.abs(ang) > lim) { ang = Math.sign(ang) * lim; dx = fx * Math.cos(ang) + cr * Math.sin(ang); dz = fz * Math.cos(ang) + cz * Math.sin(ang); dx *= d; dz *= d; }
+      const dd = Math.min(d, T.shellRange ?? A.range), spd = T.shellSpeed + Math.max(0, dot(v, fwd)), t = dd / spd;
+      const dir = normalize({ x: dx, y: (aimAt.y - pivot.y) * (dd / d) + 0.5 * 3.6 * t * t, z: dz }); // 3.6 = tank-shell.js drop
+      flat = normalize({ x: dir.x, y: clamp(dir.y, -0.2, 0.25), z: dir.z });
+      muzzle = add(pivot, { x: flat.x * blen, y: flat.y * blen, z: flat.z * blen });
+      const rt = rotate(rot, { x: 1, y: 0, z: 0 }), lx = dot(flat, rt), lz = dot(flat, fwd);
+      m.aimYaw = (Math.atan2(-lx, lz) * 180) / Math.PI; m.aimHold = now + A.holdMs;
+      const b0 = child(ctx, "barrel"); if (b0) b0.rotation = { yaw: m.aimYaw };
+    }
+  }
+  const along = Math.max(0, dot(v, flat));
+  const vel = { x: flat.x * (T.shellSpeed + along), y: flat.y * (T.shellSpeed + along), z: flat.z * (T.shellSpeed + along) };
+  ctx.spawn({
+    tags: ["shell"], lifetime: 3, feetPosition: muzzle, rotation: { yaw: yawToward(flat.x, flat.z) },
+    primitive: { kind: "sphere", radius: 0.16 }, material: { color: "#fff2c0", emissive: "#ffb040", emissiveIntensity: 3 },
+    fx: { script: FX.shellTrail }, castShadow: false,
+    behavior: "scripts/tank-shell.js",
+    state: { vel, ownerId: ctx.self.id, left: T.shellRange },
+  });
+  ctx.emit("fx", { position: muzzle, script: FX.muzzle, params: { dir: flat } });
+  ctx.emit("playSound", { clip: SFX.cannon, position: muzzle, volume: 0.9, pitch: 0.92 + ctx.random() * 0.14, maxDistance: 140 });
+  // recoil: the barrel slams back and eases home, the hull rocks back
+  const b = child(ctx, "barrel");
+  if (b) { b.feetPosition = { x: 0, y: 1.47, z: -0.8 }; m.recoil = 1; }
+  if (!s.arcade) ctx.self.velocity = sub(v, { x: flat.x * T.recoil, y: -0.6, z: flat.z * T.recoil });
+  if (ctx.self.controller) ctx.emit("cameraPunch", { direction: { x: 0, y: 0.3, z: 1 }, intensity: 0.35 }, { audience: { player: ctx.self.controller } });
+}
+
+function nearestCenter(p) {
+  let best = null;
+  for (let i = 0; i < PTS.length; i++) {
+    const a = PTS[i], b = PTS[(i + 1) % PTS.length], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz;
+    const t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / L2, 0, 1), x = a.x + dx * t, z = a.z + dz * t, d = Math.hypot(p.x - x, p.z - z);
+    if (!best || d < best.d) best = { d, x, z, dx, dz };
+  }
+  return best;
+}
+const GPTS = ((TRACK.shortcuts ?? [])[0]?.points ?? []).map(([x, z]) => ({ x, z })), GHW = ((TRACK.shortcuts ?? [])[0]?.width ?? 8) / 2;
+function nearestGully(p) {
+  let best = null;
+  for (let i = 0; i < GPTS.length - 1; i++) {
+    const a = GPTS[i], b = GPTS[i + 1], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz;
+    const t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / L2, 0, 1), x = a.x + dx * t, z = a.z + dz * t, d = Math.hypot(p.x - x, p.z - z);
+    if (!best || d < best.d) best = { d, x, z, dx, dz, hw: GHW };
+  }
+  return best;
+}
+function unstick(ctx, m, fwd) {
+  // stalled (verge lip, kerb, hedge, a rival): shove DOWN THE ROAD and back toward the centreline, never along the
+  // nose (a bot pinned with full steer has its nose in the hedge); a human reversing on purpose is shoved backward
+  const f = ctx.self.feetPosition, c = nearestCenter(f), s = ctx.self.state, U = T.unstick;
+  const back = m.thr < -0.05 && !(s.bot && !ctx.self.controller), tl = Math.hypot(c.dx, c.dz) || 1, sg = back ? -1 : 1;
+  let dx = (c.dx / tl) * sg, dz = (c.dz / tl) * sg;
+  if (c.d > 0.5) { const k = clamp((c.d - (U.centreFrom ?? 2)) / 4, 0, 1) * (U.centre ?? 0.8); dx += ((c.x - f.x) / c.d) * k; dz += ((c.z - f.z) / c.d) * k; }
+  const L = Math.hypot(dx, dz) || 1, v = ctx.self.velocity ?? { x: 0, y: 0, z: 0 };
+  ctx.self.velocity = { x: v.x * 0.3 + (dx / L) * U.push, y: Math.max(v.y, 0) + U.hop, z: v.z * 0.3 + (dz / L) * U.push };
+  const w = ctx.self.angularVelocity; if (w && !back) { const fl = Math.hypot(fwd.x, fwd.z) || 1, err = Math.atan2((fwd.z / fl) * dx / L - (fwd.x / fl) * dz / L, (fwd.x / fl) * dx / L + (fwd.z / fl) * dz / L); ctx.self.angularVelocity = { x: w.x, y: clamp(-err * 2.5, -2.5, 2.5), z: w.z }; }
+  m.glanceUntil = ctx.now() + (T.glance?.skidMs ?? 250);
+  s.unsticks = (s.unsticks ?? 0) + 1;
+  ctx.emit("fx", { position: f, script: FX.land });
+}
+// verge glance (Tank Racer: bounce off the hedge, drive on). Horizontal probes at hull height find a hedge,
+// wall or bank face (normal near level) ahead or beside; the into-face speed turns into speed ALONG the face,
+// toward the road's driving direction, at least keep x the speed it came in with (minSpeed when throttle is held,
+// so a pinned tank never sits under unstick.speed); the belts skid a moment and the nose swings off the face.
+function glance(ctx, m, vel, w, fwd, stunned, parked, frozen, dt, now) {
+  const GL = T.glance, self = ctx.self, f = self.feetPosition;
+  if (!GL || frozen) return;
+  const spH = Math.hypot(vel.x, vel.z), trying = Math.abs(m.thr) > 0.3 && !stunned && !parked;
+  if (spH < 0.5 && !trying) return;
+  const fl = Math.hypot(fwd.x, fwd.z) || 1, fh = { x: fwd.x / fl, y: 0, z: fwd.z / fl }, rh = { x: -fh.z, y: 0, z: fh.x };
+  const o = { x: f.x, y: f.y + GL.probeH, z: f.z };
+  let wall = null;
+  for (const [ax, az, len] of GL.probes) { // hull-frame direction (x right, z forward) and the hull's extent that way
+    const dl = Math.hypot(ax, az) || 1, d = { x: (rh.x * ax + fh.x * az) / dl, y: 0, z: (rh.z * ax + fh.z * az) / dl };
+    const reach = len + GL.reach + (az > 0 ? spH * GL.perSpeed : 0);
+    const h = raycast(ctx, o, d, { distance: reach, physicsOnly: true, bodies: "all", ignoreEntities: [self.id], excludeTags: ["item-box", "shell"] });
+    if (!h || !h.normal || Math.abs(h.normal.y) > GL.wallNy) continue;
+    let ov = null; // a rival tank's side is a face that moves: judged by closing speed, bumped off, never a wall to steer along
+    if (h.id && h.id !== self.id && !String(h.id).startsWith(self.id + "/")) {
+      const o2 = ctx.getObject(h.id);
+      if (o2?.tags?.includes?.("tank")) ov = o2.velocity ?? { x: 0, y: 0, z: 0 };
+      else if (o2 && o2.physics?.body && o2.physics.body !== "static") continue;
+    } else if (h.id) continue;
+    const nl = Math.hypot(h.normal.x, h.normal.z) || 1, gap = h.distance - len;
+    if (!wall || gap < wall.gap) wall = { n: { x: h.normal.x / nl, z: h.normal.z / nl }, gap, ov };
+  }
+  // the verge line (Tank Racer's hedge): past road half-width + vergeM from the loop (or the gully lane), a virtual
+  // face on the road's edge turns the tank back along the road, so an overrun corner costs speed, never the race
+  if (GL.vergeM != null) {
+    const c0 = nearestCenter(f), g0 = nearestGully(f), hw = TRACK.width / 2;
+    const useG = g0 && g0.d - g0.hw < c0.d - hw, cc = useG ? g0 : c0, lim = (useG ? g0.hw : hw) + GL.vergeM;
+    if (cc.d > lim) {
+      const gap = -(cc.d - lim) * GL.vergeK; // deeper past the line = a harder shove back
+      if (!wall || gap < wall.gap) wall = { n: { x: (cc.x - f.x) / cc.d, z: (cc.z - f.z) / cc.d }, gap, verge: true };
+    }
+  }
+  if (!wall) return;
+  const n = wall.n, ov = wall.ov, vin = (vel.x - (ov?.x ?? 0)) * n.x + (vel.z - (ov?.z ?? 0)) * n.z, touching = wall.gap < GL.touch;
+  if (vin >= -0.05 && !touching) return;
+  let vx = vel.x - n.x * Math.min(0, vin) * (1 + GL.bounce), vz = vel.z - n.z * Math.min(0, vin) * (1 + GL.bounce);
+  if (touching) { const out = Math.max(0, GL.push + (wall.verge ? -wall.gap : 0) - (vx * n.x + vz * n.z)); vx += n.x * out; vz += n.z * out; }
+  let tx = -n.z, tz = n.x;
+  const sAl = vel.x * tx + vel.z * tz, c = nearestCenter(f);
+  const sign = spH > 1.5 && Math.abs(sAl) > 0.3 * spH ? Math.sign(sAl) : Math.sign(c.dx * tx + c.dz * tz || 1) * (m.thr < -0.05 ? -1 : 1);
+  tx *= sign; tz *= sign;
+  const want = ov ? 0 : Math.max(spH * GL.keep, trying ? GL.minSpeed : 0), cur = vx * tx + vz * tz;
+  if (cur < want) { vx += tx * (want - cur); vz += tz * (want - cur); }
+  self.velocity = { x: vx, y: vel.y, z: vz };
+  m.glanceUntil = now + GL.skidMs;
+  if (!ov && trying && fh.x * n.x + fh.z * n.z < 0) { // nose into the face: swing it along
+    const ts = m.thr >= 0 ? 1 : -1, gx = tx * ts, gz = tz * ts;
+    const err = Math.atan2(fh.z * gx - fh.x * gz, fh.x * gx + fh.z * gz);
+    const tgt = clamp(err * GL.align, -GL.alignMax, GL.alignMax);
+    self.angularVelocity = { x: w.x, y: w.y + (tgt - w.y) * Math.min(1, dt * 10), z: w.z };
+  }
+  const SP = GL.slowPin; // pinned slow on a face: shove toward the centreline (never waits for a rescue)
+  if (SP && trying && spH < SP.speed) { m.pinT = (m.pinT ?? 0) + dt; if (m.pinT > SP.sec) { const v2 = self.velocity, cl = Math.hypot(c.dx, c.dz) || 1, rs = m.thr < -0.05 ? -1 : 1;
+    // tangled with a rival: shove down the road and off its side; on a wall: toward the centreline
+    const px = ov ? (c.dx / cl) * rs * SP.centre + n.x * SP.centre * 0.6 : c.d > 0.5 ? (c.x - f.x) / c.d * SP.centre : 0;
+    const pz = ov ? (c.dz / cl) * rs * SP.centre + n.z * SP.centre * 0.6 : c.d > 0.5 ? (c.z - f.z) / c.d * SP.centre : 0;
+    self.velocity = { x: v2.x + px, y: v2.y, z: v2.z + pz }; m.pinT = 0; self.state.pins = (self.state.pins ?? 0) + 1; } } else m.pinT = 0;
+  if (now > (m.inGlance ?? 0)) self.state.glances = (self.state.glances ?? 0) + 1; // one per contact, not per tick
+  m.inGlance = now + 400;
+}
+function land(ctx, m) {
+  const f = ctx.self.feetPosition, k = clamp((m.air - T.land.minAir) / 0.8 + Math.min(1, -(m.vyMin ?? 0) / 14), 0.3, 1);
+  ctx.emit("playSound", { clip: SFX.land, position: f, volume: 0.5 + 0.5 * k, pitch: 0.9 + ctx.random() * 0.15, maxDistance: 80 });
+  ctx.emit("fx", { position: f, script: FX.land });
+  if (ctx.self.controller) ctx.emit("screenShake", { intensity: T.land.shake * k, duration: 0.25 }, { audience: { player: ctx.self.controller } });
+}
+function reset(ctx) {
+  const s = ctx.self.state; if (s.frozen) return;
+  const c = nearestCenter(ctx.self.feetPosition);
+  ctx.self.feetPosition = { x: c.x, y: groundY(ctx, c.x, c.z) + 1.2, z: c.z };
+  ctx.self.rotation = { yaw: yawToward(c.dx, c.dz), pitch: 0, roll: 0 };
+  const tl = Math.hypot(c.dx, c.dz) || 1, rv = (T.recover?.resetSpeed ?? 0) * (s.bot && !ctx.self.controller ? 1 : 0.5); // set down rolling on, not parked
+  ctx.self.velocity = { x: (c.dx / tl) * rv, y: 0, z: (c.dz / tl) * rv };
+  ctx.self.angularVelocity = { x: 0, y: 0, z: 0 };
+  s.stunUntil = 0; s.resets = (s.resets ?? 0) + 1;
+  M(ctx).flipT = 0; M(ctx).stuckT = 0;
+}
+
+export const ears = {
+  "tank:hit": (ctx, p = {}) => {
+    const s = ctx.self.state, now = ctx.now(), pos = ctx.self.feetPosition, at = { x: pos.x, y: pos.y + 1.2, z: pos.z };
+    if ((s.shieldUntil ?? 0) > now) {
+      s.shieldUntil = 0; // a shield absorbs one hit (scripts/item-shield.js pops the bubble)
+      ctx.emit("fx", { position: at, script: FX.shieldPing });
+      ctx.emit("playSound", { clip: SFX.shield, position: at, volume: 0.8 });
+      return;
+    }
+    const H0 = T.hits[p.kind] ?? T.hits.shell, m = M(ctx), HH = !s.arcade && !s.bot ? T.humanHit : null;
+    const H = HH ? { ...H0, stall: H0.stall * HH.stallMul, spin: H0.spin * HH.spinMul, push: H0.push * HH.pushMul, hop: H0.hop * HH.hopMul, keep: Math.max(HH.keepMin, H0.keep ?? T.hitKeep) } : H0;
+    m.hitAt = now;
+    const d = p.dir && Number.isFinite(p.dir.x) ? normalize({ x: p.dir.x, y: 0, z: p.dir.z }) : rotate(ctx.self.rotation, { x: 0, y: 0, z: 1 });
+    const v = ctx.self.velocity ?? { x: 0, y: 0, z: 0 };
+    const immune = now < (m.immuneUntil ?? 0);
+    if (!immune) {
+      s.stunUntil = now + H.stall; s.stunKind = p.kind ?? "shell";
+      m.stunMs = H.stall; m.spinDeg = H.spin; m.immuneUntil = now + H.stall + T.hitImmuneMs;
+      const right = rotate(ctx.self.rotation, { x: 1, y: 0, z: 0 });
+      m.spinSign = dot(d, right) >= 0 ? -1 : 1;
+      // the spin-out lands facing down the road: the turn is the nominal spin rounded to whatever ends on the track's heading
+      const fw = rotate(ctx.self.rotation, { x: 0, y: 0, z: -1 }), c = nearestCenter(pos), y0 = yawToward(fw.x, fw.z);
+      const base = (((m.spinSign * (yawToward(c.dx, c.dz) - y0)) % 360) + 360) % 360;
+      m.spinY0 = y0; m.spinAt = now; m.spinTotal = base + 360 * Math.max(0, Math.round((H.spin - base) / 360));
+      const keep = H.keep ?? T.hitKeep; if (!s.arcade) ctx.self.velocity = { x: v.x * keep + d.x * H.push, y: Math.max(v.y, 0) + H.hop, z: v.z * keep + d.z * H.push };
+    } else if (!s.arcade) ctx.self.velocity = { x: v.x + d.x * H.push * 0.4, y: v.y, z: v.z + d.z * H.push * 0.4 }; // a jolt only: no stall chains
+    if (p.kind !== "oil") {
+      ctx.emit("fx", { position: at, script: FX.hitTank });
+      ctx.emit("playSound", { clip: SFX.hitTank, position: at, volume: 1, maxDistance: 120 });
+    }
+    if (!immune) ctx.emit("fx", { position: at, script: FX.stunSmoke, attachTo: ctx.self.id });
+    // a fireball over the turret, where the chase camera and every rival can see it (the hull hides the one at its core)
+    if (p.kind !== "oil") ctx.emit("fx", { position: { x: pos.x, y: pos.y + 2.4, z: pos.z }, script: FX.hitBlast });
+    // the HUD's hit banner reads this (scripts/ui.js): who hit you, with what
+    const byName = ctx.place.state.race?.standings?.find((x) => x.id === p.from)?.name ?? null;
+    s.lastHit = { kind: p.kind ?? "shell", by: byName, at: now };
+    if (ctx.self.controller) {
+      const who = { audience: { player: ctx.self.controller } }, big = p.kind === "homing" || p.kind === "mine", sk = T.humanHit?.shake ?? 1;
+      ctx.emit("screenShake", { intensity: (big ? 1 : 0.75) * sk, duration: big ? 0.45 : 0.3 }, who);
+      ctx.emit("screenFlash", { color: p.kind === "oil" ? "oklch(0.35 0.02 260)" : "oklch(0.72 0.19 45)", duration: 0.28, intensity: big ? 0.6 : 0.42 }, who);
+      ctx.emit("cameraPunch", { direction: { x: d.x, y: 0.25, z: d.z }, intensity: (big ? 1.1 : 0.8) * sk }, who);
+      ctx.emit("hitstop", { duration: 0.06 }, who);
+      ctx.emit("haptic", { kind: "heavy" }, who);
+      if (p.kind !== "oil") ctx.emit("playSound", { clip: SFX.hitMe, volume: 0.85 }, who);
+    }
+    s.hitsTaken = (s.hitsTaken ?? 0) + 1;
+    const k = p.kind ?? "shell", fromBot = !!(p.from && ctx.getObject(p.from)?.state?.bot);
+    const hb = { ...(s.hitsBy ?? {}) }, key = k + (fromBot ? ":bot" : ":human"); hb[key] = (hb[key] ?? 0) + 1; s.hitsBy = hb; // per-kind, per-source tally for review
+  },
+};
+
+// an arcade bot (kinematic, moved by scripts/bot-drive.js): barrel recoil, engine note, belts, exhaust and dust off its speed
+function arcade(ctx, m, now, dt) {
+  const s = ctx.self.state, sp = Math.abs(s.speed ?? 0), boost = (s.boostUntil ?? 0) > now, stunned = (s.stunUntil ?? 0) > now;
+  if (m.recoil > 0) { m.recoil = Math.max(0, m.recoil - dt * 3.2); const b = child(ctx, "barrel"); if (b) b.feetPosition = { x: 0, y: 1.47, z: -1.35 + 0.55 * m.recoil * m.recoil }; }
+  if (boost && !m.wasTurbo) ctx.emit("playSound", { clip: SFX.turbo, position: ctx.self.feetPosition, volume: 0.7, follow: true, maxDistance: 60 });
+  m.wasTurbo = boost;
+  if (now - m.sentAt < 200) return;
+  m.sentAt = now;
+  if (!!s.turboOn !== boost) s.turboOn = boost;
+  const A = T.audio, active = !s.frozen && !stunned;
+  const pitch = Math.round((A.idle + (A.top - A.idle) * clamp(sp / T.topSpeed, 0, 1.3) + (boost ? A.turbo : 0) + (active ? 0.05 : 0)) * 50) / 50;
+  if (ctx.self.audio && Math.abs(m.pitch - pitch) >= 0.02) { m.pitch = pitch; ctx.self.audio.pitch = pitch; ctx.self.audio.gain = A.gain * (active ? 1.15 : 0.85); }
+  treadRates(ctx, m, s.frozen ? 0 : sp, 0);
+  const mode = boost ? "turbo" : active && sp > 1 ? "drive" : "idle";
+  if (mode !== m.fxMode) { m.fxMode = mode; const e = child(ctx, "exhaust"); if (e) e.fx = { script: mode === "turbo" ? FX.exhaustTurbo : mode === "drive" ? FX.exhaustDrive : FX.exhaustIdle }; }
+  const dusty = sp > 4;
+  if (dusty !== m.dust) { m.dust = dusty; const d = child(ctx, "dust"); if (d) d.fx = dusty ? { script: FX.dust } : null; }
+}
+
+export function update(ctx, dt) {
+  const self = ctx.self, s = self.state, m = M(ctx), now = ctx.now();
+  const driven = self.controller != null;
+  if (!driven && s.bot) readAi(ctx, m);
+  else if (!driven) { m.thr = 0; m.steer = 0; m.boost = false; }
+  if (s.arcade && !driven) return arcade(ctx, m, now, dt); // scripts/bot-drive.js moves this hull; here only its dressing
+
+  // a force entry this script does not own (an older build's) would drive the hull forever: drop it
+  for (const key of Object.keys(self.forces ?? {})) if (!OWN.has(key) && self.forces[key]) self.forces[key] = null;
+  const rot = self.rotation, f = self.feetPosition;
+  const up = rotate(rot, { x: 0, y: 1, z: 0 }), fwd = rotate(rot, { x: 0, y: 0, z: -1 }), right = rotate(rot, { x: 1, y: 0, z: 0 });
+  let vel = self.velocity ?? { x: 0, y: 0, z: 0 }, w = self.angularVelocity ?? { x: 0, y: 0, z: 0 };
+  // contact soften (tank.yml contactSoften): a kinematic bot hull shoves a human like a wall on wheels; cut that jolt
+  const CS = T.contactSoften;
+  if (CS && driven && !s.bot) {
+    if (now >= (m.nearAt ?? 0)) { m.nearAt = now + 200; m.nearTank = ctx.query({ tags: ["tank"], radius: CS.radius, select: "ids" }).length > 0; }
+    const pv = m.prevV, pw = m.prevW;
+    if (m.nearTank && pv && now - (m.hitAt ?? -1e9) > 200 && now > (s.stunUntil ?? 0) + 400 && now - (m.kickAt ?? -1e9) > 1000 + (T.unstick.cooldown * 1000)) {
+      const dx = vel.x - pv.x, dz = vel.z - pv.z, dl = Math.hypot(dx, dz);
+      if (dl > CS.jump) { const k = (CS.jump + (dl - CS.jump) * CS.keep) / dl; vel = { x: pv.x + dx * k, y: vel.y, z: pv.z + dz * k }; self.velocity = vel; }
+      if (pw && Math.abs(w.y - pw.y) > CS.spin) { w = { x: w.x, y: pw.y + Math.sign(w.y - pw.y) * CS.spin, z: w.z }; self.angularVelocity = w; }
+    }
+    m.prevV = { x: vel.x, z: vel.z }; m.prevW = { y: w.y };
+  }
+  const com = add(f, { x: up.x * T.comY, y: up.y * T.comY, z: up.z * T.comY });
+  const vf = dot(vel, fwd);
+  const stunned = now < (s.stunUntil ?? 0), frozen = !!s.frozen;
+  const parked = !driven && !s.bot;
+
+  // turbo: SHIFT drains the meter over turboSeconds, refills over turboRefill; an item boost rides free
+  const wantTurbo = m.boost && !frozen && !stunned && m.thr > 0.1 && (s.turbo ?? 0) > 0.01;
+  const itemBoost = (s.boostUntil ?? 0) > now;
+  const turbo = wantTurbo || itemBoost;
+  let tb = s.turbo ?? 1;
+  tb = wantTurbo && !itemBoost ? Math.max(0, tb - dt / T.turboSeconds) : Math.min(1, tb + dt / T.turboRefill);
+  m.turboLive = tb;
+  if (turbo && !m.wasTurbo) ctx.emit("playSound", { clip: SFX.turbo, position: f, volume: 0.7, follow: true, maxDistance: 60 });
+  m.wasTurbo = turbo;
+
+  // belts: throttle x top, split by steer (pivot turn standing, gentler at speed), shifted under the cap
+  m.steerS += (m.steer - m.steerS) * Math.min(1, T.steerRate * dt);
+  const top = (turbo ? T.turboSpeed : T.topSpeed) * ((s.blindUntil ?? 0) > now ? (IT.smoke?.slow ?? 1) : 1);
+  const base = m.thr >= 0 ? m.thr * top : m.thr * T.reverse;
+  const k = clamp(Math.abs(vf) / T.topSpeed, 0, 1);
+  const split = m.steerS * (T.pivotTurn + (T.speedTurn - T.pivotTurn) * k);
+  let vL = base - split, vR = base + split;
+  const over = Math.max(vL, vR) - top; if (over > 0) { vL -= over; vR -= over; }
+  const underR = -T.reverse - Math.min(vL, vR); if (underR > 0 && base < 0) { vL += underR; vR += underR; }
+  const active = !frozen && !stunned && !parked && (Math.abs(m.thr) > 0.05 || Math.abs(m.steerS) > 0.05);
+  const capD = T.driveCap * (turbo ? T.turboDriveMul : 1);
+
+  // six contacts
+  let grounded = 0;
+  for (let i = 0; i < T.contacts.length; i++) {
+    const [cx, cz] = T.contacts[i], key = "c" + i;
+    const origin = add(f, rotate(rot, { x: cx, y: T.rayH, z: cz }));
+    const hit = raycast(ctx, origin, { x: -up.x, y: -up.y, z: -up.z }, { distance: T.rest + 0.25, physicsOnly: true, ignoreEntities: [self.id] });
+    if (!hit || hit.distance >= T.rest) { if (self.forces[key]) self.forces[key] = null; continue; }
+    grounded++;
+    const n = hit.normal ?? { x: 0, y: 1, z: 0 }, p = hit.position;
+    const r = sub(p, com), pv = add(vel, cross(w, r));
+    const comp = T.rest - hit.distance;
+    const load = Math.max(0, T.spring * comp - T.damper * dot(pv, n));
+    // belt drive / brake along the hull forward projected on the ground
+    const { fg, sg } = contactFrame(fwd, right, n); // sg = right on the ground
+    const vfc = dot(pv, fg);
+    let Fx;
+    if (active) { const tgt = cx < 0 ? vL : vR; const cap = Math.min(capD, T.grip * load); Fx = clamp(T.kx * (tgt - vfc), -cap, cap); }
+    else { const cap = Math.min(frozen || parked ? T.brakeCap : stunned ? T.coastCap * 0.5 : T.coastCap, T.grip * load * (parked ? 0.35 : 1)); Fx = clamp(-T.kx * vfc * (frozen || parked ? 3 : 1), -cap, cap); }
+    // side grip: slip read mostly at the hull, so the tank pivots; stunned tanks slide
+    const vs = dot(vel, sg) + T.sideLever * dot(cross(w, r), sg);
+    const gs = T.sideGrip * (stunned ? 0.2 : now < (m.glanceUntil ?? 0) ? T.glance.skidGrip : 1); // glancing off a face: the belts skid along it
+    const Fy = clamp(-T.ky * vs, -gs * load, gs * load);
+    const force = { x: n.x * load + fg.x * Fx + sg.x * Fy, y: n.y * load + fg.y * Fx + sg.y * Fy, z: n.z * load + fg.z * Fx + sg.z * Fy };
+    const lift = T.sideLift;
+    const at = { x: p.x + (com.x - p.x) * 0 + up.x * lift * dot(sub(com, p), up), y: p.y + up.y * lift * dot(sub(com, p), up), z: p.z + up.z * lift * dot(sub(com, p), up) };
+    self.forces[key] = { force, position: at };
+  }
+  // airborne -> landing thump
+  if (!grounded) { m.air = (m.air ?? 0) + dt; m.vyMin = Math.min(m.vyMin ?? 0, vel.y); }
+  else { if ((m.air ?? 0) > T.land.minAir) land(ctx, m); m.air = 0; m.vyMin = 0; }
+  glance(ctx, m, vel, w, fwd, stunned, parked, frozen, dt, now);
+  // bot assist (tank.yml botAssist): the bot's belts hold its asked heading like a racing line on rails: a yaw-rate
+  // servo toward ai.hdg (capped by lateral grip at speed) and side slip bled into forward speed, so corners never slide wide
+  const BA = T.botAssist;
+  if (BA && s.bot && !driven && m.hdg != null && grounded >= 3 && !stunned && !frozen && m.thr > 0.05 && now >= (m.glanceUntil ?? 0)) {
+    const spA = Math.hypot(vel.x, vel.z), e = clamp(((((m.hdg - yawToward(fwd.x, fwd.z)) % 360) + 540) % 360 - 180) * Math.PI / 180, -1.5, 1.5);
+    const wmax = Math.min(BA.maxRate, BA.latAccel / Math.max(1, spA)), tgt = clamp(e * BA.kp, -wmax, wmax), w2 = self.angularVelocity ?? w;
+    self.angularVelocity = { x: w2.x, y: w2.y + (tgt - w2.y) * Math.min(1, dt * BA.rate), z: w2.z };
+    const fl = Math.hypot(fwd.x, fwd.z) || 1, hx = fwd.x / fl, hz = fwd.z / fl, v2 = self.velocity ?? vel;
+    const vs = v2.x * -hz + v2.z * hx, vfw = v2.x * hx + v2.z * hz, k = Math.min(1, dt * BA.side), gain = Math.abs(vs) * k * BA.keep * (vfw >= 0 ? 1 : 0);
+    self.velocity = { x: v2.x - (-hz) * vs * k + hx * gain, y: v2.y, z: v2.z - hx * vs * k + hz * gain };
+  }
+  // human turn servo (tank.yml humanTurn): the yaw rate follows the stick directly instead of waiting on belt torque
+  const HT = T.humanTurn;
+  if (HT && driven && grounded >= 3 && !stunned && !frozen && now >= (m.glanceUntil ?? 0)) {
+    const spH = Math.hypot(vel.x, vel.z), kk = clamp(spH / T.topSpeed, 0, 1);
+    const full = Math.min(HT.pivot + (HT.moving - HT.pivot) * kk, HT.latAccel / Math.max(1, spH));
+    const tgt = m.steerS * full, w2 = self.angularVelocity ?? w;
+    self.angularVelocity = { x: w2.x, y: w2.y + (tgt - w2.y) * Math.min(1, dt * HT.rate), z: w2.z };
+    if (spH > 1 && vf > 0) {
+      const fl = Math.hypot(fwd.x, fwd.z) || 1, hx = fwd.x / fl, hz = fwd.z / fl, v2 = self.velocity ?? vel;
+      const vs = v2.x * -hz + v2.z * hx, kS = Math.min(1, dt * HT.side), gain = Math.abs(vs) * kS * HT.keep;
+      self.velocity = { x: v2.x - (-hz) * vs * kS + hx * gain, y: v2.y, z: v2.z - hx * vs * kS + hz * gain };
+    }
+  }
+  // climb assist: throttle held and going nowhere (a verge, kerb lip, dip, a wall's foot) -> shove up and on
+  const U = T.unstick, sp0 = Math.hypot(vel.x, vel.z);
+  const trying = !frozen && !stunned && !parked && Math.abs(m.thr) > 0.3;
+  if (trying && sp0 < U.speed) m.stuckT = (m.stuckT ?? 0) + dt; else m.stuckT = Math.max(0, (m.stuckT ?? 0) - dt * 2);
+  if (m.stuckT > U.sec && now > (m.kickAt ?? 0)) { unstick(ctx, m, fwd); m.kickAt = now + U.cooldown * 1000; }
+  if (s.bot && !driven && m.stuckT > U.botResetSec) { reset(ctx); m.stuckT = 0; }
+  if (s.bot && !driven && !frozen) { // grinding along a barrier reads as speed but goes nowhere: judge by ground covered
+    m.winT = (m.winT ?? 0) + dt; m.winP ??= { x: f.x, z: f.z };
+    if (stunned || m.thr < 0.3) { m.winT = 0; m.winP = { x: f.x, z: f.z }; }
+    else if (m.winT > U.botWindowSec) { if (Math.hypot(f.x - m.winP.x, f.z - m.winP.z) < U.botWindowMin) reset(ctx); m.winT = 0; m.winP = { x: ctx.self.feetPosition.x, z: ctx.self.feetPosition.z }; }
+  }
+  // air drag; stun spin servo about up
+  const sp = Math.hypot(vel.x, vel.z);
+  self.forces.drag = sp > 0.5 ? { force: { x: -vel.x * sp * T.drag, y: 0, z: -vel.z * sp * T.drag } } : null;
+  // stun spin: a PD servo on an eased yaw path from the hit heading to the road's heading (+ whole turns), so a
+  // struck tank spins, slows its spin and comes out pointing down the track at its kept speed
+  const R = T.recover ?? {}, spinEnd = (s.stunUntil ?? 0) + (R.settleMs ?? 0);
+  if ((stunned || now < spinEnd) && grounded && m.spinTotal != null) {
+    const Ts = (m.stunMs ?? 1000) / 1000, u = clamp((now - (m.spinAt ?? now)) / 1000 / Ts, 0, 1);
+    const yd = m.spinY0 + m.spinSign * m.spinTotal * (1 - (1 - u) * (1 - u));
+    const wd = (m.spinSign * m.spinTotal * 2 * (1 - u) / Ts) * Math.PI / 180;
+    const yNow = yawToward(fwd.x, fwd.z), e = clamp(((((yd - yNow) % 360) + 540) % 360 - 180) * Math.PI / 180, -1, 1);
+    self.forces.spin = { torque: { x: 0, y: T.inertia * ((R.spinKp ?? 40) * e + T.spinGain * (wd - w.y)), z: 0 } };
+  } else if (self.forces.spin) self.forces.spin = null;
+
+  // a human tank left parked on the road (AFK on the grid) is rolled onto the verge after parkSec, so the field never piles onto it
+  if (!s.bot && !frozen && Math.abs(m.thr) < 0.05 && sp < 0.5 && ctx.place.state.race?.phase === "racing") {
+    m.parkT = (m.parkT ?? 0) + dt;
+    if (m.parkT > (T.parkSec ?? 8)) { const c = nearestCenter(f), hw = TRACK.width / 2; if (c.d < hw + 2) { const tl = Math.hypot(c.dx, c.dz) || 1, nx = -c.dz / tl, nz = c.dx / tl, sd = ((f.x - c.x) * nx + (f.z - c.z) * nz) >= 0 ? 1 : -1, o = hw + (T.parkOff ?? 4); const x = c.x + nx * sd * o, z = c.z + nz * sd * o; self.feetPosition = { x, y: groundY(ctx, x, z) + 0.8, z }; self.velocity = { x: 0, y: 0, z: 0 }; } m.parkT = 0; }
+  } else m.parkT = 0;
+  // flipped or buried: auto reset
+  if (up.y < 0.35 && !frozen) { m.flipT += dt; if (m.flipT > T.flipResetSec) reset(ctx); } else m.flipT = 0;
+  if (f.y < -30 && !frozen) reset(ctx);
+
+  // barrel swings back to the nose after an auto-aimed shot
+  if (m.aimYaw && now > (m.aimHold ?? 0)) { m.aimYaw *= Math.max(0, 1 - dt * (T.aim?.returnRate ?? 5)); if (Math.abs(m.aimYaw) < 0.5) m.aimYaw = 0; const b = child(ctx, "barrel"); if (b) b.rotation = { yaw: m.aimYaw }; }
+  // barrel eases home from the recoil
+  if (m.recoil > 0) { m.recoil = Math.max(0, m.recoil - dt * 3.2); const b = child(ctx, "barrel"); if (b) b.feetPosition = { x: 0, y: 1.47, z: -1.35 + 0.55 * m.recoil * m.recoil }; }
+
+  // ~5 Hz: state rows, engine pitch, exhaust/dust riders (written on change)
+  if (now - m.sentAt >= 200) {
+    m.sentAt = now;
+    const spd = Math.round(Math.abs(vf) * 10) / 10;
+    if (Math.abs((s.speed ?? 0) - spd) >= 0.3) s.speed = spd;
+    const tq = Math.round(m.turboLive * 50) / 50; if (s.turbo !== tq) s.turbo = tq;
+    if (!!s.turboOn !== turbo) s.turboOn = turbo;
+    const A = T.audio, pitch = Math.round((A.idle + (A.top - A.idle) * clamp(Math.abs(vf) / T.topSpeed, 0, 1.3) + (turbo ? A.turbo : 0) + (active ? 0.05 : 0)) * 50) / 50;
+    if (self.audio && Math.abs(m.pitch - pitch) >= 0.02) { m.pitch = pitch; self.audio.pitch = pitch; self.audio.gain = A.gain * (active ? 1.15 : 0.85); }
+    treadRates(ctx, m, grounded ? vf : (vL + vR) / 2 * (active ? 1 : 0), grounded ? w.y : 0);
+    const mode = turbo ? "turbo" : active ? "drive" : "idle";
+    if (mode !== m.fxMode) { m.fxMode = mode; const e = child(ctx, "exhaust"); if (e) e.fx = { script: mode === "turbo" ? FX.exhaustTurbo : mode === "drive" ? FX.exhaustDrive : FX.exhaustIdle }; }
+    const dusty = grounded >= 3 && (sp > 4 || (active && Math.abs(m.steerS) > 0.5));
+    if (dusty !== m.dust) { m.dust = dusty; const d = child(ctx, "dust"); if (d) d.fx = dusty ? { script: FX.dust } : null; }
+  }
+}
+import { raycast, getInputRay } from "builtin/physics";

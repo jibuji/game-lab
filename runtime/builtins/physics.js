@@ -1,0 +1,229 @@
+// builtin/physics — raycast and the input ray, plus the dynamic-body integrator the tanks run on.
+// A raycast returns {id, position, normal, distance} or null. It is the same call the engine's physics
+// module offers, so the game scripts are unchanged.
+//
+// Deliberately free of imports from ../engine/world.js: the runtime imports this module, and world.js
+// needs nothing from here. The two world-space helpers below are the only ones the integrator needs.
+
+const D2R = Math.PI / 180;
+
+// A child's feet in world space: ride the parent chain, applying each parent's yaw.
+function worldFeet(obj) {
+  let x = obj.feetPosition.x, y = obj.feetPosition.y, z = obj.feetPosition.z;
+  let p = obj.parent;
+  while (p) {
+    const yaw = p.rotation?.yaw ?? 0;
+    const c = Math.cos(yaw * D2R), s = Math.sin(yaw * D2R);
+    const rx = x * c + z * s, rz = -x * s + z * c;
+    x = p.feetPosition.x + rx; y = p.feetPosition.y + y; z = p.feetPosition.z + rz;
+    p = p.parent;
+  }
+  return { x, y, z };
+}
+
+function rayDir(d) {
+  const l = Math.hypot(d.x, d.y, d.z) || 1;
+  return { x: d.x / l, y: d.y / l, z: d.z / l };
+}
+
+// Ray vs the terrain height field: march, then bisect for the crossing. Returns the hit point + normal.
+export function raycastTerrain(rt, origin, dir, maxDist) {
+  const step = Math.max(0.25, maxDist / 220);
+  let prevT = 0;
+  let prevAbove = origin.y - rt.terrainHeightAt(origin.x, origin.z);
+  if (prevAbove < 0) prevAbove = 1e-4; // started underground: still march
+  for (let t = step; t <= maxDist; t += step) {
+    const x = origin.x + dir.x * t, y = origin.y + dir.y * t, z = origin.z + dir.z * t;
+    const above = y - rt.terrainHeightAt(x, z);
+    if (above <= 0) {
+      // Bisect between the last two samples for a clean surface point.
+      let lo = prevT, hi = t;
+      for (let i = 0; i < 12; i++) {
+        const m = (lo + hi) / 2;
+        const mx = origin.x + dir.x * m, my = origin.y + dir.y * m, mz = origin.z + dir.z * m;
+        if (my - rt.terrainHeightAt(mx, mz) > 0) lo = m; else hi = m;
+      }
+      const hx = origin.x + dir.x * hi, hy = origin.y + dir.y * hi, hz = origin.z + dir.z * hi;
+      return { position: { x: hx, y: hy, z: hz }, normal: rt.terrainNormalAt(hx, hz), distance: hi, terrain: true };
+    }
+    prevT = t; prevAbove = above;
+  }
+  return null;
+}
+
+// A physics body as an oriented box (the hull) or a sphere. Ray vs OBB in the body's local frame.
+function rayBody(obj, origin, dir, maxDist) {
+  const phys = obj.physics;
+  if (!phys) return null;
+  if (phys.body === "kinematic" || phys.body === "dynamic" || phys.body === "character") {
+    // Treat every moving body as a box of the authored size (default the tank's hull).
+    const half = bodyHalf(obj);
+    const feet = worldFeet(obj);
+    // Build the local frame from the hull's yaw (pitched bodies use their up too, approximated by yaw).
+    const rot = obj.rotation;
+    const cosY = Math.cos((rot.yaw ?? 0) * Math.PI / 180), sinY = Math.sin((rot.yaw ?? 0) * Math.PI / 180);
+    const toLocal = (p) => {
+      const dx = p.x - feet.x, dy = p.y - feet.y, dz = p.z - feet.z;
+      return { x: dx * cosY - dz * sinY, y: dy, z: dx * sinY + dz * cosY };
+    };
+    const lo = toLocal(origin);
+    const ld = { x: dir.x * cosY - dir.z * sinY, y: dir.y, z: dir.x * sinY + dir.z * cosY };
+    // Slab test against the box centred at (0, half.y, 0) in local space (feet at the bottom).
+    const c = { x: 0, y: half.y, z: 0 };
+    const t = slabHit(lo, ld, c, half, maxDist);
+    if (t == null) return null;
+    return {
+      id: obj.id,
+      distance: t,
+      position: { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t },
+      normal: { x: 0, y: 1, z: 0 },
+    };
+  }
+  return null;
+}
+
+function bodyHalf(obj) {
+  const p = obj.primitive ?? {};
+  if (p.kind === "sphere") return { x: p.radius, y: p.radius, z: p.radius };
+  if (p.kind === "box") return { x: (p.size?.x ?? p.size ?? 1) / 2, y: (p.size?.y ?? p.size ?? 1) / 2, z: (p.size?.z ?? p.size ?? 1) / 2 };
+  // The racing tank's authored hull (templates/tank.js) — used for its contact rays and ramming.
+  return { x: 1.6, y: 1.1, z: 3.0 };
+}
+
+function slabHit(o, d, c, half, maxDist) {
+  let tmin = 0, tmax = maxDist;
+  const axes = ["x", "y", "z"];
+  for (const a of axes) {
+    const oa = o[a] - c[a], da = d[a];
+    if (Math.abs(da) < 1e-8) { if (Math.abs(oa) > half[a]) return null; continue; }
+    const inv = 1 / da;
+    let t1 = (-half[a] - oa) * inv, t2 = (half[a] - oa) * inv;
+    if (t1 > t2) { const s = t1; t1 = t2; t2 = s; }
+    tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+    if (tmin > tmax) return null;
+  }
+  return tmin >= 0 ? tmin : (tmax >= 0 ? tmax : null);
+}
+
+// The public raycast: terrain always, bodies when asked. Honours ignoreEntities / excludeTags /
+// physicsOnly / bodies:"all" exactly as the tree's calls pass them.
+export function raycast(ctx, origin, direction, opts = {}) {
+  const rt = ctx.__runtime ?? ctx;
+  const dir = rayDir(direction);
+  const maxDist = opts.distance ?? 100;
+  const ignore = new Set(toIds(opts.ignoreEntities));
+  const exclude = new Set(opts.excludeTags ? toArray(opts.excludeTags) : []);
+
+  let best = null;
+  if (!opts.physicsOnly) {
+    const th = raycastTerrain(rt, origin, dir, maxDist);
+    if (th) best = th;
+  }
+  if (opts.bodies !== "static" || opts.bodies === "all" || opts.physicsOnly) {
+    for (const obj of rt.objects.values()) {
+      if (obj.dead) continue;
+      if (ignore.has(obj.id)) continue;
+      if (obj.tags.length && [...exclude].some((t) => obj.tags.includes(t))) continue;
+      const b = rayBody(obj, origin, dir, maxDist);
+      if (b && (best == null || b.distance < best.distance)) best = b;
+    }
+  }
+  if (opts.radius) {
+    // A fattened ray: sweep a sphere by stepping and re-testing, so a near miss still counts.
+    best = widenRay(rt, origin, dir, maxDist, opts, best);
+  }
+  return best;
+}
+
+function widenRay(rt, origin, dir, maxDist, opts, best) {
+  const r = opts.radius;
+  const step = Math.max(r, maxDist / 90);
+  for (let t = 0; t <= maxDist; t += step) {
+    const o = { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t };
+    if (opts.physicsOnly !== true) {
+      const gy = rt.terrainHeightAt(o.x, o.z);
+      if (o.y - gy <= r && (!best || t < best.distance)) {
+        best = { position: o, normal: rt.terrainNormalAt(o.x, o.z), distance: t, terrain: true };
+        break;
+      }
+    }
+  }
+  return best;
+}
+
+function toIds(v) {
+  if (!v) return [];
+  return (Array.isArray(v) ? v : [v]).map((x) => (typeof x === "string" ? x : x?.id)).filter(Boolean);
+}
+function toArray(v) { return Array.isArray(v) ? v : [v]; }
+
+// getInputRay(ctx, input) — the camera-to-cursor ray, or null with no pointer. The shot follows it.
+export function getInputRay(ctx, input) {
+  const rt = ctx.__runtime ?? ctx;
+  const r = rt.renderer;
+  if (!r) return null;
+  return r.inputRay(input) ?? null;
+}
+
+// --- integration --------------------------------------------------------------------------------
+
+// Semi-implicit Euler with the authored force/torque entries and gravity. Dynamic and kinematic bodies
+// both run it; a kinematic body simply has its forces cleared each tick (the bot driver moves it).
+export function integrate(rt, dt) {
+  const gravity = rt.world.place?.gravity ?? { x: 0, y: -24, z: 0 };
+  for (const obj of rt.objects.values()) {
+    if (obj.dead) continue;
+    const body = obj.physics?.body;
+    if (!body) continue;
+
+    if (body === "kinematic") {
+      // Driven by script: clear any forces and just apply gravity + keep the pose.
+      obj.forces = {};
+      obj.velocity = { ...obj.velocity, y: obj.velocity.y + gravity.y * dt };
+      applyPose(rt, obj, dt);
+      continue;
+    }
+
+    const mass = Math.max(1, obj.physics.mass ?? 1000);
+    let fx = 0, fy = gravity.y * mass, fz = 0;
+    let tx = 0, ty = 0, tz = 0;
+    for (const entry of Object.values(obj.forces)) {
+      if (!entry) continue;
+      if (entry.force) { fx += entry.force.x; fy += entry.force.y; fz += entry.force.z; }
+      if (entry.torque) { tx += entry.torque.x; ty += entry.torque.y; tz += entry.torque.z; }
+    }
+    // linearDamping / angularDamping slow the hull like the authored tank numbers ask.
+    const ld = obj.physics.linearDamping ?? 0, ad = obj.physics.angularDamping ?? 0;
+    obj.velocity = {
+      x: (obj.velocity.x + (fx / mass) * dt) * (1 - ld * dt),
+      y: (obj.velocity.y + (fy / mass) * dt) * (1 - ld * dt),
+      z: (obj.velocity.z + (fz / mass) * dt) * (1 - ld * dt),
+    };
+    // Torque uses inertia; approximate with mass for the tank's spin servo to bite.
+    const inertia = mass;
+    obj.angularVelocity = {
+      x: (obj.angularVelocity.x + (tx / inertia) * dt) * (1 - ad * dt),
+      y: (obj.angularVelocity.y + (ty / inertia) * dt) * (1 - ad * dt),
+      z: (obj.angularVelocity.z + (tz / inertia) * dt) * (1 - ad * dt),
+    };
+    applyPose(rt, obj, dt);
+  }
+}
+
+function applyPose(rt, obj, dt) {
+  const v = obj.velocity, w = obj.angularVelocity;
+  obj.feetPosition = { x: obj.feetPosition.x + v.x * dt, y: obj.feetPosition.y + v.y * dt, z: obj.feetPosition.z + v.z * dt };
+  obj.rotation = {
+    ...obj.rotation,
+    yaw: (obj.rotation.yaw ?? 0) + (w.y * 180) / Math.PI * dt,
+    pitch: (obj.rotation.pitch ?? 0) + (w.x * 180) / Math.PI * dt,
+    roll: (obj.rotation.roll ?? 0) + (w.z * 180) / Math.PI * dt,
+  };
+  // Ground: a body below the terrain is set on it and its downward velocity killed (simple, stable).
+  const gy = rt.terrainHeightAt(obj.feetPosition.x, obj.feetPosition.z);
+  if (obj.feetPosition.y <= gy) {
+    obj.feetPosition.y = gy;
+    if (v.y < 0) obj.velocity = { ...v, y: 0 };
+    obj.grounded = true;
+  } else obj.grounded = false;
+}

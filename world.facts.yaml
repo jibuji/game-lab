@@ -1,0 +1,39 @@
+# Local sound index. Durations are what the runtime uses to pre-decode each clip; a file whose real
+# length differs still plays, it just wraps early on a loop. Paths are served from this repository
+# (assets/ at the web root) and the files themselves are not committed — drop your own audio in
+# assets/audio/ using these names. A missing clip is silent, never an error.
+assets:
+  audio:
+    - {path: assets/audio/ambience-birdsong-after-rain-dripping-leaves-countryside-loop.mp3, duration: 7, role: ambience}
+    - {path: assets/audio/music-driving-retro-arcade-rock-electric-guitar-drums-race-loop.mp3, duration: 154.2, role: music}
+    - {path: assets/audio/music-upbeat-arcade-victory-lap-synth-brass-loop.mp3, duration: 159.45, role: music}
+    - {path: assets/audio/music-upbeat-retro-rock-racing-driving-guitar-drums-loop.mp3, duration: 164.65, role: music}
+    - {path: assets/audio/sfx-arcade-final-lap-alert-bell-triple-ring.mp3, duration: 1.35, role: sfx}
+    - {path: assets/audio/sfx-arcade-item-box-smash-sparkle-chime.mp3, duration: 1.375, role: sfx}
+    - {path: assets/audio/sfx-arcade-lap-complete-bright-two-note-chime.mp3, duration: 1.05, role: sfx}
+    - {path: assets/audio/sfx-arcade-race-countdown-beep-short-square-wave-blip.mp3, duration: 0.95, role: sfx}
+    - {path: assets/audio/sfx-arcade-race-finish-chequered-flag-short-brass-fanfare.mp3, duration: 2.645, role: sfx}
+    - {path: assets/audio/sfx-arcade-race-start-go-high-beep-long-bright.mp3, duration: 2.48, role: sfx}
+    - {path: assets/audio/sfx-arcade-respawn-whoosh-bright-rising-chime.mp3, duration: 1.48, role: sfx}
+    - {path: assets/audio/sfx-arcade-victory-jingle-brass-drums-first-place.mp3, duration: 3.01, role: sfx}
+    - {path: assets/audio/sfx-energy-shield-power-up-hum-rising.mp3, duration: 1.105, role: sfx}
+    - {path: assets/audio/sfx-energy-shield-shatter-glassy-pop.mp3, duration: 1.35, role: sfx}
+    - {path: assets/audio/sfx-heavy-metal-landmine-drop-clank-and-arming-beep.mp3, duration: 1.45, role: sfx}
+    - {path: assets/audio/sfx-heavy-steel-tank-landing-thump-on-dirt-with-suspension-clank.mp3, duration: 1.78, role: sfx}
+    - {path: assets/audio/sfx-heavy-tank-diesel-engine-running-with-steel-track-clatter-loop.mp3, duration: 6, role: engine, loop: true}
+    - {path: assets/audio/sfx-hitmarker-click.mp3, duration: 0.195, role: sfx}
+    - {path: assets/audio/sfx-homing-missile-launch-hiss-and-lock-beep.mp3, duration: 2, role: sfx}
+    - {path: assets/audio/sfx-landmine-explosion-big-deep-boom-with-debris.mp3, duration: 1.875, role: sfx}
+    - {path: assets/audio/sfx-missile-flight-whistle-loop.mp3, duration: 5, role: sfx, loop: true}
+    - {path: assets/audio/sfx-rocket-booster-ignition-roar-whoosh.mp3, duration: 1.855, role: sfx}
+    - {path: assets/audio/sfx-shell-hits-enemy-tank-far-metal-clang-confirm.mp3, duration: 1.39, role: sfx}
+    - {path: assets/audio/sfx-shell-ricochet-off-energy-shield-ping.mp3, duration: 1.15, role: sfx}
+    - {path: assets/audio/sfx-shell-slamming-into-your-tank-armor-close-heavy-boom-with-metal-ring.mp3, duration: 1.477, role: sfx}
+    - {path: assets/audio/sfx-smoke-grenade-thunk-pop-and-thick-hiss.mp3, duration: 1.85, role: sfx}
+    - {path: assets/audio/sfx-tank-cannon-fire-deep-boom-with-metallic-ring.mp3, duration: 1.7, role: sfx}
+    - {path: assets/audio/sfx-tank-shell-explosion-hitting-steel-armor-clang.mp3, duration: 1.855, role: sfx}
+    - {path: assets/audio/sfx-tank-shell-explosion-in-dirt-thud.mp3, duration: 1.08, role: sfx}
+    - {path: assets/audio/sfx-tank-tracks-skidding-on-oil-screech-spin.mp3, duration: 1.97, role: sfx}
+    - {path: assets/audio/sfx-thick-oil-barrel-splash-glug.mp3, duration: 1.4, role: sfx}
+    - {path: assets/audio/sfx-thick-smoke-hiss-loop.mp3, duration: 6, role: sfx, loop: true}
+    - {path: assets/audio/sfx-turbo-boost-whoosh-with-engine-roar.mp3, duration: 1.98, role: sfx}

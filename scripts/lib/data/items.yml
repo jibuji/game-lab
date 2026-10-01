@@ -1,0 +1,57 @@
+# Items (scripts/lib/items.js, scripts/item-*.js). Units m, s, m/s, deg.
+boxes:
+  offsets: [-7, -2.4, 2.4, 7]   # m across the road from the centreline, one box each
+  lift: 1.0                  # box feet above the ground
+  size: 1.5
+  pickRadius: 2.6            # tank centre to box centre, measured along the tank's path this tick
+  respawn: 8                 # wave 15 (rivals): was 4 (race 104: 40 hits in 185 s, 24 of them items; fewer, heavier). s after taken
+  spin: 2.6                  # s per turn
+  bob: 0.3                   # m up and down
+  bobSec: 0.9
+  rollMs: 900                # the HUD roulette before the item can be used
+  checkEvery: 3              # manager ticks
+weights:                     # by race position band: the leader's hand is thin, the back of the pack attacks the front
+  leader: { boost: 0.6, shell: 1.0, mine: 0.4, oil: 0.4, shield: 0.2, smoke: 0.7 }   # wave 10: was mine/oil 1.2 + shield 0.4: 65% of the leader's hand walled off P2 (race 85: P1 never passed)
+  front: { boost: 2.5, shell: 3.0, mine: 1.0, oil: 0.5, shield: 0.8, smoke: 1.2 }   # wave 15 (rivals): mine 1.4 -> 1.0 (race 103: mine victims went m4>2, m4>3), shell 5.5 -> 3, boost 1.5 -> 2.5, oil 0.6 -> 0.5 (race 100: 19 of 29 hits were items; fewer, heavier). wave 11: oil was 1.6 (race 85: oil 17 of 26 bot hits)
+  mid: { boost: 3, shell: 3.5, mine: 1.2, oil: 0.4, shield: 0.5, smoke: 0.9 }       # wave 15 (rivals): shell 6.5 -> 3.5, boost 2 -> 3, oil 0.5 -> 0.4. wave 11: oil was 1.4
+  back: { boost: 4.5, shell: 4.5, mine: 0.5, oil: 0.2, shield: 0.3, smoke: 0.2 }      # wave 15 (rivals): shell 8 -> 4.5, boost 3.5 -> 4.5. wave 11: oil was 0.6
+bands: { front: 0.34, mid: 0.67 }   # (pos-1)/(n-1) under this = that band; past mid = back; pos 1 = leader
+boost:                       # by the user's band when fired: the back gets a long, hard shove
+  leader: { seconds: 1.6, kick: 4 }
+  front: { seconds: 2.0, kick: 6 }
+  mid: { seconds: 2.6, kick: 8 }
+  back: { seconds: 3.2, kick: 11 }
+shell:
+  speed: 62                  # tank top 22 / turbo 30: closes ~35 m/s on the racer ahead
+  launchSpeed: 34
+  accel: 45
+  turn: 230                  # deg/s: tight enough to hold the loop's corners at speed
+  hover: 1.0
+  lock: 40                   # m: inside this it seeks the target, outside it follows the road line at any range
+  follow: 20                 # m ahead along the loop it steers for when not locked
+  hitRadius: 2.6
+  life: 6                    # s minimum; the real life is the track gap to its mark / closing + lifePad
+  closing: 30                # m/s it is assumed to gain on its mark along the track
+  lifePad: 3
+  maxLife: 24                # s: long enough to chase down a racer half a lap ahead
+  huntLeader: [back]    # wave 13: was [front, mid, back]: every shell hit the leader (race 91: 76 m spread at 147 s became 1.5 s at the flag).  these bands' shells lock onto the leader through the whole pack; others take the racer one place ahead
+  aheadCone: 0.4             # leader's pick: dot with forward
+  aheadRange: 150
+  passThrough: true         # wave 10: a shell with a mark flies through the other tanks (race 85: leader-bound shells burst on the pack between)
+mine: { arm: 0.5, radius: 3.0, life: 60, drop: 4.8 }
+oil: { radius: 3.2, life: 25, drop: 5.2, cooldown: 2, ownerGrace: 1.0 }
+shield: { seconds: 7 }
+smoke:                       # 2026-09-30 buji: a smoke grenade lobbed backward; whoever drives in is blinded (no auto-aim, bots hold fire) and slowed
+  drop: 9                    # m behind the thrower the cloud stands
+  radius: 7                  # m: inside this = in the smoke
+  life: 9                    # s the cloud hangs
+  blindMs: 1300              # blinded this long after leaving it
+  slow: 0.8                  # top-speed share while blinded
+  ownerGrace: 1.5            # s the thrower rides clear
+lob:                         # wave 10: a mine or oil used by these bands lands on the road ahead of the race leader, not behind the user
+  bands: [back]              # wave 13: was [front, mid, back]: every lobbed mine/oil landed on the leader, a pure equalizer
+  range: 260                 # m of race progress: a leader further up the road gets a plain drop behind
+  lead: 0.9                  # s of the leader's speed ahead it lands (mine arms in 0.5 s)
+  minAhead: 9                # m ahead at least, so a slow leader is not dropped on
+  lat: 0.8                   # m sideways jitter off the leader's heading
+maxHazards: 12

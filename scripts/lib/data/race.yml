@@ -1,0 +1,50 @@
+# Race referee tunables (race lane: places/main/sim.js reads every number here; scripts/ui.js reads the few it draws).
+racers: 6                 # grid filled to this many with bots
+countdownMs: 4500         # from countdown start to GO: 1.5 s "get ready", then 3-2-1
+graceMs: 20000            # after the winner crosses, others keep finishing this long
+resultsMs: 12000          # results screen, then everyone is parked on the grid and a new countdown starts
+checkpointRadius: 25      # m: a checkpoint point counts inside this
+shortcutRadius: 14        # m: passing this near an interior shortcut point marks the racer as "in the shortcut"
+lineHalfWidth: 14         # m: the start/finish line reaches this far each side of startLine
+leaveGraceMs: 15000       # a human's tank waits this long for a reconnect before it is removed
+idleMs: 8000              # a human with no track gain this long (or no controller) is idle: bots stop pacing to them
+wrongWayFrames: 8         # ticks (100 ms) of driving against the track before WRONG WAY shows
+rescue:                   # bots and humans: stuck is judged by progress along the track, not speed
+  gainM: 10               # m of track progress that counts as "still racing"
+  stuckMs: 5500           # no such gain this long (grinding a wall, beached, facing backwards) -> snap back
+  offTrackM: 20           # m off the centreline counts as off the road
+  offMs: 4500             # off the road this long -> snap back
+  lanes: [0, -6, 6, -9, 9] # m across the road tried in turn for a clear spot
+  clearM: 4.5             # no other tank within this of the spot
+  exitSpeed: 14           # m/s it rolls away at, facing the race
+  dropM: 1.0              # m above the road it is set down
+  settleMs: 700           # after a snap, progress re-anchors to the new pose this long
+  creditM: 160            # checkpoints up to this far behind the spot are credited on a snap
+  humans:                 # a driven human tank: beached in the woods or grinding a verge -> set back on the road
+    offMs: 4000           # beyond offTrackM this long
+    stuckMs: 6000         # no gainM of progress this long AND past edgeM off the centreline
+    edgeM: 8              # m off the centreline (road half-width 9): idling on the tarmac never snaps
+    bannerMs: 1600        # the HUD's RECOVERED flash
+gapSpeed: 20              # m/s used to turn a metre gap into the HUD's seconds
+humanSlots: [3, 2, 4, 1, 5, 0, 6, 7]   # grid slots humans take first: mid-pack, bots ahead to chase
+humanColors: ["#3f7fd6", "#e4572e", "#7fb069", "#b06fd6", "#35b5b0", "#f08a4b", "#d64f8f", "#9aa7b8"]
+bots:                     # saturated toy paint: each rival reads at 60 m against hedge and asphalt
+  - { name: "Ironside", color: "#ffd23f" }
+  - { name: "Rusty", color: "#ff8c1a" }
+  - { name: "Bulldog", color: "#2ec4b6" }
+  - { name: "Major Tom", color: "#7ae582" }
+  - { name: "Kettle", color: "#ff5d8f" }
+  - { name: "Sgt. Boom", color: "#ff3b3b" }
+  - { name: "Panzy", color: "#b86bff" }
+  - { name: "Gravel", color: "#f4f1e8" }
+sounds:
+  beep: "assets/audio/sfx-arcade-race-countdown-beep-short-square-wave-blip.mp3"
+  go: "assets/audio/sfx-arcade-race-start-go-high-beep-long-bright.mp3"
+  lap: "assets/audio/sfx-arcade-lap-complete-bright-two-note-chime.mp3"
+  finalLap: "assets/audio/sfx-arcade-final-lap-alert-bell-triple-ring.mp3"
+  finish: "assets/audio/sfx-arcade-race-finish-chequered-flag-short-brass-fanfare.mp3"
+  win: "assets/audio/sfx-arcade-victory-jingle-brass-drums-first-place.mp3"
+  rescue: "assets/audio/sfx-arcade-respawn-whoosh-bright-rising-chime.mp3"
+music:
+  race: "assets/audio/music-driving-retro-arcade-rock-electric-guitar-drums-race-loop.mp3"
+  results: "assets/audio/music-upbeat-arcade-victory-lap-synth-brass-loop.mp3"

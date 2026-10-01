@@ -1,0 +1,351 @@
+// THE RACE REFEREE (race lane). Owns ctx.place.state.race (the contract every lane and the HUD read) and
+// ctx.place.state.roster (who drives which tank on which grid slot). Tanks write their own state; this
+// reads where they stand, judges checkpoints/laps/positions, and writes the rows on change only.
+//   race = { phase: waiting|countdown|racing|finished, goAt, startAt, laps, raceNo, winner, finishAt,
+//            resultsAt, nextAt, standings: [{ id, name, color, bot, pid, lap, next, pos, finishedAt, time,
+//            lapStartAt, lastLap, bestLap, finalLapAt, wrongWay }] }
+//   next = index into track.yml checkpoints; next === checkpoints.length means "heading for the line".
+import TRACK from "../../scripts/lib/data/track.yml";
+import RACE from "../../scripts/lib/data/race.yml";
+import { POINTS, dist, nearestOnTrack, lineFrame, trackProgress, arcOfPoint, lapArc, LOOP_LEN } from "../../scripts/lib/race-track.js";
+
+export const cadence = "100ms";
+const TEMPLATE = "templates/tank.js";
+const CPS = TRACK.checkpoints;
+const LAPS = TRACK.laps ?? 3;
+const START = { x: TRACK.startLine.x, z: TRACK.startLine.z };
+const RESCUE = RACE.rescue ?? {};
+const CP_ARC = CPS.map((i) => lapArc(arcOfPoint(i)));
+// How far behind the snap spot a rescue may credit checkpoints. The credit window is (spot - credit, spot],
+// so a window wider than the SHORTEST gap between consecutive checkpoints would swallow two of them and
+// hand the racer a free stretch of track for standing still off-road. Bound it by that shortest gap, which
+// is computed here rather than guessed, so reshaping the circuit cannot reopen the hole. Strict `<` below
+// keeps the equal-gap case at a single checkpoint.
+export const CP_GAP_MIN = Math.min(...CP_ARC.slice(1).map((v, i) => v - CP_ARC[i]), LOOP_LEN - CP_ARC.at(-1) + CP_ARC[0]);
+export const CREDIT_M = Math.min(RESCUE.creditM ?? 160, CP_GAP_MIN); // exported for tests/race.test.js
+const mem = { tanks: {}, last: "", lastRoster: "", beep: null, sweepAt: 0 };
+
+function sfx(ctx, clip, pid, volume = 0.8) {
+  if (!clip) return;
+  ctx.emit("playSound", { clip, volume }, { audience: pid ? { player: pid } : "all" });
+}
+function toPlayer(ctx, pid, name, payload) { if (pid) ctx.emit(name, payload, { audience: { player: pid } }); }
+function freeSlot(roster, order) {
+  const used = new Set(roster.map((r) => r.slot));
+  for (const s of order) if (!used.has(s) && TRACK.grid[s]) return s;
+  return null;
+}
+function groundY(ctx, x, z) {
+  let h = null;
+  try { h = ctx.place.terrain?.heightAt?.(x, z); } catch {}
+  return Number.isFinite(h) ? h : TRACK.groundY ?? 0;
+}
+function spawnTank(ctx, slot, info) {
+  const g = TRACK.grid[slot];
+  const spec = {
+    template: `${TEMPLATE}#tank`, tags: ["tank", "racer"],
+    feetPosition: { x: g.x, y: groundY(ctx, g.x, g.z) + 0.4, z: g.z },
+    rotation: { yaw: TRACK.startLine.yaw ?? 0 },
+    state: { racerName: info.name, color: info.color, bot: info.bot, frozen: true, slot, raceOwned: true },
+  };
+  // bots are arcade drivers: a kinematic hull scripts/bot-drive.js moves along the racing line (never stalls)
+  if (info.bot) { spec.behavior = ["scripts/tank.js", "scripts/bot-drive.js"]; spec.physics = { body: "kinematic", friction: 0.3, restitution: 0.1 }; spec.state.arcade = true; }
+  return ctx.spawn(spec);
+}
+function parkOnGrid(ctx, r) {
+  const t = ctx.getObject(r.id), g = TRACK.grid[r.slot];
+  if (!t || !g) return;
+  t.feetPosition = { x: g.x, y: groundY(ctx, g.x, g.z) + 0.4, z: g.z };
+  t.rotation = { yaw: TRACK.startLine.yaw ?? 0 };
+  t.velocity = { x: 0, y: 0, z: 0 };
+  const s = t.state;
+  s.frozen = true; s.stunUntil = 0; s.boostUntil = 0; s.shieldUntil = 0; s.item = null; s.turbo = 1;
+  delete mem.tanks[r.id];
+}
+function setFrozen(ctx, roster, v) {
+  for (const r of roster) { const t = ctx.getObject(r.id); if (t && !!t.state.frozen !== v) t.state.frozen = v; }
+}
+function entry(r) {
+  return { id: r.id, name: r.name, color: r.color, bot: !!r.bot, pid: r.pid ?? null, lap: 1, next: 0, pos: 0,
+    finishedAt: null, time: null, lapStartAt: null, lastLap: null, bestLap: null, finalLapAt: null, wrongWay: false };
+}
+
+// park everyone, trim spare bots, build fresh standings and start 3-2-1
+function startCountdown(ctx, race, roster, now) {
+  const humans = roster.filter((r) => !r.bot).length;
+  let spare = roster.length - Math.max(RACE.racers, humans);
+  for (let i = roster.length - 1; i >= 0 && spare > 0; i--) if (roster[i].bot) { ctx.destroy(roster[i].id); roster.splice(i, 1); spare--; }
+  for (const r of roster) { r.joinNext = false; parkOnGrid(ctx, r); }
+  race.phase = "countdown";
+  race.raceNo = (race.raceNo ?? 0) + 1;
+  race.goAt = now + RACE.countdownMs;
+  race.startAt = null; race.winner = null; race.finishAt = null; race.resultsAt = null; race.nextAt = null;
+  race.laps = LAPS;
+  race.standings = roster.slice().sort((a, b) => a.slot - b.slot).map((r, i) => ({ ...entry(r), pos: i + 1 }));
+  mem.last = ""; mem.beep = null;
+}
+
+// place is passed in, never recounted here: the judge walks race.standings itself, and a racer that finishes
+// part-way through that walk has not been written back to the array yet, so a count taken from it is behind.
+function finishRacer(ctx, race, s, now, place) {
+  s.finishedAt = now; s.time = now - race.startAt; s.lap = LAPS; s.wrongWay = false;
+  if (!race.winner) {
+    race.winner = s.id; race.phase = "finished"; race.finishAt = now; race.resultsAt = now + RACE.graceMs;
+  }
+  if (s.pid) {
+    sfx(ctx, place === 1 ? RACE.sounds.win : RACE.sounds.finish, s.pid, 0.9);
+    toPlayer(ctx, s.pid, "milestone", { step: 1, name: "finished a race" });
+    if (place === 1) toPlayer(ctx, s.pid, "milestone", { step: 2, name: "won a race" });
+    toPlayer(ctx, s.pid, "stat", { name: place === 1 ? "races won" : "races finished" });
+  }
+}
+
+// progress along the track: m.prog = metres past the start line since GO (laps included). A bot that has not
+// gained RESCUE.gainM of it in RESCUE.stuckMs (wall-grinding, beached, turned round) or sits far off the road
+// for RESCUE.offMs is snapped back onto the centreline where it last made progress, facing the race, rolling.
+function progress(ctx, s, t, m, now, dt) {
+  const pr = trackProgress(t.feetPosition);
+  if (m.s == null) { let r = lapArc(pr.s); if (r > LOOP_LEN / 2) r -= LOOP_LEN; m.s = pr.s; m.prog = m.best = r; m.bestAt = now; m.off = 0; m.spot = pr; return; }
+  // a snap (the referee's rescue or the tank's own reset) re-anchors progress to where the hull now stands
+  const rs = (t.state.resets ?? 0) + (t.state.rescues ?? 0);
+  if (m.rs != null && rs !== m.rs) m.settleUntil = now + (RESCUE.settleMs ?? 700);
+  m.rs = rs;
+  if (now < (m.settleUntil ?? 0)) { m.s = pr.s; m.bestAt = now; m.off = 0; return; }
+  let d = pr.s - m.s;
+  if (d > LOOP_LEN / 2) d -= LOOP_LEN; else if (d < -LOOP_LEN / 2) d += LOOP_LEN;
+  if (Math.abs(d) < 60) m.prog += d;
+  m.s = pr.s;
+  if (m.prog > m.best + (RESCUE.gainM ?? 12)) { m.best = m.prog; m.bestAt = now; if (pr.d < (TRACK.width ?? 18) / 2) m.spot = pr; }
+  if (!RESCUE.stuckMs || t.state.arcade) return; // an arcade bot rides the line: nothing to rescue
+  const ts = t.state, H = s.bot ? null : RESCUE.humans;
+  if (!s.bot && (!H || t.controller == null)) return;
+  const stuckMs = H ? H.stuckMs : RESCUE.stuckMs, offMs = H ? H.offMs : RESCUE.offMs;
+  if ((ts.stunUntil ?? 0) > now || ts.frozen) { m.bestAt = Math.max(m.bestAt, now - stuckMs / 2); return; }
+  m.off = pr.d > RESCUE.offTrackM ? m.off + dt * 1000 : 0;
+  // a human idling on the road is left alone (AFK, lining up a shot); stuck counts only off the tarmac's edge
+  const stuck = now - m.bestAt > stuckMs && (!H || pr.d > H.edgeM);
+  if (stuck || m.off > offMs) rescue(ctx, s, t, m, now);
+}
+function rescue(ctx, s, t, m, now) {
+  const sp = m.spot; if (!sp) return;
+  const others = race_positions(ctx, s.id);
+  let x = sp.px, z = sp.pz;
+  for (const off of RESCUE.lanes ?? [0]) {
+    const cx = sp.px - sp.tz * off, cz = sp.pz + sp.tx * off;
+    if (!others.some((o) => Math.hypot(o.x - cx, o.z - cz) < RESCUE.clearM)) { x = cx; z = cz; break; }
+  }
+  const v = RESCUE.exitSpeed ?? 8;
+  t.feetPosition = { x, y: groundY(ctx, x, z) + (RESCUE.dropM ?? 1), z };
+  t.rotation = { yaw: (Math.atan2(-sp.tx, -sp.tz) * 180) / Math.PI, pitch: 0, roll: 0 };
+  t.velocity = { x: sp.tx * v, y: 0, z: sp.tz * v };
+  try { t.angularVelocity = { x: 0, y: 0, z: 0 }; } catch {}
+  t.state.stunUntil = 0; t.state.rescues = (t.state.rescues ?? 0) + 1;
+  // checkpoints the spot is already past (within one stretch), so a snap never strands a racer behind one
+  if (sp.on === "loop") {
+    const r = lapArc(sp.s);
+    while (s.next < CPS.length && r >= CP_ARC[s.next] && r - CP_ARC[s.next] < CREDIT_M) s.next++;
+  } else m.sc = sp.on;
+  m.prog = m.best; m.s = sp.s; m.bestAt = now; m.settleUntil = now + (RESCUE.settleMs ?? 700); m.off = 0; m.last = null; m.wrong = 0;
+  m.side = lineFrame({ x, z }).along;
+  ctx.emit("flash", { target: s.id, color: "#8fb8de", duration: 0.6 });
+  s.rescuedAt = now;
+  if (s.pid) sfx(ctx, RACE.sounds.rescue, s.pid, 0.7);
+  ctx.log("rescue", { name: s.name, at: { x: Math.round(x), z: Math.round(z) }, next: s.next, lap: s.lap });
+}
+// Walk the race table against the roster: drop rows whose racer has gone, and hand each racer a running count
+// of who is already across the line, so a finisher is told the place it actually took rather than one tick late.
+// Returns the surviving rows. Exported for tests/referee.test.js.
+export function judgeGrid(standings, roster, judgeOne) {
+  const onGrid = new Map(roster.map((r) => [r.id, r]));
+  const live = [];
+  let finishers = 0;
+  for (const s of standings) {
+    const r = onGrid.get(s.id);
+    if (!r) continue; // the racer left: drop the row
+    live.push(s);
+    if (s.finishedAt != null) { finishers++; continue; }
+    if (judgeOne(s, r, finishers)) finishers++;
+  }
+  return live;
+}
+
+// The order the race table is published in: racers across the line sort by the moment they crossed, everyone
+// else by lap, then checkpoint, then metres gained, then metres still to run. Exported for tests.
+export function orderStandings(a, b, tanks) {
+  if (a.finishedAt != null || b.finishedAt != null) return (a.finishedAt ?? Infinity) - (b.finishedAt ?? Infinity);
+  return b.lap - a.lap || b.next - a.next || (b.prog ?? 0) - (a.prog ?? 0) || (tanks[a.id]?.d ?? 1e9) - (tanks[b.id]?.d ?? 1e9);
+}
+
+function race_positions(ctx, self) {
+  const out = [];
+  for (const id of mem.ids ?? []) { if (id === self) continue; const f = ctx.getObject(id)?.feetPosition; if (f) out.push(f); }
+  return out;
+}
+
+// checkpoints, shortcut credit, the line, wrong way: one racer, one tick
+function judge(ctx, race, s, t, now, dt, finishers) {
+  const p = t.feetPosition, m = (mem.tanks[s.id] ??= { wrong: 0 });
+  if (s.next < CPS.length) {
+    if (dist(p, POINTS[CPS[s.next]]) < RACE.checkpointRadius) s.next++;
+    for (const sc of TRACK.shortcuts ?? []) {
+      const inner = sc.points.slice(1, -1).map(([x, z]) => ({ x, z }));
+      if (inner.some((q) => dist(p, q) < RACE.shortcutRadius)) m.sc = sc.name;
+      if (m.sc === sc.name && dist(p, POINTS[sc.to]) < RACE.checkpointRadius) {
+        while (s.next < CPS.length && CPS[s.next] > sc.from && CPS[s.next] <= sc.to) s.next++;
+        m.sc = null;
+      }
+    }
+  }
+  const f = lineFrame(p);
+  if (m.side != null && m.side < 0 && f.along >= 0 && Math.abs(f.lateral) < RACE.lineHalfWidth && s.next >= CPS.length) {
+    const lapTime = now - (s.lapStartAt ?? race.startAt);
+    s.lastLap = lapTime; s.bestLap = s.bestLap == null ? lapTime : Math.min(s.bestLap, lapTime);
+    s.next = 0; s.lapStartAt = now;
+    if (s.lap >= LAPS) finishRacer(ctx, race, s, now, finishers + 1);
+    else {
+      s.lap++;
+      if (s.lap === LAPS) { s.finalLapAt = now; sfx(ctx, RACE.sounds.finalLap, s.pid); }
+      else sfx(ctx, RACE.sounds.lap, s.pid);
+    }
+  }
+  m.side = f.along;
+  // wrong way: moving against the nearest segment's driving direction
+  if (m.last && s.finishedAt == null) {
+    const dx = p.x - m.last.x, dz = p.z - m.last.z, d = Math.hypot(dx, dz);
+    if (d / dt > 4) {
+      const n = nearestOnTrack(p);
+      if ((dx * n.tx + dz * n.tz) / d < -0.3) m.wrong = Math.min(RACE.wrongWayFrames * 2, m.wrong + 1);
+      else m.wrong = Math.max(0, m.wrong - 2);
+    } else m.wrong = Math.max(0, m.wrong - 0.25);
+  }
+  m.last = { x: p.x, z: p.z };
+  s.wrongWay = s.finishedAt == null && m.wrong >= RACE.wrongWayFrames;
+  const target = s.next < CPS.length ? POINTS[CPS[s.next]] : START;
+  m.d = dist(p, target);
+  if (s.finishedAt == null) progress(ctx, s, t, m, now, dt);
+  s.prog = Math.round(m.prog ?? 0);
+  // a human not racing (no controller, or no track gain for idleMs) is flagged: bots stop pacing to them
+  const idle = !s.bot && (t.controller == null || now - (m.bestAt ?? now) > (RACE.idleMs ?? 8000));
+  if (!!s.idle !== idle) s.idle = idle;
+}
+
+export function tick(ctx) {
+  const now = ctx.now();
+  const dt = mem.at ? Math.max(0.05, (now - mem.at) / 1000) : 0.1; mem.at = now;
+  const race = (ctx.place.state.race ??= { phase: "waiting", laps: LAPS, raceNo: 0, standings: [], winner: null });
+  let roster = (ctx.place.state.roster ?? []).map((r) => ({ ...r })).filter((r) => ctx.getObject(r.id));
+  const players = ctx.place.players;
+  const pids = new Set(players.map((p) => p.id));
+  const hasTemplate = ctx.world.files.includes(TEMPLATE) && ctx.world.files.includes("scripts/tank.js");
+  const live = race.phase === "racing" || race.phase === "finished";
+
+  // who left: a tank waits for a reconnect, then goes
+  for (const r of roster) {
+    if (!r.pid) continue;
+    if (pids.has(r.pid)) { delete r.goneAt; continue; }
+    r.goneAt ??= now;
+    if (now - r.goneAt > RACE.leaveGraceMs) { ctx.destroy(r.id); r.dead = true; }
+  }
+  roster = roster.filter((r) => !r.dead);
+
+  // who arrived: a tank on a free slot, driven by them; mid-race they warm up and join the next race
+  if (hasTemplate) for (const p of players) {
+    const mine = roster.find((r) => r.pid === p.id);
+    if (mine) {
+      if (p.state.tankId !== mine.id) p.state.tankId = mine.id;
+      const t = ctx.getObject(mine.id);
+      if (t && t.controller == null) t.controller = p.id;
+      continue;
+    }
+    if (!live && roster.length >= Math.max(RACE.racers, 1)) {
+      const bi = roster.map((r) => !!r.bot).lastIndexOf(true);
+      if (bi >= 0) { ctx.destroy(roster[bi].id); roster.splice(bi, 1); }
+    }
+    const slot = freeSlot(roster, RACE.humanSlots);
+    if (slot == null) continue; // grid full: they spectate until a slot frees
+    const used = new Set(roster.map((r) => r.color));
+    const color = RACE.humanColors.find((c) => !used.has(c)) ?? RACE.humanColors[0];
+    const name = p.displayName || "Driver";
+    const id = spawnTank(ctx, slot, { name, color, bot: false });
+    const t = ctx.getObject(id);
+    if (t) { t.controller = p.id; if (live) t.state.frozen = false; }
+    p.state.tankId = id;
+    roster.push({ id, slot, pid: p.id, name, color, bot: false, joinNext: live });
+    if (race.phase === "countdown") race.standings = [...race.standings, { ...entry(roster.at(-1)), pos: race.standings.length + 1 }];
+  }
+
+  // bots fill the grid; mid-race a lost bot is replaced on the grid, released at once, a lap-1 racer at the back
+  if (hasTemplate && (!live || (race.phase === "racing" && now - (mem.refillAt ?? 0) > 3000))) {
+    if (live) mem.refillAt = now;
+    while (roster.length < RACE.racers) {
+      const slot = freeSlot(roster, [0, 1, 2, 3, 4, 5, 6, 7]);
+      if (slot == null) break;
+      const used = new Set(roster.map((r) => r.name));
+      const b = RACE.bots.find((x) => !used.has(x.name)) ?? RACE.bots[0];
+      const id = spawnTank(ctx, slot, { ...b, bot: true });
+      roster.push({ id, slot, pid: null, name: b.name, color: b.color, bot: true });
+      if (live) { const t = ctx.getObject(id); if (t) t.state.frozen = false; race.standings = [...race.standings, { ...entry(roster.at(-1)), lapStartAt: now, pos: race.standings.length + 1 }]; break; }
+      if (race.phase === "countdown") race.standings = [...race.standings, { ...entry(roster.at(-1)), pos: race.standings.length + 1 }];
+    }
+  }
+
+  // orphaned race tanks (a lost roster): swept every 2 s
+  if (now > mem.sweepAt) {
+    mem.sweepAt = now + 2000;
+    const ids = new Set(roster.map((r) => r.id));
+    for (const q of [...ctx.place.objects]) if (q?.tags?.includes?.("tank") && q.state?.raceOwned && !ids.has(q.id)) ctx.destroy(q.id);
+  }
+
+  const humansIn = roster.some((r) => !r.bot && r.pid && pids.has(r.pid));
+
+  // the phase machine
+  if (race.phase === "waiting") {
+    setFrozen(ctx, roster, true);
+    if (humansIn && roster.length) startCountdown(ctx, race, roster, now);
+  } else if (!humansIn) {
+    for (const r of roster) parkOnGrid(ctx, r);
+    race.phase = "waiting"; race.standings = []; race.goAt = null;
+  } else if (race.phase === "countdown") {
+    setFrozen(ctx, roster, true);
+    const sec = Math.ceil((race.goAt - now) / 1000);
+    if (sec >= 1 && sec <= 3 && mem.beep !== sec) { mem.beep = sec; sfx(ctx, RACE.sounds.beep, null, 0.7); }
+    if (now >= race.goAt) {
+      race.phase = "racing"; race.startAt = race.goAt;
+      race.standings = race.standings.filter((s) => roster.some((r) => r.id === s.id)).map((s) => ({ ...s, lapStartAt: race.goAt }));
+      setFrozen(ctx, roster, false);
+      sfx(ctx, RACE.sounds.go, null, 0.9);
+    }
+  } else {
+    // racing / finished: judge every racer still out there. The rows are judged in place, so a reader that
+    // compares them by reference (bot-drive, the HUD) sees nothing move unless a row really moved, and the
+    // array itself is republished only when the order or the membership changes — not ten times a second.
+    mem.ids = roster.map((r) => r.id);
+    const live = judgeGrid(race.standings, roster, (s, r, finishers) => {
+      const t = ctx.getObject(s.id);
+      if (!t) return false;
+      if (race.phase === "racing" && t.state.frozen && !r.joinNext) t.state.frozen = false; // a racer never sits parked mid-race
+      judge(ctx, race, s, t, now, dt, finishers);
+      return s.finishedAt != null;
+    });
+    live.sort((a, b) => orderStandings(a, b, mem.tanks));
+    let reordered = live.length !== race.standings.length;
+    for (let i = 0; !reordered && i < live.length; i++) if (live[i] !== race.standings[i]) reordered = true;
+    for (let i = 0; i < live.length; i++) live[i].pos = i + 1;
+    if (reordered) race.standings = live;
+    if (race.phase === "finished") {
+      if (live.every((s) => s.finishedAt != null) && race.resultsAt > now) race.resultsAt = now;
+      if (!race.nextAt && now >= race.resultsAt) race.nextAt = now + RACE.resultsMs;
+      if (race.nextAt && now >= race.nextAt) startCountdown(ctx, race, roster, now);
+    }
+  }
+
+  // music: the race track under countdown and racing, the victory loop over the results
+  try {
+    if (race.phase === "countdown" || race.phase === "racing") ctx.music.play(RACE.music.race, { fade: 1.5, volume: 0.5 });
+    else if (race.phase === "finished") ctx.music.play(RACE.music.results, { fade: 2, volume: 0.55 });
+    else if (ctx.music.now()) ctx.music.stop({ fade: 2 });
+  } catch {}
+
+  const rj = JSON.stringify(roster.map(({ goneAt, ...r }) => r));
+  if (rj !== mem.lastRoster || (ctx.place.state.roster ?? []).length !== roster.length) { ctx.place.state.roster = roster; mem.lastRoster = rj; }
+}

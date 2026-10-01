@@ -1,0 +1,8 @@
+# scene v2 yaml x2z-2
+cty-x2z-2:
+  feetPosition: {x: 256, y: 0, z: -256}
+  id: cty-x2z-2
+  physics: static
+  primitive: {kind: scripted, params: {items: [[1, -38.93, 8.54, 62.49, 45, 1.06, 0], [0, -60.66, 9.2, 26.46, -86, 1.22, 1], [0, -18.31, 28.27, 30.28, 126, 0.99, 2], [5, -21.76, 30.69, -1.23, 170, 1.01, 3]]}, script: scripts/gen/countryside.js, seed: 1}
+  tags: [scenery, countryside]
+  visibleRange: {max: 380}

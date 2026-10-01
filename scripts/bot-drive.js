@@ -1,0 +1,288 @@
+// ARCADE BOT DRIVER. A bot tank is a kinematic hull (places/main/sim.js spawns it so) that rides the racing
+// line: arc position u along the line, a lateral lane offset, a speed. No belts, no steering a physics body:
+// it cannot beach, jam or stall, so it never needs a rescue. It still races: brakes for corners off the line's
+// caps, passes and follows rivals, takes the gully, gets shoved aside when a human rubs it, spins and hops when
+// a shell/mine/oil stuns it (tank.js's tank:hit sets stunUntil), shoots and uses items through tank.js
+// (state.ai.fire / state.ai.item pulses). Moves by velocity writes toward its line point, so contacts push
+// humans like a real body. Numbers: scripts/lib/data/bots.yml.
+import B from "./lib/data/bots.yml";
+import T from "./lib/data/tank.yml";
+import TRACK from "./lib/data/track.yml";
+import { buildPath, project, sampleAt } from "./lib/racing-line.js";
+import { bandOf } from "./lib/items.js";
+import IT from "./lib/data/items.yml";
+
+const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+const S3 = (x) => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
+const P = (a) => ({ x: a[0], z: a[1] });
+const VMAX = T.turboSpeed ?? 30;
+const LOOP = buildPath(TRACK.points.map(P), true, TRACK.width / 2, B.line, VMAX);
+const SC = (TRACK.shortcuts ?? [])[0];
+let GULLY = null;
+if (SC) {
+  const n = TRACK.points.length, after = [1, 2].map((k) => TRACK.points[(SC.to + k) % n]);
+  const m0 = SC.points[0], pb = TRACK.points[(SC.from - 1 + n) % n];
+  const ld = Math.hypot(m0[0] - pb[0], m0[1] - pb[1]) || 1, li = Math.min(B.gully.leadIn, ld * 0.8);
+  const lead = [m0[0] + ((pb[0] - m0[0]) * li) / ld, m0[1] + ((pb[1] - m0[1]) * li) / ld];
+  GULLY = buildPath([lead, ...SC.points, ...after].map(P), false, (SC.width ?? 8) / 2, B.line, VMAX);
+  GULLY.joinU = (project(GULLY, P(TRACK.points[SC.to]), null).i + 5) * GULLY.DS;
+  GULLY.entryU = project(LOOP, P(lead), null).i * LOOP.DS;
+}
+const mem = new Map();
+const groundY = (ctx, x, z) => { let h = null; try { h = ctx.place.terrain?.heightAt?.(x, z); } catch {} return Number.isFinite(h) ? h : TRACK.groundY ?? 0; };
+const wrapDu = (path, du) => (path.closed ? ((((du + path.len / 2) % path.len) + path.len) % path.len) - path.len / 2 : du);
+
+function anchor(m, f, v) {
+  const pr = project(LOOP, f, null);
+  m.path = LOOP; m.u = pr.i * LOOP.DS; m.lat = pr.lat - LOOP.off[pr.i]; m.latV = 0; m.v = v; m.hint = pr.i; m.cut = false;
+  m.set = { x: f.x, z: f.z };
+}
+
+export function update(ctx, dt) {
+  const self = ctx.self, s = self.state;
+  if (!s.bot || !s.arcade || self.controller != null) return;
+  const now = ctx.now(), f = self.feetPosition, R = ctx.place.state.race;
+  let m = mem.get(self.id);
+  if (!m) {
+    m = { pace: B.pace[0] + (B.pace[1] - B.pace[0]) * ctx.random(), bias: (ctx.random() * 2 - 1) * B.laneBias, u: null, near: [], senseAt: 0, bandAt: 0,
+      paceMul: 1, cornerMul: 1, topMul: 1, passUntil: 0, passLat: 0, fireAt: now + 2000, bumpAt: 0, stunSeen: 0, spin: null, hop: null, heldKind: null, cutLap: -1, ai: "" };
+    mem.set(self.id, m);
+    const IH = s.itemHold; if (IH && IH.r === R?.raceNo) { m.holdEnd = IH.end; m.rampMs = IH.ramp; m.probes = (IH.probes ?? []).map((q) => ({ ...q })); }
+    m.debt = s.itemDebt?.r === R?.raceNo ? s.itemDebt.m ?? 0 : 0;
+    m.locks = s.itemLock?.r === R?.raceNo ? (s.itemLock.l ?? []).map((q) => ({ ...q })) : []; m.lockPend = []; // wave 15: place locks outlive a hand-off // item-hit debt (m lost to homing/mine) outlives a hand-off too // the item-hit debt outlives a hand-off between machines
+  }
+  const racing = R && (R.phase === "racing" || R.phase === "finished") && !s.frozen;
+  if (!racing) { // parked on the grid: sit on the ground, anchor fresh at GO
+    m.u = null; m.spin = null; m.hop = null; m.holdEnd = 0; m.catchK = 1; m.probes = []; m.debt = 0; m.limp = null; m.locks = []; m.lockPend = [];
+    { const gh = B.fire.gridHold ?? [2, 2]; m.fireAt = now + (gh[0] + (gh[1] - gh[0]) * (m.bias / (B.laneBias || 1) + 1) / 2) * 1000; } // no cannon volley off the grid: each bot's first shot waits its own few s after GO
+    const v = self.velocity; if (v && (v.x || v.y || v.z)) self.velocity = { x: 0, y: 0, z: 0 };
+    const gy = groundY(ctx, f.x, f.z) + B.ride; if (Math.abs(f.y - gy) > 0.05) self.feetPosition = { x: f.x, y: gy, z: f.z };
+    pulse(s, m, false, false);
+    return;
+  }
+  if (m.u == null || Math.hypot(f.x - m.set.x, f.z - m.set.z) > 8) anchor(m, f, m.u == null ? 0 : m.v); // GO, or someone moved me
+  const me = (R.standings ?? []).find((e) => e.id === self.id), finished = !!me?.finishedAt;
+
+  // ---- senses (5 Hz): who is near
+  if (now >= m.senseAt) {
+    m.senseAt = now + 200;
+    m.near = ctx.query({ tags: ["tank"], radius: 95 }).map((q) => ({ id: q.id, human: !q.state?.bot }));
+  }
+  let path = m.path;
+  const rivals = [];
+  for (const r of m.near) {
+    const h = ctx.getObject(r.id); if (!h) continue;
+    const p = h.feetPosition, pr = project(path, p, r.hint ?? m.hint); r.hint = pr.i;
+    const du = wrapDu(path, pr.i * path.DS - m.u);
+    if (Math.abs(du) > 100) continue;
+    rivals.push({ id: r.id, human: r.human, du, lat: pr.lat, v: Math.abs(h.state?.speed ?? 0), shield: (h.state?.shieldUntil ?? 0) > now, d: Math.hypot(p.x - f.x, p.z - f.z) });
+  }
+
+  // ---- rubber band (2 Hz) off the referee's standings
+  if (now >= m.bandAt) {
+    m.bandAt = now + 500;
+    const st = R.standings ?? [], BD = B.band;
+    const LK = BD.lock; // wave 15: an item hit's lost places stay lost: racers that passed me during it are locked ahead
+    if (LK && me && !finished) {
+      let dirty = false;
+      m.lockPend = (m.lockPend ?? []).filter((q) => {
+        if (now < q.settle) return true;
+        for (const e of st) if (e.id !== self.id && e.finishedAt == null && e.pos < me.pos && !q.ahead0.includes(e.id)) {
+          const ex = m.locks.find((l) => l.id === e.id); if (ex) ex.until = Math.max(ex.until, q.until); else m.locks.push({ id: e.id, at: now, until: q.until });
+        }
+        dirty = true; return false;
+      });
+      m.locks = (m.locks ?? []).filter((l) => { const h = ctx.getObject(l.id), hs = h?.state; const freed = !h || now >= l.until || (hs && hs.stunKind && (LK.freeBy ? LK.freeBy.includes(hs.stunKind) : hs.stunKind !== "shell") && (hs.stunUntil ?? 0) > l.at + 1000); if (freed) dirty = true; return !freed; });
+      if (dirty) s.itemLock = { r: R.raceNo, l: m.locks.map(({ id, at, until }) => ({ id, at, until })) };
+    }
+    if (me && me.prog != null && !finished) {
+      const live = st.filter((e) => e.finishedAt == null && e.prog != null && (e.bot || !e.idle));
+      const DK = BD.debt, dcap = DK?.cap ?? 0; // the pack is judged as if item hits never happened: a victim's lost metres are not the band's to hand back
+      const adj = (e) => { if (!DK || !e.bot) return e.prog; const d = e.id === self.id ? m.debt : ctx.getObject(e.id)?.state?.itemDebt; const v = typeof d === "number" ? d : d && d.r === R.raceNo ? d.m : 0; return e.prog + Math.min(dcap, v || 0); };
+      const AP = new Map(); for (const e of live) AP.set(e.id, adj(e)); // local only: never written onto the referee's rows
+      const ds = live.map((e) => AP.get(e.id)).sort((a, b) => a - b), med = ds.length ? ds[ds.length >> 1] : me.prog;
+      let ref = null; for (const h of live) if (!h.bot && !h.idle && (ref == null || h.prog > ref)) ref = h.prog;
+      const myA = adj(me), gh = me.prog - (ref ?? med), gp = myA - med;
+      const VH = BD.victimHold; let vk = 1; // an item victim behind me is mid-hold: my pack cut and chase lift wait, so its lost metres stand at the flag
+      if (VH) for (const e of live) { if (e.id === self.id || !e.bot || e.prog >= me.prog) continue; const ih = ctx.getObject(e.id)?.state?.itemHold; if (ih && ih.r === R.raceNo && now < ih.end) { vk = 0; break; } }
+      m.victimK = vk;
+      const slow = Math.max(BD.aheadSlow * S3((gh - BD.dead) / BD.range), BD.packSlow * (vk ? 1 : VH.packK) * S3((gp - BD.packDead) / BD.packRange));
+      const since = now - (m.holdEnd ?? 0), catchK = since <= 0 ? 0 : (m.rampMs ?? 0) > 0 ? Math.min(1, since / m.rampMs) : 1; // an item hit: no catch-up until holdEnd, then it ramps back
+      m.catchK = catchK;
+      const behind = catchK * Math.max(S3((-gh - BD.dead) / BD.range), S3((-gp - BD.packDead) / BD.packRange));
+      let ahead = null; for (const e of live) { const ap = AP.get(e.id); if (e.id !== self.id && ap > myA && (ahead == null || ap < ahead)) ahead = ap; }
+      const CH = B.rivals.chase, chase = CH && ahead != null && now >= (s.stunUntil ?? 0) ? CH.lift * catchK * (vk ? 1 : VH.chaseK) * S3((ahead - myA - CH.from) / CH.range) : 0; // hunt the car directly ahead, not only the leader
+      m.paceMul = (1 - slow) * (catchK < 1 ? BD.holdPace ?? 1 : 1); m.topMul = 1 + BD.behindTop * behind + chase; m.liftCap = BD.liftCap ?? Infinity; m.cornerMul = 1 + BD.behindCorner * behind; m.gap = gh; // liftCap: summed with the draft below
+    } else { m.paceMul = 1; m.topMul = 1; m.cornerMul = 1; m.gap = 0; }
+  }
+
+  // ---- the gully: decide once a lap, switch at the lead-in
+  const lap = me?.lap ?? 1;
+  if (GULLY && path === LOOP) {
+    const toEntry = wrapDu(LOOP, GULLY.entryU - m.u);
+    if (m.cutLap !== lap && toEntry > 10 && toEntry < B.gully.decideAt) { m.cutLap = lap; m.cut = ctx.random() < B.gully.chance; }
+    if (m.cut && toEntry <= 2 && toEntry > -6) {
+      const pr = project(GULLY, f, 0);
+      m.path = path = GULLY; m.u = pr.i * GULLY.DS; m.lat = cl(pr.lat - GULLY.off[pr.i], -2, 2); m.hint = pr.i; m.cut = false;
+    }
+  } else if (path === GULLY && m.u >= GULLY.joinU) {
+    const pr = project(LOOP, f, null);
+    m.path = path = LOOP; m.u = pr.i * LOOP.DS; m.lat = pr.lat - LOOP.off[pr.i]; m.hint = pr.i;
+  }
+
+  // ---- a hit: tank.js's tank:hit wrote stunUntil/stunKind; spin and hop it, bleed the speed
+  const stunned = (s.stunUntil ?? 0) > now;
+  if (stunned && s.stunUntil !== m.stunSeen) {
+    m.stunSeen = s.stunUntil;
+    const rc = B.band.recover?.[s.stunKind] ?? [B.band.hitNoCatchMs ?? 0, 0], holdEnd = s.stunUntil + rc[0]; // the longest debt stands: a later cannon hit never cuts a homing hit's hold short
+    if (holdEnd > (m.holdEnd ?? 0)) { m.holdEnd = holdEnd; m.rampMs = rc[1]; }
+    const LP = B.hit.limp?.[s.stunKind]; if (LP && !finished) { const LL = me?.pos === 1 ? B.hit.leader?.limpMul : null; m.limp = { k: LP[0] * (LL?.k ?? 1), until: s.stunUntil + LP[1] * (LL?.ms ?? 1) }; } // wave 15: an item hit limps on after the stun
+    const LKh = B.band.lock, lkMs = LKh?.kinds?.[s.stunKind];
+    if (lkMs && me && !finished) (m.lockPend ??= []).push({ settle: s.stunUntil + (LKh.settleMs ?? 5000), until: now + lkMs, ahead0: (R.standings ?? []).filter((e) => e.pos < me.pos).map((e) => e.id) });
+    if (s.stunKind !== "shell" && me && !finished) (m.probes ??= []).push({ k: s.stunKind, at: now, p0: me.pos, r: R.raceNo }); // aiRace.stick: the place 40 s after an item hit
+    if (s.stunKind !== "shell") s.itemHold = { r: R.raceNo, end: m.holdEnd, ramp: m.rampMs ?? 0, probes: (m.probes ?? []).filter((q) => q.r === R.raceNo).map(({ k, at, p0, r }) => ({ k, at, p0, r })) }; // written on an item hit only
+    const H = T.hits[s.stunKind] ?? T.hits.shell, turns = Math.round(H.spin / 360), sign = ctx.random() < 0.5 ? -1 : 1;
+    m.spin = { at: now, dur: H.stall, total: turns * 360, wob: turns ? 0 : H.spin * 0.5, sign };
+    m.hop = { at: now, vy: H.hop };
+    m.vHit = m.v; const HK = H.keep ?? B.hit.kindKeep?.[s.stunKind]; m.keepFloor = Math.min(B.hit.keepMin, HK ?? B.hit.keepMin); if (HK != null) m.v *= HK; // wave 15: kindKeep gives oil a real cost
+    if (me?.pos === 1 && !finished && B.hit.leader) { m.keepFloor = Math.min(m.keepFloor, B.hit.leader.floor); m.v = Math.min(m.v, m.vHit * B.hit.leader.keep); } // the leader pays a real stop: the pack gets its chance
+    m.latV += sign * H.push * 0.6; // floor stays keepMin of the pre-hit speed
+  }
+
+  // ---- lane: my bias, a pass, room from a rival alongside, a shove from a human
+  const RV = B.rivals, sp = sampleAt(path, m.u), halfW = path.halfW, edge = halfW - B.edgeM;
+  const myAbs = sp.off + m.lat;
+  let want = m.bias * (path === GULLY ? 0.3 : 1), follow = null;
+  let block = null; for (const r of rivals) if (r.du > 2 && r.du < RV.look && Math.abs(r.lat - myAbs) < RV.passGap - 0.4 && (r.v < m.v + 0.5 || r.du < 7) && (!block || r.du < block.du)) block = r;
+  const locked = (id) => (m.locks ?? []).some((l) => l.id === id);
+  if (block && locked(block.id)) { follow = block; block = null; } // wave 15: a racer that passed me on an item hit is not re-passed
+  if (block) {
+    const opts = [block.lat - RV.passGap, block.lat + RV.passGap].filter((l) => Math.abs(l) <= edge);
+    const clear = opts.filter((l) => !rivals.some((o) => o !== block && o.du > -5 && o.du < RV.look && Math.abs(o.lat - l) < RV.clearM));
+    if (clear.length) { const pick = clear.sort((a, b) => Math.abs(a - myAbs) - Math.abs(b - myAbs))[0]; m.passLat = pick; m.passUntil = now + RV.passHold * 1000; }
+    else follow = block;
+  }
+  if (now < m.passUntil) want = m.passLat - sp.off;
+  else if (RV.defend && !block && !(RV.defend.limpOff && (stunned || (m.limp && now < m.limp.until)))) { // block a bot tucked in behind me: slide toward its line
+    let chaser = null; for (const r of rivals) if (!r.human && r.du < -RV.defend.from && r.du > -RV.defend.to && Math.abs(r.lat - myAbs) < RV.passGap && (!chaser || r.du > chaser.du)) chaser = r;
+    if (chaser) want += (chaser.lat - myAbs) * RV.defend.share;
+  }
+  let push = 0;
+  for (const r of rivals) if (r.du > -5 && r.du < 6 && Math.abs(r.lat - myAbs) < RV.clearM) push += (myAbs >= r.lat ? 1 : -1) * (RV.clearM - Math.abs(r.lat - myAbs));
+  want += cl(push, -3, 3);
+  const BU = B.bump;
+  if (now >= m.bumpAt) for (const r of rivals) if (r.human && r.d < BU.radius) {
+    m.latV += (myAbs >= r.lat ? 1 : -1) * BU.shove; m.v *= BU.keep; m.bumpAt = now + BU.cooldownSec * 1000; break;
+  }
+  const BB = BU.bots; // bot rubbing bot: each knocks itself off the other, the one behind loses more
+  if (BB && now >= m.bumpAt) for (const r of rivals) if (!r.human && r.d < BB.radius && Math.abs(r.du) < 4.5) {
+    m.latV += (myAbs >= r.lat ? 1 : -1) * BB.shove; m.v *= r.du > 0 ? BB.keep : 1 - (1 - BB.keep) * 0.4; m.bumpAt = now + BB.cooldownSec * 1000; break;
+  }
+  const latStep = cl(want - m.lat, -B.latRate * dt, B.latRate * dt) + m.latV * dt;
+  m.lat += latStep; m.latV *= Math.max(0, 1 - 4 * dt);
+  m.lat = cl(sp.off + m.lat, -edge, edge) - sp.off;
+
+  // ---- speed: the corner cap just ahead, pace, band, a rival I can't pass, a stun
+  const cap = sampleAt(path, m.u + m.v * B.latency).cap;
+  const boosting = (s.boostUntil ?? 0) > now;
+  if (m.wobLap !== lap) { m.wobLap = lap; m.wob = 1 + (ctx.random() * 2 - 1) * (B.lapWobble ?? 0); } // each lap its own pace
+  const DR = RV.draft, draft = DR && !finished && rivals.some((r) => r.du > DR.from && r.du < DR.to && Math.abs(r.lat - myAbs) < DR.lat) ? 1 + DR.lift * (B.band.draftHeld ? (m.catchK ?? 1) : 1) : 1; // a hit bot's slipstream waits out the hold too
+  const lift = Math.min(m.liftCap ?? Infinity, (m.topMul - 1) + (draft - 1)); // behind + chase + draft together never beat liftCap: the back can't run 100 m/min down
+  const limpK = (m.limp && now < m.limp.until && !finished ? m.limp.k : 1) * ((s.blindUntil ?? 0) > now ? (IT.smoke?.slow ?? 1) : 1); // smoke: blinded, slowed
+  const top = (boosting ? VMAX : T.topSpeed * m.pace * m.wob * m.paceMul * (1 + lift)) * limpK;
+  let target = Math.min(cap * m.cornerMul * (boosting ? 1.15 : 1), top);
+  if (path === GULLY) target = Math.min(target, B.gully.maxSpeed);
+  if (follow) target = Math.min(target, Math.max(0, follow.v + (follow.du - RV.followGap) * 0.8));
+  const LKs = B.band.lock;
+  if (LKs && !finished && m.locks?.length) for (const r of rivals) if (locked(r.id) && r.du > -8 && r.du < 40) target = Math.min(target, Math.max(0, r.v + (r.du - LKs.gap) * LKs.closeK)); // wave 15: hold behind a locked racer
+  if (finished) target = T.topSpeed * B.band.finishedPace;
+  if (stunned) m.v = Math.max(Math.min(m.v, (m.vHit ?? m.v)) - B.hit.decel * dt, (m.vHit ?? 0) * (m.keepFloor ?? B.hit.keepMin));
+  else m.v += cl(target - m.v, -B.brake * dt, B.accel * dt * (1 - 0.5 * cl(m.v / (top + 1), 0, 1)));
+  m.v = Math.max(0, m.v);
+  m.u += m.v * dt;
+  if (path.closed) m.u = ((m.u % path.len) + path.len) % path.len;
+
+  // ---- pose: the line point + my lane, on the ground; nose along the lane (+ the slide), pitch/roll off the ground
+  const p = sampleAt(path, m.u), a = sampleAt(path, m.u - 1.5), b = sampleAt(path, m.u + 1.5);
+  const lat = m.lat, x = p.x + p.nx * (p.off + lat), z = p.z + p.nz * (p.off + lat);
+  const ax = a.x + a.nx * (a.off + lat), az = a.z + a.nz * (a.off + lat), bx = b.x + b.nx * (b.off + lat), bz = b.z + b.nz * (b.off + lat);
+  const tl = Math.hypot(bx - ax, bz - az) || 1, tx = (bx - ax) / tl, tz = (bz - az) / tl;
+  let yaw = (Math.atan2(-tx, -tz) * 180) / Math.PI;
+  yaw -= (Math.atan2(latStep / Math.max(dt, 1e-3), Math.max(m.v, 3)) * 180) / Math.PI * 0.6; // lean the nose into a lane change (+lat = right)
+  let hopY = 0;
+  if (m.hop) { const t = (now - m.hop.at) / 1000; hopY = m.hop.vy * t - 0.5 * B.hit.gravity * t * t; if (hopY <= 0 && t > 0.05) { hopY = 0; m.hop = null; } }
+  if (m.spin) {
+    const u = cl((now - m.spin.at) / m.spin.dur, 0, 1), e = 1 - (1 - u) * (1 - u);
+    yaw += m.spin.sign * (m.spin.total * e + m.spin.wob * Math.sin(Math.PI * u));
+    if (u >= 1) m.spin = null;
+  }
+  const g = groundY(ctx, x, z), gF = groundY(ctx, x + tx * 2, z + tz * 2), gB = groundY(ctx, x - tx * 2, z - tz * 2);
+  const gR = groundY(ctx, x - tz * 1.4, z + tx * 1.4), gL = groundY(ctx, x + tz * 1.4, z - tx * 1.4);
+  const pitchT = (Math.atan2(gF - gB, 4) * 180) / Math.PI, rollT = (Math.atan2(gR - gL, 2.8) * 180) / Math.PI;
+  m.pitch = (m.pitch ?? pitchT) + (pitchT - (m.pitch ?? pitchT)) * Math.min(1, dt * 8);
+  m.roll = (m.roll ?? rollT) + (rollT - (m.roll ?? rollT)) * Math.min(1, dt * 8);
+  const y = Math.max(g, (gF + gB) / 2) + B.ride + hopY;
+  const dx = x - f.x, dy = y - f.y, dz = z - f.z;
+  if (Math.hypot(dx, dz) > 6 || !Number.isFinite(dx + dy + dz)) { self.feetPosition = { x, y, z }; self.velocity = { x: 0, y: 0, z: 0 }; }
+  else { const k = 1 / Math.max(dt, 1 / 60); self.velocity = { x: dx * k, y: dy * k, z: dz * k }; }
+  self.rotation = { yaw, pitch: m.pitch, roll: m.roll };
+  m.set = { x, z };
+
+  // ---- state rows (5 Hz): speed for the HUD, gaps and tank.js's engine note; the per-race tally
+  if (now >= (m.pubAt ?? 0)) {
+    m.pubAt = now + 200;
+    const spd = Math.round(m.v * 10) / 10; if (Math.abs((s.speed ?? 0) - spd) >= 0.3) s.speed = spd;
+    const Rn = R.raceNo ?? 0;
+    if (m.tallyRace !== Rn) { m.tallyRace = Rn; m.t = 0; m.dist = 0; m.slow = 0; m.lost = 0; m.debt = 0;
+      if (s.aiBase?.r === Rn) { m.h0 = s.aiBase.h0; m.hb0 = { ...(s.aiBase.hb0 ?? {}) }; const A = s.aiRace?.r === Rn ? s.aiRace : null; if (A) { m.t = A.t ?? 0; m.dist = (A.avg ?? 0) * m.t; m.lost = A.lostM ?? 0; } } // wave 15: a machine hand-off keeps the race's hit tally (race 102 read 0 hits at the flag)
+      else { m.h0 = s.hitsTaken ?? 0; m.hb0 = { ...(s.hitsBy ?? {}) }; s.aiBase = { r: Rn, h0: m.h0, hb0: m.hb0 }; } }
+    if (!finished && R.phase === "racing") { m.t += 0.2; m.dist += m.v * 0.2; if (m.v < 2) m.slow += 0.2; if (m.vHit && now < Math.max((s.stunUntil ?? 0) + 4000, (m.limp?.until ?? 0) + 3000)) { const dl = Math.max(0, m.vHit - m.v) * 0.2; m.lost = (m.lost || 0) + dl; if (B.band.debt?.kinds?.includes(s.stunKind)) m.debt = (m.debt || 0) + dl; } }
+    if (Math.abs((s.itemDebt?.r === Rn ? s.itemDebt.m : -1) - Math.round(m.debt || 0)) >= 1) s.itemDebt = { r: Rn, m: Math.round(m.debt || 0) };
+    if (now >= (m.tallyAt ?? 0)) { m.tallyAt = now + 3000; const t = Math.max(0.1, m.t); s.aiRace = { r: Rn, t: Math.round(t), avg: Math.round((m.dist / t) * 10) / 10, slowPct: Math.round((m.slow / t) * 100), lostM: Math.round(m.lost || 0), debtM: Math.round(m.debt || 0), lk: (m.locks ?? []).length, stick: (m.probes ?? []).filter((q) => q.r === Rn && now - q.at >= 40000).map((q) => (q.p1 ??= me?.pos ?? 0, q.k[0] + q.p0 + ">" + q.p1)), flag: finished ? (m.probes ?? []).filter((q) => q.r === Rn).map((q) => q.k[0] + q.p0 + ">" + (me?.pos ?? 0)) : undefined, hits: (s.hitsTaken ?? 0) - m.h0, by: Object.fromEntries(Object.entries(s.hitsBy ?? {}).map(([k, v]) => [k, v - (m.hb0?.[k] ?? 0)]).filter(([, v]) => v > 0)) }; }
+  }
+
+  // ---- cannon: a rival lined up in my lane ahead
+  let fire = false, item = false;
+  if (!stunned && !finished && now >= m.fireAt && !((s.blindUntil ?? 0) > now)) {
+    const FI = B.fire, leaderId = (R.standings ?? []).find((e) => e.pos === 1 && e.finishedAt == null)?.id;
+    for (const r of rivals) {
+      if (r.human && (R.standings ?? []).find((e) => e.id === r.id)?.idle) continue; // a parked human is not a target: shots at it hit the bots around it
+      const lead = !r.human && r.id === leaderId; if (lead && s.item === "shell") continue; // holding a homing shell: save the leader for it
+     // the race leader draws fire: its cooldown is leaderMul, not the bot-vs-bot penalty
+      const close = !r.human && r.du > (FI.closeMin ?? 4) && r.du < (FI.closeM ?? 0) && Math.abs(r.lat - myAbs) < (FI.closeLat ?? FI.halfLat);
+      const hum = r.human && r.du > (FI.closeMin ?? 4) && r.du < (FI.humanRange ?? FI.range) && Math.abs(r.lat - myAbs) < (FI.humanLat ?? FI.halfLat); // a human in reach is always worth a shot
+      if (r.shield || !(close || hum || (r.du > 10 && r.du < FI.range && Math.abs(r.lat - myAbs) < (lead ? FI.leaderLat ?? FI.halfLat : FI.halfLat)))) continue;
+      fire = true; const [c0, c1] = FI.cooldown; m.fireAt = now + (c0 + (c1 - c0) * ctx.random()) * 1000 * (r.human ? 1 : lead ? (FI.leaderMul ?? 1) : close ? (FI.closeMul ?? 1) : FI.botMul); break;
+    }
+  }
+  // ---- items by what they are
+  const it = s.item, I = B.items;
+  if (!it) m.heldKind = null;
+  else if (!stunned) {
+    if (m.heldKind !== it) { m.heldKind = it; m.heldAt = now; m.hold = I.minHold[0] + (I.minHold[1] - I.minHold[0]) * ctx.random(); }
+    const held = (now - m.heldAt) / 1000;
+    if (held > m.hold) {
+      const behind = rivals.some((r) => r.du < -4 && r.du > -I.dropBehind), ahead = rivals.some((r) => r.du > (I.shootMin ?? 8) && r.du < I.shootAhead && !r.shield);
+      let straight = Infinity; for (let k = 0; k < 50; k += 4) straight = Math.min(straight, sampleAt(path, m.u + k).cap);
+      if (it === "boost") item = straight >= 20 || (m.gap ?? 0) < -30 || held > I.giveUp;
+      else if (it === "shield") item = behind || held > I.giveUp + 3;
+      else if (it === "mine" || it === "oil" || it === "smoke") item = behind || held > I.giveUp;
+      else if (it === "shell") { // a homing shell: saved for its mark inside lock range
+        const st = R.standings ?? [], lead = me && me.pos > 2 && (IT.shell.huntLeader ?? []).includes(bandOf(ctx, self.id));
+        const mark = me && me.pos > 1 ? (lead ? st.filter((e) => e.finishedAt == null && e.pos < me.pos).sort((a, b) => a.pos - b.pos)[0] : st.find((e) => e.pos === me.pos - 1 && e.finishedAt == null)) : null;
+        const mh = mark && ctx.getObject(mark.id), gapM = mark && Number.isFinite(mark.prog) && Number.isFinite(me.prog) ? mark.prog - me.prog : Infinity;
+        item = mark ? (gapM > 2 && gapM <= (I.shellLock ?? 40) && !((mh?.state?.shieldUntil ?? 0) > now)) || held > (I.shellGiveUp ?? 22) : ahead || held > I.giveUp;
+      }
+      else if (it === "homing" || it === "missile") item = ahead || held > I.giveUp;
+      else item = held > 3;
+    }
+  }
+  pulse(s, m, fire, item);
+}
+
+// tank.js reads state.ai edges: a rising fire/item fires the cannon / uses the item
+function pulse(s, m, fire, item) {
+  const key = (fire ? "f" : "") + (item ? "i" : "");
+  if (key === m.ai) return;
+  m.ai = key; s.ai = { throttle: 1, steer: 0, hdg: null, fire, item, boost: false, reset: false };
+}

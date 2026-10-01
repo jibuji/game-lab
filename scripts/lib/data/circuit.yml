@@ -1,0 +1,23 @@
+# Ironbelt ground shape (scripts/terrain.js). Units m. Every rise, dip and jump on the loop is a row here.
+# crest: a ridge laid ACROSS the road at track.yml segment `seg`, fraction `t` along it.
+#   broad: [height, width2] a long swell, h*exp(-s^2/width2) along the road (s = m along)
+#   sharp: [height, width2] a tight lip on top: its curvature is what throws a tank into the air
+#   max grade of one term = h*sqrt(2/(width2*e)); every row below stays under ~14 %
+#   fade: [inner, outer] m either side of the road over which the ridge melts into the land
+crests:
+  - { name: back-kicker, seg: 5,  t: 0.40, broad: [2.4, 600],  sharp: [0.9, 38], fade: [17, 33] }   # air at turbo
+  - { name: mill-roller, seg: 7,  t: 0.45, broad: [2.2, 320],  sharp: [0, 1],    fade: [17, 33] }
+  - { name: brook-dip,   seg: 9,  t: 0.50, broad: [-2.6, 650], sharp: [0, 1],    fade: [17, 33] }
+  - { name: west-rise,   seg: 12, t: 0.55, broad: [5.5, 1700], sharp: [0, 1],    fade: [19, 39] }
+  - { name: east-dip,    seg: 3,  t: 0.85, broad: [-1.2, 500], sharp: [0, 1],    fade: [17, 33] }
+# hill: a round rise the road climbs over: full height inside `inner`, gone past `outer`
+hills:
+  - { name: hairpin-brow, x: 85, z: -152, h: 8, inner: 40, outer: 125 }
+# the start straight stays level: land swell fades in from `flatInner` to `flatOuter` m off it
+start: { halfLength: 65, zCentre: -5, flatInner: 20, flatOuter: 70 }
+# the town: High Street runs seg 10 into seg 11 between terraced rows (scene: town-row-*). Its ground is
+# level cobbles out to `reach` m off the street line, blended over `edge` m; the jump is a built ramp there.
+town: { pts: [[104.2, 186.6], [40, 205], [-0.4, 187.7]], reach: 30.5, edge: 4 }
+# the dirt verge: terrain.js paints dirt out to `outer` m off the centreline (road edge 10), grass beyond;
+# the lane walls (countryside types 11/12) stand from ~11.7 m
+verge: { outer: 12 }
