@@ -3,8 +3,10 @@
 // reads where they stand, judges checkpoints/laps/positions, and writes the rows on change only.
 //   race = { phase: waiting|countdown|racing|finished, goAt, startAt, laps, raceNo, winner, finishAt,
 //            resultsAt, nextAt, standings: [{ id, name, color, bot, pid, lap, next, pos, finishedAt, time,
-//            lapStartAt, lastLap, bestLap, finalLapAt, wrongWay }] }
+//            lapStartAt, lastLap, bestLap, finalLapAt, wrongWay, crossing }] }
 //   next = index into track.yml checkpoints; next === checkpoints.length means "heading for the line".
+//   crossing = set for the tick a racer takes its last line, cleared when it is given its place: the
+//              crossings inside one tick are ordered by the line, so first across the line really is first.
 import TRACK from "../../scripts/lib/data/track.yml";
 import RACE from "../../scripts/lib/data/race.yml";
 import { POINTS, dist, nearestOnTrack, lineFrame, trackProgress, arcOfPoint, lapArc, LOOP_LEN } from "../../scripts/lib/race-track.js";
@@ -12,7 +14,7 @@ import { POINTS, dist, nearestOnTrack, lineFrame, trackProgress, arcOfPoint, lap
 export const cadence = "100ms";
 const TEMPLATE = "templates/tank.js";
 const CPS = TRACK.checkpoints;
-const LAPS = TRACK.laps ?? 3;
+export const LAPS = TRACK.laps ?? 3; // exported for tests/race.test.js: the race is this many laps
 const START = { x: TRACK.startLine.x, z: TRACK.startLine.z };
 const RESCUE = RACE.rescue ?? {};
 const CP_ARC = CPS.map((i) => lapArc(arcOfPoint(i)));
@@ -46,10 +48,20 @@ function spawnTank(ctx, slot, info) {
     template: `${TEMPLATE}#tank`, tags: ["tank", "racer"],
     feetPosition: { x: g.x, y: groundY(ctx, g.x, g.z) + 0.4, z: g.z },
     rotation: { yaw: TRACK.startLine.yaw ?? 0 },
+    // The hull's paint is named here rather than left to scripts/tank.js's onSpawn: that hook runs before the
+    // template definition lands, so ctx.self.primitive is still null and the colour is never written. The result
+    // was six tanks in the template's default red, while the HUD listed six different colours — you could not
+    // tell your tank from a rival. Restating the primitive keeps the spec's colour the one the hull is built with.
+    primitive: { kind: "scripted", script: "scripts/gen/tank.js", params: { part: "hull", color: info.color } },
+    // scripts/tank.js is named here, not left to the template: the runtime stamps a template's `behavior`
+    // onto obj.behavior, which the object model never reads (it builds `behaviors` from the spec), so a tank
+    // that relied on the template would be a hull with no script at all — it would sit on the grid and never
+    // move under its driver.
+    behavior: ["scripts/tank.js"],
     state: { racerName: info.name, color: info.color, bot: info.bot, frozen: true, slot, raceOwned: true },
   };
   // bots are arcade drivers: a kinematic hull scripts/bot-drive.js moves along the racing line (never stalls)
-  if (info.bot) { spec.behavior = ["scripts/tank.js", "scripts/bot-drive.js"]; spec.physics = { body: "kinematic", friction: 0.3, restitution: 0.1 }; spec.state.arcade = true; }
+  if (info.bot) { spec.behavior.push("scripts/bot-drive.js"); spec.physics = { body: "kinematic", friction: 0.3, restitution: 0.1 }; spec.state.arcade = true; }
   return ctx.spawn(spec);
 }
 function parkOnGrid(ctx, r) {
@@ -67,14 +79,77 @@ function setFrozen(ctx, roster, v) {
 }
 function entry(r) {
   return { id: r.id, name: r.name, color: r.color, bot: !!r.bot, pid: r.pid ?? null, lap: 1, next: 0, pos: 0,
-    finishedAt: null, time: null, lapStartAt: null, lastLap: null, bestLap: null, finalLapAt: null, wrongWay: false };
+    finishedAt: null, time: null, lapStartAt: null, lastLap: null, bestLap: null, finalLapAt: null, wrongWay: false,
+    crossing: null };
+}
+
+// --- the roster, the sweep and the controller ------------------------------------------------------
+// ctx.place.objects is the runtime's object table: indexable by id, and NOT iterable (its `length` reads
+// undefined, so spreading it throws "ctx.place.objects is not iterable"). The sweep therefore asks ctx.query,
+// which walks the live object table itself. Never spread ctx.place.objects here.
+// ctx.query always skips the object the ctx is bound to, and that object can be a tank, so self is added.
+export function tankIds(ctx) {
+  const ids = ctx.query({ tags: ["tank"], select: "ids" });
+  const self = ctx.self;
+  if (self?.tags?.includes?.("tank")) ids.push(self.id);
+  return ids;
+}
+
+// Orphaned race tanks — a tank that carries raceOwned but no roster row, which is what a lost roster or a
+// second spawn leaves behind. Returns the ids it destroyed, so a test can see the sweep's whole effect.
+export function sweepOrphans(ctx, rosterIds) {
+  const on = new Set(rosterIds);
+  const gone = [];
+  for (const id of tankIds(ctx)) {
+    if (on.has(id)) continue;
+    const t = ctx.getObject(id);
+    if (t?.state?.raceOwned) { gone.push(id); ctx.destroy(id); }
+  }
+  return gone;
+}
+
+// The racers a present player is driving. Everything else — a bot, a racer whose player has left — is a grid
+// filler and must never hold a controller: with two controlled objects the camera and the input latch onto
+// whichever the object table hands back first, which is how a second "Driver" tank could steal your tank.
+export function playerRacerIds(roster, pids) {
+  return roster.filter((r) => !r.bot && r.pid && pids.has(r.pid)).map((r) => r.id);
+}
+
+// Strips the controller from every racer that no present player is driving. Returns the ids it took control away from.
+export function soleController(ctx, roster, pids) {
+  const mine = new Set(playerRacerIds(roster, pids));
+  const cleared = [];
+  for (const r of roster) {
+    if (mine.has(r.id)) continue;
+    const t = ctx.getObject(r.id);
+    if (t && t.controller != null) { cleared.push(r.id); t.controller = null; }
+  }
+  return cleared;
+}
+
+// How many grid slots are over the field size once every human is counted, and which bots give them up.
+// The humans are never trimmed: the grid is `racers` tanks however many of them are people.
+export function spareBots(roster, racers) {
+  const humans = roster.filter((r) => !r.bot).length;
+  let spare = roster.length - Math.max(racers, humans);
+  const out = [];
+  for (let i = roster.length - 1; i >= 0 && spare > 0; i--) if (roster[i].bot) { out.push(roster[i].id); spare--; }
+  return out;
+}
+
+// Publish the roster, but only when it moved. This runs BEFORE anything fallible in the tick: a throw further
+// down used to lose the write, and the next tick read an empty roster and spawned the whole field a second
+// time — twelve tanks on a six-tank grid, two of them named Driver and two of them controlled.
+function publishRoster(ctx, roster) {
+  const rj = JSON.stringify(roster.map(({ goneAt, ...r }) => r));
+  if (rj === mem.lastRoster && (ctx.place.state.roster ?? []).length === roster.length) return;
+  ctx.place.state.roster = roster;
+  mem.lastRoster = rj;
 }
 
 // park everyone, trim spare bots, build fresh standings and start 3-2-1
 function startCountdown(ctx, race, roster, now) {
-  const humans = roster.filter((r) => !r.bot).length;
-  let spare = roster.length - Math.max(RACE.racers, humans);
-  for (let i = roster.length - 1; i >= 0 && spare > 0; i--) if (roster[i].bot) { ctx.destroy(roster[i].id); roster.splice(i, 1); spare--; }
+  for (const id of spareBots(roster, RACE.racers)) { const i = roster.findIndex((r) => r.id === id); if (i >= 0) { ctx.destroy(id); roster.splice(i, 1); } }
   for (const r of roster) { r.joinNext = false; parkOnGrid(ctx, r); }
   race.phase = "countdown";
   race.raceNo = (race.raceNo ?? 0) + 1;
@@ -83,6 +158,14 @@ function startCountdown(ctx, race, roster, now) {
   race.laps = LAPS;
   race.standings = roster.slice().sort((a, b) => a.slot - b.slot).map((r, i) => ({ ...entry(r), pos: i + 1 }));
   mem.last = ""; mem.beep = null;
+}
+
+// Two tanks can cross inside one 100 ms tick, and the winner must be the one that actually got there first —
+// not the one the race table happened to walk first. `crossing` carries the moment each hull first sat past
+// the line this lap (at) and how far past it stood (along): earlier `at` wins, and a tie is the tank further
+// down the road. Exported for tests/referee.test.js.
+export function firstAcross(rows) {
+  return rows.slice().sort((a, b) => (a.crossing?.at ?? 0) - (b.crossing?.at ?? 0) || (b.crossing?.along ?? 0) - (a.crossing?.along ?? 0));
 }
 
 // place is passed in, never recounted here: the judge walks race.standings itself, and a racer that finishes
@@ -146,6 +229,7 @@ function rescue(ctx, s, t, m, now) {
     while (s.next < CPS.length && r >= CP_ARC[s.next] && r - CP_ARC[s.next] < CREDIT_M) s.next++;
   } else m.sc = sp.on;
   m.prog = m.best; m.s = sp.s; m.bestAt = now; m.settleUntil = now + (RESCUE.settleMs ?? 700); m.off = 0; m.last = null; m.wrong = 0;
+  m.atLine = null; // the snap re-anchors the hull, so its crossing time starts again from here
   m.side = lineFrame({ x, z }).along;
   ctx.emit("flash", { target: s.id, color: "#8fb8de", duration: 0.6 });
   s.rescuedAt = now;
@@ -182,8 +266,17 @@ function race_positions(ctx, self) {
   return out;
 }
 
+// Wrong way: driving against the nearest segment's driving direction. A racer has to be moving (a racer at a
+// crawl is lining up a shot, not going backwards) and genuinely against the track, for RACE.wrongWayFrames
+// ticks in a row; driving with the race, or stopping, winds it back down. Exported for tests/referee.test.js.
+export function wrongWayStep(wrong, dx, dz, d, dt, tx, tz, frames) {
+  if (!(d / dt > 4)) return Math.max(0, wrong - 0.25);
+  if ((dx * tx + dz * tz) / d >= -0.3) return Math.max(0, wrong - 2);
+  return Math.min(frames * 2, wrong + 1);
+}
+
 // checkpoints, shortcut credit, the line, wrong way: one racer, one tick
-function judge(ctx, race, s, t, now, dt, finishers) {
+function judge(ctx, race, s, t, now, dt) {
   const p = t.feetPosition, m = (mem.tanks[s.id] ??= { wrong: 0 });
   if (s.next < CPS.length) {
     if (dist(p, POINTS[CPS[s.next]]) < RACE.checkpointRadius) s.next++;
@@ -197,11 +290,19 @@ function judge(ctx, race, s, t, now, dt, finishers) {
     }
   }
   const f = lineFrame(p);
+  // the moment this hull first sat past the line since the last lap count: two tanks crossing inside one
+  // 100 ms tick are told their places by it, so the tank that actually got there first is the winner. It is
+  // armed here, before the crossing test reads it, and disarmed by the crossing itself — otherwise a racer
+  // that never drops back behind the line would still be carrying the time it crossed an hour ago.
+  if (f.along >= 0) m.atLine ??= now; else m.atLine = null;
   if (m.side != null && m.side < 0 && f.along >= 0 && Math.abs(f.lateral) < RACE.lineHalfWidth && s.next >= CPS.length) {
+    const crossedAt = m.atLine ?? now;
     const lapTime = now - (s.lapStartAt ?? race.startAt);
     s.lastLap = lapTime; s.bestLap = s.bestLap == null ? lapTime : Math.min(s.bestLap, lapTime);
-    s.next = 0; s.lapStartAt = now;
-    if (s.lap >= LAPS) finishRacer(ctx, race, s, now, finishers + 1);
+    s.next = 0; s.lapStartAt = now; m.atLine = null;
+    // the last lap does not finish the racer here: the crossings this tick are settled together, so two
+    // tanks a half-tank-length apart are told 1 and 2 by the line, not by the order of the race table
+    if (s.lap >= LAPS) s.crossing = { at: crossedAt, along: f.along };
     else {
       s.lap++;
       if (s.lap === LAPS) { s.finalLapAt = now; sfx(ctx, RACE.sounds.finalLap, s.pid); }
@@ -214,9 +315,8 @@ function judge(ctx, race, s, t, now, dt, finishers) {
     const dx = p.x - m.last.x, dz = p.z - m.last.z, d = Math.hypot(dx, dz);
     if (d / dt > 4) {
       const n = nearestOnTrack(p);
-      if ((dx * n.tx + dz * n.tz) / d < -0.3) m.wrong = Math.min(RACE.wrongWayFrames * 2, m.wrong + 1);
-      else m.wrong = Math.max(0, m.wrong - 2);
-    } else m.wrong = Math.max(0, m.wrong - 0.25);
+      m.wrong = wrongWayStep(m.wrong, dx, dz, d, dt, n.tx, n.tz, RACE.wrongWayFrames);
+    } else m.wrong = wrongWayStep(m.wrong, dx, dz, d, dt, 0, 0, RACE.wrongWayFrames);
   }
   m.last = { x: p.x, z: p.z };
   s.wrongWay = s.finishedAt == null && m.wrong >= RACE.wrongWayFrames;
@@ -289,12 +389,15 @@ export function tick(ctx) {
     }
   }
 
+  // The roster is written down here, before the sweep and the phase machine: those can throw, and a tick that
+  // throws before the write leaves the place with an empty roster, which is a whole second grid next tick.
+  publishRoster(ctx, roster);
+
   // orphaned race tanks (a lost roster): swept every 2 s
-  if (now > mem.sweepAt) {
-    mem.sweepAt = now + 2000;
-    const ids = new Set(roster.map((r) => r.id));
-    for (const q of [...ctx.place.objects]) if (q?.tags?.includes?.("tank") && q.state?.raceOwned && !ids.has(q.id)) ctx.destroy(q.id);
-  }
+  if (now > mem.sweepAt) { mem.sweepAt = now + 2000; sweepOrphans(ctx, roster.map((r) => r.id)); }
+
+  // one controller, and it is the player's
+  soleController(ctx, roster, pids);
 
   const humansIn = roster.some((r) => !r.bot && r.pid && pids.has(r.pid));
 
@@ -320,13 +423,19 @@ export function tick(ctx) {
     // compares them by reference (bot-drive, the HUD) sees nothing move unless a row really moved, and the
     // array itself is republished only when the order or the membership changes — not ten times a second.
     mem.ids = roster.map((r) => r.id);
-    const live = judgeGrid(race.standings, roster, (s, r, finishers) => {
+    const live = judgeGrid(race.standings, roster, (s, r) => {
       const t = ctx.getObject(s.id);
       if (!t) return false;
       if (race.phase === "racing" && t.state.frozen && !r.joinNext) t.state.frozen = false; // a racer never sits parked mid-race
-      judge(ctx, race, s, t, now, dt, finishers);
+      judge(ctx, race, s, t, now, dt);
       return s.finishedAt != null;
     });
+    // the crossings of this tick, settled together and ordered by the line: the first of them is the winner
+    const crossing = firstAcross(live.filter((s) => s.crossing != null && s.finishedAt == null));
+    if (crossing.length) {
+      const before = live.filter((s) => s.finishedAt != null && s.finishedAt !== now).length;
+      for (let i = 0; i < crossing.length; i++) { const s = crossing[i]; s.crossing = null; finishRacer(ctx, race, s, now, before + i + 1); }
+    }
     live.sort((a, b) => orderStandings(a, b, mem.tanks));
     let reordered = live.length !== race.standings.length;
     for (let i = 0; !reordered && i < live.length; i++) if (live[i] !== race.standings[i]) reordered = true;
@@ -346,6 +455,6 @@ export function tick(ctx) {
     else if (ctx.music.now()) ctx.music.stop({ fade: 2 });
   } catch {}
 
-  const rj = JSON.stringify(roster.map(({ goneAt, ...r }) => r));
-  if (rj !== mem.lastRoster || (ctx.place.state.roster ?? []).length !== roster.length) { ctx.place.state.roster = roster; mem.lastRoster = rj; }
+  // the roster is published again at the end, because the phase machine (a join, a trim, a lost racer) moves it
+  publishRoster(ctx, roster);
 }

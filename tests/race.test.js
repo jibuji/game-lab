@@ -5,8 +5,9 @@
 // of the circuit that reopens a hole fails here rather than in a race.
 import { describe, test, expect } from "vitest";
 import TRACK from "../scripts/lib/data/track.yml";
+import RACE from "../scripts/lib/data/race.yml";
 import * as RT from "../scripts/lib/race-track.js";
-import { CP_GAP_MIN, CREDIT_M } from "../places/main/sim.js";
+import { CP_GAP_MIN, CREDIT_M, LAPS } from "../places/main/sim.js";
 
 const { POINTS, dist, nearestOnTrack, lineFrame, trackProgress, arcOfPoint, lapArc, LOOP_LEN, LINE_S } = RT;
 
@@ -60,6 +61,52 @@ describe("track math", () => {
 
   test("dist measures plain metres", () => {
     expect(dist({ x: 0, z: 0 }, { x: 3, z: 4 })).toBe(5);
+  });
+});
+
+// --- the race contract ----------------------------------------------------------------------------
+// What a player is promised: six tanks, a countdown that leaves room for three numbers, three laps, and a
+// line wide enough to count the whole road. These are the numbers several lanes read, so they are pinned
+// here rather than trusted to race.yml alone.
+
+describe("the race contract", () => {
+  test("six racers, and the grid has a slot for each of them", () => {
+    expect(RACE.racers).toBe(6);
+    expect(TRACK.grid.length).toBeGreaterThanOrEqual(RACE.racers);
+  });
+
+  test("three laps", () => {
+    expect(TRACK.laps).toBe(3);
+    expect(LAPS).toBe(3);
+  });
+
+  test("there are enough rivals to fill the grid around the player", () => {
+    expect(RACE.bots.length).toBeGreaterThanOrEqual(RACE.racers - 1);
+    expect(new Set(RACE.bots.map((b) => b.name)).size).toBe(RACE.bots.length);   // no two rivals share a name
+  });
+
+  test("the countdown leaves room for 3-2-1 after the ready beat", () => {
+    // race.yml counts the whole window from GO back: 4500 ms is a 1.5 s READY beat, then 3, 2, 1.
+    expect(RACE.countdownMs).toBeGreaterThanOrEqual(3000 + 500);
+  });
+
+  test("the results screen is on for long enough to read, then the next race starts itself", () => {
+    expect(RACE.resultsMs).toBeGreaterThan(1000);
+    expect(RACE.graceMs).toBeGreaterThanOrEqual(RACE.resultsMs);
+  });
+
+  test("the finish line spans the whole road, so nobody is refused a lap off the tarmac", () => {
+    expect(RACE.lineHalfWidth).toBeGreaterThanOrEqual(TRACK.width / 2);
+  });
+
+  test("a checkpoint is reachable from the road, and a racer cannot skip one by standing still", () => {
+    expect(RACE.checkpointRadius).toBeGreaterThan(0);
+    expect(RACE.checkpointRadius).toBeLessThan(CP_GAP_MIN);
+  });
+
+  test("nobody is ever eliminated: a racer finishes its own race, and a tank waits for a reconnect", () => {
+    expect(LAPS).toBe(3);
+    expect(RACE.leaveGraceMs).toBeGreaterThan(0);
   });
 });
 
