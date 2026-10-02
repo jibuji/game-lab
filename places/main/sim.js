@@ -147,6 +147,20 @@ function publishRoster(ctx, roster) {
   mem.lastRoster = rj;
 }
 
+// The how-to-play card is a modal drawn over the race it describes, and the grid now waits for it.
+//
+// It did not, and the join showed: the card is open from the first frame until the player closes it, the
+// countdown runs underneath it, and a first-time player who took twenty seconds to read the rules joined a
+// race that had been going for nine — measured: at clock 6.9 s with the card still up the phase was already
+// `racing`, and at 13.6 s the leader was 158 m up and the player had been "reset" once for sitting still.
+// The card's own button says GOT IT, which promises a start; there was no start to get to.
+//
+// The flag is read exactly where the HUD reads it (scripts/ui.js: `player.state?.helpOpen ?? true`), so the
+// referee waits on precisely the thing the player is looking at, and never on a card that is not there.
+export function cardOpen(players) {
+  return (players ?? []).some((p) => (p.state?.helpOpen ?? true) === true);
+}
+
 // park everyone, trim spare bots, build fresh standings and start 3-2-1
 function startCountdown(ctx, race, roster, now) {
   for (const id of spareBots(roster, RACE.racers)) { const i = roster.findIndex((r) => r.id === id); if (i >= 0) { ctx.destroy(id); roster.splice(i, 1); } }
@@ -404,7 +418,7 @@ export function tick(ctx) {
   // the phase machine
   if (race.phase === "waiting") {
     setFrozen(ctx, roster, true);
-    if (humansIn && roster.length) startCountdown(ctx, race, roster, now);
+    if (humansIn && roster.length && !cardOpen(players)) startCountdown(ctx, race, roster, now);
   } else if (!humansIn) {
     for (const r of roster) parkOnGrid(ctx, r);
     race.phase = "waiting"; race.standings = []; race.goAt = null;
