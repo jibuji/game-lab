@@ -235,6 +235,16 @@ export default async function pacing({ page, shot, advance, sleep, say }) {
   };
   await startLevel();
 
+  // Freeze the real-time loop. `__PACE_UNTIL__` steps `loop.update(step)`
+  // directly, which the pause flag does not affect, so the turbo still runs —
+  // but the rAF loop can no longer advance the game between two page.evaluate
+  // boundaries. Without this, the state each turbo starts from depends on how
+  // much wall-clock happened to elapse, and this scenario prints "RUN DID NOT
+  // FINISH - reached wave 12 (phase lost). Re-run when the tree is quiet" for
+  // runs that would otherwise have completed. It has been blaming the tree for
+  // its own clock. See CONTRACTS.md gotcha 26.
+  await ev(`window.ZOO.pause(); return true;`);
+
   const plan = await ev("return window.ZOO.game.director.levelPlan.map(w => w.map(s => ({...s})));");
   const planTotal = await ev("return window.ZOO.game.director.wavePlanTotal;");
 

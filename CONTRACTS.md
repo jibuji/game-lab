@@ -409,6 +409,20 @@ reading any single file.
     numbers to be identical. If they are not, the gate is measuring your
     machine.
 
+27. **`Math.random()` in `core/mathx.js` is a trap, though nothing has fallen
+    into it yet.** `randRange`, `randInt` and `shuffled` are unseeded, and
+    `mathx.js` is imported by six of the game systems. Today the only things
+    imported from it are `clamp`, `clamp01`, `lerp`, `damp`, `easeOutBack` and
+    `easeInOutCubic` — all pure — and `director.js` shuffles with the SEEDED
+    `rng.shuffle`, so the sim really is reproducible. That is a coincidence of
+    imports, not a design. Anyone reaching for `randRange` in game logic will
+    quietly destroy seed replay and every gate built on it, with no error and
+    no visible symptom except numbers that move.
+
+    If you need randomness in game logic, take it from the seeded `game.rng`.
+    The `Math.random()` calls in `fx.js` and `audio.js` are fine: they jitter
+    particles and dither audio, and nothing in the simulation reads them back.
+
 ## The critic API — `window.ZOO`
 
 Present in the shipped build. A harness that needs the builder's cooperation is a
