@@ -11,10 +11,36 @@ boxes:
   rollMs: 900                # the HUD roulette before the item can be used
   checkEvery: 3              # manager ticks
 weights:                     # by race position band: the leader's hand is thin, the back of the pack attacks the front
-  leader: { boost: 0.6, shell: 1.0, mine: 0.4, oil: 0.4, shield: 0.2, smoke: 0.7 }   # wave 10: was mine/oil 1.2 + shield 0.4: 65% of the leader's hand walled off P2 (race 85: P1 never passed)
-  front: { boost: 2.5, shell: 3.0, mine: 1.0, oil: 0.5, shield: 0.8, smoke: 1.2 }   # wave 15 (rivals): mine 1.4 -> 1.0 (race 103: mine victims went m4>2, m4>3), shell 5.5 -> 3, boost 1.5 -> 2.5, oil 0.6 -> 0.5 (race 100: 19 of 29 hits were items; fewer, heavier). wave 11: oil was 1.6 (race 85: oil 17 of 26 bot hits)
-  mid: { boost: 3, shell: 3.5, mine: 1.2, oil: 0.4, shield: 0.5, smoke: 0.9 }       # wave 15 (rivals): shell 6.5 -> 3.5, boost 2 -> 3, oil 0.5 -> 0.4. wave 11: oil was 1.4
-  back: { boost: 4.5, shell: 4.5, mine: 0.5, oil: 0.2, shield: 0.3, smoke: 0.2 }      # wave 15 (rivals): shell 8 -> 4.5, boost 3.5 -> 4.5. wave 11: oil was 0.6
+  # 2026-10-03 P30. THE SIX ARE A MENU AGAIN. The four situational tools had been squeezed down to
+  # fractions of a share and the share went to boost and shell instead, so the box was not random over six:
+  # measured over 500 live rolls of pickItem in each band, the BACK band — which is where a human sits,
+  # because race.yml humanSlots puts the player fourth on the grid and a human who is still driving at the
+  # end of a race is fifth or sixth — came back boost 46.0 / shell 43.0 / mine 5.2 / shield 3.4 / smoke 1.6
+  # / oil 1.8. Four of the reference's six items shared 12.1% between them: P(no mine in a five-race
+  # career's 14 pickups) = 0.46, P(no mine in 40) = 0.11. A player could play a whole career and never
+  # press a mine. The bots looked fine because six racers rotate through all four bands, so a race's worth
+  # of boxes draws every item — that is the whole of the "the weights are applied differently" report:
+  # there is one table and one draw, and the two paths see different BANDS.
+  #
+  # Every item in every band is now a real share. The character is kept where it earns its keep — boost
+  # and shell together are 34% of the leader's hand and 61% of the back marker's, so the leader still
+  # races short on punch and the back of the pack still comes at the front — and the four tools are now
+  # worth having from any place on the grid.
+  #
+  # Measured after, 500 live rolls of scripts/lib/items.js pickItem per band (2,000) plus 1,200 more in the
+  # band a human actually draws, the BACK one:
+  #   leader  shell 19.6  smoke 18.2  shield 17.2  mine 16.0  boost 14.6  oil 14.4
+  #   front   shell 29.4  boost 21.4  shield 13.4  oil 12.8  smoke 11.6  mine 11.4
+  #   mid     boost 30.4  shell 25.2  mine 16.0  oil 10.8  smoke 9.2  shield 8.4
+  #   back    boost 31.8  shell 30.2  shield 11.6  mine 10.8  smoke 10.3  oil 9.8    <- 1,200 rolls
+  #   all bands, a racer equally likely to be in any of them: shell 26.1  boost 23.6  mine 13.6
+  #     shield 12.7  smoke 12.2  oil 12.0
+  # P(no mine in 14 pickups) 0.46 -> 0.20 · P(no mine in 40) 0.11 -> 0.011 ·
+  # P(neither oil nor smoke in 14) 0.56 -> 0.043
+  leader: { boost: 0.8, shell: 1.0, mine: 0.9, oil: 0.8, shield: 1.0, smoke: 1.0 }   # was boost 0.6 / shell 1.0 / mine 0.4 / oil 0.4 / shield 0.2 / smoke 0.7
+  front:  { boost: 2.3, shell: 2.7, mine: 1.2, oil: 1.0, shield: 1.1, smoke: 1.2 }   # was 2.5 / 3.0 / 1.0 / 0.5 / 0.8 / 1.2
+  mid:    { boost: 3.0, shell: 3.2, mine: 1.5, oil: 1.1, shield: 1.1, smoke: 1.2 }   # was 3 / 3.5 / 1.2 / 0.4 / 0.5 / 0.9
+  back:   { boost: 3.9, shell: 3.9, mine: 1.4, oil: 1.2, shield: 1.2, smoke: 1.3 }   # was 4.5 / 4.5 / 0.5 / 0.2 / 0.3 / 0.2
 bands: { front: 0.34, mid: 0.67 }   # (pos-1)/(n-1) under this = that band; past mid = back; pos 1 = leader
 boost:                       # by the user's band when fired: the back gets a long, hard shove
   leader: { seconds: 1.6, kick: 4 }
