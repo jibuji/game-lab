@@ -92,6 +92,13 @@ unstick:               # climb assist: throttle held, not moving -> a shove up a
   push: 9              # m/s down the road's driving direction (above the AI's recover.okSpeed 6, so its episode ends, no snap)
   centre: 0.8          # toward-centreline share of the shove at full offset
   centreFrom: 2        # m off the centreline the centre share starts (full 4 m past it)
+  behindDeg: 60        # 2026-10-02 P32. The shove is never rotated more than this behind the direction the
+                       # belts are driving. It used to point along the road plus a share toward the centre,
+                       # which at the headings a tank beaches at is BEHIND its own nose — so every belt then
+                       # applied its saturated forward force as a brake (-4.6 m/s² measured) and the tank
+                       # crawled back in and stalled again, 8-9 times in 12 s. With the cap: 3 shoves, the
+                       # nose converging 10.6° per shove instead of walking away. 25° gave 6 shoves and 15 s
+                       # to recover, so 60 is measured, not guessed.
   cooldown: 0.9        # s between shoves
   botResetSec: 3       # a bot stuck this long is put back on the road
   botWindowSec: 5      # a bot that covers under botWindowMin m in this window (grinding a wall) is reset

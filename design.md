@@ -185,11 +185,23 @@ measurement that changed them. Most were not tuning: they were facts that had st
 - **A rescue costs about 1.2 seconds and never repeats.** It used to snap a hull back to the last *noticed*
   progress, and a hull sliding along a bank keeps accumulating arc with no off-road test, so the snap point
   never advanced: a tank resting on the north bank was rescued **nineteen times to the same metre** and
-  never gained ground. `snapTarget()` is now bounded three ways — never behind by more than `gainM`, never
-  ahead of driven ground by more than `nudgeM`, and never the same spot twice in a row. Measured over
+  never gained ground. `snapTarget()` is now bounded **four** ways, not three — never behind by more than
+  `gainM`, never ahead of driven ground by more than `nudgeM`, never the same spot twice in a row, and **the
+  snap's own gift does not count as driven** (`rescue.giftM`). That fourth one matters because a rescue sets
+  a stalled hull rolling at `exitSpeed` and the 30–47 m it coasts was raising `best`, the very mark every
+  other ceiling is measured against, so each rescue handed further forward than the last. Without it a
+  parked player drew thirteen rescues in 190 s and finished 65 m *ahead*. Measured over
   6,096 incidents at every metre of the circuit: **5–90 m given back (mean 39.2, worst 4.85 s) is now
   5–10 m (mean 9.2, worst 1.22 s)**, and the repeating case converges 10 → 3 → 0. In a game where nothing
   can be destroyed this is the only penalty there is, so it has to be legible and it has to be finite.
+- **An assist must never push against the drive it is assisting.** `unstick()` shoved along the road's
+  driving direction, which at the headings a tank beaches at is *behind its own nose* — so every belt then
+  applied its saturated forward force as a brake, −4.6 m/s², and the tank crawled back in and stalled
+  again, eight or nine times in twelve seconds. The nose-swing was applied with an **inverted sign** as
+  well, walking the nose 9.5° *further* from the road each time, so each shove made the next one worse:
+  **two bugs, one loop**. A shove is now never rotated more than 60° behind the belts' own direction — 25°
+  was measured too and gave six shoves and fifteen seconds to recover — and leaving the tarmac costs three
+  shoves instead of nine, with the nose converging 10.6° per shove instead of walking away.
 - **`idle` meant two opposite things to two systems.** It was set by *being stuck* — no progress for
   `idleMs` — and the bots read it as *do not race this one*, so a tank that ran wide, sat on a bank for six
   seconds and was rescued was returned to a field that had quietly stopped racing it. The referee's stuck
