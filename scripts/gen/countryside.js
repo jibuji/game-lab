@@ -4,9 +4,11 @@
 // 0 pine · 1 oak · 2 bush · 3 hedgerow (8 m along local X) · 4 white post-and-rail fence (8 m) · 5 boulder.
 // Red Rock Gully (the shortcut's dressing; local -Z faces the lane, and every row is placed from the
 // lane's own half-width out of track.yml — see GULLY_REACH below):
-// 6 strata cliff (~7 m wide rust/ochre sandstone bands) · 7 scree fan · 8 rusted tank wreck (half sunk)
-// 9 fuel-drum dump + hazard board · 10 sandstone arch spanning the lane (legs 4.8 m thick, clear opening
-// the lane's half-width plus 4.1 m, so the arch is 21 m across the lane at today's 14 m).
+// 6 strata cliff (a wall of horizontal beds cut from the one formation below, ~8 m wide) · 7 scree fan ·
+// 8 rusted tank wreck (half sunk) · 9 fuel-drum dump + hazard board · 10 sandstone arch spanning the lane
+// (legs 4.8 m thick, clear opening the lane's half-width plus 4.1 m, so the arch is 21 m across the lane at
+// today's 14 m). The beds are keyed to WORLD height, so the banding runs continuously from one wall of the
+// cutting to the other and on over the arch.
 // Lane walls (laid 1-2 m past the road edge so the circuit runs down a lane, 8 m along local X, 1.6 m deep):
 // 11 tall clipped hedge, 2.6 m · 12 dry-stone wall with a hedge riding its top, 2.4 m.
 import { box, cyl, blob, hull8, face } from "../lib/mesh.js";
@@ -28,7 +30,10 @@ function open(g, cx, y0, cz, sx, sy, sz, ends) { // box without bottom (and with
 function xf(ctx, x, y, z, yawDeg, s) {
   const a = (yawDeg * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
   const t = (v) => { const out = []; for (let i = 0; i < v.length; i += 3) { const lx = v[i] * s, ly = v[i + 1] * s, lz = v[i + 2] * s; out.push(x + lx * c + lz * sn, y + ly, z - lx * sn + lz * c); } return out; };
-  return { tri: (...v) => ctx.tri(...t(v)), quad: (...v) => ctx.quad(...t(v)), noise3d: (a, b, d) => ctx.noise3d(a, b, d) };
+  // `base` is the WORLD height this item's local 0 stands at. The gully's rock is cut at world heights — a
+  // bed is a line at one height across the whole cutting — so a generator that draws beds has to know where
+  // its own floor is in the world, and that is the number, not a property of the frame it draws into.
+  return { tri: (...v) => ctx.tri(...t(v)), quad: (...v) => ctx.quad(...t(v)), noise3d: (a, b, d) => ctx.noise3d(a, b, d), base: y };
 }
 function rng(seed) { let s = seed | 0; return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -121,35 +126,107 @@ function tilt(g, px, py, pz, pitchDeg, rollDeg) {
   const t = (v) => { const o = []; for (let i = 0; i < v.length; i += 3) { let x = v[i] - px, y = v[i + 1] - py, z = v[i + 2] - pz; const y1 = y * cp - z * sp, z1 = y * sp + z * cp; o.push(px + x * cr - y1 * sr, py + x * sr + y1 * cr, pz + z1); } return o; };
   return { tri: (...v) => g.tri(...t(v)), quad: (...v) => g.quad(...t(v)), noise3d: g.noise3d };
 }
-const STRATA = ["oklch(0.98 0.1 68)", "oklch(0.88 0.15 44)", "oklch(1 0.05 88)", "oklch(0.8 0.16 34)", "oklch(0.94 0.12 56)"];
-// a rock slab with jittered corners: a flat-sided, cut-looking stone
+// ---- RED ROCK: ONE FORMATION, CUT IN HORIZONTAL BEDS -------------------------------------------------
+// A cutting is not a stack of coloured boxes. It is one formation sawed through by horizontal beds, and the
+// thing that makes sandstone read as sandstone is that a bed is a LINE you can follow right across the
+// cutting — the same bed at the same height on the far wall as on the near one. So the beds below are a table
+// keyed to WORLD height, not to each cliff's own frame, and every wall in the gully is cut from that one.
+//
+// The colours are solved, not picked. A parsed colour in this tree is handed to three.js as a LINEAR albedo
+// (renderer.js builds a THREE.Color straight out of parseColor's sRGB, with no conversion), the frame is
+// rendered into the grade composer's half-float target where three.js applies NEITHER tone mapping nor an
+// sRGB encode, and scripts/look-default.js grades it in linear before anything is encoded. The number in the
+// file therefore bears little relation to the number on screen, and the palette this replaces ran L 0.80-1.00
+// — which is white — in five near-neutral steps: the sunlit face of its palest bed measured (246, 239, 221).
+//
+// These were fitted against what the cutting's walls actually receive, which is not "full sun": the sun comes
+// over one side of the gully and the other wall never sees it, so a bed has to be right in two lights at once.
+// Measured out of a frame of this lane, a bed of known albedo read (29, 10, 1) on the shadowed wall and
+// (99, 49, 21) on that wall's lit runs — this pipeline at k = 0.12 and k = 0.38. Each entry below is quoted at
+// both, and tools/p28-colour.mjs re-solves them from the pipeline rather than from a colour picker.
+const STRATA = {
+  RUST_DARK: "oklch(0.523 0.121 37)",   // shadowed (69, 23, 0) · lit (135, 90, 62)
+  RUST: "oklch(0.602 0.133 39)",        // shadowed (78, 38, 0) · lit (148, 100, 72)
+  CLAY: "oklch(0.677 0.130 43)",        // shadowed (83, 50, 23) · lit (155, 110, 81)
+  OCHRE: "oklch(0.741 0.112 52)",       // shadowed (85, 61, 37) · lit (158, 124, 95)
+  BUFF: "oklch(0.805 0.093 63)",        // shadowed (87, 70, 50) · lit (160, 134, 108)
+};
+// The grass lip on the cliff top was oklch(0.88 0.17 132), which measures (198, 236, 155) in the sun — a
+// pale yellow-green plate lying on a pale wall, and the third of the colours a player named when they called
+// this place cardboard. It is a hedge green now (HEDGE is the palette the rest of the cutting wears) and
+// reads as one: shadowed (57, 68, 17) · lit (121, 134, 80).
+const LIP = "oklch(0.692 0.121 124)";
+// One cycle of the formation, 8.0 m of it, as [thickness, colour]. Sandstone is read by the SEAM between
+// beds, so the cycle is built out of thick beds and the thin dark courses that separate them rather than out
+// of five colours side by side: a neighbour two beds away is a small step, a neighbour one bed away is not.
+// The old wall picked STRATA[Math.floor(band + k) % 5] from a random start and randomised every bed's height
+// by ±30%, so neighbouring beds could be a whole hue step apart and no two beds shared a plane at all.
+const BEDS = [
+  [1.55, "RUST"], [0.45, "RUST_DARK"], [1.10, "OCHRE"], [0.40, "RUST_DARK"],
+  [1.70, "BUFF"], [0.60, "CLAY"], [1.25, "RUST"], [0.95, "OCHRE"],
+];
+const CYCLE = BEDS.reduce((a, b) => a + b[0], 0);
+// The bed that a world height falls in: where it starts, where it ends, its colour, and its number in the
+// whole formation. The table repeats every CYCLE metres, which is what lets a wall at one end of the gully
+// and a wall at the other show the same bed at the same height.
+function bedAt(y) {
+  const cyc = Math.floor(y / CYCLE);
+  let h = y - cyc * CYCLE, i = 0;
+  while (i < BEDS.length - 1 && h >= BEDS[i][0]) h -= BEDS[i][0], i++;
+  return { n: cyc * BEDS.length + i, y0: y - h, y1: y - h + BEDS[i][0], c: BEDS[i][1] };
+}
+const bedOver = (b) => bedAt(b.y1 + 1e-4);
+// One bed of rock. Its top and bottom are the same two heights right across the wall — that is the whole
+// point of a bed — and only the FACE steps, in `runs` short runs at slightly different depths, so the wall
+// has ledges and undercuts and no longer reads as a card. What it gives up is the thing that made it tiles:
+// the wall this replaces jittered all eight corners of every slab independently, so a seven-metre cliff was
+// built from boxes that shared no plane and every one of them carried its own colour step.
+function bed(g, r, x0, x1, y0, y1, zf, zb, runs, step) {
+  // where the face is cut in two, bed by bed: a split at the same place on every bed is a column of seams
+  // marching up the wall, which reads as tiling all over again
+  const cut = 0.25 + r() * 0.5, at = (u) => x0 + (x1 - x0) * u;
+  for (let i = 0; i < runs; i++) {
+    const a = i ? at(cut) : x0, b = i === runs - 1 ? x1 : at(cut);
+    const d = zf - r() * step, ia = i ? 0 : 0.22, ib = i === runs - 1 ? 0.22 : 0;
+    hull8(g, [[a, y0, d], [b, y0, d], [b, y0, zb], [a, y0, zb],
+      [a + ia, y1, d + 0.2], [b - ib, y1, d + 0.2], [b - ib, y1, zb], [a + ia, y1, zb]], true);
+  }
+}
+// a loose stone with jittered corners: scree and the odd block, where a broken shape IS the point
 function slab(g, r, x0, x1, y0, y1, zf, zb, jit) {
   const j = () => (r() - 0.5) * jit;
   hull8(g, [[x0 + j(), y0, zf + j()], [x1 + j(), y0, zf + j()], [x1 + j(), y0, zb], [x0 + j(), y0, zb],
     [x0 + 0.3 + j(), y1, zf + 0.2 + j()], [x1 - 0.3 + j(), y1, zf + 0.2 + j()], [x1 - 0.3, y1, zb], [x0 + 0.3, y1, zb]], true);
 }
-function cliff(ctx, g, lod, r) {
-  const w = 3.4 + r() * 1.2, top = 7 + r() * 3.5, L = lod <= 2 ? 6 : lod <= 3 ? 4 : 2, band = r() * 5;
-  // A cliff is re-grounded on one sample of a bank that rises under it, so its lowest band starts below
-  // its own feet: the footing course is what makes the wall meet the slope instead of hovering over it
-  // or stopping short of it, whichever way the ground falls along its seven metres.
-  ctx.color(STRATA[Math.floor(band) % STRATA.length]);
-  slab(g, r, -w - r() * 0.6, w + r() * 0.6, -2.6, 0, -1.6, 2.4, lod <= 2 ? 0.7 : 0);
-  let y = 0;
-  for (let k = 0; k < L; k++) {
-    const h = k === L - 1 ? top - y : (top / L) * (0.7 + r() * 0.6), jut = (r() - 0.5) * 1.3 - k * 0.12;
-    ctx.color(STRATA[Math.floor(band + k) % STRATA.length]);
-    slab(g, r, -w - r() * 0.6, w + r() * 0.6, y, y + h, -1.6 + jut, 2.4, lod <= 2 ? 0.7 : 0);
-    y += h;
+function cliff(ctx, g, lod, r, sc) {
+  const w = 3.6 + r() * 1.1, top = 7 + r() * 3.5, base = g.base ?? 0, k = sc || 1;
+  // the beds are cut at world heights and drawn in this item's own (scaled) frame
+  const L = (wy) => (wy - base) / k, W = (ly) => base + ly * k;
+  const runs = lod <= 2 ? 2 : 1, maxBeds = lod <= 2 ? 14 : lod <= 3 ? 10 : lod <= 4 ? 5 : 2;
+  // Footing: the wall starts 2.6 m below the ground it stands on and is cut at the first bed plane above
+  // that, so its lowest course is the bottom of a whole bed and the wall meets the slope instead of hovering
+  // over it or stopping short of it, whichever way the ground falls along its eight metres.
+  const foot = bedAt(W(-2.6));
+  ctx.color(STRATA[foot.c]);
+  bed(g, r, -w, w, -2.6, L(foot.y1), -1.5, 2.4, runs, 0.35);
+  let b = foot, n = 0, ty = L(foot.y1);
+  while (b.y1 < W(top) && n < maxBeds) {
+    const nx = bedOver(b);
+    ctx.color(STRATA[nx.c]);
+    ty = L(Math.min(nx.y1, W(top)));
+    bed(g, r, -w, w, L(b.y1), ty, -1.5, 2.4, runs, 0.4);
+    b = nx; n++;
   }
-  if (lod <= 3) { ctx.color("oklch(0.88 0.17 132)"); slab(g, r, -w + 0.2, w - 0.2, top, top + 0.35, -1.1, 2.2, 0.4); } // grass lip
-  if (lod <= 2) { ctx.color(STRATA[1]); const x = (r() - 0.5) * w; slab(g, r, x - 0.9, x + 0.9, top * 0.35, top * 0.9, -2.1, -0.6, 0.5); } // a buttress
+  if (lod <= 3) { ctx.color(LIP); bed(g, r, -w + 0.2, w - 0.2, ty, ty + 0.35, -1.1, 2.2, 1, 0.2); } // grass lip
 }
 function scree(ctx, g, lod, r) {
   const n = lod <= 2 ? 7 : lod <= 3 ? 4 : 2;
   for (let i = 0; i < n; i++) {
     const a = (r() - 0.5) * 2.4, d = r() * 2.6, x = Math.sin(a) * d, z = -Math.cos(a) * d + 0.6, s = 0.35 + r() * 0.8 * (1 - d / 3.5);
-    ctx.color(r() < 0.5 ? STRATA[1] : `oklch(${0.72 + r() * 0.1} 0.05 60)`);
+    // Scree is this wall's own beds, broken off and lying at the foot of them, so it is cut from the same
+    // palette — two of the five, not a per-stone oklch. A jittered expression there was seven quantised
+    // greys that read as pale grit, which is what put the fan in the cardboard.
+    ctx.color(r() < 0.45 ? STRATA.CLAY : STRATA.BUFF);
     slab(g, r, x - s, x + s, -0.25, -0.25 + s * (0.7 + r() * 0.5), z - s, z + s * (0.6 + r() * 0.5), s * 0.6);
   }
 }
@@ -179,27 +256,37 @@ function drums(ctx, g, lod, r) {
   const k = lod <= 3 ? 8 : 2, bw = 3 / k;
   for (let i = 0; i < k; i++) { ctx.color(i % 2 ? "oklch(0.2 0.01 260)" : "oklch(0.82 0.17 72)"); box(g, -1.9 + bw * (i + 0.5), 1.4, 2.0, bw, 0.9, 0.08); }
 }
-function arch(ctx, g, lod, r) {
+function arch(ctx, g, lod, r, sc) {
   // The span is the lane's width plus a fixed thickness of rock: the legs are ARCH_LEG m of masonry from
   // the lane's edge outward and the vault is ARCH_RISE m of rock over that. At the lane's present 14 m
   // this is exactly the 21 m arch the gully was drawn with, and a wider lane carries the legs out with it
   // instead of leaving a leg standing where the tank now drives. The legs are where the cut is deepest,
   // so they are drawn from below the lane's floor and the wall buries their feet.
   const leg = GHW + ARCH_LEG, out = leg + ARCH_RISE, rise = 5.6, spring = 6.5;
-  for (const sx of [-1, 1]) { // legs: stacked strata, buried in the walls
-    let y = -2;
-    for (let k = 0; k < 5; k++) { const h = 1.8 + r() * 0.4; ctx.color(STRATA[k % 5]); slab(g, r, sx * leg - 2.4, sx * leg + 2.4, y, y + h, -2.3 + (r() - 0.5) * 0.6, 2.3, 0.5); y += h; }
+  const base = g.base ?? 0, k = sc || 1;
+  const L = (wy) => (wy - base) / k, W = (ly) => base + ly * k;
+  const legBeds = lod <= 2 ? 14 : lod <= 3 ? 8 : 4;   // the legs are 8.5 m of stack; far away that is four beds
+  for (const sx of [-1, 1]) { // legs: the same beds as the walls, so the banding runs up the leg unbroken
+    let b = bedAt(W(-2));
+    for (let n = 0; b.y1 < W(spring) && n < legBeds; n++) {
+      const nx = bedOver(b);
+      ctx.color(STRATA[b.c]);
+      bed(g, r, sx * leg - 2.4, sx * leg + 2.4, L(b.y1), L(nx.y1), -2.3, 2.3, 1, 0.3);
+      b = nx;
+    }
   }
   const N = lod <= 2 ? 12 : lod <= 3 ? 8 : 5;
   for (let i = 0; i < N; i++) { // the span: an elliptical vault of chunky voussoirs
     const a0 = Math.PI * (i / N), a1 = Math.PI * ((i + 1) / N);
     const P = (a, rr, ry, z) => [Math.cos(a) * rr, spring + Math.sin(a) * ry, z];
-    ctx.color(STRATA[(i + 2) % 5]);
+    // each voussoir takes the bed its own mid-height falls in, so the bands the wall is cut by carry on
+    // over the vault instead of stopping at the springing line
+    ctx.color(STRATA[bedAt(W(spring + Math.sin((a0 + a1) / 2) * rise)).c]);
     const zf = -2.1 + (r() - 0.5) * 0.4;
     hull8(g, [P(a0, leg, rise, zf), P(a1, leg, rise, zf), P(a1, leg, rise, 2.1), P(a0, leg, rise, 2.1),
       P(a0, out, rise + 3, zf), P(a1, out, rise + 3, zf), P(a1, out, rise + 3, 2.1), P(a0, out, rise + 3, 2.1)]);
   }
-  if (lod <= 3) { ctx.color("oklch(0.88 0.17 132)"); box(g, 0, spring + rise + 2.6, 0, 5, 0.3, 3.6); }
+  if (lod <= 3) { ctx.color(LIP); box(g, 0, spring + rise + 2.6, 0, 5, 0.3, 3.6); }
 }
 function crowns(ctx, c, lod, r, y, rz) {
   if (lod >= 3) return; // mid-distance the flat top reads the same: crowns only up close
@@ -238,12 +325,12 @@ const SH = T.shortcuts?.[0];
 const GHW = (SH?.width ?? 8) / 2;         // the lane's half-width
 const GULLY = new Set([6, 7, 8, 9, 10]);
 // REACH: how far each type reaches ACROSS the lane from its own feet, at scale 1, in its own local frame —
-// the cliff's buttress stands 2.1 m in front of its face, a scree stone's toe can be 3.2 m out, the wreck
-// is 2.1 m across, the drum dump's nearest drum 0.95 m. CLEAR: bare gravel left between that reach and the
-// lane's edge. A row's feet therefore go REACH + CLEAR past the edge, whatever scale it was authored at,
-// and its worst-case toe lands CLEAR past the edge. GROUND: where under the row the ground is sampled —
-// the scree is sampled at its TOE, so its far stones climb into the bank instead of hovering over the
-// bench they are spilling onto.
+// a cliff's deepest bed face stands 1.9 m proud of its centre (the reach is budgeted at 2.1, so the wall keeps
+// a tenth of a metre in hand), a scree stone's toe can be 3.2 m out, the wreck is 2.1 m across, the drum
+// dump's nearest drum 0.95 m. CLEAR: bare gravel left between that reach and the lane's edge. A row's feet
+// therefore go REACH + CLEAR past the edge, whatever scale it was authored at, and its worst-case toe lands
+// CLEAR past the edge. GROUND: where under the row the ground is sampled — the scree is sampled at its TOE,
+// so its far stones climb into the bank instead of hovering over the bench they are spilling onto.
 const GULLY_REACH = { 6: 2.1, 7: 3.2, 8: 2.1, 9: 0.95 };
 const GULLY_CLEAR = { 6: 2.1, 7: 0.6, 8: 1.1, 9: 1.2 };
 const GULLY_GROUND = { 6: 2.2, 7: 0.8, 8: 3.2, 9: 2.0 };
