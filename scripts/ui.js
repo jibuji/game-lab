@@ -127,6 +127,11 @@ const THEME = `<style>
 #rh .timer{text-align:center;min-width:clamp(92px,13vmin,150px)}
 #rh .timer .mid{letter-spacing:-.01em}
 #rh .timer .best{margin-top:4px;opacity:.66}
+/* A lap that was never finished. The race is over, this racer was still out on the circuit, and the
+   number under RACE OVER is the lap they had when the flag fell — dimmed and struck through, so it can
+   never be read as a time they set. A clock that keeps counting a race you are not in is worse than no
+   clock, and a struck-through one is unmistakably a lap that did not happen. */
+#rh .timer .mid.over{opacity:.42;text-decoration:line-through;text-decoration-thickness:2px}
 
 /* the map */
 #rh .map{padding:6px;line-height:0}
@@ -475,9 +480,23 @@ const order = race.standings.slice(0, 8);
   // top-centre: the lap clock and your best lap — cream paper like every other plate
   let tc = "";
   if (me && (phase === "racing" || phase === "finished")) {
-    const cur = me.finishedAt != null ? me.time : now - (me.lapStartAt ?? race.startAt);
-    tc = `<div class="plate timer"><div class="lbl">${me.finishedAt != null ? "RACE TIME" : "LAP TIME"}</div>`
-      + `<div class="mid">${fmt(cur)}</div><div class="lbl best">BEST ${fmtLap(me.bestLap)}</div></div>`;
+    // The clock runs only while this racer is racing.
+    //
+    // It ran on `now` for every racer with a row, and a row survives the flag: when the winner crosses,
+    // `phase` becomes "finished" and the rest of the field keeps driving for RACE.graceMs — twenty
+    // seconds in which a racer still on LAP 1 / 3 watched a LAP TIME climb past three and a half minutes
+    // on a clock that was measuring a race they were no longer in. (Measured: the plate read LAP TIME
+    // 3:33.27 under LAP 1 / 3.) A timer running on a car that is not racing reads as broken.
+    //
+    // So it stops at the flag and says so: the number is the lap this racer had when the race ended, the
+    // label is RACE OVER rather than LAP TIME, and the digits are struck through — nothing on the plate
+    // can be read as a lap time they set. A racer who crossed the line itself is unchanged: RACE TIME,
+    // frozen, which it already did.
+    const done = me.finishedAt != null;
+    const over = phase === "finished" && !done;
+    const cur = done ? me.time : (over ? (race.finishAt ?? now) : now) - (me.lapStartAt ?? race.startAt);
+    tc = `<div class="plate timer"><div class="lbl">${done ? "RACE TIME" : over ? "RACE OVER" : "LAP TIME"}</div>`
+      + `<div class="mid${over ? " over" : ""}">${fmt(cur)}</div><div class="lbl best">BEST ${fmtLap(me.bestLap)}</div></div>`;
   }
 
   // top-right: the map, on the same cream paper as everything else
