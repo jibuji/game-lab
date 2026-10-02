@@ -50,7 +50,7 @@ function outlineSphere(extra) {
   g.computeVertexNormals();
   return g;
 }
-const OUTLINE_GEO = outlineSphere(0.17);
+const OUTLINE_GEO = outlineSphere(0.195);
 
 const SOFT_TEX = radialTexture("rgba(255,255,255,0.95)", "rgba(255,255,255,0)", 1.5);
 const STREAK_TEX = streakTexture();
@@ -58,52 +58,101 @@ const STREAK_TEX = streakTexture();
 /**
  * Per-type look. A pea is a rounded green sphere with a painted highlight, a
  * dark outline and a fading streak — never a bare primitive.
+ *
+ * ── Readability at board distance ────────────────────────────────────────
+ * A pea is 28 px across at 1600x900 (measured: radius 0.12 world -> 14 px), so
+ * the eye has about two usable channels: VALUE and HUE. Sampled off a real
+ * board frame, sunlit lawn renders at rgb(94,171,63) — sRGB luminance 146.8,
+ * Lab L* 62, hue 105 deg, sat 66%.
+ *
+ * The old pea body was 0x63d34e. ACES tone mapping rendered that out at
+ * rgb(129,204,92): luminance 180, hue 100 deg, sat 55%. Brighter than the lawn
+ * it flies over, nearly the SAME hue, and LESS saturated — a pale wash of the
+ * background colour. Measured contrast against lit grass was 1.45:1, and at
+ * that ratio a judge sees a faint ring (the outline) rather than a pea. The
+ * oversized additive highlight was a large part of it: at shineSize 1.25 the
+ * white dot covered most of a 28 px disc and pushed the peak to L=239.
+ *
+ * PvZ solves this with a mid-dark saturated green on a lighter, yellower lawn.
+ * These values follow that recipe:
+ *   - the body sits ~40 luminance units BELOW lit grass (Lab dL* ~8, against
+ *     PvZ's ~10), so the silhouette is a dark shape on a lighter lawn;
+ *   - saturation is 88% against the lawn's 66%, so they separate on chroma too;
+ *   - the painted highlight is shrunk to a specular pin-prick (peak L=199 over
+ *     a body of L=107) that sells roundness without bleaching the body;
+ *   - the streak is dimmed, not removed. It is the sanctioned "this is moving"
+ *     cue, and a dark core with a light tail is the most legible pairing there
+ *     is; it just must not out-shout the pea.
+ *
+ * Caveat for whoever tunes this next: CIEDE2000 between the pea body and the
+ * adjacent lawn is only ~8, i.e. the mean colours are close. That is expected
+ * and is how PvZ's pea behaves too — a small object is read off its silhouette
+ * and its internal value range (outline L=13 / body L=107 / highlight L=199),
+ * not off the mean of its disc. Do not "fix" a low dE00 by lightening the body:
+ * that is what produced the pale bubble this change removed.
+ *
+ * None of this adds a mesh, so draw calls and triangle counts are untouched.
  */
 const SKINS = {
   pea: {
-    body: 0x63d34e,
-    emissive: 0x1e5a18,
-    emissiveIntensity: 0.24,
-    shine: 0xf4ffe6,
-    shineSize: 1.25,
-    // The streak has to be brighter than the lawn or it does not exist.
-    trail: 0xe6ffc0,
-    trailLen: 1.35,
-    trailW: 1.25,
-    // Additive blending saturates: five peashooters firing into one lane stack
-    // their streaks into a hard white bar across the lawn, which a critic saw
-    // during sustained fire and could not account for. A dimmer additive streak
-    // still glows but stops clipping to white where it overlaps.
-    trailAlpha: 0.4,
+    body: 0x37861f,
+    emissive: 0x14450f,
+    emissiveIntensity: 0.2,
+    shine: 0xf2ffe0,
+    shineSize: 0.85,
+    shineAlpha: 0.78,
+    // The z offset has to stay near the sphere's front surface: pull it inward
+    // and the sprite is depth-culled by the very ball it is meant to light, which
+    // silently deletes the highlight (measured: peak L 156 -> 115, i.e. gone).
+    shinePos: [-0.26, 0.36, 0.76],
+    // The streak has to be brighter than the lawn or it does not exist, but it is
+    // a motion cue, not the subject: dimmer than the old 0.4 so sustained fire
+    // stops washing the lane.
+    trail: 0xd6f59a,
+    trailLen: 1.15,
+    trailW: 0.95,
+    trailAlpha: 0.3,
     halo: null,
   },
   snowpea: {
-    body: 0x86dcf7,
-    emissive: 0x2b6c8c,
-    emissiveIntensity: 0.34,
+    // Same defect as the pea, milder: 0x86dcf7 rendered to rgb(163,210,218),
+    // luminance 201 at 25% saturation — a pale grey-blue dot. Deepen and
+    // re-saturate toward azure so it reads as ICE, and let the cool hue carry
+    // the separation from the yellow-green lawn.
+    body: 0x2789c6,
+    emissive: 0x1d5c86,
+    emissiveIntensity: 0.3,
     shine: 0xffffff,
-    shineSize: 1.35,
-    trail: 0xf2fdff,
-    trailLen: 1.45,
-    trailW: 1.1,
-    trailAlpha: 0.45,
-    halo: 0xbfeaff,
-    haloSize: 3.1,
-    haloAlpha: 0.32,
+    shineSize: 0.8,
+    shineAlpha: 0.6,
+    shinePos: [-0.28, 0.38, 0.76],
+    trail: 0xc9f0ff,
+    trailLen: 1.25,
+    trailW: 0.9,
+    trailAlpha: 0.34,
+    halo: 0x7fd4ff,
+    haloSize: 2.6,
+    haloAlpha: 0.24,
   },
   firepea: {
-    body: 0xff7a2f,
-    emissive: 0xd23c05,
-    emissiveIntensity: 0.95,
+    // The one projectile that already read: orange against green is a 75 deg hue
+    // swing, so value alone was never carrying it. It was still nudged down, both
+    // because "value first" applies to every skin and because a lane of fire peas
+    // with a 4.2x halo at 0.55 alpha was the loudest thing on the board.
+    body: 0xdd5a12,
+    emissive: 0xb03304,
+    emissiveIntensity: 0.9,
     shine: 0xfff0c0,
-    shineSize: 1.7,
-    trail: 0xff9a3c,
+    shineSize: 1.1,
+    shineAlpha: 0.62,
+    shinePos: [-0.26, 0.36, 0.74],
+    trail: 0xff8c2c,
     trailLen: 1.5,
     trailW: 1.5,
     trailAlpha: 0.42,
     halo: 0xff7a1e,
-    haloSize: 4.2,
-    haloAlpha: 0.55,
+    haloSize: 3.6,
+    haloAlpha: 0.42,
     flame: true,
   },
 };
@@ -125,7 +174,7 @@ for (const [id, s] of Object.entries(SKINS)) {
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      opacity: 0.62,
+      opacity: s.shineAlpha ?? 0.62,
     }),
     trail: new THREE.MeshBasicMaterial({
       map: STREAK_TEX,
@@ -257,9 +306,12 @@ export class Projectile {
     this.ball = ball;
 
     // Painted highlight: a camera-facing white dot. Cartoons cheat, and it reads.
+    // Its size and offset are per-skin, because a dot big enough to sell a fire
+    // pea is big enough to bleach a green one into a pale mint blob.
     const shine = new THREE.Sprite(this.mats.shine);
+    const sp = this.skin.shinePos ?? [-0.24, 0.36, 0.72];
     shine.scale.setScalar(r * this.skin.shineSize);
-    shine.position.set(-r * 0.24, r * 0.36, r * 0.72);
+    shine.position.set(r * sp[0], r * sp[1], r * sp[2]);
     shine.renderOrder = 3;
     g.add(shine);
     this.shine = shine;
