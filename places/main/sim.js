@@ -25,7 +25,55 @@ const CP_ARC = CPS.map((i) => lapArc(arcOfPoint(i)));
 // keeps the equal-gap case at a single checkpoint.
 export const CP_GAP_MIN = Math.min(...CP_ARC.slice(1).map((v, i) => v - CP_ARC[i]), LOOP_LEN - CP_ARC.at(-1) + CP_ARC[0]);
 export const CREDIT_M = Math.min(RESCUE.creditM ?? 160, CP_GAP_MIN); // exported for tests/race.test.js
+const GAIN_M = RESCUE.gainM ?? 10;
+const NUDGE_M = RESCUE.nudgeM ?? 12;
 const mem = { tanks: {}, last: "", lastRoster: "", beep: null, sweepAt: 0 };
+
+// The centreline point and driving tangent at a loop arc. scripts/lib/race-track.js projects a POINT onto
+// the line; the snap needs the other direction, because the nudge asks for a place nudgeM metres further along
+// the line than the one that was recorded and there is no hull standing there to project. The cumulative loop
+// lengths are rebuilt here from the same POINTS and the same `dist`, so the two directions cannot disagree.
+const CUM = [0];
+for (let i = 0; i < POINTS.length; i++) CUM.push(CUM[i] + dist(POINTS[i], POINTS[(i + 1) % POINTS.length]));
+export function arcFrame(s) {
+  const t = ((s % LOOP_LEN) + LOOP_LEN) % LOOP_LEN;
+  let i = CUM.length - 1;
+  while (i > 0 && CUM[i] > t) i--;
+  const a = POINTS[i], b = POINTS[(i + 1) % POINTS.length], len = CUM[i + 1] - CUM[i] || 1;
+  const u = Math.max(0, Math.min(1, (t - CUM[i]) / len));
+  return { s: t, x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, tx: (b.x - a.x) / len, tz: (b.z - a.z) / len };
+}
+
+// Where a rescue puts a racer, in metres of track progress. Pure, and exported so the cost of the rule can be
+// measured over the whole circuit without a browser (tools/p27-cost.mjs).
+//
+// The snap used to be the projection recorded at the last *noticed* gain, which is a fixed point: a hull that
+// slid along a bank kept counting metres while the spot stood still, so every rescue dragged it back to the same
+// metre. Measured on the live game at (188,-76) on the east loop: five rescues in 50 s, two of them onto the
+// identical point 0.2 m apart, the racer's track progress 200 m -> 200 m, and one of them moving the hull 4.3 m
+// BACKWARDS along the road it had already driven.
+//
+// Three bounds replace it, and together they are the whole rule:
+//   never behind — a snap may not set the hull back more than `gainM` of the ground it is standing on
+//   never ahead  — the nudge may never carry the hull more than `nudgeM` beyond the ground it has driven
+//   never the same — a snap that bought nothing is followed by another `nudgeM` along the line
+// The forward ceiling is `earned + nudgeM`, and `earned` is the high-water mark of ground actually driven, not
+// the counter: an earlier version let the snap raise the mark, which made the nudge compound — 12 m a rescue,
+// 144 m over twelve rescues, which is a free track. The ceiling therefore moves only when a racer really
+// drives, so the nudge is worth 12 m once and not a metre more, ever. "Never behind" is applied after it: a
+// hull that has slid 25 m forward while stranded is put back `gainM` of where it stands, not all 25 m, because
+// the first rule is the one the trap was made of.
+// The checkpoint credit below never reads this value — it still reads the on-road spot — so `creditM` is intact.
+export function snapTarget({ spotProg, prog, best, lastSnapProg, gainM = GAIN_M, nudgeM = NUDGE_M }) {
+  const earned = Math.max(spotProg ?? 0, best ?? 0);
+  let t = Math.max(spotProg ?? earned, prog - gainM);
+  if (lastSnapProg != null) {
+    let owed = 0;
+    while (owed < 3 && prog - (lastSnapProg + owed * nudgeM) < nudgeM) owed++;
+    t = Math.max(t, Math.min(lastSnapProg + owed * nudgeM, earned + nudgeM));
+  }
+  return t;
+}
 
 function sfx(ctx, clip, pid, volume = 0.8) {
   if (!clip) return;
@@ -198,11 +246,14 @@ function finishRacer(ctx, race, s, now, place) {
 }
 
 // progress along the track: m.prog = metres past the start line since GO (laps included). A bot that has not
-// gained RESCUE.gainM of it in RESCUE.stuckMs (wall-grinding, beached, turned round) or sits far off the road
+// gained GAIN_M of it in RESCUE.stuckMs (wall-grinding, beached, turned round) or sits far off the road
 // for RESCUE.offMs is snapped back onto the centreline where it last made progress, facing the race, rolling.
+// m.spot is that place and m.spotProg is the progress it was earned at; the two travel together, because the
+// snap has to be able to say "you may go back to where you were" and "you may not go further than you earned"
+// in the same units.
 function progress(ctx, s, t, m, now, dt) {
   const pr = trackProgress(t.feetPosition);
-  if (m.s == null) { let r = lapArc(pr.s); if (r > LOOP_LEN / 2) r -= LOOP_LEN; m.s = pr.s; m.prog = m.best = r; m.bestAt = now; m.off = 0; m.spot = pr; return; }
+  if (m.s == null) { let r = lapArc(pr.s); if (r > LOOP_LEN / 2) r -= LOOP_LEN; m.s = pr.s; m.prog = m.best = r; m.bestAt = now; m.off = 0; m.spot = pr; m.spotProg = r; return; }
   // a snap (the referee's rescue or the tank's own reset) re-anchors progress to where the hull now stands
   const rs = (t.state.resets ?? 0) + (t.state.rescues ?? 0);
   if (m.rs != null && rs !== m.rs) m.settleUntil = now + (RESCUE.settleMs ?? 700);
@@ -212,7 +263,11 @@ function progress(ctx, s, t, m, now, dt) {
   if (d > LOOP_LEN / 2) d -= LOOP_LEN; else if (d < -LOOP_LEN / 2) d += LOOP_LEN;
   if (Math.abs(d) < 60) m.prog += d;
   m.s = pr.s;
-  if (m.prog > m.best + (RESCUE.gainM ?? 12)) { m.best = m.prog; m.bestAt = now; if (pr.d < (TRACK.width ?? 18) / 2) m.spot = pr; }
+  // A snap may put the counter up to nudgeM past the driven high-water mark. It may not raise that mark, or the
+  // nudge would compound — one rescue after another, each buying 12 m for nothing. So the gain test reads the
+  // higher of the two, and `best` only moves once a racer has driven gainM past wherever it was last put down.
+  const floor = Math.max(m.best, m.snapProg ?? -Infinity);
+  if (m.prog > floor + GAIN_M) { m.best = m.prog; m.bestAt = now; if (pr.d < (TRACK.width ?? 18) / 2) { m.spot = pr; m.spotProg = m.prog; } }
   if (!RESCUE.stuckMs || t.state.arcade) return; // an arcade bot rides the line: nothing to rescue
   const ts = t.state, H = s.bot ? null : RESCUE.humans;
   if (!s.bot && (!H || t.controller == null)) return;
@@ -223,32 +278,49 @@ function progress(ctx, s, t, m, now, dt) {
   const stuck = now - m.bestAt > stuckMs && (!H || pr.d > H.edgeM);
   if (stuck || m.off > offMs) rescue(ctx, s, t, m, now);
 }
+
 function rescue(ctx, s, t, m, now) {
   const sp = m.spot; if (!sp) return;
-  const others = race_positions(ctx, s.id);
-  let x = sp.px, z = sp.pz;
-  for (const off of RESCUE.lanes ?? [0]) {
-    const cx = sp.px - sp.tz * off, cz = sp.pz + sp.tx * off;
-    if (!others.some((o) => Math.hypot(o.x - cx, o.z - cz) < RESCUE.clearM)) { x = cx; z = cz; break; }
-  }
+  const prog = m.prog ?? 0;
+  // the arc the snap is made at, and the frame of the racing line there
+  const target = snapTarget({ spotProg: m.spotProg, prog, best: m.best, lastSnapProg: m.snapProg });
+  const f = arcFrame(sp.s + (target - (m.spotProg ?? target)));
+  // the lane: on the road under the hull AND rollM further on, clear of other tanks, and — after a snap that
+  // bought nothing — not the lane the last one used, so two rescues in a row never set the hull down twice in
+  // the same place even when the arc bound has already stopped moving.
+  const others = race_positions(ctx, s.id), rise = RESCUE.laneRiseM ?? 3, roll = RESCUE.rollM ?? 20;
+  const ahead = { x: f.x + f.tx * roll, z: f.z + f.tz * roll };
+  const roadY = groundY(ctx, f.x, f.z), aheadY = groundY(ctx, ahead.x, ahead.z);
+  const lanes = (RESCUE.lanes ?? [0]).filter((o) => {
+    const cx = f.x - f.tz * o, cz = f.z + f.tx * o;
+    if (Math.abs(groundY(ctx, cx, cz) - roadY) > rise) return false;
+    if (Math.abs(groundY(ctx, cx + f.tx * roll, cz + f.tz * roll) - aheadY) > rise) return false;
+    return !others.some((p) => Math.hypot(p.x - cx, p.z - cz) < (RESCUE.clearM ?? 4.5));
+  });
+  const off = (m.lane != null && lanes.length > 1 && lanes.includes(m.lane) ? lanes.find((o) => o !== m.lane) : lanes[0]) ?? 0;
+  const x = f.x - f.tz * off, z = f.z + f.tx * off;
   const v = RESCUE.exitSpeed ?? 8;
   t.feetPosition = { x, y: groundY(ctx, x, z) + (RESCUE.dropM ?? 1), z };
-  t.rotation = { yaw: (Math.atan2(-sp.tx, -sp.tz) * 180) / Math.PI, pitch: 0, roll: 0 };
-  t.velocity = { x: sp.tx * v, y: 0, z: sp.tz * v };
+  t.rotation = { yaw: (Math.atan2(-f.tx, -f.tz) * 180) / Math.PI, pitch: 0, roll: 0 };
+  t.velocity = { x: f.tx * v, y: 0, z: f.tz * v };
   try { t.angularVelocity = { x: 0, y: 0, z: 0 }; } catch {}
   t.state.stunUntil = 0; t.state.rescues = (t.state.rescues ?? 0) + 1;
-  // checkpoints the spot is already past (within one stretch), so a snap never strands a racer behind one
+  // checkpoints the spot is already past (within one stretch), so a snap never strands a racer behind one.
+  // This reads the on-road spot's arc, never the nudged one: the credit window is exactly what it was.
   if (sp.on === "loop") {
     const r = lapArc(sp.s);
     while (s.next < CPS.length && r >= CP_ARC[s.next] && r - CP_ARC[s.next] < CREDIT_M) s.next++;
   } else m.sc = sp.on;
-  m.prog = m.best; m.s = sp.s; m.bestAt = now; m.settleUntil = now + (RESCUE.settleMs ?? 700); m.off = 0; m.last = null; m.wrong = 0;
+  m.prog = Math.max(m.best, target);
+  m.snapProg = target; m.lane = off;
+  m.s = f.s; m.bestAt = now; m.settleUntil = now + (RESCUE.settleMs ?? 700); m.off = 0; m.last = null; m.wrong = 0;
   m.atLine = null; // the snap re-anchors the hull, so its crossing time starts again from here
   m.side = lineFrame({ x, z }).along;
   ctx.emit("flash", { target: s.id, color: "#8fb8de", duration: 0.6 });
   s.rescuedAt = now;
   if (s.pid) sfx(ctx, RACE.sounds.rescue, s.pid, 0.7);
-  ctx.log("rescue", { name: s.name, at: { x: Math.round(x), z: Math.round(z) }, next: s.next, lap: s.lap });
+  ctx.log("rescue", { name: s.name, at: { x: Math.round(x), z: Math.round(z) }, next: s.next, lap: s.lap,
+    lane: off, back: +(target - prog).toFixed(1) });
 }
 // Walk the race table against the roster: drop rows whose racer has gone, and hand each racer a running count
 // of who is already across the line, so a finisher is told the place it actually took rather than one tick late.
@@ -338,8 +410,16 @@ function judge(ctx, race, s, t, now, dt) {
   m.d = dist(p, target);
   if (s.finishedAt == null) progress(ctx, s, t, m, now, dt);
   s.prog = Math.round(m.prog ?? 0);
-  // a human not racing (no controller, or no track gain for idleMs) is flagged: bots stop pacing to them
-  const idle = !s.bot && (t.controller == null || now - (m.bestAt ?? now) > (RACE.idleMs ?? 8000));
+  // IDLE means "nobody is driving this tank", and nothing else.
+  //
+  // It used to also mean "a human with no track gain for idleMs", and the bots read that flag three ways:
+  // they drop an idle tank out of the pack they pace to, out of the leader they close on, and out of the set
+  // they shoot at. So a player who ran wide, sat on the bank for six seconds and was rescued came back to a
+  // field that had quietly stopped racing them — and the rescue, which exists to put you back in the race, is
+  // what tipped you out of it. The referee's own stuck rule reads the same number with the opposite meaning:
+  // no progress is a fault to fix, not a state to exploit. One number, two meanings, nothing on the HUD. The
+  // no-controller half is the one that means something, and it only ever holds for a tank nobody is sitting in.
+  const idle = !s.bot && t.controller == null;
   if (!!s.idle !== idle) s.idle = idle;
 }
 

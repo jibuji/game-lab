@@ -7,13 +7,25 @@ checkpointRadius: 25      # m: a checkpoint point counts inside this
 shortcutRadius: 14        # m: passing this near an interior shortcut point marks the racer as "in the shortcut"
 lineHalfWidth: 14         # m: the start/finish line reaches this far each side of startLine
 leaveGraceMs: 15000       # a human's tank waits this long for a reconnect before it is removed
-idleMs: 8000              # a human with no track gain this long (or no controller) is idle: bots stop pacing to them
+idleMs: 8000              # 2026-10-02 P27: no longer read as "idle" — the bots' reading of it is gone (see
+                         # places/main/sim.js judge()); the number is kept so the lane still has one name for it
 wrongWayFrames: 8         # ticks (100 ms) of driving against the track before WRONG WAY shows
 rescue:                   # bots and humans: stuck is judged by progress along the track, not speed
   gainM: 10               # m of track progress that counts as "still racing"
   stuckMs: 5500           # no such gain this long (grinding a wall, beached, facing backwards) -> snap back
   offTrackM: 20           # m off the centreline counts as off the road
   offMs: 4500             # off the road this long -> snap back
+  nudgeM: 12              # 2026-10-02 P27. A snap may never set the hull back more than gainM, and may set it
+                         # forward at most this far beyond the furthest ground the racer has earned — once, ever,
+                         # because that bound is against `best`, not against the previous snap. A snap that bought
+                         # nothing is followed by another nudgeM along the line, so the snap point cannot stand
+                         # still. 12 m is 0.55 s of road at the 22 m/s top speed.
+  rollM: 20               # m ahead along the line the ground must still be road: the hull leaves at exitSpeed
+                         # with nobody steering it, so the lane it rolls onto has to be tarmac too
+  laneRiseM: 3            # m a lane's ground may differ from the centreline's own ground and still count as road.
+                         # Measured along the whole centreline: the worst cross-slope between the two 8 m offsets
+                         # is 6.3 m, on the s=113..118 stretch off (0,-60), so this refuses both outer lanes there
+                         # and falls through to the centre — which is the point.
   lanes: [0, -6, 6, -9, 9] # m across the road tried in turn for a clear spot
   clearM: 4.5             # no other tank within this of the spot
   exitSpeed: 14           # m/s it rolls away at, facing the race
