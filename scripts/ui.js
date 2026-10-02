@@ -457,6 +457,11 @@ const order = race.standings.slice(0, 8);
     const segs = Array.from({ length: 10 }, (_, i) => `<i class="${i < on ? (boosting ? "hot" : "on") : ""}"></i>`).join("");
     // the item slot: a roulette rolls every icon, slowing, then the dealt one lands with a kick
     const item = ts.item, rollMs = ITEMCFG.boxes?.rollMs ?? 900, rollLeft = item ? (ts.itemAt ?? 0) - now : 0, rolling = rollLeft > 0;
+    // An E press the instant the box was taken: the roll is still turning, so the press did nothing. It used to
+    // do nothing SILENTLY — no effect, no banner, nothing on the slot — and a player who pressed E the moment
+    // they drove through a box was told nothing for a whole race. scripts/lib/items.js now stamps the refused
+    // press; this says so, names the reason, and says how long is left.
+    const refused = rolling && ts.itemWaitAt && now - ts.itemWaitAt < 900;
     const KEYS = Object.keys(ICONS);
     const svg = (k) => `<svg viewBox="0 0 32 32" width="100%" height="100%">${ICONS[k]}</svg>`;
     let icon = "";
@@ -466,13 +471,14 @@ const order = race.standings.slice(0, 8);
     const act = (ts.shieldUntil ?? 0) > now ? [(ts.shieldUntil - now) / 1000 / (ITEMCFG.shield?.seconds ?? 7), "var(--sky)"]
       : (ts.boostUntil ?? 0) > now ? [(ts.boostUntil - now) / 1000 / (ITEMCFG.boost?.seconds ?? 1.8), "var(--red)"] : null;
     const boxBg = rolling ? (Math.floor(now / 90) % 2 ? "var(--gold)" : "var(--paper)") : item ? "var(--gold)" : "var(--paper)";
-    const boxRing = item || rolling ? "inset 0 0 0 3px var(--ink)" : "inset 0 0 0 3px rgba(20,26,38,.4)";
+    const boxRing = refused ? "inset 0 0 0 3px var(--red)" : item || rolling ? "inset 0 0 0 3px var(--ink)" : "inset 0 0 0 3px rgba(20,26,38,.4)";
     bot = `<div class="plate speed"><div class="lbl">KM/H</div><div id="kmh${Math.round(kmh / 5)}" class="spd">${kmh}</div>
         <div class="lbl" style="margin-top:5px;opacity:1">TURBO</div><div class="segs">${segs}</div></div>
-      <div class="plate item"><div class="lbl${full ? " warn" : ""}">${full ? "SLOT FULL · USE IT" : `ITEM${touch || small ? "" : " [E]"}`}</div>
+      <div class="plate item"><div class="lbl${full || refused ? " warn" : ""}">${full ? "SLOT FULL · USE IT" : refused ? "TOO SOON" : `ITEM${touch || small ? "" : " [E]"}`}</div>
         <div id="ib${rolling ? "roll" : (item ?? "none") + (ts.itemAt ?? "")}" class="box" style="background:${boxBg};box-shadow:${boxRing};animation:${rolling || !item ? "none" : "rhkick .3s"}">
           ${icon || `<span class="mid" style="opacity:.28">?</span>`}${act ? `<span class="act"><i style="width:${Math.round(Math.min(1, act[0]) * 100)}%;background:${act[1]}"></i></span>` : ""}</div>
-        <div id="ic${rolling ? "roll" : (item ?? "none") + (ts.itemAt ?? "")}" class="cap${full ? " warn" : ""}">${rolling ? "…" : item ? ITEM_SHORT[item] ?? String(item).toUpperCase() : "EMPTY"}</div></div>`;
+        <div id="ic${rolling ? "roll" : (item ?? "none") + (ts.itemAt ?? "")}" class="cap${full || refused ? " warn" : ""}">${rolling ? "…" : item ? ITEM_SHORT[item] ?? String(item).toUpperCase() : "EMPTY"}</div></div>`;
+    if (refused) out.push(`<div id="iw${ts.itemWaitAt}" class="banner gold mid">STILL ROLLING · ${(rollLeft / 1000).toFixed(1)}s</div>`);
   }
   const helpBtn = `<button onclick="sendAction('help')" class="hb"><span class="q">?</span><span class="w">HOW TO PLAY</span>${touch || small ? "" : `<span class="k">[H]</span>`}</button>`;
   // The way out of a race you have lost. It says what it does, it is in the corner the eye already goes to,

@@ -120,8 +120,21 @@ function lobSpot(ctx, tank) {
 
 export function useItem(ctx, tank, item) {
   const s = tank.state, now = ctx.now();
-  if (!item || now < (s.itemAt ?? 0)) return; // still rolling in the HUD
-  s.item = null;
+  if (!item) return;
+  // The roll. A press inside the 900 ms the HUD's roulette is still turning is refused — and the refusal used
+  // to be silent: no effect, no log line, nothing on the HUD, so a player who picked a box up and pressed E
+  // straight away was told nothing at all. It cost a whole race to notice.
+  //
+  // It is still refused rather than queued. Queueing would spend the item on a later tick, at a different
+  // place on the road, against a different rival — the whole reason an item is an item is that you chose
+  // the moment. So the press says "not yet" instead: `itemWaitAt` is what scripts/ui.js turns into a banner
+  // and a flash on the slot, and the roll itself is visible, so the 900 ms is now a rule the player can see.
+  if (now < (s.itemAt ?? 0)) {
+    s.itemWaitAt = now;
+    ctx.log("item refused", { name: s.racerName, item, leftMs: Math.round((s.itemAt ?? 0) - now) });
+    return;
+  }
+  s.item = null; s.itemWaitAt = 0;
   const f = tank.feetPosition, rot = tank.rotation;
   const fw = rotate(rot, { x: 0, y: 0, z: -1 }), fl = Math.hypot(fw.x, fw.z) || 1, fx = fw.x / fl, fz = fw.z / fl;
   const at = { x: f.x, y: f.y + 1.2, z: f.z };
