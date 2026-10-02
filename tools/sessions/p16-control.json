@@ -1,0 +1,7 @@
+[
+  { "do": "wait", "ms": 8000 },
+  { "do": "hold", "key": "w", "ms": 10000 },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; window.__p16ctl = { stuns: [], maxShells: 0, last: {} }; const ts = [...r.objects.values()].filter(o => (o.tags||[]).includes('tank')); for (const o of ts) window.__p16ctl.last[o.id] = o.state?.stunUntil ?? 0; const tick = () => { const now = r.clock; let n = 0; for (const o of r.objects.values()) { if ((o.tags||[]).includes('shell')) n++; if ((o.tags||[]).includes('tank')) { const s = o.state?.stunUntil ?? 0; if (s > (window.__p16ctl.last[o.id] ?? 0)) { window.__p16ctl.stuns.push({ id: o.id, at: Math.round(now), ms: Math.round(s - now) }); window.__p16ctl.last[o.id] = s; } } } window.__p16ctl.maxShells = Math.max(window.__p16ctl.maxShells, n); requestAnimationFrame(tick); }; tick(); return { armed: true }; })()" },
+  { "do": "hold", "key": "w", "ms": 30000 },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const c = window.__p16ctl; const ts = [...r.objects.values()].filter(o => (o.tags||[]).includes('tank')); return { seconds: 30, stunEvents: c.stuns, maxShellsInFlight: c.maxShells, hitsTaken: ts.map(o => o.id + ':' + (o.state?.hitsTaken ?? 0)), hitsLanded: ts.map(o => o.id + ':' + (o.state?.hitsLanded ?? 0)), stunUntil: ts.map(o => o.id + ':' + Math.round((o.state?.stunUntil ?? 0) - r.clock)), hitsBy: ts.map(o => o.id + ':' + JSON.stringify(o.state?.hitsBy ?? null)), clock: Math.round(r.clock) }; })()" }
+]

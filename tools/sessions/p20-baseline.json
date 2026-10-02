@@ -1,0 +1,5 @@
+[
+  { "do": "wait", "ms": 800 },
+  { "do": "eval", "js": "(()=>{const r=window.__tankRally.renderer;return{drawGroups:r.drawGroups,meshCount:r.meshes.size};})()" },
+  { "do": "gpu" }
+]

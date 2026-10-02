@@ -1,0 +1,6 @@
+[
+{"do":"shot","name":"111-first-load-help"},
+{"do":"eval","js":"(async()=>{const r=window.__tankRally.runtime;for(let i=0;i<300;i++){if(r.place.state.race.phase==='racing')return 'green';await new Promise(z=>setTimeout(z,100));}return 'x';})()"},
+{"do":"tap","key":"h"},
+{"do":"shot","name":"112-help-card-in-race"}
+]

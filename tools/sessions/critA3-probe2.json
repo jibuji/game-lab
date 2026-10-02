@@ -1,0 +1,21 @@
+[
+  {"do":"wait","ms":4500},
+  {"do":"eval","js":"window.POSE=()=>{const r=window.__tankRally.runtime;const p=r.objects.get(r.place.players[0].state.tankId);const f=p.feetPosition;const c=window.__tankRally.renderer.camera;return {x:Math.round(f.x),z:Math.round(f.z),yaw:Math.round(((p.rotation?.yaw??0)%360)),v:+Math.hypot(p.velocity?.x??0,p.velocity?.z??0).toFixed(1),cam:[+c.position.x.toFixed(0),+c.position.y.toFixed(0),+c.position.z.toFixed(0)]}}"},
+  {"do":"hold","key":"w","ms":3000},
+  {"do":"eval","js":"POSE()"},
+  {"do":"tap","key":"r"},
+  {"do":"wait","ms":400},
+  {"do":"eval","js":"POSE()"},
+  {"do":"hold","key":"w","ms":3000},
+  {"do":"eval","js":"POSE()"},
+  {"do":"tap","key":"r"},
+  {"do":"wait","ms":400},
+  {"do":"eval","js":"POSE()"},
+  {"do":"hold","key":"w","ms":3000},
+  {"do":"eval","js":"POSE()"},
+  {"do":"tap","key":"r"},
+  {"do":"wait","ms":400},
+  {"do":"eval","js":"POSE()"},
+  {"do":"hold","key":"w","ms":3000},
+  {"do":"eval","js":"POSE()"}
+]

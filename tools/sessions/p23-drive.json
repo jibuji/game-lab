@@ -1,0 +1,78 @@
+[
+ {
+  "do": "wait",
+  "ms": 4500
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const p = window.__tankRally?.runtime?.place?.players?.[0]; if (p?.state?.helpOpen) { dispatchEvent(new KeyboardEvent(\"keydown\", { key: \"h\" })); dispatchEvent(new KeyboardEvent(\"keyup\", { key: \"h\" })); } return !!p?.state?.helpOpen; })()"
+ },
+ {
+  "do": "eval",
+  "js": "(// p23-look.js — scouting helper: stand the player's tank somewhere, face it at a target, roll it.\n//   ({x, z, yaw}) | ({x, z, look:[tx,tz]}) | (+ sp: m/s to roll at, along the heading)\n// Used to look at a corner of the world from close range, and to set a tank up on the racing line\n// before it is DRIVEN with real held keys.\n((q) => {\n  const g = window.__tankRally;\n  if (!g) return \"no game\";\n  const me = [...g.runtime.objects.values()].find((o) => o.controller);\n  if (!me) return \"no controlled object\";\n  if (q.x !== undefined) {\n    me.feetPosition.x = q.x;\n    me.feetPosition.z = q.z;\n    me.feetPosition.y = g.runtime.terrainHeightAt(q.x, q.z);\n    me.velocity.x = 0; me.velocity.z = 0; me.velocity.y = 0;\n  }\n  const want = q.look\n    ? (Math.atan2(-(q.look[0] - me.feetPosition.x), -(q.look[1] - me.feetPosition.z)) * 180) / Math.PI\n    : q.yaw;\n  if (want !== undefined) me.rotation.yaw = (want * Math.PI) / 180;\n  if (q.sp) {   // roll along the heading, so a driven run starts at racing speed instead of from rest\n    const f = { x: -Math.sin(me.rotation.yaw), z: -Math.cos(me.rotation.yaw) };\n    me.velocity.x = f.x * q.sp; me.velocity.z = f.z * q.sp; me.velocity.y = 0;\n  }\n  const cam = g.renderer.camera.position;\n  const fx = me.feetPosition.x - cam.x, fz = me.feetPosition.z - cam.z;\n  const L = Math.hypot(fx, fz) || 1;\n  return { at: [+me.feetPosition.x.toFixed(1), +me.feetPosition.z.toFixed(1)],\n    yaw: want === undefined ? null : +want.toFixed(1),\n    cam: [+cam.x.toFixed(1), +cam.y.toFixed(1), +cam.z.toFixed(1)],\n    viewDir: [+(fx / L).toFixed(2), +(fz / L).toFixed(2)] };\n}))({\"x\":52,\"z\":-149,\"yaw\":38.7})"
+ },
+ {
+  "do": "shot",
+  "name": "past-0-on-the-line"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 900
+ },
+ {
+  "do": "shot",
+  "name": "past-1"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 900
+ },
+ {
+  "do": "shot",
+  "name": "past-2"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 900
+ },
+ {
+  "do": "shot",
+  "name": "past-3"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 900
+ },
+ {
+  "do": "shot",
+  "name": "past-4"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 1200
+ },
+ {
+  "do": "shot",
+  "name": "past-5"
+ },
+ {
+  "do": "probe"
+ }
+]

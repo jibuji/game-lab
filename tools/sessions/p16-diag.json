@@ -1,0 +1,5 @@
+[
+  { "do": "wait", "ms": 8000 },
+  { "do": "hold", "key": "w", "ms": 6000 },
+  { "do": "eval", "js": "(() => { const g = window.__tankRally, r = g.runtime; const bad = []; for (const [id, m] of g.renderer.meshes) { m.traverse(o => { const p = o.geometry?.attributes?.position; if (!p) return; for (let i = 0; i < p.array.length; i++) if (!Number.isFinite(p.array[i])) { bad.push(id + ' ' + (o.geometry.type)); break; } }); } const ts = [...r.objects.values()].filter(o => (o.tags||[]).includes('tank')); return { nanMeshes: [...new Set(bad)], tanks: ts.map(o => o.id + ' spd=' + Math.round(Math.hypot(o.velocity?.x??0,o.velocity?.z??0)) + ' frozen=' + !!o.state?.frozen + ' arcade=' + !!o.state?.arcade + ' bot=' + !!o.state?.bot + ' done=' + !!o.state?.done) }; })()" }
+]

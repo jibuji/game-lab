@@ -1,0 +1,70 @@
+[
+ {
+  "do": "eval",
+  "js": "((() => { window.__camOff = false; return \"cam off\"; })())"
+ },
+ {
+  "do": "eval",
+  "js": "(// p23-cam.js — a free camera for scouting: stop the chase camera writing the viewer's pose, then put the\n// eye exactly where it is asked to be. For looking at a corner of the world from a chosen spot, not for\n// playing: `window.__camOff = true` hands the view back to the chase camera.\n((q) => {\n  const g = window.__tankRally;\n  if (!g) return \"no game\";\n  const R = g.renderer, cam = R.camera;\n  if (!R.__p23Patched) {\n    R.__p23Patched = true;\n    R.__p23Update = R.updateCamera.bind(R);\n    R.updateCamera = () => {};\n  }\n  const place = () => {\n    cam.position.set(q.from[0], q.from[1], q.from[2]);\n    cam.lookAt(q.to[0], q.to[1], q.to[2]);\n    cam.updateMatrixWorld(true);\n  };\n  window.__camOff = true;\n  place();\n  const loop = () => { if (window.__camOff) { place(); requestAnimationFrame(loop); } };\n  requestAnimationFrame(loop);\n  return { from: q.from, to: q.to };\n}))({\"from\":[56,16,-150],\"to\":[40,13,-166]})"
+ },
+ {
+  "do": "wait",
+  "ms": 1200
+ },
+ {
+  "do": "shot",
+  "name": "ne-pier-before"
+ },
+ {
+  "do": "eval",
+  "js": "((() => { window.__camOff = false; return \"cam off\"; })())"
+ },
+ {
+  "do": "eval",
+  "js": "(// p23-cam.js — a free camera for scouting: stop the chase camera writing the viewer's pose, then put the\n// eye exactly where it is asked to be. For looking at a corner of the world from a chosen spot, not for\n// playing: `window.__camOff = true` hands the view back to the chase camera.\n((q) => {\n  const g = window.__tankRally;\n  if (!g) return \"no game\";\n  const R = g.renderer, cam = R.camera;\n  if (!R.__p23Patched) {\n    R.__p23Patched = true;\n    R.__p23Update = R.updateCamera.bind(R);\n    R.updateCamera = () => {};\n  }\n  const place = () => {\n    cam.position.set(q.from[0], q.from[1], q.from[2]);\n    cam.lookAt(q.to[0], q.to[1], q.to[2]);\n    cam.updateMatrixWorld(true);\n  };\n  window.__camOff = true;\n  place();\n  const loop = () => { if (window.__camOff) { place(); requestAnimationFrame(loop); } };\n  requestAnimationFrame(loop);\n  return { from: q.from, to: q.to };\n}))({\"from\":[72,16,-155],\"to\":[40,13,-166]})"
+ },
+ {
+  "do": "wait",
+  "ms": 1200
+ },
+ {
+  "do": "shot",
+  "name": "ne-pier-fromroad"
+ },
+ {
+  "do": "eval",
+  "js": "((() => { window.__camOff = false; return \"cam off\"; })())"
+ },
+ {
+  "do": "eval",
+  "js": "(// p23-cam.js — a free camera for scouting: stop the chase camera writing the viewer's pose, then put the\n// eye exactly where it is asked to be. For looking at a corner of the world from a chosen spot, not for\n// playing: `window.__camOff = true` hands the view back to the chase camera.\n((q) => {\n  const g = window.__tankRally;\n  if (!g) return \"no game\";\n  const R = g.renderer, cam = R.camera;\n  if (!R.__p23Patched) {\n    R.__p23Patched = true;\n    R.__p23Update = R.updateCamera.bind(R);\n    R.updateCamera = () => {};\n  }\n  const place = () => {\n    cam.position.set(q.from[0], q.from[1], q.from[2]);\n    cam.lookAt(q.to[0], q.to[1], q.to[2]);\n    cam.updateMatrixWorld(true);\n  };\n  window.__camOff = true;\n  place();\n  const loop = () => { if (window.__camOff) { place(); requestAnimationFrame(loop); } };\n  requestAnimationFrame(loop);\n  return { from: q.from, to: q.to };\n}))({\"from\":[178,7,-22],\"to\":[135,12,45]})"
+ },
+ {
+  "do": "wait",
+  "ms": 1200
+ },
+ {
+  "do": "shot",
+  "name": "gully-sky-before"
+ },
+ {
+  "do": "eval",
+  "js": "((() => { window.__camOff = false; return \"cam off\"; })())"
+ },
+ {
+  "do": "eval",
+  "js": "(// p23-cam.js — a free camera for scouting: stop the chase camera writing the viewer's pose, then put the\n// eye exactly where it is asked to be. For looking at a corner of the world from a chosen spot, not for\n// playing: `window.__camOff = true` hands the view back to the chase camera.\n((q) => {\n  const g = window.__tankRally;\n  if (!g) return \"no game\";\n  const R = g.renderer, cam = R.camera;\n  if (!R.__p23Patched) {\n    R.__p23Patched = true;\n    R.__p23Update = R.updateCamera.bind(R);\n    R.updateCamera = () => {};\n  }\n  const place = () => {\n    cam.position.set(q.from[0], q.from[1], q.from[2]);\n    cam.lookAt(q.to[0], q.to[1], q.to[2]);\n    cam.updateMatrixWorld(true);\n  };\n  window.__camOff = true;\n  place();\n  const loop = () => { if (window.__camOff) { place(); requestAnimationFrame(loop); } };\n  requestAnimationFrame(loop);\n  return { from: q.from, to: q.to };\n}))({\"from\":[103,6,47],\"to\":[128,9,47]})"
+ },
+ {
+  "do": "wait",
+  "ms": 1200
+ },
+ {
+  "do": "shot",
+  "name": "gully-fromloop-after"
+ },
+ {
+  "do": "eval",
+  "js": "((() => { window.__camOff = false; return \"cam off\"; })())"
+ }
+]

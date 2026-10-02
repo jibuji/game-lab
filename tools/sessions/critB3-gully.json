@@ -1,0 +1,19 @@
+[
+  {"do": "wait", "ms": 7500},
+  {"do": "eval", "js": "fetch('/tools/sessions/critB3-pilot.txt?v=12').then(r=>r.text()).then(t=>{(new Function(t))();return window.__pilot.start({waitPhase:'racing',lane:'gully',alatt:9,vmax:21,look:0.55,lmax:20,look2:45,useItem:true,gates:[['P6',165,-10,26],['P9',130,120,26],['P3',80,-165,26],['P0',0,40,26]]})})"},
+  {"do": "wait", "ms": 45000},
+  {"do": "shot", "name": "E-gully-45s"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "E-gully-75s"},
+  {"do": "eval", "js": "({gates:window.__gates, ev:window.__ev.filter(e=>['item','use','R','jump','dive'].includes(e.k)), off:window.__rec.filter(q=>q.d>10).length+'/'+window.__rec.length})"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "E-gully-105s"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "E-gully-135s"},
+  {"do": "eval", "js": "({gates:window.__gates, ev:window.__ev.filter(e=>['item','use','R','jump','dive'].includes(e.k))})"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "E-gully-165s"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "E-gully-195s"},
+  {"do": "eval", "js": "({gates:window.__gates, ev:window.__ev.filter(e=>['item','use','R','jump','dive'].includes(e.k)), rows:window.__pilot.sum(null).rows.map(x=>[x.name,x.laps,x.best,x.vavg,x.offMax])})"}
+]

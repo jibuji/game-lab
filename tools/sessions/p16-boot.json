@@ -1,0 +1,5 @@
+[
+  { "do": "wait", "ms": 5000 },
+  { "do": "eval", "js": "(() => { const g = window.__tankRally; const r = g.runtime; const t = [...r.objects.values()].find(o => (o.tags||[]).includes('tank')); const kids = [...r.objects.values()].filter(o => o.parent).map(o => ({id:o.id, parent:o.parent.id, hasMesh: !!g.renderer.meshes.get(o.id), groups: g.renderer.meshes.get(o.id)?.children?.[0]?.geometry?.groups?.map(gr => { const m = Array.isArray(g.renderer.meshes.get(o.id).children[0].material)? g.renderer.meshes.get(o.id).children[0].material[gr.materialIndex] : g.renderer.meshes.get(o.id).children[0].material; return { i: gr.materialIndex, c: m?.color?.getHexString?.() }; }) })); return { tankId: t?.id, phase: r.place.state?.race?.phase, kids: kids.slice(0,24) }; })()" },
+  { "do": "shot", "name": "p16-boot-baseline" }
+]

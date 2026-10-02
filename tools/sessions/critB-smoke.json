@@ -1,0 +1,74 @@
+[
+ {
+  "do": "eval",
+  "js": "// critB driver: drives the player tank with REAL key events through the game's own input path.\n// It is a pilot, not a cheat: it only presses w/a/s/d/shift/e/r exactly as a player would, and it\n// reads the same public telemetry --tankRally exposes. Everything it does is logged so the numbers\n// in the report come out of the running game, not out of a file.\n\n(() => {\n  const G = window.__tankRally;\n  const R = G.runtime;\n  const IDS = [\"o-3\", \"o-4\", \"o-5\", \"o-6\", \"o-7\", \"o-8\"];\n\n  const PTS = [[0, 40], [0, -60], [20, -130], [80, -165], [150, -145], [185, -80], [165, -10],\n    [115, 20], [90, 70], [130, 120], [110, 185], [40, 205], [-30, 175], [-55, 110], [-25, 70]];\n  const GULLY = { on: false, pts: [[165, -10], [158, 55], [130, 120]] };\n\n  const held = new Set();\n  const key = (k, down) => {\n    if (down && held.has(k)) return;\n    if (!down && !held.has(k)) return;\n    down ? held.add(k) : held.delete(k);\n    window.dispatchEvent(new KeyboardEvent(down ? \"keydown\" : \"keyup\", { key: k, code: k, bubbles: true }));\n  };\n  const set = (k, v) => key(k, !!v);\n  const releaseAll = () => { for (const k of [...held]) key(k, false); };\n\n  // pointer click to fire where we point\n  const canvas = G.input.canvas;\n  const fire = (x, y) => {\n    const r = canvas.getBoundingClientRect();\n    const o = { bubbles: true, clientX: r.left + x, clientY: r.top + y, pointerType: \"mouse\", button: 0, buttons: 1, pointerId: 1, isPrimary: true };\n    canvas.dispatchEvent(new PointerEvent(\"pointermove\", o));\n    canvas.dispatchEvent(new PointerEvent(\"pointerdown\", o));\n    canvas.dispatchEvent(new PointerEvent(\"pointerup\", { ...o, buttons: 0 }));\n  };\n\n  const tan = (o) => R.objects.get(o);\n  const race = () => R.place.state.race;\n  const me = () => tan(G.runtime.place.players[0].state.tankId);\n  const clock = () => R.clock;\n\n  // project a point onto the closed polyline -> {seg, t, dist, pathS}\n  function project(x, z, pts) {\n    let best = { seg: 0, t: 0, d: 1e9, s: 0 };\n    let acc = 0;\n    for (let i = 0; i < pts.length; i++) {\n      const a = pts[i], b = pts[(i + 1) % pts.length];\n      const vx = b[0] - a[0], vz = b[1] - a[1];\n      const L2 = vx * vx + vz * vz;\n      let t = L2 ? ((x - a[0]) * vx + (z - a[1]) * vz) / L2 : 0;\n      t = Math.max(0, Math.min(1, t));\n      const px = a[0] + vx * t, pz = a[1] + vz * t;\n      const d = Math.hypot(x - px, z - pz);\n      if (d < best.d) best = { seg: i, t, d, s: acc + Math.sqrt(L2) * t };\n      acc += Math.sqrt(L2);\n    }\n    best.total = acc;\n    return best;\n  }\n  const wrap = (a) => { while (a > 180) a -= 360; while (a < -180) a += 360; };\n\n  const st = {\n    on: false, gully: false, skill: 1.0, log: [], hits: [], samples: [], stuck: 0,\n    lastYaw: 0, mistakes: [], events: [], speedSum: 0, nSpeed: 0, topSpeed: 0,\n    lapTimes: [], finishOrder: null, racesSeen: [], turboOn: [], turboOff: [],\n    itemUse: [], fireLog: [], wrongWayCount: 0, offRoadTime: 0, rescues: 0,\n  };\n  window.__critB = st;\n\n  const SAMPLE_MS = 100;\n  let lastSample = -1e9, lastLapSeen = 0, raceKeySeen = null;\n\n  function frame() {\n    if (!st.on) return;\n    requestAnimationFrame(frame);\n    const p = me();\n    if (!p) return;\n    const x = p.feetPosition.x, z = p.feetPosition.z;\n    const yaw = p.rotation.yaw;\n    const spd = Math.hypot(p.velocity.x, p.velocity.z);\n    const rc = race();\n    const phase = rc?.phase;\n\n    // ---- race bookkeeping -------------------------------------------------\n    const key2 = `${rc?.raceNo}:${rc?.phase}`;\n    if (raceKeySeen !== key2) {\n      if (st.events.length && st.events[st.events.length - 1].phase === \"finished\") {\n        st.racesSeen.push({ ...st.events[st.events.length - 1] });\n      }\n      st.events.push({ t: Math.round(clock() / 1000), phase: rc?.phase, raceNo: rc?.raceNo });\n      raceKeySeen = key2;\n    }\n    const meSt = rc?.standings?.find((s) => s.id === p.id);\n    if (meSt?.wrongWay) { if (!st.wrongWayFlag) { st.wrongWayFlag = true; st.wrongWayCount++; } }\n    else st.wrongWayFlag = false;\n    if (p.state.stunUntil > clock()) {\n      const last = st.hits[st.hits.length - 1];\n      if (!last || clock() - last.at > 200) st.hits.push({ id: p.id, at: Math.round(clock()), by: \"player\" });\n    }\n    for (const id of IDS) {\n      const o = tan(id);\n      if (!o) continue;\n      if (o.state?.stunUntil > clock()) {\n        const last = st.hits[st.hits.length - 1];\n        if (!last || last.id !== id || clock() - last.at > 200) st.hits.push({ id, at: Math.round(clock()) });\n      }\n    }\n\n    // ---- sample -----------------------------------------------------------\n    const now = clock();\n    if (now - lastSample > SAMPLE_MS) {\n      lastSample = now;\n      const pj = project(x, z, PTS);\n      st.samples.push({\n        t: +(now / 1000).toFixed(2), phase, x: +x.toFixed(1), z: +z.toFixed(1), yaw: +yaw.toFixed(0),\n        spd: +spd.toFixed(2), seg: pj.seg, t2: +pj.t.toFixed(2), off: +pj.d.toFixed(1),\n        prog: meSt ? Math.round(meSt.prog) : null, lap: meSt?.lap ?? null, pos: meSt?.pos ?? null,\n        turbo: +((p?.state?.turbo ?? 0)).toFixed(3), item: p?.state?.item ?? null,\n        boost: (p?.state?.boostUntil ?? 0) > now, shield: (p?.state?.shieldUntil ?? 0) > now,\n        keys: [...held].join(\"\"),\n      });\n      st.speedSum += spd; st.nSpeed++; st.topSpeed = Math.max(st.topSpeed, spd);\n      if (pj.d > 11) st.offRoadTime += SAMPLE_MS / 1000;\n    }\n\n    if (phase !== \"racing\") { releaseAll(); return; }\n\n    // ---- pick the line ----------------------------------------------------\n    let line = PTS;\n    let proj = project(x, z, PTS);\n    if (st.gully) {\n      // near point 6 head for the gully, ignore the main loop until we rejoin\n      const near6 = Math.hypot(x - 165, z + 10);\n      if (proj.seg >= 5 && proj.seg <= 9 && near6 < 130) {\n        line = GULLY.pts; proj = project(x, z, GULLY.pts);\n      }\n    }\n    // lookahead point down the chosen line\n    const L = line;\n    let acc = 0, ti = proj.seg, tt = proj.t;\n    const look = 16 + spd * 0.9;\n    let li = proj.seg, lt = proj.t;\n    for (let k = 0; k < L.length; k++) {\n      const a = L[(proj.seg + k) % L.length], b = L[(proj.seg + k + 1) % L.length];\n      const seglen = Math.hypot(b[0] - a[0], b[1] - a[1]);\n      if (k === 0) { if (look < seglen * (1 - proj.t)) { li = (proj.seg) % L.length; lt = proj.t + look / seglen; break; } acc = seglen * (1 - proj.t); }\n      else { if (acc + seglen > look) { li = (proj.seg + k) % L.length; lt = (look - acc) / seglen; break; } acc += seglen; }\n    }\n    const a = L[li % L.length], b = L[(li + 1) % L.length];\n    const tx = a[0] + (b[0] - a[0]) * lt, tz = a[1] + (b[1] - a[1]) * lt;\n    const want = Math.atan2(-(tx - x), -(tz - z)) * 180 / Math.PI;\n    const err = wrap(want - yaw);\n\n    // ---- bang-bang pilot --------------------------------------------------\n    const dead = 3 + (1 - st.skill) * 6;\n    set(\"d\", err > dead); set(\"a\", err < -dead);\n    // brake when badly off line and quick, or when pointed the wrong way entirely\n    set(\"s\", (Math.abs(err) > 55 && spd > 12) || (proj.d > 16 && spd > 9));\n    set(\"w\", !(Math.abs(err) > 70 && spd > 14));\n    // turbo on the straight, and only if the line is clean\n    set(\"shift\", Math.abs(err) < 12 && proj.d < 7 && spd > 14 && (p.state.turbo ?? 0) > 0.15);\n  }\n\n  // ---- public helpers -------------------------------------------------------\n  st.start = (o = {}) => {\n    st.on = true; st.skill = o.skill ?? 1; st.gully = !!o.gully;\n    if (!frame.running) { frame.running = true; requestAnimationFrame(frame); }\n  };\n  st.stop = () => { st.on = false; releaseAll(); };\n  st.press = (k, ms = 120) => { key(k, true); setTimeout(() => key(k, false), ms); };\n  st.tap = (k) => st.press(k, 90);\n  st.doFire = fire;\n  st.reset = () => { st.samples = []; st.hits = []; st.events = []; st.racesSeen = []; st.lapTimes = []; st.speedSum = 0; st.nSpeed = 0; st.topSpeed = 0; st.offRoadTime = 0; st.wrongWayCount = 0; st.mistakes = []; st.fireLog = []; st.itemUse = []; };\n  st.report = () => ({\n    phase: race()?.phase, raceNo: race()?.raceNo, clock: Math.round(clock()),\n    laps: rc_laps(), n: st.samples.length,\n    standings: (race()?.standings ?? []).map((s) => ({ pos: s.pos, id: s.id, name: s.name, lap: s.lap, prog: Math.round(s.prog ?? 0), fin: s.finishedAt != null, t: s.time, best: s.bestLap, wrong: !!s.wrongWay })),\n    me: (() => { const s = (race()?.standings ?? []).find((q) => q.id === me().id); return s ? { pos: s.pos, lap: s.lap, prog: Math.round(s.prog), fin: s.finishedAt != null, time: s.time, best: s.bestLap, last: s.lastLap } : null; })(),\n    hits: st.hits.length, hitsBy: st.hits.reduce((m, h) => (m[h.id] = (m[h.id] || 0) + 1, m), {}),\n    avgSpeed: +(st.speedSum / Math.max(1, st.nSpeed)).toFixed(2), topSpeed: +st.topSpeed.toFixed(2),\n    offRoadTime: +st.offRoadTime.toFixed(1), wrongWay: st.wrongWayCount,\n    events: st.events, racesSeen: st.racesSeen,\n  });\n  const rc_laps = () => race()?.laps;\n  st.lapScan = () => st.samples.filter((s) => s.lap != null);\n  st.holdFor = (k, ms) => new Promise((res) => { key(k, true); setTimeout(() => { key(k, false); res(); }, ms); });\n  return { ok: true, on: st.on };\n})();\n"
+ },
+ {
+  "do": "wait",
+  "ms": 6000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{window.__critB.reset();window.__critB.start({skill:1});return 'pilot on, phase='+window.__tankRally.runtime.place.state.race.phase;})()"
+ },
+ {
+  "do": "wait",
+  "ms": 12000
+ },
+ {
+  "do": "shot",
+  "name": "critB-02-lap1"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 20000
+ },
+ {
+  "do": "shot",
+  "name": "critB-03-lap1b"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 20000
+ },
+ {
+  "do": "shot",
+  "name": "critB-04-lap2"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-05-lap2b"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-06-lap3"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ }
+]

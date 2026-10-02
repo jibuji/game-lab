@@ -1,0 +1,17 @@
+[
+  {"do":"shot","name":"01-boot-grid"},
+  {"do":"probe"},
+  {"do":"gpu"},
+  {"do":"wait","ms":3000},
+  {"do":"shot","name":"02-countdown"},
+  {"do":"probe"},
+  {"do":"wait","ms":3000},
+  {"do":"shot","name":"03-go"},
+  {"do":"hold","key":"w","ms":3000},
+  {"do":"shot","name":"04-launch"},
+  {"do":"probe"},
+  {"do":"hold","key":"w","ms":4000},
+  {"do":"shot","name":"05-driving"},
+  {"do":"probe"},
+  {"do":"gpu"}
+]

@@ -1,0 +1,13 @@
+[
+{"do":"eval","js":"(()=>{const g=window.__tankRally;const r=g.runtime;const t=r.objects.get(r.place.players[0].state.tankId);const find=(m)=>{if(!m)return null;if(m.isMesh)return m;for(const c of (m.children||[])){const f=find(c);if(f)return f;}return null;};const out=[];for(const id of ['treads','barrel','exhaust','numR']){const c=r.objects.get(t.id+'/'+id);if(!c){out.push({id,found:false});continue;}const mesh=find(g.renderer.meshes.get(c.id));if(!mesh){out.push({id,found:true,mesh:'none'});continue;}mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;out.push({id,verts:mesh.geometry.attributes.position.count,groups:mesh.geometry.groups.length,mats:(Array.isArray(mesh.material)?mesh.material:[mesh.material]).map(x=>'#'+x.color.getHexString()),min:[+b.min.x.toFixed(2),+b.min.y.toFixed(2),+b.min.z.toFixed(2)],max:[+b.max.x.toFixed(2),+b.max.y.toFixed(2),+b.max.z.toFixed(2)],rot:c.rotation,pos:[+c.feetPosition.x.toFixed(2),+c.feetPosition.y.toFixed(2),+c.feetPosition.z.toFixed(2)]});}return out;})()"},
+{"do":"eval","js":"(()=>{const r=window.__tankRally.runtime;const t=r.objects.get(r.place.players[0].state.tankId);window.__pin=setInterval(()=>{t.rotation.yaw=182;},16);return 'front pin';})()"},
+{"do":"wait","ms":1900},
+{"do":"shot","name":"201-tank-front-gun"},
+{"do":"eval","js":"(()=>{const r=window.__tankRally.runtime;const t=r.objects.get(r.place.players[0].state.tankId);clearInterval(window.__pin);window.__pin=setInterval(()=>{t.rotation.yaw=95;},16);return 'side pin';})()"},
+{"do":"wait","ms":1900},
+{"do":"shot","name":"202-tank-profile-gun"},
+{"do":"eval","js":"(()=>{const r=window.__tankRally.runtime;const t=r.objects.get(r.place.players[0].state.tankId);clearInterval(window.__pin);window.__pin=setInterval(()=>{t.rotation.yaw=0;},16);return 'rear pin';})()"},
+{"do":"wait","ms":1900},
+{"do":"shot","name":"203-tank-rear-gun"},
+{"do":"eval","js":"(()=>{clearInterval(window.__pin);const r=window.__tankRally.runtime;const t=r.objects.get(r.place.players[0].state.tankId);const b=r.objects.get(t.id+'/barrel');return {phase:r.place.state.race.phase,barrelRot:b&&b.rotation,barrelState:b&&Object.keys(b.state||{})};})()"}
+]

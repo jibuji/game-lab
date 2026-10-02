@@ -1,0 +1,13 @@
+[
+  { "do": "wait", "ms": 9000 },
+  { "do": "hold", "key": "w", "ms": 4000 },
+  { "do": "mouse", "x": 700, "y": 330 },
+  { "do": "wait", "ms": 900 },
+  { "do": "shot", "name": "p16-20-before-fire" },
+  { "do": "click", "x": 700, "y": 330 },
+  { "do": "wait", "ms": 120 },
+  { "do": "shot", "name": "p16-21-muzzle" },
+  { "do": "wait", "ms": 400 },
+  { "do": "shot", "name": "p16-22-inflight" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const t = [...r.objects.values()].find(o => o.controller); return { shotsFired: t?.state?.shotsFired, landed: t?.state?.hitsLanded, shells: [...r.objects.values()].filter(o => (o.tags||[]).includes('shell')).length, barrel: r.objects.get(t.id + '/barrel')?.rotation, turret: r.objects.get(t.id + '/turret')?.rotation }; })()" }
+]

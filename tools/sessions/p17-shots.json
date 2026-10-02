@@ -1,0 +1,19 @@
+[
+  { "do": "wait", "ms": 400 },
+  { "do": "shot", "name": "01-grid" },
+  { "do": "wait", "ms": 4500 },
+  { "do": "shot", "name": "02-go" },
+  { "do": "hold", "key": "w", "ms": 6000 },
+  { "do": "shot", "name": "03-launch-pack" },
+  { "do": "hold", "key": "w", "ms": 9000 },
+  { "do": "shot", "name": "04-pack" },
+  { "do": "eval", "js": "(()=>{const G=window.__tankRally,R=G.runtime.place.state.race; const T=[...G.runtime.objects.values()].filter(o=>(o.tags??[]).includes('tank')); const p=T.find(o=>o.controller!=null); const d=T.filter(o=>o!==p).map(o=>({n:R.standings.find(s=>s.id===o.id)?.name,d:+Math.hypot(o.feetPosition.x-p.feetPosition.x,o.feetPosition.z-p.feetPosition.z).toFixed(1)})).sort((a,b)=>a.d-b.d); return JSON.stringify({t:Math.round(G.runtime.clock),nearest:d.slice(0,3)})})()" },
+  { "do": "shot", "name": "05-alongside" },
+  { "do": "hold", "key": "w", "ms": 12000 },
+  { "do": "shot", "name": "06-mid" },
+  { "do": "eval", "js": "(()=>{const G=window.__tankRally; const st=G.runtime.place.state.race.standings.map(s=>s.name+':'+Math.round(s.prog)); return JSON.stringify({t:Math.round(G.runtime.clock),st})})()" },
+  { "do": "hold", "key": "w", "ms": 20000 },
+  { "do": "shot", "name": "07-late" },
+  { "do": "eval", "js": "(()=>{const G=window.__tankRally; const r=G.runtime.place.state.race; const ai=[...G.runtime.objects.values()].filter(o=>o.state?.bot).map(o=>({n:o.state.racerName,hits:o.state.aiRace?.hits??0,by:o.state.aiRace?.by??null,lost:o.state.aiRace?.lostM??0})); return JSON.stringify({t:Math.round(G.runtime.clock),phase:r.phase,ai})})()" },
+  { "do": "shot", "name": "08-bots" }
+]

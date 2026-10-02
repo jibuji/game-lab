@@ -1,0 +1,10 @@
+[
+  {"do": "wait", "ms": 7500},
+  {"do": "eval", "js": "fetch('/tools/sessions/critB3-pilot.txt?v=8').then(r=>r.text()).then(t=>{(new Function(t))();return window.__pilot.start({waitPhase:'racing',alatt:9.0,vmax:21,look:0.55,lmax:20,look2:45})})"},
+  {"do": "wait", "ms": 40000},
+  {"do": "shot", "name": "d2-a"},
+  {"do": "eval", "js": "({onRoad:window.__rec.filter(q=>q.d<=10).length+'/'+window.__rec.length, ev:window.__ev, sp:window.__rec.slice(-400).map(q=>q.sp).reduce((a,b)=>a+b,0)/400, max:Math.max(...window.__rec.map(q=>q.sp))})"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "d2-b"},
+  {"do": "eval", "js": "({onRoad:window.__rec.filter(q=>q.d<=10).length+'/'+window.__rec.length, ev:window.__ev, sp:window.__rec.slice(-400).map(q=>q.sp).reduce((a,b)=>a+b,0)/400, max:Math.max(...window.__rec.map(q=>q.sp)), laps:window.__pilot.sum(null).rows.map(x=>[x.name,x.laps,x.best])})"}
+]

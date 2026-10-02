@@ -1,0 +1,13 @@
+[
+  { "do": "wait", "ms": 7000 },
+  { "do": "probe" },
+  { "do": "hold", "key": "w", "ms": 4000 },
+  { "do": "probe" },
+  { "do": "shot", "name": "accel-4s" },
+  { "do": "hold", "key": "w", "ms": 8000 },
+  { "do": "probe" },
+  { "do": "shot", "name": "accel-12s" },
+  { "do": "hold", "key": "w", "ms": 10000 },
+  { "do": "probe" },
+  { "do": "shot", "name": "accel-22s" }
+]

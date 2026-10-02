@@ -1,0 +1,20 @@
+[
+  { "do": "wait", "ms": 6000 },
+  { "do": "probe" },
+  { "do": "hold", "key": "w", "ms": 30000 },
+  { "do": "probe" },
+  { "do": "hold", "key": "d", "ms": 1400 },
+  { "do": "hold", "key": "w", "ms": 26000 },
+  { "do": "probe" },
+  { "do": "shot", "name": "lap-boundary" },
+  { "do": "hold", "key": "w", "ms": 30000 },
+  { "do": "probe" },
+  { "do": "hold", "key": "w", "ms": 30000 },
+  { "do": "probe" },
+  { "do": "shot", "name": "late" },
+  { "do": "hold", "key": "w", "ms": 30000 },
+  { "do": "probe" },
+  { "do": "hold", "key": "w", "ms": 30000 },
+  { "do": "probe" },
+  { "do": "shot", "name": "end" }
+]

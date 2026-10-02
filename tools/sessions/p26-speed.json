@@ -1,0 +1,62 @@
+[
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; if (!g) return \"no game\";\n  const rt = g.runtime, IN = g.input;\n  if (window.__g) return \"already installed\";\n  const tanks = () => [...rt.objects.values()].filter((o) => (o.tags ?? []).includes(\"tank\"));\n  const me = () => { const id = rt.place.players[0]?.state?.tankId; return (id && rt.objects.get(id)) || tanks().find((o) => o.controller); };\n  const orig = rt.frame.bind(rt);\n  const W = { on: false, run: null };\n  window.__g = W;\n  W.drive = (x, z, yaw, label, secs) => {\n    const m = me(); if (!m) return \"no tank\";\n    W.on = true; W.run = { label, t0: rt.clock, until: rt.clock + secs * 1000, samples: [], p0: null, yaw };\n    m.feetPosition = { x, y: rt.terrainHeightAt(x, z) + 0.6, z };\n    m.rotation = { yaw, pitch: 0, roll: 0 };\n    m.velocity = { x: 0, y: 0, z: 0 }; m.angularVelocity = { x: 0, y: 0, z: 0 };\n    m.state.stunUntil = 0; m.state.frozen = false;\n    W.run.p0 = { x, z };\n    return { label, at: [x, z], ground: +rt.terrainHeightAt(x, z).toFixed(2) };\n  };\n  W.stop = () => { W.on = false; IN.keys.delete(\"w\"); return W.read(); };\n  W.read = () => {\n    const r = W.run; if (!r) return null;\n    const s = r.samples, m = me();\n    const spd = s.map((q) => q.v);\n    const steady = s.filter((q) => q.t >= (s.length ? s[0].t + 2.0 : 0));\n    const avg = (a) => (a.length ? +(a.reduce((p, q) => p + q, 0) / a.length).toFixed(2) : null);\n    const f = m ? { x: +m.feetPosition.x.toFixed(1), z: +m.feetPosition.z.toFixed(1) } : null;\n    return { label: r.label, secs: +((rt.clock - r.t0) / 1000).toFixed(1), p0: r.p0, end: f,\n             ran: f ? +Math.hypot(f.x - r.p0.x, f.z - r.p0.z).toFixed(1) : null,\n             peak: spd.length ? Math.max(...spd) : null, avgAll: avg(spd), avgSteady: avg(steady.map((q) => q.v)),\n             steadyN: steady.length };\n  };\n  function tick() {\n    if (!W.on || !W.run) return;\n    const m = me(), r = W.run; if (!m) return;\n    IN.keys.add(\"w\");\n    m.state.stunUntil = 0;\n    const t = (rt.clock - r.t0) / 1000;\n    if (t % 0.2 < 0.02) r.samples.push({ t: +t.toFixed(1), v: +Math.hypot(m.velocity.x, m.velocity.z).toFixed(1),\n      x: +m.feetPosition.x.toFixed(1), z: +m.feetPosition.z.toFixed(1) });\n    if (rt.clock >= r.until) { W.on = false; IN.keys.delete(\"w\"); W.done = W.read(); }\n  }\n  rt.frame = (dt) => { try { tick(); } catch (e) { rt.log(\"p25 gully rig error\", String(e)); } orig(dt); };\n  return \"gully rig installed\";\n})()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__g.drive(165.0, -10.0, 173.9, \"gully lane\", 9))()"
+ },
+ {
+  "do": "wait",
+  "ms": 9700
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__g.read())()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__g.drive(165.0, -10.0, 121.0, \"main road\", 9))()"
+ },
+ {
+  "do": "wait",
+  "ms": 9700
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__g.read())()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__g.drive(165.0, -10.0, 173.9, \"gully lane again\", 9))()"
+ },
+ {
+  "do": "wait",
+  "ms": 9700
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__g.read())()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const rt = window.__tankRally.runtime, g = window.__g;\n      const len = (P) => { let s = 0; for (let i = 0; i < P.length - 1; i++) s += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); return s; };\n      const L = { gully: len([[165,-10],[158,55],[130,120]]), road: len([[165,-10],[115,20],[90,70],[130,120]]) };\n      return { gullyLen: +L.gully.toFixed(1), roadLen: +L.road.toFixed(1), saved: +(L.road - L.gully).toFixed(1) }; })()"
+ }
+]

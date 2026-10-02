@@ -1,0 +1,9 @@
+[
+  {"do": "wait", "ms": 7500},
+  {"do": "eval", "js": "fetch('/tools/sessions/critB3-pilot.txt?v=11').then(r=>r.text()).then(t=>{(new Function(t))();window.__pilot.start({waitPhase:'racing',alatt:9,vmax:24,look:0.55,lmax:20,look2:45,turbo:true});return 'go'})"},
+  {"do": "wait", "ms": 30000},
+  {"do": "eval", "js": "window.__pilot.set({turbo:false})"},
+  {"do": "wait", "ms": 25000},
+  {"do": "shot", "name": "D-turbo-end"},
+  {"do": "eval", "js": "({held:window.__pilot.keys(), turboSeries:window.__rec.filter((q,i)=>i%4===0).map(q=>[q.t,+q.sp.toFixed(1),q.tu]), last:(()=>{const t=window.__tankRally.runtime;const o=t.objects.get(t.place.players[0].state.tankId);return {turbo:o.state.turbo,sp:Math.hypot(o.velocity.x,o.velocity.z)}})()})"}
+]
