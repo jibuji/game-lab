@@ -15,7 +15,8 @@ R resets you onto the track if stuck. AI rivals fill the grid to 6.
 
 Numbers that agree: tank top speed 22 m/s (turbo 30 for 2 s), lap ~1100 m = ~55 s, race ~3 min.
 Shell 70 m/s, 90 m range: you can hit the car ahead from ~2 s behind. Stall 1 s costs ~20 m, one
-position in a close pack, never the race. Gully shortcut saves ~3 s but is 8 m wide and rocky.
+position in a close pack, never the race. Gully shortcut is 42 m shorter and worth 2.3–3.5 s; it is 14 m
+wide and loose-surfaced, and all six racers take it.
 
 Shared contract: scripts/lib/data/track.yml (track), templates/tank.js + scripts/tank.js (tank),
 places/main/sim.js (race referee), scripts/lib/items.js (items), scripts/bot-drive.js (bots: arcade
@@ -47,7 +48,9 @@ Decisions
 
 - 2026-09-30 buji (said yes to Savi's pick): perf first, then a new item. Ground cover lighter (grass density 52→32, decorations to 40 m, budget 7000→4500). New item SMOKE GRENADE (items.yml smoke): lobbed 9 m behind, a 7 m cloud for 9 s; a tank inside is blinded 1.3 s after leaving: auto-aim off, bots hold fire, top speed ×0.8, a grey fog on the driver's screen. Weighted toward the front of the pack (it answers the car chasing you). Bots drop it with a rival behind.
 - 2026-09-30 buji: the cannon fires at the point under the mouse cursor on click (was: auto-aim at the nearest rival). Camera pointer lock off so the cursor is free; turret swings up to 110° either side of the nose; F fires down the nose-free aim only when no cursor ray exists. Smoke-blinded: straight down the nose.
-- 2026-09-30: road widened 13 m → 20 m (buji: too narrow for two tanks abreast, no room to overtake). Lane walls, kerbs, barriers, town rows, grid (±5.5) and item boxes (±7, ±2.4) moved out with it; the gully stays 8 m.
+- 2026-09-30: road widened 13 m → 20 m (buji: too narrow for two tanks abreast, no room to overtake). Lane walls, kerbs, barriers, town rows, grid (±5.5) and item boxes (±7, ±2.4) moved out with it.
+- 2026-10-02: the gully widened 8 m → 14 m and given its own surface row, because at 8 m it cost more in
+  speed than it saved in distance and nobody took it. It was 42 m shorter and worth 0.00–0.34 s.
 - 2026-09-30 buji: a HOW TO PLAY card (scripts/ui.js): controls, the rule, the six items. Opens on a first visit until closed; H or the ? tag toggles it (player.state.helpOpen, written by tank.js / player.js onInput).
 - 2026-09-30 buji: phones. A designed touch surface (world.config.yaml inputs.touch): left stick drives; FIRE (big, red) taps down the nose or hold-drag-release aims the turret (tank.js reads actionData.fire, up = ahead); TURBO, ITEM, RESET chips; paper-plate style. HUD zooms to 0.66 under 520 px tall / 600 px wide, standings list hides, the HOW TO PLAY button joins the left column there.
 - 2026-09-30 buji: phone driving felt laggy. Touch stick now maps thumb direction: throttle full at ~40% throw, stick angle = steer (±55° full), no pivot-in-place from a sideways push; reverse past 120°.
