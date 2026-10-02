@@ -58,8 +58,22 @@ const THEIRS = args.theirs || "reference/pvz/level1-10.png";
 const note = (s) => console.log(s);
 const hr = (t) => console.log(`\n${"─".repeat(72)}\n${t}\n${"─".repeat(72)}`);
 
-function runNode(label, argv, { quiet = false } = {}) {
-  note(`\n▶ ${label}\n  node ${argv.join(" ")}`);
+/**
+ * Pull the judge's "THE SINGLE BIGGEST GAP" sentence out of its side-by-side
+ * answer. The model is not required to use our headings, so this is a best
+ * effort with a visible fallback — an unparsed tail beats losing the sentence
+ * a future round needs most, and whatever comes back is visibly the judge's
+ * own wording rather than something this file made up.
+ */
+function extractGap(sbs) {
+  if (!sbs) return undefined;
+  const m = sbs.match(/(?:biggest gap|THE SINGLE BIGGEST GAP)[^\n]*\n+([^\n]{10,})/i);
+  if (m) return m[1].trim();
+  const lines = sbs.split("\n").map((l) => l.trim()).filter(Boolean);
+  return lines.length ? lines[lines.length - 1] : undefined;
+}
+
+function runNode(label, argv, { quiet = false } = {}) {  note(`\n▶ ${label}\n  node ${argv.join(" ")}`);
   const p = spawnSync(process.execPath, argv, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   const out = (p.stdout || "") + (p.stderr || "");
   if (!quiet) console.log(out.split("\n").slice(-40).join("\n"));
@@ -159,6 +173,11 @@ pj.rounds.push({
   },
   perAxis: r.void ? null : Object.fromEntries(Object.entries(r.medians).map(([k, m]) => [k, m.delta])),
   worstAxis: r.void ? null : worst ? { axis: worst[0], delta: worst[1].delta } : null,
+  // The judge's own "single biggest gap" line, lifted out of the side-by-side
+  // answer. It is not parsed strictly — the model is free to word it however it
+  // likes — but an unparsed tail is far better than losing the one sentence a
+  // future round needs most, and a wrong guess is visibly a guess.
+  gap: r.void ? undefined : extractGap(r.sbs),
   suite: `${summary.total} scenarios, ${summary.fail} fail`,
   note: args.note || undefined,
 });
