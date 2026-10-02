@@ -250,6 +250,44 @@
       "scores": null,
       "voidReason": "The judge asserted that 'SPUDOW!! is not from Plants vs. Zombies' and that the reference 'shows 6 rows'. The reference frame is a genuine PvZ gameplay capture with 5 rows, a full seed bar and SPUDOW!! on screen — the most PvZ thing in the game. The instrument was sound; the reading was not.",
       "note": "Reconstructed from the session record. The raw numbers (7.5 vs 3.5) were never a result and must not be cited as one. Re-opened and checked directly during round 61: reference/pvz/level1-10.png was opened and inspected, and it IS the correct dense PvZ gameplay frame. A later note in CONTRACTS.md had wrongly concluded the reference itself should be swapped for level1-8/level1-5; level1-8 is the seed-chooser screen and level1-5 is a near-empty lawn. That correction is now recorded in CONTRACTS.md, and tools/ab.mjs voids a round on a misread rather than scoring it."
+    },
+    {
+      "n": 7,
+      "verdict": "OURS LOSES",
+      "win": false,
+      "margin": 0.6,
+      "ref": "reference/pvz/level1-10.png",
+      "scores": {
+        "READABILITY": [
+          7.5,
+          9
+        ],
+        "ART": [
+          8.5,
+          8
+        ],
+        "COMPOSITION": [
+          6.5,
+          7
+        ],
+        "FEEL": [
+          7,
+          8
+        ],
+        "PARITY": [
+          7.5,
+          8
+        ]
+      },
+      "worstAxis": "READABILITY",
+      "frames": [
+        "shots/ab-1-early.png",
+        "shots/ab-2-combat.png",
+        "shots/ab-4-final.png",
+        "shots/ab-3-impact.png"
+      ],
+      "note": "First round that is genuinely trustworthy. Ours = median over 4 verified gameplay frames; every frame was checked by the harness for overlay/phase/blank and by the scenario itself for content. Mean gap 2.80 -> 0.60 (-79%). ART flipped from negative to +0.5. FEEL went from -5 to -1. The round did NOT void, so the impact-word audit passed: our bomb really does say SPUDOW!, matching the reference.",
+      "gap": "READABILITY -1.5, and the cause is verified rather than guessed: the pea body is rgb(136,207,96), which sits at almost exactly the value of sunlit grass at board distance, so the projectile is a thin outline the eye slides over. The streak texture itself is correct at 5x; the VALUE is wrong. A pea you cannot see is a shot you cannot watch. Dispatched to a single-file owner in src/game/projectiles.js, with instructions to value-separate from the lawn, check every other projectile the same way, and verify at board distance rather than macro."
     }
   ],
   "shots": [

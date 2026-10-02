@@ -423,6 +423,43 @@ reading any single file.
     The `Math.random()` calls in `fx.js` and `audio.js` are fine: they jitter
     particles and dither audio, and nothing in the simulation reads them back.
 
+28. **A capture instrument must freeze its clock too — `ab-capture.mjs` had the
+    same defect as the balance gate.** Its `play(seconds)` ran a `Date.now()`
+    budget, so how much game time "play 6 seconds" actually bought depended on
+    machine load. Across runs the same four frames were photographed at wave 8,
+    wave 10 and wave 12, and the "full board" frame was sometimes a level that
+    had already ended. Fixed the same way: pause, step with `advanceDeterministic`,
+    and let `play(n)` mean exactly n seconds of game time.
+
+29. **A caption is not evidence. `need` makes the frame contain what its label
+    promises.** Three separate frames carried labels the picture did not support:
+    one captioned "several lanes firing" contained zero zombies and zero
+    projectiles; one captioned "inside the life of a comic impact word" contained
+    no impact word at all (the blind `advance(1.18)` guessed past a 0.92s word);
+    and one caught a chomper's "GULP!" 0.03s after a cherry bomb was planted,
+    when the bomb's 1.1s arming time had not even elapsed.
+
+    The judge is a vision model: it reads the caption and believes it when the
+    caption and the picture disagree. So every capture declares what it must
+    contain — `{zombies: 4, projectiles: 2, fxWords: 1}` — and `snap()` keeps
+    playing until the frame satisfies it or the level ends. It is the same
+    discipline as `shot()` refusing a menu, one level deeper: **a frame must
+    contain the event it is evidence for.**
+
+    And when the event has an identity, require the identity, not just its type.
+    "An impact word" was not enough — the reference's word is SPUDOW!! and ours
+    is SPUDOW! for a bomb but GULP! for a chomper, so the guard checks that the
+    cherry bomb is *gone* before accepting the word as its own.
+
+30. **`ab-capture.mjs` asserts the game is in English.** The judge is calibrated
+    against `reference/pvz/level1-10.png` and audits the impact word as
+    "SPUDOW!!"; `ab.mjs` VOIDS a round whose description contradicts the
+    reference. A frame reading 向日葵 / 第 1 天 is not a translation of the
+    reference, it is a different picture, and comparing the two measures our
+    Chinese localisation rather than our art. The scenario now reads
+    `ZOO_I18N.getLocale()` and throws with the exact command to re-run if it is
+    not `en`, rather than quietly producing a round that gets thrown out later.
+
 ## The critic API — `window.ZOO`
 
 Present in the shipped build. A harness that needs the builder's cooperation is a
