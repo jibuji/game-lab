@@ -373,9 +373,29 @@ function unstick(ctx, m, fwd) {
   const back = m.thr < -0.05 && !(s.bot && !ctx.self.controller), tl = Math.hypot(c.dx, c.dz) || 1, sg = back ? -1 : 1;
   let dx = (c.dx / tl) * sg, dz = (c.dz / tl) * sg;
   if (c.d > 0.5) { const k = clamp((c.d - (U.centreFrom ?? 2)) / 4, 0, 1) * (U.centre ?? 0.8); dx += ((c.x - f.x) / c.d) * k; dz += ((c.z - f.z) / c.d) * k; }
-  const L = Math.hypot(dx, dz) || 1, v = ctx.self.velocity ?? { x: 0, y: 0, z: 0 };
-  ctx.self.velocity = { x: v.x * 0.3 + (dx / L) * U.push, y: Math.max(v.y, 0) + U.hop, z: v.z * 0.3 + (dz / L) * U.push };
-  const w = ctx.self.angularVelocity; if (w && !back) { const fl = Math.hypot(fwd.x, fwd.z) || 1, err = Math.atan2((fwd.z / fl) * dx / L - (fwd.x / fl) * dz / L, (fwd.x / fl) * dx / L + (fwd.z / fl) * dz / L); ctx.self.angularVelocity = { x: w.x, y: clamp(-err * 2.5, -2.5, 2.5), z: w.z }; }
+  const v = ctx.self.velocity ?? { x: 0, y: 0, z: 0 };
+  // A SHOVE THE THROTTLE CAN USE. The belts drive along the hull's own forward on the contact plane and
+  // nothing else drives it at all, so a shove that lands behind the nose is not a shove: it is a brake. Every
+  // belt saturates on the way and the hull is decelerated by its own engine. Measured on the east verge at
+  // 11.2 m off the centreline, the nose 105 deg off the road's driving direction: the shove asked for 9 m/s
+  // down the road, the five grounded belts returned it at -4.6 m/s/s, the tank crawled back to 0.3 m/s and was
+  // shoved again — nine times in twelve seconds, never reaching the road.
+  // So the shove is rotated onto the nose's side of the world: at most `unstick.behindDeg` behind the way the
+  // belts are driving (reversed when the driver is deliberately reversing). It still goes down the road and
+  // toward the centreline, only not through the back of the hull.
+  const fl = Math.hypot(fwd.x, fwd.z) || 1, nx = (fwd.x / fl) * (back ? -1 : 1), nz = (fwd.z / fl) * (back ? -1 : 1);
+  const L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
+  const ang = Math.atan2(ux * nz - uz * nx, ux * nx + uz * nz);      // signed: the shove -> the way the belts drive
+  const lim = ((U.behindDeg ?? 60) * Math.PI) / 180;
+  let px = ux, pz = uz;
+  if (Math.abs(ang) > lim) { const b = Math.sign(ang) * (Math.abs(ang) - lim), cb = Math.cos(b), sb = Math.sin(b); px = ux * cb - uz * sb; pz = ux * sb + uz * cb; }
+  ctx.self.velocity = { x: v.x * 0.3 + px * U.push, y: Math.max(v.y, 0) + U.hop, z: v.z * 0.3 + pz * U.push };
+  // and the nose swings ONTO the shove, so the belts are driving the tank the next shove is asking for.
+  // The sign was inverted: err is already "what yaw rate turns the nose toward px,pz" (the engine adds
+  // w.y straight onto rotation.yaw), and negating it turned the nose AWAY from the road — measured, one shove
+  // walked the nose a further 9.5 deg off the road, which is how a hull that arrived 105 deg round ended up
+  // 190 deg round and could never recover.
+  const w = ctx.self.angularVelocity; if (w && !back) { const err = Math.atan2((fwd.z / fl) * px - (fwd.x / fl) * pz, (fwd.x / fl) * px + (fwd.z / fl) * pz); ctx.self.angularVelocity = { x: w.x, y: clamp(err * 2.5, -2.5, 2.5), z: w.z }; }
   m.glanceUntil = ctx.now() + (T.glance?.skidMs ?? 250);
   s.unsticks = (s.unsticks ?? 0) + 1;
   ctx.emit("fx", { position: f, script: FX.land });
