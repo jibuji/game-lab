@@ -145,6 +145,17 @@ export class BuildCtx {
     this._groupMat = null;
     this._order = null;       // group order after the merge in toGeometry()
     this.scatter = opts.scatter ?? null;
+    // Where this object's feet are, already resolved — `y: {terrain: N}` and all. A generator that samples
+    // the ground needs to know its own baseline: a child drawn at `groundY(x, z) - feetY` lands on the
+    // ground whichever way the object was placed, and one that subtracts the ground at some other point is
+    // wrong by that point's height. The countryside tiles were 5-12 m under their own hills for exactly
+    // this reason.
+    this.feetY = opts.feetY ?? 0;
+  }
+
+  // The local y a piece of this object's geometry needs to stand on the ground at world (wx, wz).
+  groundYLocal(wx, wz) {
+    return this.groundY(wx, wz) - this.feetY;
   }
 
   // material setters
@@ -699,7 +710,7 @@ export class Renderer {
     try { mod = await loadModule(prim.script); } catch (e) { this.runtime.log("geometry load failed", prim.script, String(e)); return; }
     const fn = mod.geometry ?? mod.default;
     if (typeof fn !== "function") return;
-    const ctx = new BuildCtx(this, prim.params ?? {}, 0);
+    const ctx = new BuildCtx(this, prim.params ?? {}, 0, { feetY: obj.feetPosition?.y ?? 0 });
     try { fn(ctx); } catch (e) { this.runtime.log("geometry error", prim.script, String(e)); return; }
     if (!ctx.indices.length) return;
     const geo = ctx.toGeometry();

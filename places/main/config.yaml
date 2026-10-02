@@ -133,7 +133,7 @@ terrain:
   seed: 1
   marks:
     circuit: {clearScatter: true, closed: true, edgeMaterial: dirt, edgeWidth: 2, falloff: 10, kind: road, material: asphalt, points: [[0, 40], [0, -60], [20, -130], [80, -165], [150, -145], [185, -80], [165, -10], [115, 20], [90, 70], [130, 120], [110, 185], [40, 205], [-30, 175], [-55, 110], [-25, 70]], width: 20}
-    gully: {clearScatter: true, edgeMaterial: rock, falloff: 4, grade: true, kind: path, material: gravel, maxGrade: 0.12, noise: 0.35, points: [[165, -10], [158, 55], [130, 120]], width: 8}
+    gully: {clearScatter: true, edgeMaterial: rock, falloff: 4, grade: true, kind: path, material: gravel, maxGrade: 0.12, noise: 0.35, points: [[165, -10], [158, 55], [130, 120]], width: 14}
     eastApron: {clearScatter: true, edgeMaterial: dirt, falloff: 6, kind: path, material: asphalt, points: [[176, -50], [168, -22], [160, -6], [140, 5], [122, 15], [112, 28], [104, 48]], width: 18}
     farm0: {center: {x: -105, z: 35}, falloff: 14, height: {terrain: 0}, kind: flatten, shape: {kind: circle, radius: 20}}
     farm1: {center: {x: 75, z: -85}, falloff: 14, height: {terrain: 0}, kind: flatten, shape: {kind: circle, radius: 20}}

@@ -176,8 +176,11 @@ export function geometry(ctx) {
     };
     for (let i = 0; i < sn - 1; i++) {
       const m = Math.max(1, Math.round(sseg[i].L));
-      // the lane narrows, wanders and frays as it goes: `wob` is the roughness you can read at 60 m
-      const wob = (k) => sw * (0.80 + 0.30 * Math.sin(k * 0.21 + i * 1.7) + 0.13 * Math.sin(k * 0.83 + i * 3.1)) - (k / m) * 0.5;
+      // the lane narrows, wanders and frays as it goes: `wob` is the roughness you can read at 60 m. It
+      // swings about the half-width with a small amplitude — the old 0.80 + 0.30 + 0.13 let the drawn
+      // gravel wander between 3 m and 17 m on a 14 m lane, so from the chase camera the shortcut read as a
+      // 5-10 m track that wandered about inside its own walls.
+      const wob = (k) => sw * (0.93 + 0.09 * Math.sin(k * 0.21 + i * 1.7) + 0.05 * Math.sin(k * 0.83 + i * 3.1)) - (k / m) * 0.5;
       for (let k = 0; k < m; k++) {
         const w = wob(k), w2 = wob(k + 1);
         const rut = (k % 4 < 2) ? GRAVEL_RUT : GRAVEL;

@@ -296,13 +296,16 @@ function gullyAt(ctx, t, x, y, z, s, ox, oz) {
 // so they move when the lane does and are re-grounded wherever they land.
 const STRUCTURAL = new Set([10]);
 function groundOf(ctx, ox, oz) {
-  const gy0 = ctx.groundY(ox, oz);
+  // The baseline is where THIS object's feet are, not the ground at the cell's origin. These cells are
+  // written a literal `y: 0` while their items carry heights measured from the world, so subtracting the
+  // ground at the origin buried every tree, hedge and boulder 5-12 m under its own hill — 18 of the 20
+  // cells, and only x0z0, the start straight where the ground happens to be near zero, was right.
   return {
-    feet: gy0,
+    feet: ctx.feetY,
     // A gully row is first moved to where the lane's width says it stands, and only then asked how high
     // the ground is under it: a row that moved sideways and kept its old height is a row in mid-air.
     at: (t, lx, lz, baked) => gullyAt(ctx, t, lx, lz, baked, 1, ox, oz)?.y
-      ?? (STRUCTURAL.has(t) || !Number.isFinite(baked) ? baked : ctx.groundY(ox + lx, oz + lz) - gy0),
+      ?? (STRUCTURAL.has(t) || !Number.isFinite(baked) ? baked : ctx.groundYLocal(ox + lx, oz + lz)),
   };
 }
 
