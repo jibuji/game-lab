@@ -158,9 +158,21 @@
           ? data.rounds.slice().reverse().map(roundCard).join("")
           : '<div class="card"><p class="empty">No blind comparisons run yet.</p></div>';
 
+        // A path in `shots` may not exist yet — the ledger can name a frame
+        // before ab-capture has written it. Hide the figure when the image
+        // fails rather than leaving a broken-image icon in the panel, which
+        // reads as "the build is broken" when it only means "not captured yet".
         document.getElementById("shots").innerHTML = (data.shots || [])
-          .map((s) => `<figure><img src="/${esc(s)}" loading="lazy"><figcaption>${esc(s.split("/").pop())}</figcaption></figure>`)
+          .map(
+            (s) =>
+              `<figure data-src="/${esc(s)}"><img src="/${esc(s)}" loading="lazy" alt="${esc(s)}"><figcaption>${esc(s.split("/").pop())}</figcaption></figure>`,
+          )
           .join("");
+        for (const fig of document.querySelectorAll("#shots figure")) {
+          const img = fig.querySelector("img");
+          img.addEventListener("error", () => fig.remove(), { once: true });
+          if (img.complete && img.naturalWidth === 0) fig.remove();
+        }
 
         document.getElementById("log").innerHTML = data.log
           .map((l) => `<div><span class="ts">${esc(l.t)}</span>${esc(l.msg)}</div>`)

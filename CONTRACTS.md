@@ -326,6 +326,33 @@ reading any single file.
     atomic** — if the replacement is on cooldown the removal stands and the
     player has been handed a free deletion. Check legality before removing.
 
+22. **A SCENARIO MUST NOT IMPORT `harness.mjs`.** The harness runs a scenario via
+    a top-level `await import(...)`, so a scenario that imports the harness back
+    forms a cycle through a module with a pending top-level await, and node
+    exits with `Warning: Detected unsettled top-level await` and no error you
+    can act on. The scenario receives `ctx` as its default-export argument; that
+    is the only supported way in. Six files in `tools/` had this shape and were
+    dead on arrival; they have been removed. Importing a plain helper module
+    from `tools/scenarios/` (see `_spend-policy.mjs`) is fine — the rule is
+    about the harness specifically, because it is the only module that imports
+    its callers.
+
+23. **A script with side effects must have an `isMain` guard.** Importing
+    `round.mjs` to check it parses *ran the whole browser suite*, because nothing
+    stopped the module body from executing. `ab.mjs`, `round.mjs` and
+    `harness.mjs` all guard on
+    `path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))`
+    and export their constants for importers.
+
+24. **`tools/judge.mjs` is gone; `tools/ab.mjs` replaced it.** Two judges in one
+    repo means someone eventually reaches for the one that produced the
+    hallucinated round 6. Its lessons — one frame is a noisy instrument, the
+    judge must describe before it scores, and a description that contradicts
+    the image voids the round — are written into `ab.mjs` and into the gotchas
+    above. `balance-probe.mjs` is gone for the same reason: it was one of the
+    fixed-build-order instruments whose verdicts were read as facts about the
+    level for many rounds.
+
 ## The critic API — `window.ZOO`
 
 Present in the shipped build. A harness that needs the builder's cooperation is a

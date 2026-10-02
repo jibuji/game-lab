@@ -154,6 +154,15 @@ const pjPath = path.join(ROOT, "progress.json");
 const pj = JSON.parse(fs.readFileSync(pjPath, "utf8"));
 const n = (pj.rounds?.length ?? 0) + 1;
 
+// The page's "Live shots" panel reads this list. It used to be three filenames
+// from round 3 that had been frozen ever since, which is how a "live" panel
+// comes to show a board that no longer exists.
+pj.shots = [
+  ...FRAMES.map((f) => "shots/" + f),
+  THEIRS,
+  "reference/pvz/level1-5.png",
+];
+
 const worst = Object.entries(r.medians)
   .filter(([, m]) => m.delta !== null)
   .sort((a, b) => a[1].delta - b[1].delta)[0];
