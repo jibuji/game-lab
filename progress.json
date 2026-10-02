@@ -125,6 +125,24 @@
       "files": "tools/ab.mjs, tools/round.mjs, tools/scenarios/ab-capture.mjs, tools/scenarios/_spend-policy.mjs, CONTRACTS.md",
       "status": "done",
       "note": "Replaces the single-frame judge. Per-image multi-frame scoring with ours taken as a median; describe-before-judge; and a VOID check against a ground-truth manifest, so a judge that misreads the image gets its round thrown out instead of its opinion counted. Only unambiguous facts are audited (rows, seed bar, impact word) — column count is recorded but never audited, after the first run voided a good round over a 9-vs-7 column count that a careful look cannot resolve. tools/round.mjs drives a whole round with one command — gates, suite, capture, judge — and appends the result to this file, so the ledger can no longer stop at round 4 the way it did. A void round is appended AS void, with its reason, because 'we threw a round out and here is why' is a result. Also corrected a wrong note in CONTRACTS.md that said to swap the reference away from level1-10: level1-8 is the seed-chooser screen, level1-5 is a near-empty lawn, and level1-10 is the correct dense gameplay frame. First scored run on pre-fix frames: OURS LOSES by 2.80 mean, worst axis FEEL (-5). Rounds 5 and 6 have now been added to the ledger, with round 6 recorded as VOID and the reason."
+    },
+    {
+      "name": "The harness refuses to photograph a menu",
+      "files": "tools/harness.mjs, tools/scenarios/ab-capture.mjs",
+      "status": "done",
+      "note": "Found by opening shots/critic-climax-05-huge-wall.png during round 62: it is not a combat frame at all, it is the seed-chooser overlay — a dimmed, blurred board behind a title card. A picture like that, scored against a real PvZ gameplay capture, makes our FEEL and COMPOSITION look far worse than they are, and nothing about the PNG says so. The -5 FEEL reading from round 61 was measured partly against a menu and is not trustworthy as a starting point. Every shot() now reads ZOO.screenState() and ZOO.state() and stamps each capture with whether it was a frame of the game, printing 'is NOT A GAMEPLAY FRAME' with the reason and how to get past it. ab-capture.mjs goes further and refuses to write such a frame at all, throwing instead — a round that fails is worth more than a round that is quietly wrong."
+    },
+    {
+      "name": "Version control (there was none)",
+      "files": ".gitignore, and a baseline commit over the whole tree",
+      "status": "done",
+      "note": "Four agents editing four different files left the only change record as filesystem mtimes: no diff, no revert, no way to see what a builder actually did. When hud.js was cut in half by a bad script earlier, recovery came from a stale sourcemap's sourcesContent — luck, not a process. Initialised git with a .gitignore covering node_modules, dist, shots (287 regenerable PNGs), .browser-slots (a stale lock is indistinguishable from a live one), .npm-cache, .buildtmp and .acl-recovery diagnostic debris; every staged file was scanned for key-shaped strings and none were found. The baseline commit is labelled as a snapshot, NOT a known-good state, because two source files were mid-edit when it was taken. Its value showed up within one command: the working tree immediately revealed which files the running agents had touched."
+    },
+    {
+      "name": "Progress page stops laundering void rounds",
+      "files": "PROGRESS.html, tools/round.mjs",
+      "status": "done",
+      "note": "The page read progress.json and polled every 5s, so it was live — but it rendered any round with win:false as 'ours loses' and printed undefined for a void round's missing gap. The one round that should have looked least trustworthy was the one the page displayed most confidently. VOID now renders as 'thrown out' with its reason, per-axis deltas and the worst axis are shown (that is the number the next round is steered by, and it was invisible), the header counts won/lost/void separately, rounds are newest-first, and all injected text is escaped. round.mjs now lifts the judge's own 'single biggest gap' sentence out of its side-by-side answer into the ledger, so a round records why it lost and not only that it did."
     }
   ],
   "rounds": [
@@ -309,6 +327,18 @@
     {
       "t": "13:55",
       "msg": "Blind A/B rebuilt in tools/ab.mjs: per-image multi-frame medians, describe-before-judge, and a void check against a ground-truth manifest. Corrected a wrong CONTRACTS.md note that said to move off level1-10 — level1-8 is the seed chooser and level1-5 is a near-empty lawn; level1-10 is the right frame and the round-6 judge simply hallucinated. First valid scored round on pre-fix frames: OURS LOSES 2.80, worst axis FEEL."
+    },
+    {
+      "t": "14:20",
+      "msg": "Found the instrument photographing menus. shots/critic-climax-05-huge-wall.png is the seed-chooser overlay, not combat — a dimmed blurred board behind a title card, scored against a real PvZ gameplay frame. Part of round 61's -5 FEEL was measured against a menu and is not a usable baseline. Every shot() now stamps whether it captured a frame of the game, and ab-capture refuses to write one at all."
+    },
+    {
+      "t": "14:35",
+      "msg": "No version control existed. Four concurrent agents on four files meant the only change record was mtimes — no diff, no revert. Initialised git with a proper .gitignore and a baseline commit, labelled as a snapshot rather than a known-good state since two files were mid-edit. The win showed up immediately: the working tree showed exactly which files the agents had touched."
+    },
+    {
+      "t": "14:50",
+      "msg": "Progress page was live but was rendering every win:false round as 'ours loses', so the discarded round 6 was the one displayed most confidently. VOID now renders as 'thrown out' with its reason, per-axis deltas and the worst axis are visible, and all injected text is escaped. round.mjs now records the judge's own biggest-gap sentence so a round says why it lost, not only that it did."
     }
   ]
 }
