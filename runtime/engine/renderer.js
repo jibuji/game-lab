@@ -681,11 +681,19 @@ export class Renderer {
   buildPrimitive(group, obj, prim) {
     let geo;
     if (prim.kind === "box") {
-      const s = prim.size ?? 1;
+      // `size` (a number, or {x,y,z}) is the documented form, but a box authored as
+      // `{width, height, depth}` — which is what a plane, and a reader's instinct, both suggest — used to
+      // be dropped whole and draw as a 1 m unit cube with no error anywhere. Two banner children of the
+      // start gantry did exactly that and hung in mid-air above the truss. Take either spelling, and say
+      // so out loud if neither is there, because a silently wrong shape is the worst kind.
+      const s = prim.size ?? { x: prim.width, y: prim.height, z: prim.depth } ?? 1;
       const dims = typeof s === "number" ? { x: s, y: s, z: s } : s;
-      geo = new THREE.BoxGeometry(dims.x ?? 1, dims.y ?? 1, dims.z ?? 1);
+      if (dims && dims.x == null && dims.y == null && dims.z == null) {
+        this.runtime.log("box primitive with no size", obj.id, JSON.stringify(prim));
+      }
+      geo = new THREE.BoxGeometry(dims?.x ?? 1, dims?.y ?? 1, dims?.z ?? 1);
       // feetPosition is the bottom centre; the box is centred, so lift it.
-      geo.translate(0, (dims.y ?? 1) / 2, 0);
+      geo.translate(0, (dims?.y ?? 1) / 2, 0);
     } else if (prim.kind === "sphere") {
       geo = new THREE.SphereGeometry(prim.radius ?? 0.5, 20, 14);
     } else if (prim.kind === "cylinder") {
