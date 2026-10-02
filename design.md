@@ -200,3 +200,18 @@ measurement that changed them. Most were not tuning: they were facts that had st
   no longer leave the card quoting a number the referee stopped using. An item press inside the 900 ms
   roulette is **refused and says so** rather than queued: queueing spends the item on a later tick, in a
   different place, against a different rival, and choosing the moment is the whole of what an item is.
+- **The ? box is a menu of six again.** The four situational tools had been squeezed to fractions of a
+  share and the share went to boost and shell instead, so the box was not random over six items. Measured
+  over 500 live rolls of `pickItem` per band, the **back** band — where a human sits, because
+  `race.yml humanSlots` puts the player fourth on the grid — came back boost 46.0 / shell 43.0 / mine 5.2 /
+  shield 3.4 / smoke 1.6 / oil 1.8: four of the reference's six items shared 12.1%, and P(no mine in a
+  five-race career's 14 pickups) = 0.46. There was never a second weighting path — one table, one draw —
+  so the bots "getting all six" is only that six racers rotate through four bands. Every band now gives
+  every item a real share (back: boost 31.8 / shell 30.2 / shield 11.6 / mine 10.8 / smoke 10.3 / oil 9.8
+  over 1,200 rolls; P(no mine in 14) 0.20, P(no mine in 40) 0.011), and boost + shell are still 34% of the
+  leader's hand against 61% of the back marker's, so the leader still races short on punch.
+- **The lap clock stops at the flag.** A row in the race table survives the flag, and the clock ran on
+  `now` for every racer with one — so for `race.yml graceMs` (20 s) after the winner crossed, a racer
+  still on LAP 1 / 3 watched a LAP TIME climb past three and a half minutes on a race they were no longer
+  in. It stops at the flag, the label becomes RACE OVER and the digits are struck through: a lap that was
+  never finished now looks like one.
