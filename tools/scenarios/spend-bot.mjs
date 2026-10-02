@@ -43,7 +43,25 @@ const install = (run) =>
   `);
 
 export default async function spendBot(ctx) {
-  const { run, advance, sleep, say } = ctx;
+  const { run, sleep, say } = ctx;
+
+  // The clock is FROZEN for the whole run, and every step goes through
+  // advanceDeterministic.
+  //
+  // This scenario used to call plain advance() with the real-time loop running,
+  // which meant each of its 2400 iterations advanced 0.25 game-seconds PLUS
+  // however much wall-clock happened to elapse in between. Machine load changed
+  // that, so the bot's decision cadence drifted relative to the waves, and the
+  // same seed played 40 plants in one run and 30 in the next: 2/3 wins once,
+  // 1/3 the next time, same code, same seeds. A gate that cannot reproduce its
+  // own result is not a gate, and this one had been flapping for a whole round
+  // before anyone noticed the cause was the harness and not the balance.
+  //
+  // Pausing stops the rAF loop from advancing time; advanceDeterministic steps
+  // the fixed timestep regardless of the pause flag. Together they make the run
+  // a pure function of the seed. See CONTRACTS.md gotchas 5 and 6.
+  const advance = (s) => run(`window.ZOO.advanceDeterministic(${s}); return true;`);
+  await run("window.ZOO.pause(); return true;");
 
   const results = [];
   for (const seed of [20240101, 4242, 777]) {

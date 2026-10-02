@@ -143,6 +143,24 @@
       "files": "PROGRESS.html, tools/round.mjs",
       "status": "done",
       "note": "The page read progress.json and polled every 5s, so it was live — but it rendered any round with win:false as 'ours loses' and printed undefined for a void round's missing gap. The one round that should have looked least trustworthy was the one the page displayed most confidently. VOID now renders as 'thrown out' with its reason, per-axis deltas and the worst axis are shown (that is the number the next round is steered by, and it was invisible), the header counts won/lost/void separately, rounds are newest-first, and all injected text is escaped. round.mjs now lifts the judge's own 'single biggest gap' sentence out of its side-by-side answer into the ledger, so a round records why it lost and not only that it did."
+    },
+    {
+      "name": "The balance gate was not reproducible",
+      "files": "tools/scenarios/spend-bot.mjs",
+      "status": "done",
+      "note": "spend-bot stepped with plain advance() while the real-time rAF loop was still running, so each of its 2400 iterations advanced 0.25 game-seconds PLUS however much wall-clock elapsed in between. Machine load changed that, the bot's decision cadence drifted relative to the waves, and the same seed played 40 plants in one run and 30 in the next: 2/3 wins once, 1/3 the next time, identical code, identical seeds. The natural reading — 'the art pass made the level harder' — was wrong and nearly sent the loop off to retune a balanced level. Fixed by pausing the loop and stepping with advanceDeterministic, which makes the run a pure function of the seed: two consecutive runs are now identical (40/35/41 plants, 314/351/321s, 2/3 won). The rule is in CONTRACTS gotcha 26: a gate exists to be compared against a previous run, so write it deterministic and verify by running it twice."
+    },
+    {
+      "name": "Art and FEEL pass (four agents, four files)",
+      "files": "src/render/lawn.js, src/render/camera.js, src/art/plants.js, src/art/zombies.js, src/render/fx.js",
+      "status": "done",
+      "note": "Composition: lawn 0.7034 -> 0.7511 of frame width, strip left of the lawn 0.1952 -> 0.1411, cottage bbox -51%, dirt apron -64%, verified identical at 1280/1600/1920 with all 45 cells inside and correctly picked. edgeX untouched and the false 'past the parked lawnmowers' comment corrected — it is 0.15 SHORT of them. Plants: squash is a lathed gourd whose silhouette lobes; the peashooter barrel actually tapers (it never did) and the non-obvious half was hull width, 0.05 of black being right on a 0.13 head and catastrophic on a 0.05 snout; sunflower petals cupped with a shaded back ring. All 13 plants at or below baseline, 41885 -> 40619 tris. Zombies: helmet rebuilt with a drum crown because a box over a sphere overhangs it; newspaper is one sheet. The skin-stripe defect was NOT what the brief said — it was the zombie's own hip shadowing its own leg, and the lawn only supplied the ruler; nothing on a zombie receives a shadow now. FEEL: the lawn remembers (24-slot pooled residue, healing over 12s), debris rewritten to pale chunks because green chunks on a green lawn read as nothing, and two unnamed defects fixed (the pale fog was the frost shell, the white pancake was the flash PointLight). Word scale was measured and REFUTED (0.95x of PvZ, already right); the real error was words floating 85px above the event. FEEL 6 -> 9 on the blind judge, reproduced on two independent rounds."
+    },
+    {
+      "name": "The harness learned to distrust its own pictures",
+      "files": "tools/harness.mjs, tools/scenarios/combat.mjs, tools/scenarios/basic-play.mjs, tools/scenarios/board-check.mjs, tools/scenarios/plant-behaviour.mjs",
+      "status": "done",
+      "note": "All five were found by the agents, in files I own. combat.mjs had never called startLevel() and had been measuring a frozen title screen: 0 shots, 0 hits, clean console — and it now reports 14.04/28.07/14.04 dps, the PvZ parity values it should always have matched. basic-play and board-check had the same omission, so the reference scenario's pictures were a menu. plant-behaviour still asserted 'packet stays selected after planting', the same false rule gotcha 18 records; two copies of a false rule is how it survived one fix, because nobody greps for the sentence. shot() now checks three things it never did: that the render loop advanced, that the capture is not a flat colour, and a per-run tally of unusable frames. Three agents in three sessions had each ended up holding a flat 6,305-byte screenshot of nothing with no warning at all, against real frames of 383 KB to 1.4 MB. And harness.mjs gained the isMain guard it never had."
     }
   ],
   "rounds": [
@@ -339,6 +357,18 @@
     {
       "t": "14:50",
       "msg": "Progress page was live but was rendering every win:false round as 'ours loses', so the discarded round 6 was the one displayed most confidently. VOID now renders as 'thrown out' with its reason, per-axis deltas and the worst axis are visible, and all injected text is escaped. round.mjs now records the judge's own biggest-gap sentence so a round says why it lost, not only that it did."
+    },
+    {
+      "t": "15:40",
+      "msg": "FEEL 6 -> 9 on the blind judge, reproduced on two independent rounds, with PvZ at 9. The starting number was not 4 — the 4 came from a menu screenshot; on a verified frame the repo's own judge read 6, and the 5-vs-7 spread between a quiet and a busy frame was the real diagnosis all along. The lawn now remembers (pooled residue), debris is pale because green chunks on green grass read as nothing, and two unnamed defects turned out to be the frost shell and the flash PointLight. Word scale was measured and REFUTED as a defect — 0.95x of PvZ, already right — while the real error was words floating 85px above the event."
+    },
+    {
+      "t": "15:55",
+      "msg": "MEASUREMENT CONTAMINATION caught in the act: the balance gate read 1/3 during a suite run that overlapped four agents editing src/. HMR reloads wiped the bot's closure and it stopped buying. Re-run on a quiet tree: 2/3 won, all 5 gate checks pass. Never measure while an agent is editing — the discipline was written down and then immediately violated, which is how you know it was needed."
+    },
+    {
+      "t": "16:05",
+      "msg": "Five defects in tools/ found by the agents, all mine to fix: combat.mjs had never called startLevel() and had been measuring a frozen title screen while reporting a clean console; basic-play and board-check had the same omission; plant-behaviour still asserted the false 'packet stays selected' rule that gotcha 18 records; and the harness had promised a render-loop check in a comment it never implemented, so three agents in three sessions each ended up with a flat 6,305-byte 'screenshot' of nothing and no warning."
     }
   ]
 }

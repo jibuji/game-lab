@@ -387,6 +387,28 @@ reading any single file.
     about -0.9. The cottage's right eave also cannot pass -0.55, because that
     is `WORLD.LOSE_X` and a zombie has to be gone before it clips the wall.
 
+26. **A gate that runs with the real-time loop live is not reproducible.** This
+    one cost a round. `spend-bot.mjs` stepped with plain `advance()` while the
+    rAF loop was still running, so every one of its 2400 iterations advanced
+    0.25 game-seconds *plus* whatever wall-clock happened to elapse in between.
+    Machine load changed that, the bot's decision cadence drifted relative to
+    the waves, and the same seed played **40 plants in one run and 30 in the
+    next**: 2/3 wins once, 1/3 the next time, identical code, identical seeds.
+    Nobody could tell a balance regression from a noisy instrument, and the
+    natural reading — "the art pass made the level harder" — was wrong.
+
+    The fix, and the rule for anything that measures rather than demonstrates:
+    **pause the loop, then step with `advanceDeterministic`.** Pausing stops
+    rAF from advancing time; `advanceDeterministic` steps the fixed timestep
+    regardless of the pause flag. Together the run becomes a pure function of
+    the seed — verified by running it twice and diffing the output. Plain
+    `advance()` is for tests that do not care, and is *not* safe for a gate,
+    because a gate exists precisely to be compared against a previous run.
+
+    Verify this the moment you write a gate: run it twice and require the
+    numbers to be identical. If they are not, the gate is measuring your
+    machine.
+
 ## The critic API — `window.ZOO`
 
 Present in the shipped build. A harness that needs the builder's cooperation is a
