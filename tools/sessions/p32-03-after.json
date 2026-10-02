@@ -1,0 +1,14 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"(async () => { const src = await (await fetch('/scripts/tank.js', { cache: 'no-store' })).text(); const g = window.__tankRally.runtime; return { stamp: 'served /scripts/tank.js @ ' + new Date().toISOString(), hasFix: src.includes('behindDeg'), fixLine: (src.split('\\n').find((l) => l.includes('behindDeg')) ?? '').trim().slice(0, 120), phase: g.place.state.race?.phase, clockMs: Math.round(g.clock) }; })()"},
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"wait","ms":1500},
+  {"do":"rig","seg":1,"t":0.25,"lat":0,"speed":18},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","d"],"ms":2400},
+  {"do":"shot","name":"p32-after-1-off"},
+  {"do":"hold","keys":["w"],"ms":12000},
+  {"do":"shot","name":"p32-after-2-recovered"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s = window.__P30.s; const lat = s.map(x=>x.lat).filter(Number.isFinite); const off = s.filter(x=>x.lat>10); return { case: 'AFTER: the same 18 m/s departure, throttle buried 12 s', latMax: +Math.max(...lat).toFixed(2), latEnd: +lat.at(-1).toFixed(2), minSpeedOffRoad: +Math.min(...off.map(x=>x.spd)).toFixed(2), backOnTarmacAt: (()=>{ const i = s.findIndex(x=>x.lat>10 && x.lat<9.5 && x.spd>4); return i>=0 ? s[i].sim : null; })(), offRoadSamples: off.length, totalSamples: s.length, endSpeed: s.at(-1).spd, counters: { unsticks: s.at(-1).unst, glances: s.at(-1).gl, pins: s.at(-1).pins, rescues: s.at(-1).resc }, series: s.filter((_,i)=>i%6===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.grounded,x.unst,x.gl]) }; })()"}
+]

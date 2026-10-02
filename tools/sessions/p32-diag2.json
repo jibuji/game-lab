@@ -1,0 +1,12 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"wait","ms":1500},
+  {"do":"rig","seg":1,"t":0.25,"lat":0,"speed":18},
+  {"do":"down","keys":["w","d"]},
+  {"do":"wait","ms":2400},
+  {"do":"up","keys":["d"]},
+  {"do":"eval","js":"(async () => { const g = window.__tankRally.runtime; const RT = window.__RT; const id = g.place.players[0].state.tankId, o = g.getObject(id); const rows = []; const t0 = performance.now(); while (performance.now() - t0 < 40000) { const n = RT.nearestOnTrack(o.feetPosition); if (n.d > 10.4 && Math.hypot(o.velocity?.x??0,o.velocity?.z??0) < 1.5) break; await new Promise((r)=>requestAnimationFrame(r)); } const t1 = performance.now(); while (performance.now() - t1 < 4500) { const n = RT.nearestOnTrack(o.feetPosition), vel = o.velocity ?? {x:0,y:0,z:0}; rows.push([Math.round(g.clock), +n.d.toFixed(2), +Math.hypot(vel.x,vel.z).toFixed(2), +vel.x.toFixed(2), +vel.z.toFixed(2), +(((o.rotation.yaw%360)+360)%360).toFixed(1), o.state.unsticks ?? 0, o.state.glances ?? 0]); await new Promise((r)=>requestAnimationFrame(r)); } const shoves = []; for (let i=1;i<rows.length;i++) if (rows[i][6] !== rows[i-1][6]) shoves.push({ sim: rows[i][0], lat: rows[i][1], spdBefore: rows[i-1][2], spdAfter: rows[i][2], vAfter: [rows[i][3], rows[i][4]], yawBefore: rows[i-1][5], yawAfter: rows[i][5] }); const dAcc = []; for (let i=8;i<rows.length;i+=8) { const dt=(rows[i][0]-rows[i-8][0])/1000; if (dt>0) dAcc.push(+(((rows[i][2]-rows[i-8][2])/dt)).toFixed(2)); } return { sampled: rows.length, shoves, accelAlongPath: dAcc, window: rows.filter((_,i)=>i%4===0).map(r=>[r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7]]) }; })()"},
+  {"do":"shot","name":"p32-diag2"},
+  {"do":"up","keys":["w"]}
+]

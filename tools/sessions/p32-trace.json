@@ -1,0 +1,6 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"(async () => { window.__P32T = []; return 'trace on'; })()"},
+  {"do":"wait","ms":40000},
+  {"do":"eval","js":"(() => { const r = window.__P32T; const fires = r.filter((x) => x.stuck || x.off > x.offMs); return { ticks: r.length, first: r[0], last: r.at(-1), fires: fires.length, fireDetail: fires.slice(0, 8), sampleDistinct: [...new Set(r.map((x) => [x.stuck, x.prd > x.edgeM, x.off > x.offMs].join('/')))].slice(0, 12) }; })()"}
+]

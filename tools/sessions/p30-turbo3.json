@@ -1,0 +1,10 @@
+[
+  {"do":"wait","ms":9000},
+  {"do":"eval","js":"(async () => { const t = await import('/runtime/loader/tree.js'); const T = (await t.loadModule('scripts/lib/data/tank.yml')).default; const g = window.__tankRally.runtime; return { stamp: 'live module instance', turboSeconds: T.turboSeconds, turboRefill: T.turboRefill, turboSpeed: T.turboSpeed, topSpeed: T.topSpeed, simClock: Math.round(g.clock), wallClock: Math.round(performance.now()) }; })()"},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","Shift"],"ms":6000},
+  {"do":"wait","ms":14000},
+  {"do":"eval","js":"(() => { const s = window.__P30.s; const f = (v) => s.find(x => x.v <= v); const a = f(0.97), z = f(0.03); const last = s[s.length-1]; const refillFrom = s.find(x => x.sim > (z?.sim ?? 0) && x.v > 0.02); const up = s.filter(x => z && x.sim > z.sim + 200 && x.v >= 0.98); return { simSpan_s: +((last.sim - s[0].sim)/1000).toFixed(2), wallSpan_s: +((last.wall - s[0].wall)/1000).toFixed(2), simPerWall: +((last.sim - s[0].sim)/(last.wall - s[0].wall)).toFixed(3), burn_simSeconds: a && z ? +((z.sim - a.sim)/1000).toFixed(2) : null, burn_wallSeconds: a && z ? +((z.wall - a.wall)/1000).toFixed(2) : null, peakWithTurbo: +Math.max(...s.filter(x=>x.on).map(x=>x.spd)).toFixed(2), peakWithout: +Math.max(...s.filter(x=>!x.on).map(x=>x.spd)).toFixed(2), refillFrom_v: refillFrom?.v ?? null, refillToFull_simSeconds: refillFrom && up[0] ? +((up[0].sim - refillFrom.sim)/1000).toFixed(2) : null, impliedFullRefill_s: refillFrom && up[0] ? +(8 / (((up[0].v - refillFrom.v) / ((up[0].sim - refillFrom.sim)/1000)) || 1)).toFixed(2) : null, stunSamples: s.filter(x=>x.stun>0).length }; })()"},
+  {"do":"sample","on":false},
+  {"do":"shot","name":"p30-turbo-final"}
+]

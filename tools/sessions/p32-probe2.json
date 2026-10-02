@@ -1,0 +1,4 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"(async () => { const src = await (await fetch('/places/main/sim.js', { cache: 'no-store' })).text(); const lines = src.split('\\n').filter((l) => l.includes('race.yml') || l.includes('track.yml')); return { servedSpecifiers: lines }; })()"}
+]

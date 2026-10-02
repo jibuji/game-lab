@@ -1,0 +1,32 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"window.__CASE = (o) => (async () => { const t = await import('/runtime/loader/tree.js'); const src = await (await fetch('/places/main/sim.js', { cache: 'no-store' })).text(); const R = (await import((src.match(/\"(\\/scripts\\/lib\\/data\\/race\\.yml[^\"]*)\"/) ?? [])[1] ?? '/scripts/lib/data/race.yml')).default; R.rescue.stuckMs = 9e9; R.rescue.offMs = 9e9; R.rescue.humans.stuckMs = 9e9; R.rescue.humans.offMs = 9e9; const RT = window.__RT ??= await t.loadModule('scripts/lib/race-track.js'); const g = window.__tankRally.runtime; const id = g.place.players[0].state.tankId, tank = g.getObject(id); const TRK = (await t.loadModule('scripts/lib/data/track.yml')).default; const P = TRK.points, a = P[1], b = P[2], dx = b[0]-a[0], dz = b[1]-a[1], L = Math.hypot(dx,dz), tx = dx/L, tz = dz/L; const x = a[0]+dx*0.25 + (-tz)*o.lat, z = a[1]+dz*0.25 + tx*o.lat; tank.feetPosition = { x, y: (g.place.terrain?.heightAt?.(x, z) ?? 0) + 0.9, z }; tank.rotation = { yaw: (Math.atan2(-tx,-tz)*180)/Math.PI + (o.yawOffset ?? 0), pitch: 0, roll: 0 }; tank.velocity = { x: 0, y: 0, z: 0 }; tank.angularVelocity = { x: 0, y: 0, z: 0 }; tank.forces = {}; const s = tank.state; s.frozen = false; s.stunUntil = 0; s.boostUntil = 0; s.rescues = 0; s.unsticks = 0; s.glances = 0; s.item = null; window.__S = null; window.__T0 = Math.round(g.clock); const nn = RT.nearestOnTrack(tank.feetPosition); window.__S = { lat0: +nn.d.toFixed(2), roadDeg: +((Math.atan2(-nn.tx,-nn.tz)*180)/Math.PI).toFixed(1) }; return window.__S; })()"},
+  {"do":"eval","js":"window.__READ = () => (() => { const g = window.__tankRally.runtime; const RT = window.__RT; const id = g.place.players[0].state.tankId, tank = g.getObject(id); const n = RT.nearestOnTrack(tank.feetPosition); return { lat: +n.d.toFixed(2), spd: +Math.hypot(tank.velocity?.x ?? 0, tank.velocity?.z ?? 0).toFixed(2), yaw: +(((tank.rotation.yaw % 360) + 360) % 360).toFixed(1), sinceStartS: +(((g.clock - window.__T0) / 1000).toFixed(1)), shoves: tank.state.unsticks ?? 0, onTarmac: n.d < 10 }; })()"},
+
+  {"do":"eval","js":"window.__CASE({lat:11.5,yawOffset:-120})"},
+  {"do":"hold","keys":["w","a"],"ms":1200},
+  {"do":"shot","name":"p32-out-1-stuck-120"},
+  {"do":"eval","js":"window.__READ()"},
+  {"do":"hold","keys":["w","a"],"ms":2600},
+  {"do":"shot","name":"p32-out-2-rolling-120"},
+  {"do":"eval","js":"window.__READ()"},
+  {"do":"hold","keys":["w","a"],"ms":2000},
+  {"do":"shot","name":"p32-out-3-home-120"},
+  {"do":"eval","js":"window.__READ()"},
+
+  {"do":"eval","js":"window.__CASE({lat:16,yawOffset:-60})"},
+  {"do":"hold","keys":["w","a"],"ms":1100},
+  {"do":"shot","name":"p32-out-4-stuck-60"},
+  {"do":"eval","js":"window.__READ()"},
+  {"do":"hold","keys":["w","a"],"ms":2400},
+  {"do":"shot","name":"p32-out-5-home-60"},
+  {"do":"eval","js":"window.__READ()"},
+
+  {"do":"eval","js":"window.__CASE({lat:11.5,yawOffset:0})"},
+  {"do":"hold","keys":["w","a"],"ms":1400},
+  {"do":"shot","name":"p32-out-6-stuck-along"},
+  {"do":"eval","js":"window.__READ()"},
+  {"do":"hold","keys":["w","a"],"ms":2600},
+  {"do":"shot","name":"p32-out-7-home-along"},
+  {"do":"eval","js":"window.__READ()"}
+]
