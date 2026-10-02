@@ -262,6 +262,7 @@ const THEME = `<style>
   #rh .hb .w,#rh .hb .k{display:none}
   #rh .hb{padding:12px 14px}
   #rh .gaps .gap.dn{display:none}
+  #rh .gaps.no-up{display:none}   /* leading: the only row here is the hidden one, so the rule goes too */
   /* the results sheet stacks: one gap under the other, the header's button drops beneath the title, and the
      five columns give up their slack so a racer's name is still readable on a phone */
   #rh .sheet .g2{grid-template-columns:1fr}
@@ -391,7 +392,11 @@ function gaps(race, me, phase) {
       + `<span class="gn">${esc(o.name)}</span><span class="gs">${o.finishedAt != null ? "FIN" : (up ? "+" : "-") + sec.toFixed(1) + "s"}</span></div>`;
   };
   const a = row(st.find((s) => s.pos === me.pos - 1), true), b = row(st.find((s) => s.pos === me.pos + 1), false);
-  return a || b ? `<div class="gaps">${a}${b}</div>` : "";
+  // `no-up` says there is nobody ahead. A phone hides the BEHIND row (there is only room for the one that
+  // matters), so leading on a phone used to leave the block's top rule and its padding behind with every row
+  // hidden: a dead strip of empty paper under the standings. The class lets the stylesheet drop the whole
+  // block in that one case and leaves the desktop board exactly as it was.
+  return a || b ? `<div class="gaps${a ? "" : " no-up"}">${a}${b}</div>` : "";
 }
 
 export default function render(ctx, player) {
