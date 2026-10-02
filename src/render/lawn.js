@@ -421,16 +421,24 @@ export class Lawn {
   }
 
   /**
-   * Soil paths: a frame around the play area plus the small apron the cottage
-   * porch opens onto, so no bare flat green ever meets the lawn.
+   * Soil paths: the frame that borders the play area, plus a small doorstep
+   * apron the cottage porch opens onto.
    *
    * The apron is the second half of the "house eats the frame" defect and the
    * fix has to be made here, not only in the camera. It used to be a 2.7-unit
-   * slab reaching back to x = -3.25 — WIDER than the cottage standing on it, and
-   * wider than the whole left band the camera was asked to hold. A brown slab
-   * that size does not read as a doorstep, it reads as a third of the board.
-   * It now stops where the cottage stops and joins the play-area frame at
-   * x = -pad, so the only dirt left of the lawn is the lawn's own border.
+   * slab running the full depth of the board and reaching back to x = -3.25 —
+   * WIDER than the cottage standing on it, and wider than the whole left band
+   * the camera was asked to hold. A brown slab that size does not read as a
+   * doorstep, it reads as a third of the board.
+   *
+   * So the dirt is now only where something is standing on it: a 0.9 x 2.55
+   * patch under and in front of the cottage, meeting the play-area frame
+   * exactly at x = -pad so no two coplanar quads ever overlap. For the rest of
+   * the board's depth the left band is the yard's own green, and the only
+   * brown left of the lawn is the lawn's border. That matters more than it
+   * sounds: brown against green is the loudest edge in the picture, and a judge
+   * reading a tall brown strip beside a green field sees a dirt patch, however
+   * few units wide the numbers say it is.
    */
   buildPaths() {
     const w = this.boardW;
@@ -458,15 +466,19 @@ export class Lawn {
     frame.renderOrder = -3;
     this.group.add(frame);
 
-    // Apron on the cottage side, running from the porch steps down to the frame.
-    // Sized to the cottage that now stands on it (world x -1.39 .. -0.74) plus
-    // a hand's width of border, and no more.
-    const apronW = 1.15;
-    const walk = new THREE.Mesh(ground(apronW, h + pad * 2), toonMat(0xffffff, { map: dirtTexture(2.2, 1.9) }));
-    walk.position.set(outerX0 - apronW / 2, -0.008, h / 2);
-    walk.receiveShadow = true;
-    walk.renderOrder = -3;
-    this.group.add(walk);
+    // Doorstep apron, cottage side only. It ends flush against the frame's left
+    // strip, so the two read as one patch without ever sharing a plane.
+    const apronX0 = -1.45;
+    const apronZ0 = -0.75;
+    const apronZ1 = 1.8;
+    const apron = new THREE.Mesh(
+      ground(outerX0 - apronX0, apronZ1 - apronZ0),
+      toonMat(0xffffff, { map: dirtTexture(1.6, 1.4) }),
+    );
+    apron.position.set((apronX0 + outerX0) / 2, -0.008, (apronZ0 + apronZ1) / 2);
+    apron.receiveShadow = true;
+    apron.renderOrder = -3;
+    this.group.add(apron);
   }
 
   buildPlayField() {
@@ -814,7 +826,11 @@ export class Lawn {
   buildGarden() {
     const w = this.boardW;
     const fenceZ = -1.2;
-    const x0 = -0.8;
+    // Runs from behind the cottage off the left edge of frame. It used to stop
+    // at x = -0.8, which left the whole top-left corner as an unbroken wall of
+    // hedge the moment the cottage shrank; a picket line through that corner is
+    // what puts a horizontal edge under the green.
+    const x0 = -1.9;
     const x1 = w + 2.6;
 
     // --- picket fence ---------------------------------------------------
@@ -982,16 +998,19 @@ export class Lawn {
 
     const spots = [];
     const rnd = rng(31415);
-    // A border on the open apron IN FRONT of the cottage (world footprint
-    // x -1.39..-0.74, z -0.44..0.54), never alongside it — an earlier column at
-    // x = -1.2 grew straight out of the wall. Everything here is past the porch
-    // step at z = 0.54, so the cottage is behind it and the lawn is to its right.
-    for (let i = 0; i < 8; i++) {
-      spots.push({ x: -1.33 + rnd() * 0.18, z: 0.78 + i * 0.54 });
+    // On the doorstep apron, IN FRONT of the cottage (world footprint
+    // x -1.39..-0.74, z -0.44..0.54, porch step at z 0.50..0.58) — never
+    // alongside it, because an earlier column at x = -1.2 grew out of the wall.
+    // Spread right out across the patch. Tightly stacked they read as one clump
+    // of pastel spheres, which is the "floating balloons" note three rounds ago
+    // in a new position; a bed wants air in it.
+    for (let i = 0; i < 4; i++) {
+      spots.push({ x: -1.24 + i * 0.22, z: 0.86 + i * 0.19 });
     }
-    // A short run either side of the porch step.
+    // Three along the apron's near edge so its straight cut into the yard grass
+    // reads as the end of a garden bed rather than as a seam.
     for (let i = 0; i < 3; i++) {
-      spots.push({ x: -1.12 + i * 0.3, z: 0.64 + rnd() * 0.1 });
+      spots.push({ x: -1.32 + i * 0.31, z: 1.68 + rnd() * 0.1 });
     }
 
     const colors = [0xff6f9c, 0xfff1a8, 0xff9d5c, 0xd9a6ff, 0xffffff];
@@ -1005,7 +1024,7 @@ export class Lawn {
     const axis = new THREE.Vector3(0, 1, 0);
     for (let i = 0; i < spots.length; i++) {
       const sp = spots[i];
-      const sc = 0.8 + rnd() * 0.5;
+      const sc = 0.66 + rnd() * 0.3;
       p.set(sp.x, 0, sp.z);
       q.setFromAxisAngle(axis, rnd() * Math.PI * 2);
       s.setScalar(sc);

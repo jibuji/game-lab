@@ -34,6 +34,15 @@ const PLANTS = [
 ];
 
 export default async function boardCheck({ shot, state, sleep, page, say, errors }) {
+  // Leave the title screen first. `harness.mjs run` sets autoStart:false, so
+  // without this every shot in this scenario is a dimmed, blurred board behind
+  // the title card — and this is the scenario whose whole job is to answer
+  // "is the board readable", which a title screen cannot answer.
+  const started = await page.evaluate("return window.ZOO.startLevel();");
+  say(`startLevel -> ${JSON.stringify(started)}`);
+  if (started?.phase !== "playing") {
+    say(`  ! still on phase "${started?.phase}" — these frames will not be gameplay frames`);
+  }
   await page.evaluate("window.ZOO.pause(); return true;");
 
   const planted = await page.evaluate(`
@@ -65,6 +74,25 @@ export default async function boardCheck({ shot, state, sleep, page, say, errors
     return zs.length;
   `);
   say(`board: ${zombies} zombies (${ZOMBIE_TYPES.length} types x 5 lanes), ${planted} plants`);
+
+  // Let the loop run a few frames BEFORE freezing, so the HUD settles. This
+  // scenario used to pause first and build afterwards, which left the seed bank
+  // frozen at whatever affordability and recharge state it had when the level
+  // began — every packet rendered dark, as if mid-cooldown, in a frame whose
+  // entire job is to be an honest picture of the board AND the interface.
+  await page.evaluate("window.ZOO.resume(); return true;");
+  await sleep(350);
+  await page.evaluate("window.ZOO.pause(); return true;");
+  const packets = await page.evaluate(`
+    return [...document.querySelectorAll('.seed-packet')].map((el) => ({
+      id: el.dataset.id,
+      cooling: el.classList.contains('cooling'),
+      poor: el.classList.contains('poor'),
+      blocked: el.classList.contains('blocked'),
+    }));
+  `);
+  const stale = packets.filter((p) => p.cooling || p.poor);
+  say(`seed bank: ${packets.length} packets, ${stale.length} showing cooling/poor${stale.length ? " (" + stale.map((p) => p.id).join(",") + ")" : ""}`);
 
   await sleep(400);
   await shot("board-full.png");

@@ -5,7 +5,7 @@
  * Note: seed packets have PvZ recharges, so openings must advance real game
  * time between plantings — that is a feature, not a workaround.
  */
-export default async function basicPlay({ shot, state, advance, sleep, pickPlant, collectSun, addSun, say }) {
+export default async function basicPlay({ run, shot, state, advance, sleep, pickPlant, collectSun, addSun, say }) {
   const report = [];
   const snap = async (label) => {
     const s = await state();
@@ -22,6 +22,18 @@ export default async function basicPlay({ shot, state, advance, sleep, pickPlant
     say(`${label}: sun=${s.sun} wave=${s.wave} zombies=${s.zombies.length} plants=${s.plants.length}`);
     return s;
   };
+
+  // Leave the title screen before the first shot. `harness.mjs run` sets
+  // autoStart:false, so without this every PNG this scenario produced was the
+  // title overlay — a dimmed, blurred board behind a title card. It is the
+  // reference scenario: builders and critics both read its pictures, and for a
+  // long time they were reading a menu and calling it the game.
+  const started = await run("return window.ZOO.startLevel();");
+  say(`startLevel -> ${JSON.stringify(started)}`);
+  if (started?.phase !== "playing") {
+    say(`  ! still on phase "${started?.phase}" — the frames below will not be gameplay frames`);
+  }
+  await sleep(200);
 
   await shot("01-start.png");
   await snap("start");

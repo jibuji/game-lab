@@ -25,7 +25,10 @@
  * Usage:
  *   node tools\harness.mjs run tools\scenarios\ab-capture.mjs --w 1600 --h 900
  */
+import fs from "node:fs";
+import path from "node:path";
 import { SPEND_POLICY } from "./_spend-policy.mjs";
+import { ROOT } from "../cdp.mjs";
 
 const install = (run) =>
   run(`
@@ -85,8 +88,17 @@ export default async function capture(ctx) {
       throw new Error(`ab-capture: refusing to produce ${name} — ${bad.join("; ")}`);
     }
     await shot(name);
-    frames.push({ name, ...st, why });
-    say(`${name}: wave ${st.wave}, ${st.plants} plants, ${st.zombies} zombies, ${st.proj} projectiles, ${st.draw} draw calls — ${why}`);
+    // The harness now retakes a blank capture once and says so, but a scenario
+    // that exists to produce evidence for a judge should not accept one at
+    // all. 25 KB is a flat colour; a real 1600x900 frame of this game measured
+    // 383 KB to 1.4 MB.
+    const bytes = fs.statSync(path.join(ROOT, "shots", name)).size;
+    if (bytes < 25000) {
+      say(`  FAIL ${name} is a flat colour (${bytes} bytes), not a frame`);
+      throw new Error(`ab-capture: ${name} is blank (${bytes} bytes) — a reload raced the capture`);
+    }
+    frames.push({ name, ...st, bytes, why });
+    say(`${name}: wave ${st.wave}, ${st.plants} plants, ${st.zombies} zombies, ${st.proj} projectiles, ${st.draw} draw calls, ${(bytes / 1024).toFixed(0)} KB — ${why}`);
   };
 
   // 1. early

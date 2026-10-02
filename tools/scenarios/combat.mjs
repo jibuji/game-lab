@@ -73,6 +73,17 @@ export default async function combat(ctx) {
     let last;
     for (let attempt = 1; attempt <= PHASE_ATTEMPTS; attempt++) {
       if (!(await alive())) throw new Error(`page never came back (phase ${name})`);
+      // Leave the title screen before doing anything else. This scenario used to
+      // skip it, and because `harness.mjs run` passes autoStart:false the game
+      // sat on the title overlay where Game.update() is a no-op: every phase
+      // reported 0 shots, 0 hits, becameFire=false, and every screenshot was
+      // flagged as not a gameplay frame — while the console stayed clean, so
+      // nothing in the harness complained. impact.mjs already called
+      // startLevel(); this one had to as well. See CONTRACTS gotcha 10.
+      const started = await js(`return window.ZOO.startLevel();`).catch(() => null);
+      if (!started || started.phase !== "playing") {
+        throw new Error(`startLevel did not start the level (phase ${name}, got ${JSON.stringify(started)})`);
+      }
       // Pause to freeze real time. Stepping goes through `adv` below, not the plain
       // advance(): that one deliberately respects the pause flag, so pausing and
       // then calling it advances zero seconds — this scenario was silently

@@ -18,6 +18,8 @@ import { radialTexture } from "./textures.js";
  *   fireBurst(x, z, opts)           flame-weighted explosion (Jalapeno, fire pea)
  *   frostBurst(x, z, opts)          ice shards + a frost shell on the target
  *   leafBurst(x, z, opts)           plant death: green chunks + dust
+ *   scuff(x, z, opts)               a lasting hole in the grass where a plant died
+ *   scorch(x, z, r)                 the lasting burn a bomb leaves behind
  *   torchwoodFlare(x, z)            a pea crossing a Torchwood cell
  *   sunCollect(position, opts)      gold sparkle that flies to the sun counter
  *   attachChill(zombie, duration)   keeps a frost shell on a slowed zombie
@@ -204,6 +206,68 @@ function frostTex() {
   });
 }
 
+/**
+ * A hole in the grass. THE lawn-remembering texture.
+ *
+ * PvZ's board does not reset: reference/pvz/level1-10.png has a brown crater
+ * under the plant that was just eaten, and dark patches everywhere else. That
+ * residue is the single most "lived-in" signal in the reference frame, and a
+ * still frame of our game had nothing at all — every plant that died left the
+ * lawn exactly as clean as it started, so a screenshot taken ten seconds after
+ * the fighting was indistinguishable from one taken before it.
+ *
+ * Only the ALPHA channel matters here: the material is tinted per decal, so one
+ * canvas serves dirt brown and bomb black. The rim is chewed rather than
+ * circular (a wobbled closed path), with spilled clumps and specks thrown
+ * around it, because a perfect circle reads as a decal and an irregular one
+ * reads as damage.
+ */
+function scuffTex() {
+  return canvasTex("fx-scuff", 128, (g, s) => {
+    const c = s / 2;
+    const softBlob = (r0, r1, a) => {
+      const grad = g.createRadialGradient(c, c, s * r0, c, c, s * r1);
+      grad.addColorStop(0, `rgba(255,255,255,${a})`);
+      grad.addColorStop(0.72, `rgba(255,255,255,${a * 0.86})`);
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      return grad;
+    };
+
+    // The hole itself: an irregular closed path, feathered from the middle out.
+    g.fillStyle = softBlob(0.06, 0.5, 1);
+    g.beginPath();
+    for (let i = 0; i <= 44; i++) {
+      const a = (i / 44) * Math.PI * 2;
+      const wob = 0.34 + 0.09 * Math.sin(a * 3 + 0.7) + 0.05 * Math.sin(a * 7 + 1.9);
+      const px = c + Math.cos(a) * s * wob;
+      const py = c + Math.sin(a) * s * wob * 0.94;
+      if (i === 0) g.moveTo(px, py);
+      else g.lineTo(px, py);
+    }
+    g.closePath();
+    g.fill();
+
+    // Spilled dirt: clumps just outside the rim, plus thrown specks.
+    g.fillStyle = softBlob(0, 0.12, 0.85);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + 0.55;
+      const d = s * (0.3 + 0.05 * ((i * 7919) % 3) / 3);
+      g.beginPath();
+      g.ellipse(c + Math.cos(a) * d, c + Math.sin(a) * d * 0.92, s * 0.085, s * 0.07, a, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = "rgba(255,255,255,0.5)";
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + 0.24;
+      const d = s * (0.36 + 0.06 * ((i * 104729) % 4) / 4);
+      const r = s * (0.014 + 0.012 * ((i * 31337) % 3) / 3);
+      g.beginPath();
+      g.ellipse(c + Math.cos(a) * d, c + Math.sin(a) * d * 0.92, r, r * 0.8, a, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+}
+
 /* ------------------------------------------------------------------ */
 /* IMPACT WORDS — the thing PvZ is known for and we had none of         */
 /* ------------------------------------------------------------------ */
@@ -258,29 +322,25 @@ const WORD_PALETTE = {
  *   skew  — forward lean; tilt is the baseline rotation, so no two are identical
  *   prio  — a bigger number may evict a smaller one already showing in its lane,
  *           so GULP can never swallow the SPUDOW that follows it two seconds later
- */
-/**
- * Sizes are in world units, and ONE CELL IS 1.0 UNIT.
  *
- * These were 2.25-3.35, i.e. a word spanned nearly three cells and sat ON the
- * lane. A blind visual comparison against real PvZ scored composition down for
- * exactly that: the impact text was "oversized and covers critical action zone -
- * violates HUD non-intrusion principle". PvZ's SPUDOW is about 1.2x a zombie's
- * height. Halved, and raised, so a word announces its event instead of burying
- * it.
+ * `y` was measured, not guessed: in reference/pvz/level1-10.png the bottom edge
+ * of SPUDOW!! sits ON the crater it is announcing. Ours floated ~85 px above the
+ * lane it belonged to, so the words were cut from their event. Every height here
+ * came down by ~12% to close that gap; the SIZE was already right (measured at
+ * 21.2% of the lawn's on-screen width against PvZ's 22.3%) and is unchanged.
  */
 const WORDS = {
-  KABOOM: { text: "KABOOM!", pal: "boom", size: 2.0, y: 1.55, cool: 1.2, prio: 5, skew: -0.22, tilt: -0.05 },
-  BOOM: { text: "BOOM!", pal: "boom", size: 1.75, y: 1.45, cool: 1.2, prio: 4, skew: -0.20, tilt: 0.045 },
-  SPUDOW: { text: "SPUDOW!", pal: "plant", size: 1.95, y: 1.48, cool: 0.85, prio: 4, skew: -0.25, tilt: -0.06 },
-  SPLOT: { text: "SPLOT!", pal: "plant", size: 1.75, y: 1.48, cool: 0.85, prio: 3, skew: -0.22, tilt: 0.05 },
-  CRUNCH: { text: "CRUNCH!", pal: "metal", size: 1.75, y: 1.62, cool: 0.7, prio: 3, skew: -0.27, tilt: -0.04 },
-  CHOMP: { text: "CHOMP!", pal: "meat", size: 1.85, y: 1.56, cool: 1.1, prio: 3, skew: -0.25, tilt: -0.05 },
+  KABOOM: { text: "KABOOM!", pal: "boom", size: 2.0, y: 1.36, cool: 1.2, prio: 5, skew: -0.22, tilt: -0.05 },
+  BOOM: { text: "BOOM!", pal: "boom", size: 1.75, y: 1.28, cool: 1.2, prio: 4, skew: -0.20, tilt: 0.045 },
+  SPUDOW: { text: "SPUDOW!", pal: "plant", size: 1.95, y: 1.30, cool: 0.85, prio: 4, skew: -0.25, tilt: -0.06 },
+  SPLOT: { text: "SPLOT!", pal: "plant", size: 1.75, y: 1.30, cool: 0.85, prio: 3, skew: -0.22, tilt: 0.05 },
+  CRUNCH: { text: "CRUNCH!", pal: "metal", size: 1.75, y: 1.43, cool: 0.7, prio: 3, skew: -0.27, tilt: -0.04 },
+  CHOMP: { text: "CHOMP!", pal: "meat", size: 1.85, y: 1.37, cool: 1.1, prio: 3, skew: -0.25, tilt: -0.05 },
   GULP: { text: "GULP!", pal: "meat", size: 1.5, y: 1.32, cool: 2.4, prio: 1, skew: -0.18, tilt: 0.06 },
-  SPLAT: { text: "SPLAT!", pal: "splat", size: 1.45, y: 1.5, cool: 1.0, prio: 2, skew: -0.20, tilt: -0.03 },
-  FROST: { text: "FROST!", pal: "ice", size: 1.6, y: 1.6, cool: 2.0, prio: 2, skew: -0.21, tilt: -0.05 },
+  SPLAT: { text: "SPLAT!", pal: "splat", size: 1.45, y: 1.32, cool: 1.0, prio: 2, skew: -0.20, tilt: -0.03 },
+  FROST: { text: "FROST!", pal: "ice", size: 1.6, y: 1.41, cool: 2.0, prio: 2, skew: -0.21, tilt: -0.05 },
   YUM: { text: "YUM!", pal: "sun", size: 1.45, y: 1.32, cool: 2.8, prio: 1, skew: -0.16, tilt: 0.055 },
-  BONK: { text: "BONK!", pal: "fire", size: 1.8, y: 1.56, cool: 1.0, prio: 3, skew: -0.27, tilt: 0.035 },
+  BONK: { text: "BONK!", pal: "fire", size: 1.8, y: 1.37, cool: 1.0, prio: 3, skew: -0.27, tilt: 0.035 },
 };
 
 /**
@@ -507,6 +567,15 @@ function makeFlat(blending = THREE.NormalBlending) {
 
 const SPRITE_COUNT = 384;
 const FLAT_COUNT = 40;
+/**
+ * Ground residue. Fixed, like every other pool here: when it runs dry the OLDEST
+ * mark is recycled, so a long fight leaves the last ~12 seconds of carnage on
+ * the grass and never accumulates into mud. 24 marks is 24 extra draw calls,
+ * which is the real price of "the lawn remembers" and is the number to quote.
+ */
+const SCUFF_COUNT = 24;
+/** Seconds a mark survives. Long enough to be in a screenshot, short enough to heal. */
+const SCUFF_LIFE = 12;
 const CHILL_COUNT = 20;
 /** Impact squash stamps: a pea compressing on the frame it lands. */
 const SQUASH_COUNT = 18;
@@ -515,6 +584,30 @@ const REACT_COUNT = 24;
 
 const REACT_HIT = 0;
 const REACT_DIE = 1;
+
+/**
+ * One lasting mark on the grass. Not a particle: it has no velocity, no gravity
+ * and no blending tricks, it just sits on the lawn and fades. Pinned above the
+ * surface at y = SCUFF_Y, which is the same height the explosion's scorch ring
+ * has always used, so neither z-fights the lawn.
+ */
+const SCUFF_Y = 0.028;
+
+function makeScuff() {
+  const m = new THREE.MeshBasicMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    blending: THREE.NormalBlending,
+    side: THREE.DoubleSide,
+  });
+  const o = new THREE.Mesh(quadGeo, m);
+  o.rotation.x = -Math.PI / 2;
+  o.visible = false;
+  o.frustumCulled = false;
+  o.renderOrder = 1; // under the particles, under the plants
+  return { o, m, active: false, t: 0, life: SCUFF_LIFE, size: 1, peak: 1 };
+}
 
 function makeSquash() {
   const m = new THREE.SpriteMaterial({
@@ -597,9 +690,12 @@ export class Fx {
     this.shard = shardTex();
     this.splat = splatTex();
     this.frost = frostTex();
+    this.dirt = scuffTex();
 
     this.sprites = new FxPool(this.root, SPRITE_COUNT, makeSprite);
     this.flats = new FxPool(this.root, FLAT_COUNT, () => makeFlat());
+    /** Ground residue: the holes and burns the lawn keeps. */
+    this.scuffs = new FxPool(this.root, SCUFF_COUNT, makeScuff);
 
     /** Impact words and pea-squash stamps. Fixed size, recycled, never grown. */
     this.words = new FxPool(this.root, WORD_COUNT, makeWordSlot);
@@ -692,8 +788,23 @@ export class Fx {
       }
       this.leafBurst(x, z);
       this.dust(x, z, { count: 5, speed: 1.1 });
+      // The lawn keeps the hole. This is what makes a frame photographed ten
+      // seconds later still read as a board somebody has been fighting on.
+      this.scuff(x, z);
       if (cause === "eaten") this.word("SPUDOW", x, z, { row });
       else this.word("SPLOT", x, z, { row });
+    });
+
+    // A shovelled plant leaves dirt too — it did not go into the ground by
+    // itself. Deliberately NOT on every PLANT_REMOVED: a death also emits that
+    // event, and double-stamping would put two marks in one hole.
+    on(EV.PLANT_REMOVED, ({ col, row, cause }) => {
+      if (cause !== "shovel") return;
+      const g = this.game?.grid;
+      // Guarded on the numbers themselves: a decal stamped at NaN is invisible
+      // but permanently occupies a pool slot, and this pool recycles by age.
+      if (!g || typeof col !== "number" || typeof row !== "number") return;
+      this.scuff(g.cellCenterX(col), g.cellCenterZ(row), { size: 0.92, opacity: 0.68 });
     });
 
     on(EV.PLANT_PLANTED, ({ col, row }) => {
@@ -806,6 +917,7 @@ export class Fx {
   clearAll() {
     this.sprites.clear();
     this.flats.clear();
+    this.scuffs.clear();
     this.chill.clear();
     this.words.clear();
     this.squash.clear();
@@ -931,7 +1043,9 @@ export class Fx {
     this._ring(x, 0.05, z, r * 0.5, r * 2.4, 0.42, pal.ring, 0.9, THREE.AdditiveBlending);
     this._ring(x, 0.06, z, r * 0.2, r * 1.55, 0.24, 0xffffff, 1.0, THREE.AdditiveBlending);
     if (opts.scorch !== false) {
-      this._ring(x, 0.03, z, r * 0.9, r * 2.05, 2.4, 0x2a1a10, 0.55, THREE.NormalBlending, this.soft);
+      this._ring(x, 0.03, z, r * 0.9, r * 2.05, 1.5, 0x2a1a10, 0.45, THREE.NormalBlending, this.soft);
+      // ...and the burn that is still there after the ring has gone.
+      this.scorch(x, z, r);
     }
 
     // --- fireball -------------------------------------------------------
@@ -965,13 +1079,16 @@ export class Fx {
     // --- smoke ----------------------------------------------------------
     CFG.count = 5 + Math.round(r * 2);
     CFG.dy = 1; CFG.speed = 1.4 * r; CFG.speedVar = 0.7; CFG.spread = 0.7; CFG.jitter = r * 0.2;
-    CFG.color = 0x59504a; CFG.size0 = r * 0.45; CFG.size1 = r * 1.5;
+    CFG.color = 0x4c443c; CFG.size0 = r * 0.45; CFG.size1 = r * 1.05;
     CFG.life = 1.5; CFG.lifeVar = 0.5; CFG.gravity = 0.9; CFG.drag = 1.1;
     CFG.mode = MODE_SMOKE; CFG.spin = 1.2; CFG.ease = 0;
-    CFG.blending = THREE.NormalBlending; CFG.tex = this.smoke; CFG.opacity = 0.4;
+    CFG.blending = THREE.NormalBlending; CFG.tex = this.smoke; CFG.opacity = 0.34;
     this._burst();
 
-    this._flashLight(x, y + 0.9, z, pal.light ?? 0xffa040, 5 + r * 4, 0.34, 6.5);
+    // Warm pop, deliberately small. At 5 + r*4 over 6.5 units this blew a white
+    // pancake onto the grass that outlived the fireball and read as a bug; the
+    // blast is meant to be seen, not to light the lawn.
+    this._flashLight(x, y + 0.9, z, pal.light ?? 0xffa040, 2.4 + r * 2.0, 0.26, 3.4 + r * 1.4);
   }
 
   /** Flame-weighted explosion: no scorch, lots of embers. Jalapeno, fire pea. */
@@ -1004,27 +1121,97 @@ export class Fx {
     if (zombie) this.attachChill(zombie);
   }
 
-  /** Plant death: green chunks, a dust puff and a couple of leaf flakes. */
+  /**
+   * A lasting hole in the grass where a plant was destroyed.
+   *
+   * This is the "the lawn remembers" beat and it is deliberately NOT a particle.
+   * A puff of green disappears in half a second, so a screenshot taken three
+   * seconds later shows a lawn that has never been fought over; PvZ's does not,
+   * and that residue is most of what makes the reference frame read as a battle
+   * rather than a diagram. The mark is pooled, fixed-size and self-healing: it
+   * fades out over SCUFF_LIFE so the board carries the last dozen seconds of
+   * carnage and never silts up into mud.
+   */
+  scuff(x, z, opts = {}) {
+    if (!this.live) return null;
+    const it = this.scuffs.take();
+    if (!it) return null;
+    it.active = true;
+    it.t = 0;
+    it.life = opts.life ?? SCUFF_LIFE;
+    // Just over one cell across: a plant's footprint plus the dirt it throws.
+    it.size = (opts.size ?? 1.06) * (0.88 + Math.random() * 0.24);
+    it.peak = opts.opacity ?? 0.8;
+    it.o.visible = true;
+    it.m.map = this.dirt;
+    it.m.color.setHex(opts.color ?? 0x4a3520);
+    it.m.blending = THREE.NormalBlending;
+    it.m.opacity = 0;
+    // A hair above the surface, and turned a little so no two holes line up.
+    it.o.position.set(x + (Math.random() - 0.5) * 0.1, SCUFF_Y, z + (Math.random() - 0.5) * 0.1);
+    it.o.rotation.set(-Math.PI / 2, 0, Math.random() * Math.PI * 2);
+    it.o.scale.set(it.size * 0.7, it.size * 0.7, 1);
+    return it;
+  }
+
+  /** The burn a bomb leaves. Same pool as a plant's hole, but wider and darker. */
+  scorch(x, z, radius = 1.5) {
+    const r = Math.max(0.5, radius);
+    // First pass used r*2.0 at near-black 0.72 and two bombs turned a lane into
+    // an oil slick that ran off the edge of the lawn. Scorch is a bruise on the
+    // grass, not a hole in the world: about the blast's own footprint, brown
+    // rather than black, and gone on the same clock as a plant's hole.
+    return this.scuff(x, z, {
+      size: r * 1.25,
+      color: 0x3b2a1c,
+      opacity: 0.5,
+      life: SCUFF_LIFE,
+    });
+  }
+
+  /**
+   * Plant death: the lawn remembers it, and the bits of the plant visibly come
+   * apart. The chunk colours are the important part — a GREEN chunk on a GREEN
+   * lawn is invisible at board distance, which is exactly what the old version
+   * threw. So the mass is pale (cream/pale-green, what PvZ's flying debris
+   * looks like), the dirt is dark brown, and only the fluttering leaves stay
+   * green because they are up in the air against the sky rather than on the grass.
+   */
   leafBurst(x, z, opts = {}) {
     if (!this.live) return;
     const y = opts.y ?? 0.45;
     const k = opts.scale ?? 1;
 
+    // 1. The plant coming apart: pale chunks, flung wide, still in the air when
+    //    the shutter opens. Long life on purpose — a chunk that lands in 0.3s is
+    //    a chunk nobody ever sees in a still frame.
     CFG.x = x; CFG.y = y; CFG.z = z;
-    CFG.count = 9; CFG.dx = 0; CFG.dy = 1; CFG.dz = 0;
-    CFG.speed = 2.1 * k; CFG.speedVar = 0.9; CFG.spread = 0.9; CFG.jitter = 0.12;
-    CFG.color = 0x6fc23f; CFG.size0 = 0.17 * k; CFG.size1 = 0.06;
-    CFG.life = 0.8; CFG.lifeVar = 0.3; CFG.gravity = -6.5; CFG.drag = 1.2;
-    CFG.mode = MODE_BALLISTIC; CFG.spin = 6; CFG.ease = 0;
+    CFG.count = 10; CFG.dx = 0; CFG.dy = 1; CFG.dz = 0;
+    CFG.speed = 2.5 * k; CFG.speedVar = 0.95; CFG.spread = 1.0; CFG.jitter = 0.14;
+    CFG.color = 0xe4eea8; CFG.size0 = 0.21 * k; CFG.size1 = 0.07;
+    CFG.life = 1.0; CFG.lifeVar = 0.35; CFG.gravity = -7.5; CFG.drag = 1.1;
+    CFG.mode = MODE_BALLISTIC; CFG.spin = 8; CFG.ease = 0;
     CFG.blending = THREE.NormalBlending; CFG.tex = this.shard; CFG.opacity = 1;
     this._burst();
 
-    CFG.count = 5; CFG.color = 0x9ad86a; CFG.size0 = 0.1 * k; CFG.size1 = 0.01;
-    CFG.life = 0.5; CFG.gravity = -1.2; CFG.drag = 1.6;
-    CFG.blending = THREE.AdditiveBlending; CFG.tex = this.soft; CFG.opacity = 0.5;
+    // 2. Dirt torn out of the ground with it: dark, low, fast, and it lands
+    //    hard, which is what sells the thing having been torn up.
+    CFG.count = 6; CFG.color = 0x6b4a2a; CFG.speed = 3.1 * k; CFG.speedVar = 0.9;
+    CFG.spread = 1.0; CFG.size0 = 0.14 * k; CFG.size1 = 0.045;
+    CFG.life = 0.8; CFG.lifeVar = 0.25; CFG.gravity = -12; CFG.drag = 0.7;
+    CFG.spin = 11;
     this._burst();
 
-    CFG.count = 6; CFG.color = 0xa98a62; CFG.speed = 1.3 * k; CFG.size0 = 0.2 * k;
+    // 3. Leaves that flutter down rather than fall. Slow, spinning, long — the
+    //    one part of the burst still drifting a full second later.
+    CFG.count = 4; CFG.color = 0x69b53a; CFG.speed = 1.2 * k; CFG.speedVar = 0.8;
+    CFG.spread = 1.0; CFG.size0 = 0.15 * k; CFG.size1 = 0.1 * k;
+    CFG.life = 1.8; CFG.lifeVar = 0.5; CFG.gravity = -1.1; CFG.drag = 1.6;
+    CFG.spin = 5;
+    this._burst();
+
+    // 4. The dust that goes with it.
+    CFG.count = 5; CFG.color = 0xa98a62; CFG.speed = 1.3 * k; CFG.size0 = 0.2 * k;
     CFG.size1 = 0.5 * k; CFG.life = 0.8; CFG.gravity = -0.6; CFG.spin = 1.5;
     CFG.blending = THREE.NormalBlending; CFG.tex = this.smoke; CFG.opacity = 0.45;
     this._burst();
@@ -1397,8 +1584,13 @@ export class Fx {
     shell.o.visible = true;
     glint.o.visible = true;
     shell.m.map = this.frost;
-    shell.m.color.setHex(0xbfeaff);
-    shell.m.blending = THREE.AdditiveBlending;
+    shell.m.color.setHex(0xcfeaff);
+    // NORMAL blending, not additive. Additive white over green grass does not
+    // tint the zombie, it fogs the lawn: four chilled zombies were painting a
+    // pale mint wash over a third of the board, and it was the first thing the
+    // eye landed on in a still frame. Normal blending paints the crust on the
+    // body and leaves the grass alone.
+    shell.m.blending = THREE.NormalBlending;
     shell.m.depthTest = true;
     shell.m.opacity = 0;
     glint.m.map = this.spark;
@@ -1561,6 +1753,7 @@ export class Fx {
     this.time += dt;
     this._stepPool(this.sprites, dt);
     this._stepPool(this.flats, dt);
+    this._stepScuffs(dt);
     this._stepChill(dt);
     this._stepLights(dt);
     this._stepWords(dt);
@@ -1632,6 +1825,32 @@ export class Fx {
       it.o.scale.set(it.w0 + (it.w1 - it.w0) * e, it.h0 + (it.h1 - it.h0) * e, 1);
       // Hold, then snap out: a cartoon splat does not dissolve politely.
       it.m.opacity = it.op * (u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55);
+    }
+  }
+
+  /**
+   * Ground residue. No velocity, no gravity: the mark appears over ~0.2s, holds,
+   * then heals away over the last 40% of its life so the lawn can never silt up.
+   * Pure arithmetic on the record's own numbers — no allocation per frame.
+   */
+  _stepScuffs(dt) {
+    const items = this.scuffs.items;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      if (!it.active) continue;
+      it.t += dt;
+      if (it.t >= it.life) {
+        it.active = false;
+        it.o.visible = false;
+        this.scuffs.free.push(it);
+        continue;
+      }
+      const u = it.t / it.life;
+      const g = it.t < 0.2 ? it.t / 0.2 : 1;
+      const e = 1 - (1 - g) * (1 - g); // easeOutQuad on the way in
+      const s = it.size * (0.7 + 0.3 * e);
+      it.o.scale.set(s, s, 1);
+      it.m.opacity = it.peak * (0.35 + 0.65 * e) * (u > 0.6 ? 1 - (u - 0.6) / 0.4 : 1);
     }
   }
 
@@ -1820,15 +2039,17 @@ export class Fx {
       const zz = g ? g.z : z.z;
       const pulse = 0.94 + 0.06 * Math.sin(it.age * 4.2);
       if (it.m.map === this.frost) {
-        it.o.position.set(zx, 0.86, zz);
-        it.o.scale.set(0.92 * pulse, 1.44 * pulse, 1);
-        it.m.opacity = 0.36 + 0.1 * Math.sin(it.age * 2.4);
+        // Sized to the body, not to the lane: a cocoon wider than the zombie
+        // reads as fog, and it is the zombie that is supposed to be frozen.
+        it.o.position.set(zx, 0.84, zz);
+        it.o.scale.set(0.64 * pulse, 1.06 * pulse, 1);
+        it.m.opacity = 0.34 + 0.08 * Math.sin(it.age * 2.4);
       } else {
         const a = it.age * 2.1;
         it.o.position.set(zx + Math.cos(a) * 0.34, 1.08 + Math.sin(a * 1.7) * 0.12, zz + Math.sin(a) * 0.3);
-        it.o.scale.set(0.26, 0.26, 1);
+        it.o.scale.set(0.2, 0.2, 1);
         const tw = 0.5 + 0.5 * Math.sin(it.age * 9);
-        it.m.opacity = 0.25 + 0.75 * tw * tw;
+        it.m.opacity = 0.2 + 0.5 * tw * tw;
         it.m.rotation = a;
       }
     }
@@ -1858,6 +2079,8 @@ export class Fx {
     for (let i = 0; i < this.sprites.items.length; i++) if (this.sprites.items[i].active) live++;
     let decals = 0;
     for (let i = 0; i < this.flats.items.length; i++) if (this.flats.items[i].active) decals++;
+    let scuffs = 0;
+    for (let i = 0; i < this.scuffs.items.length; i++) if (this.scuffs.items[i].active) scuffs++;
     let chills = 0;
     for (let i = 0; i < this.chill.items.length; i++) {
       const it = this.chill.items[i];
@@ -1872,6 +2095,7 @@ export class Fx {
     return {
       particles: live,
       decals,
+      scuffs,
       chilled: chills,
       words,
       squashes,
@@ -1883,21 +2107,24 @@ export class Fx {
 }
 
 const EXPLOSION_PALETTE = {
+  // `debris` used to be a dark red-brown (0x7a2b18 and friends), which is
+  // invisible for the ~0.9s it takes to land against a lawn the blast has just
+  // lit to near-white. Lifted until the chunks actually read in the air.
   cherry: {
     core: 0xfff0c0, mid: 0xff7a2f, ring: 0xffb45a,
-    debris: 0x7a2b18, ember: 0xffb347, light: 0xffa040,
+    debris: 0xa8542a, ember: 0xffb347, light: 0xffa040,
   },
   jalapeno: {
     core: 0xfff6d0, mid: 0xff5a1e, ring: 0xff8a2b,
-    debris: 0x8c2a12, ember: 0xffc03a, light: 0xff7a20,
+    debris: 0xb04a20, ember: 0xffc03a, light: 0xff7a20,
   },
   squash: {
     core: 0xffffff, mid: 0xd8e6a0, ring: 0xc9dd8a,
-    debris: 0x4f6b2a, ember: 0xe8f0b0, light: 0xdfe8a0,
+    debris: 0x76924a, ember: 0xe8f0b0, light: 0xdfe8a0,
   },
   mine: {
     core: 0xffffff, mid: 0xffb03a, ring: 0xffd06a,
-    debris: 0x3a2a18, ember: 0xffd06a, light: 0xffa030,
+    debris: 0x5c4630, ember: 0xffd06a, light: 0xffa030,
   },
 };
 

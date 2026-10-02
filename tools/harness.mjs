@@ -20,7 +20,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 import { Browser, sleep as cdpSleep, ROOT } from "./cdp.mjs";
 import { askVlm } from "./vlm.mjs";
 import { acquireBrowserSlot, releaseAllSlots, MAX_BROWSERS } from "./browser-lock.mjs";
@@ -115,6 +115,10 @@ export async function withGame(fn, opts = {}) {
   const logs = [];
   /** Every capture, stamped with whether it was actually a frame of the game. */
   const shots = [];
+  /** Every distinct "not a gameplay frame" reason seen this run, for the tally. */
+  const _warned = new Set();
+  /** ...and which of them have already been explained to the reader. */
+  const _explained = new Set();
 
   /**
    * A file edit under the dev server triggers a full page reload, which wipes
@@ -155,16 +159,28 @@ export async function withGame(fn, opts = {}) {
   const shot = async (name) => {
     const out = path.isAbsolute(name) ? name : path.join(ROOT, "shots", name);
     await ensureReady().catch(() => {});
-    // Page.captureScreenshot can return a STALE compositor frame when the
-    // machine is loaded — a reviewer then judges a picture of a scene that has
-    // already changed, which is worse than no picture. Force two real frames to
-    // be presented before capturing, and verify the game clock actually moved.
+    // Did the render loop actually run between the last frame and this one?
+    // The comment here used to PROMISE this check and never perform it, which
+    // is how three agents, in three different sessions, each ended up holding
+    // a flat 6,305-byte "screenshot" of nothing — identical size, identical
+    // image — with no warning at all. A dev-server reload racing the capture
+    // is the usual cause, and with several agents editing src/ concurrently it
+    // is the COMMON cause. If the clock did not move, the page is mid-reload
+    // and the compositor is about to hand back an empty buffer.
+    const t0 = await page.evaluate("return (window.ZOO && window.ZOO.state) ? window.ZOO.state().elapsed : null;").catch(() => null);
     await page
       .evaluate(
         `new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => { window.__zooFrame = window.ZOO.state().elapsed; r(true); })))`,
       )
       .catch(() => {});
     await cdpSleep(60);
+    const loopRan = await page.evaluate("return window.__zooFrame;").catch(() => null);
+    const pausedNow = await page.evaluate("return !!(window.ZOO && window.ZOO.loop && window.ZOO.loop.paused);").catch(() => null);
+    const loopStalled =
+      typeof t0 === "number" && typeof loopRan === "number" && !pausedNow && loopRan <= t0;
+    if (loopStalled) {
+      console.log(`  ~ ${path.basename(out)}: the render loop did not advance (${t0} -> ${loopRan}); a reload is probably in flight`);
+    }
 
     // ── Refuse to photograph a menu and call it the game ──────────────
     // A screenshot taken with a full-screen overlay up is a dimmed, blurred
@@ -189,23 +205,66 @@ export async function withGame(fn, opts = {}) {
       })()`)
       .catch(() => null);
 
+    // ── Refuse to photograph NOTHING ──────────────────────────────────
+    // A game-state check cannot catch a blank render: the state is perfectly
+    // healthy while the frame is a flat colour. The heuristic is file size,
+    // and the margin is enormous rather than marginal — a real 1600x900 frame
+    // of this game measured 383 KB to 1.4 MB, while a flat one measured 6,305
+    // bytes. A blank frame handed to a vision judge is worse than no frame,
+    // because it produces a confident number about nothing. Retake once, then
+    // say so loudly rather than quietly shipping it.
+    const FLAT_BYTES = 25000;
+    let bytes = 0;
+    const capture = async () => {
+      await page.screenshot(out);
+      bytes = fs.existsSync(out) ? fs.statSync(out).size : 0;
+    };
+    await capture();
+    let flat = bytes > 0 && bytes < FLAT_BYTES;
+    if (flat) {
+      console.log(`  ~ ${path.basename(out)} came back ${bytes} bytes — a flat colour, not a frame. Retaking.`);
+      await cdpSleep(400);
+      await page
+        .evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))")
+        .catch(() => {});
+      await cdpSleep(120);
+      await capture();
+      flat = bytes > 0 && bytes < FLAT_BYTES;
+      if (flat) {
+        console.log(`  ! ${path.basename(out)} is STILL ${bytes} bytes. Do not use this file — delete it before judging anything.`);
+      }
+    }
+
     if (context) {
       const bad = [];
+      if (flat) bad.push(`the capture is blank (${bytes} bytes)`);
       if (context.overlay) bad.push(`an overlay is up ("${context.overlayText}")`);
       if (context.phase && context.phase !== "playing") bad.push(`phase is "${context.phase}"`);
       if (context.plants === 0) bad.push("the board is empty");
+      // Report each DISTINCT reason once, then a tally. A scenario that takes
+      // nine shots of a deliberately empty board was printing the same warning
+      // nine times, which trains you to scroll past warnings — and the ones
+      // that matter are the ones you stop reading.
+      for (const reason of bad) _warned.add(reason);
       if (bad.length) {
-        console.log(`  ! ${path.basename(out)} is NOT A GAMEPLAY FRAME — ${bad.join("; ")}`);
-        if (context.overlay) {
-          console.log("      Screenshotting a menu and comparing it to gameplay will under-score this");
-          console.log("      game's feel and composition for no reason. Dismiss the overlay first:");
-          console.log("      window.ZOO.startLevel(null, seed), or await ZOO.screenState().overlayVisible === false.");
+        const fresh = bad.filter((r) => !_explained.has(r));
+        for (const r of fresh) {
+          _explained.add(r);
+          console.log(`  ! NOT A GAMEPLAY FRAME — ${r} (this is now suppressed for the rest of the run; see the tally below)`);
+          if (r.startsWith("an overlay")) {
+            console.log("      Screenshotting a menu and comparing it to gameplay will under-score this");
+            console.log("      game's feel and composition for no reason. Dismiss the overlay first:");
+            console.log("      window.ZOO.startLevel(null, seed), or await ZOO.screenState().overlayVisible === false.");
+          }
+          if (r.startsWith("the board is empty")) {
+            console.log("      (correct and expected for a scenario that tests with no plants — the warning is about the");
+            console.log("       PICTURE not the game; only ab-capture should treat an empty board as fatal)");
+          }
         }
       }
-      shots.push({ file: out, ...context, gameplay: bad.length === 0 });
+      shots.push({ file: out, ...context, bytes, flat, loopStalled: !!loopStalled, gameplay: bad.length === 0, bad });
     }
 
-    await page.screenshot(out);
     logs.push(out);
     return out;
   };
@@ -262,6 +321,20 @@ export async function withGame(fn, opts = {}) {
     // unconditionally, at the end of every run, so a critic reading the
     // transcript cannot miss it.
     reportConsole(page);
+    // The same is true of the PICTURES. A run can have a clean console, all its
+    // assertions green, and nine screenshots that are all the title overlay or
+    // all blank — and nothing in the transcript says so unless it is said.
+    if (shots.length) {
+      const badFrames = shots.filter((s) => !s.gameplay);
+      const blank = shots.filter((s) => s.flat).length;
+      const stalled = shots.filter((s) => s.loopStalled).length;
+      console.log(
+        `  REPORT frames: ${shots.length} captured, ${badFrames.length} not gameplay frames` +
+          (blank ? `, ${blank} blank` : "") +
+          (stalled ? `, ${stalled} taken while the render loop was stalled` : ""),
+      );
+      for (const r of new Set(badFrames.flatMap((s) => s.bad ?? []))) console.log(`    - ${r}`);
+    }
     await browser.close();
     slot.release();
     releaseAllSlots();
@@ -295,7 +368,14 @@ function reportConsole(page) {
 
 /* ------------------------------------------------------------------ */
 /* CLI                                                                 */
+/*                                                                     */
+/* Guarded. Importing this module for `withGame` or `GAME_URL` must not */
+/* run the command line — that is how a scenario or a tool ends up     */
+/* printing the help text, or worse, launching a browser, as a side    */
+/* effect of an import. See CONTRACTS.md gotcha 23.                     */
 /* ------------------------------------------------------------------ */
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+if (isMain) {
 const cmd = process.argv[2];
 const args = parseArgs(process.argv.slice(3));
 
@@ -359,4 +439,5 @@ if (cmd === "serve") {
 
   browsers are capped at ${MAX_BROWSERS} concurrent (ZOO_MAX_BROWSERS); callers queue.
   pass --w 1280 --h 720 while iterating to cut software-render cost ~35%.`);
+}
 }

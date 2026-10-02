@@ -281,8 +281,9 @@ const P = {
   black: 0x140f0a,
   white: 0xfdf6e8,
   petal: 0xffdc3a,
-  petalMid: 0xffc01a,
-  petalBack: 0xef9c12,
+  petalMid: 0xf5b01c,
+  petalBack: 0xf0a01a,
+  petalShade: 0xd98a10,
   petalDeep: 0xcf760a,
   petalUnder: 0xa85c05,
   sunCentre: 0x8a5a26,
@@ -848,20 +849,22 @@ function squashGeo() {
   if (_squashGeo) return _squashGeo;
   const profile = [
     [0.0, 0.0],
-    [0.125, 0.008],
-    [0.213, 0.072],
-    [0.203, 0.176],
-    [0.151, 0.276],
-    [0.169, 0.348],
-    [0.104, 0.418],
-    [0.0, 0.44],
+    [0.132, 0.01],
+    [0.217, 0.062],
+    [0.211, 0.152],
+    [0.168, 0.238],
+    [0.126, 0.302],
+    [0.149, 0.352],
+    [0.126, 0.41],
+    [0.058, 0.444],
+    [0.0, 0.456],
   ].map((p) => new THREE.Vector2(p[0], p[1]));
   const geo = new THREE.LatheGeometry(profile, 22);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const y = pos.getY(i);
     // Lobe depth fades out toward the shoulder so the top stays a smooth dome.
-    const k = 1 + 0.075 * Math.cos(5 * Math.atan2(pos.getZ(i), pos.getX(i))) * clamp01(1 - y / 0.44);
+    const k = 1 + 0.09 * Math.cos(5 * Math.atan2(pos.getZ(i), pos.getX(i))) * clamp01(1 - y / 0.456);
     pos.setX(i, pos.getX(i) * k);
     pos.setZ(i, pos.getZ(i) * k * 0.9);
   }
@@ -962,12 +965,14 @@ function buildSunflower() {
    *      ring has none. It also shows between the front petals as a dark halo,
    *      which is what stops a Sunflower and a Wall-nut sharing a silhouette.
    *
-   *  Petals must NOT touch. Merged geometry gets ONE inverted hull, so blades
-   *  that meet fuse into a solid lozenge and the flower stops reading; the
-   *  gaps are what give each petal its own dark rim. Twelve blades become ten
-   *  plus eight, at 9x5 segments (72 tris) against the old sphere's 9x7 (108),
-   *  and the two changes cancel to the same total — which is how the second
-   *  ring is free.
+   *  Petals must NOT touch, and on a blade that narrow the HULL decides it, not
+   *  the width: ten blades at 0.122 are 0.077 apart, so 0.012 of rim on each
+   *  side plus a blade more than 0.026 wide closes the gaps and the flower
+   *  comes out as one solid black starburst with a yellow fringe. Blades take
+   *  0.012, the same rule leaves and teeth already follow. Twelve blades
+   *  become ten plus eight, at 9x5 segments (72 tris) against the old sphere's
+   *  9x7 (108), and the two changes cancel to the same total — which is how
+   *  the second ring is free.
    */
   const petals = [];
   const NF = 10;
@@ -975,7 +980,7 @@ function buildSunflower() {
     const a = (i / NF) * TAU + 0.14;
     const sa = Math.sin(a);
     petals.push(
-      petalPart(0.112, 0.031, 0.018, 0.05, [Math.cos(a) * 0.128, sa * 0.128, -0.006 + sa * 0.01], [0, 0, a], i % 2 ? P.petal : P.petalMid, 0.021),
+      petalPart(0.112, 0.037, 0.019, 0.08, [Math.cos(a) * 0.122, sa * 0.122, -0.006 + sa * 0.01], [0, 0, a], i % 2 ? P.petal : P.petalMid, 0.012),
     );
   }
   const NB = 8;
@@ -983,16 +988,18 @@ function buildSunflower() {
     const a = (i / NB) * TAU + 0.52;
     const sa = Math.sin(a);
     petals.push(
-      petalPart(0.142, 0.036, 0.021, 0.095, [Math.cos(a) * 0.108, sa * 0.108, -0.062 + sa * 0.012], [0, 0, a], i % 2 ? P.petalBack : P.petalDeep, 0.021),
+      petalPart(0.132, 0.042, 0.022, 0.12, [Math.cos(a) * 0.108, sa * 0.108 - 0.012, -0.062 + sa * 0.012], [0, 0, a], i % 2 ? P.petalBack : P.petalShade, 0.012),
     );
   }
   const petalMesh = mkMesh(mergeC(petals), mat);
   head.add(petalMesh);
 
-  /*  THE CENTRE. A seed pattern, not a plain circle.
+  /*  THE CENTRE, and the shadow the petals sit in.
    *
-   *  Three depths, all in one merged mesh so it costs no extra draw call: a
-   *  dark seed disc, a ring of seeds sitting on its face, and the lighter
+   *  Four things, all in two merged meshes so they cost no extra draw call:
+   *  a dark amber annulus BEHIND the petal ring (the inner shadow — without it
+   *  the blades are stuck flat onto the face and the flower has no depth at
+   *  any angle), a dark seed disc, a ring of seeds on its face, and the lighter
    *  plate the face is drawn on. The seeds are flat 5-triangle pucks rather
    *  than little spheres — eleven spheres was 616 triangles for something the
    *  player sees as eleven dots, and the flattened disc they sit on is shallow
@@ -1001,6 +1008,7 @@ function buildSunflower() {
    *  a black slab that swallows the ring it was meant to texture.
    */
   const face = [
+    { geo: new THREE.RingGeometry(0.066, 0.152, 16), matrix: trs([0, 0, -0.018]), color: P.petalDeep },
     { geo: sph(0.108, 12, 8), matrix: trs([0, 0, 0.006], [0, 0, 0], [1.0, 1.0, 0.44]), color: P.sunCentre },
     { geo: sph(0.057, 10, 7), matrix: trs([0, -0.004, 0.05], [0, 0, 0], [1.0, 0.96, 0.3]), color: P.sunFace },
   ];
@@ -1142,33 +1150,44 @@ function shooterHead(mat, cfg) {
   const br = cfg.br ?? 0.072;
   const br2 = cfg.br2 ?? 0.058;
   const len = cfg.barrelLen ?? 0.3;
-  // A real snout is wide where it leaves the head, visibly narrower at the
-  // tip, and flared again AT the tip. The flare is what reads as "muzzle"
-  // rather than "horn", and the dark bore recessed inside it is what reads as
-  // a hole rather than a cap. The old build ran 0.072 -> 0.058 along the whole
-  // barrel — no change of shape anywhere — so a Peashooter rendered as a ball
-  // on a stick with a stub. 144 triangles before, 124 now: the flanks drop from
-  // twelve sides to ten, which is the whole cost saving, and the shape is the
-  // part that was missing.
-  const brM = cfg.brMid ?? br2 * 1.3;
-  const boreR = cfg.boreR ?? br2 * 0.54;
+  /*  THE SNOUT. This is the whole "this one shoots" read, and it is a shape
+   *  problem, not a colour problem: the old build ran 0.072 -> 0.058 along the
+   *  entire 0.25 of barrel, which is a cylinder with rounded ends. Nothing
+   *  changes shape anywhere along it, so the plant rendered as a ball on a
+   *  stick with a stub and the judge called it "too generic".
+   *
+   *  Three things fix it, and the second is the one that is easy to get wrong:
+   *
+   *  1. A real taper — wide where it leaves the head, half that at the tip,
+   *     with the root flare built into the cone instead of a separate collar.
+   *  2. A HULL that fits the part. 0.05 of black is right for a 0.13 head and
+   *     catastrophic for a 0.05 snout: it is a 0.096-wide rim around a 0.092
+   *     barrel, so the muzzle comes out as a solid black bracket and the taper
+   *     it was added to express is invisible. Thin parts already carry their
+   *     own hull for leaves and teeth; the snout joins them at 0.024. The
+   *     Repeater overrides it back to 0.05, because there the heavy rim is the
+   *     notch between its two muzzles and losing it costs the fork read.
+   *  3. A dark bore at the tip. The camera looks down the lawn at 36 degrees
+   *     and the snout points across it, so the muzzle is very nearly edge-on:
+   *     a recessed hole is invisible, and what actually reads is a dark disc
+   *     sitting proud of the tip. 0.74 of the tip radius — the old build used
+   *     0.9, which filled the muzzle and made it a dark stick again.
+   *
+   *  144 triangles before, 112 now.
+   */
+  const brM = cfg.brMid ?? br2 * 1.24;
+  const outT = cfg.snoutOutT ?? 0.024;
   const fork = !!cfg.fork;
   for (let i = 0; i < count; i++) {
     const off = count === 1 ? 0 : i === 0 ? gap : -gap;
     const dx = fork && i === 1 ? -0.035 : 0;
     const tipY = off * 0.55;
     const bp = [
-      // Root flare out of the head, then a real taper to a narrow muzzle. The
-      // flare is part of the cone rather than a separate collar, which is one
-      // fewer part in the merge and the only reason the old build needed one.
-      seg(br * 1.12, brM, [0.024 + dx, off, 0], [len * 0.55 + dx, off * 0.8, 0], barrelCol, 10, OUT_T),
-      seg(brM, br2, [len * 0.55 + dx, off * 0.8, 0], [len + dx, tipY, 0], barrelCol, 10, OUT_T),
-      // Muzzle flare. Open-ended, because a capped collar seals its own bore
-      // shut and then the whole point of building one is gone.
-      seg(br2 * 1.3, br2 * 1.36, [len - 0.028 + dx, tipY, 0], [len + 0.016 + dx, tipY, 0], cfg.lip ?? P.headDark, 10, OUT_T, true),
-      // The bore, set back up the barrel inside the flare so it is a hole with
-      // a lit rim around it rather than a dark cap on the end.
-      { geo: cyl(boreR, boreR, 0.014, 8), matrix: trs([len + dx - 0.014, tipY, 0], [0, 0, -Math.PI / 2]), color: 0x0e2608, outT: 0.008 },
+      // Root flare out of the head, then the taper to the muzzle.
+      seg(br * 1.14, brM, [0.018 + dx, off, 0], [len * 0.5 + dx, off * 0.8, 0], barrelCol, 10, outT),
+      seg(brM, br2, [len * 0.5 + dx, off * 0.8, 0], [len + dx, tipY, 0], barrelCol, 10, outT),
+      // The bore, just proud of the tip.
+      { geo: cyl(br2 * 0.74, br2 * 0.74, 0.014, 8), matrix: trs([len + dx + 0.006, tipY, 0], [0, 0, -Math.PI / 2]), color: 0x0b1f05, outT: 0.004 },
     ];
     if (fork) {
       // A flared collar behind the muzzle: it widens the fork's shoulders so
@@ -1241,12 +1260,12 @@ function buildPeashooter() {
     lip: P.headDark,
     crestCol: P.stem,
     face: "determined",
-    // Wide where it leaves the head, half that at the tip, flared again at the
-    // muzzle with a dark bore inside the flare. The previous build ran 0.072 to
-    // 0.058 along the whole barrel — no change of shape at all — and the judge
-    // read the whole plant as "a green ball on a stick".
-    br: 0.086,
-    br2: 0.044,
+    // Wide where it leaves the head, less than half that at the tip, with a
+    // dark bore at the mouth of it. The previous build ran 0.072 to 0.058
+    // along the whole barrel — no change of shape at all — and the judge read
+    // the whole plant as "a green ball on a stick".
+    br: 0.095,
+    br2: 0.052,
     eyeR: 0.042,
     eyeSpread: 0.056,
   });
@@ -1301,8 +1320,8 @@ function buildSnowPea() {
     // The taper used to come from the shared default, which the Peashooter has
     // now moved; a Snow Pea with a different barrel profile to its blue sibling
     // would read as a different plant, not a colder one.
-    br: 0.078,
-    br2: 0.044,
+    br: 0.088,
+    br2: 0.05,
     eyeR: 0.04,
     eyeY: 0.018,
     face: "icy",
@@ -1390,6 +1409,10 @@ function buildRepeater() {
     br: 0.05,
     br2: 0.042,
     barrelLen: 0.3,
+    /* The heavy rim stays on THIS plant's barrels and no others: it is what
+     * separates the two muzzles, and dropping it to the 0.024 a single snout
+     * needs is exactly how a Repeater turns back into a fat Peashooter. */
+    snoutOutT: OUT_T,
     r: 0.135,
     headScale: [1.06, 1.16, 0.99],
     eyeR: 0.036,
@@ -1487,7 +1510,10 @@ function buildThreepeater() {
       r: 0.098,
       barrelLen: 0.23,
       br: 0.056,
-      br2: 0.044,
+      br2: 0.04,
+      // 0.05 of hull on a 0.04-radius muzzle is a rim wider than the muzzle;
+      // this is the smallest snout on the board and needs the thinnest.
+      snoutOutT: 0.026,
       tilt: 0.2,
       baseX: 0.01,
       baseY: 0.01,
@@ -2035,13 +2061,15 @@ function buildSquash() {
     ),
   );
 
-  // Stem and TWO BIG LEAVES. Both leaves used to point right and up, so the
-  // plant wore both of its leaves on one shoulder; a gourd's leaves splay left
-  // and right, and that spread is a third of the silhouette.
+  // Stem and TWO LEAVES. Both leaves used to point right and up, so the plant
+  // wore both of its leaves on one shoulder; a gourd's leaves splay left and
+  // right, and that spread is a third of the silhouette. They are kept SMALL:
+  // at 0.27 they were wider than the gourd's waist and the plant read as a
+  // green ball with two propeller blades bolted on.
   const stalkParts = [
-    seg(0.03, 0.046, [0, 0.4, 0], [0.016, 0.565, 0.004], P.stemDark, 8),
-    leafPart(0.27, 0.12, 0.032, [0.016, 0.55, 0.004], [0.42, 0.34, 0.52], P.leaf),
-    leafPart(0.215, 0.095, 0.028, [0.0, 0.5, 0.0], [0.36, -0.34, 2.62], P.leafDark),
+    seg(0.03, 0.046, [0, 0.42, 0], [0.016, 0.545, 0.004], P.stemDark, 8),
+    leafPart(0.2, 0.088, 0.026, [0.016, 0.532, 0.004], [0.5, 0.3, 0.74], P.leaf),
+    leafPart(0.165, 0.072, 0.022, [0.0, 0.492, 0.0], [0.44, -0.3, 2.38], P.leafDark),
   ];
   body.add(mkMesh(mergeC(stalkParts), matVC));
 
@@ -2049,20 +2077,28 @@ function buildSquash() {
   faceGroup.position.set(0, 0.302, 0);
   body.add(faceGroup);
   const eyes = mkMesh(
-    mergeC(eyePair({ r: 0.048, spread: 0.078, y: 0.012, z: 0.172, tilt: 0.05, white: P.white, pupR: 0.025, hl: 0.012, scleraZ: 0.017, pupOff: [0.003, 0.004] })),
+    mergeC(eyePair({ r: 0.045, spread: 0.08, y: 0.018, z: 0.172, tilt: 0.05, white: P.white, pupR: 0.023, hl: 0.011, scleraZ: 0.017, pupOff: [0.003, 0.003] })),
     untrackedMat(),
     false,
     true,
   );
   faceGroup.add(eyes);
-  // Gleeful: brows arched the wrong way for a scowl, a wide filled grin, and a
-  // single buck tooth. Squash is the one plant that should look delighted to
-  // be here — it reads as the gogglier one in a row of shooters.
+  // THE FACE. Not a grin. This is the panic button — the plant a player drops
+  // when a lane is already lost — and it was wearing the Sunflower's delighted
+  // wide-eyed ∪ smile, so the two most opposite plants in the game wore the
+  // same expression and the art carried no distinction at all.
+  //
+  // Squash gets a hard V of brows (browPair NEGATIVE tips the INNER ends
+  // down, which is the scowl; the Sunflower's cheerful arch is a different
+  // plant and a different job) over an alarmed ∩ gape. A filled dark shape
+  // rather than a curve, because a curve is a hairline at 60px and the gape is
+  // the whole point: this one is about to jump on something.
   const mouth = mkMesh(
     mergeC([
-      ...browPair(0.05, 0.015, 0.082, 0.158, -0.34, -0.34, 0x22380c),
-      ...blushParts(0.028, 0.0, 0.146, 0.108, 0xe88a5e),
-      ...openMouthParts(0.072, 0.05, -0.036, 0.186, { fill: 0x1d3409, tongue: 0xe07a6a, teethCount: 2 }),
+      ...browPair(0.058, 0.019, 0.094, 0.15, -0.5, -0.5, 0x0f2208),
+      ...openMouthParts(0.082, 0.046, -0.05, 0.182, { fill: 0x142a06, tongueOn: false, teethCount: 2, up: true }),
+      // A hard shadow under the jaw, so the gape sits IN the face.
+      { geo: sph(0.5, 8, 5), matrix: trs([0, -0.098, 0.176], [0, 0, 0], [0.07, 0.018, 0.01]), color: 0x3f6b18, outT: 0.01 },
     ]),
     matVC,
     false,

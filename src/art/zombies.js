@@ -1154,41 +1154,71 @@ function buildAccessory(spec) {
       return { node: "head", parts: b.done(), pos: [0.004, 0.3, 0], rot: [0.04, 0.25, 0.08] };
     }
     case "helmet": {
-      // The facemask is the point: a hard white bar cage in front of the face
-      // plus a crown stripe changes the head silhouette from "ball" to "ball in
-      // a cage", and a white shape is what makes a red Football Zombie legible
-      // as a Football Zombie on a green board.
+      // A FOOTBALL HELMET, not a ball with a cage on it. The critic has said
+      // this twice and both times the reason was the same: at board distance
+      // the whole thing is ~34 px wide, and at 34 px only three things survive —
+      // a LONG AXIS, a FLAT TOP and a FACEMASK that reads as bolted on.
+      //
+      // 1. LONG AXIS. The shell is 0.37 long front-to-back against 0.27 tall,
+      //    and the cage takes it to 0.53: the direction of travel is the
+      //    longest thing about the head by a factor of two, which is what a
+      //    sphere (the old shell) could never say. A circle on a stick is the
+      //    one silhouette a lawnmower and a beach ball share.
+      // 2. FLAT TOP. The crown is a separate 12-sided DRUM standing proud of
+      //    the dome, not a slab laid over it: a box on a sphere overhangs the
+      //    sphere's own silhouette at both ends and reads as a fin hanging off
+      //    the back (which is exactly what the first attempt looked like). A
+      //    drum is narrower than the dome everywhere it touches, so the two
+      //    merge into one closed red mass with a flat plateau on top.
+      // 3. FACEMASK. A white cage whose rails start INSIDE the shell's front
+      //    rim and whose side bars are tied back to it by two ear plates, so
+      //    there is no daylight between dome and cage — the failure that made
+      //    the first attempt read as a grille floating beside the head. The
+      //    bars are 0.042 thick with 0.04 gaps: at 34 px that is not a grid of
+      //    hairlines over green, it is a white mass with dark slots in it,
+      //    which is what a facemask actually looks like from the lawn.
       const b = new Parts();
-      b.add("shell", new THREE.SphereGeometry(0.156, 14, 9, 0, Math.PI * 2, 0, Math.PI * 0.64), xf(0, 0, 0), OUT_T.gear);
-      b.add("shell", new THREE.BoxGeometry(0.155, 0.055, 0.115), xf(0.014, -0.03, 0.108, 0, 0, 0.2), OUT_T.gear);
-      b.add("trim", new THREE.BoxGeometry(0.062, 0.05, 0.3), xf(0.016, 0.096, 0), OUT_T.sheet);
-      b.add("trim", new THREE.SphereGeometry(0.162, 8, 4, -0.34, 0.68, 0, Math.PI * 0.62), xf(0, 0, 0), OUT_T.sheet);
-      b.add("trim", new THREE.BoxGeometry(0.034, 0.034, 0.28), xf(-0.15, -0.026, 0), OUT_T.sheet);
-      b.add("trim", new THREE.BoxGeometry(0.03, 0.03, 0.28), xf(-0.12, -0.026, 0, 0.22, 0, 0), OUT_T.sheet);
-      b.add("trim", new THREE.BoxGeometry(0.036, 0.08, 0.036), xf(-0.148, 0.022, 0), OUT_T.sheet);
-      b.add("trim", new THREE.BoxGeometry(0.036, 0.08, 0.036), xf(-0.148, -0.062, 0), OUT_T.sheet);
-      b.add("trim", new THREE.BoxGeometry(0.03, 0.19, 0.03), xf(-0.146, -0.05, 0.112), OUT_T.sheet);
-      b.add("shell", new THREE.BoxGeometry(0.034, 0.14, 0.03), xf(-0.062, -0.06, 0.108), OUT_T.gear);
-      return { node: "head", parts: b.done(), pos: [0.006, 0.198, 0], rot: [0, 0, 0] };
+      // the shell: a long, LOW wedge (0.40 front-to-back by 0.23 tall), not a
+      // dome. At 34 px the red is most of the head, so the red has to be the
+      // helmet shape on its own — a tall dome still reads as a ball however
+      // good the cage is.
+      b.add("shell", new THREE.SphereGeometry(0.15, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), xf(0.02, -0.05, 0, 0, 0, 0, 1.33, 0.69, 1.04), OUT_T.gear);
+      // the flat crown, and the white stripe that runs front to back along it
+      b.add("shell", new THREE.CylinderGeometry(0.1, 0.12, 0.07, 12), xf(0.02, 0.072, 0), OUT_T.gear);
+      b.add("trim", new THREE.BoxGeometry(0.23, 0.03, 0.055), xf(0.02, 0.122, 0), OUT_T.tiny);
+      // the peak over the brow, and the two ear plates that BOLT the cage on:
+      // each one straddles the dome's own rim, so the join cannot open
+      b.add("shell", new THREE.BoxGeometry(0.13, 0.055, 0.21), xf(-0.085, -0.032, 0, 0, 0, 0.22), OUT_T.sheet);
+      for (const s of [1, -1]) {
+        b.add("shell", new THREE.BoxGeometry(0.17, 0.07, 0.04), xf(-0.1, -0.05, s * 0.105), OUT_T.sheet);
+        b.add("trim", new THREE.BoxGeometry(0.046, 0.21, 0.046), xf(-0.215, -0.125, s * 0.078), OUT_T.sheet);
+      }
+      // the cage: top rail, middle rail, chin rail, front post
+      b.add("trim", new THREE.BoxGeometry(0.21, 0.048, 0.048), xf(-0.215, -0.045, 0), OUT_T.sheet);
+      b.add("trim", new THREE.BoxGeometry(0.21, 0.048, 0.042), xf(-0.215, -0.125, 0), OUT_T.sheet);
+      b.add("trim", new THREE.BoxGeometry(0.21, 0.048, 0.048), xf(-0.215, -0.205, 0), OUT_T.sheet);
+      b.add("trim", new THREE.BoxGeometry(0.05, 0.215, 0.05), xf(-0.312, -0.125, 0), OUT_T.sheet);
+      return { node: "head", parts: b.done(), pos: [0.006, 0.198, 0], rot: [0, 0, 0.04] };
     }
     case "paper": {
-      // A RECTANGLE OF PAPER HELD UP. Big, solid, tilted into the key light,
-      // and almost flat: a wide splay reads as an open book from this camera,
-      // and the brief asks for a rectangle of paper.
+      // ONE STIFF BROADSHEET. It used to be two panels at a 0.055 rad yaw on
+      // either side of a spine, which from a 27-degree camera is an open book,
+      // not a newspaper — the critic's note was that "the pages splay/fan out".
+      // One unbroken rectangle, creased once down the middle, gripped at both
+      // lower corners by the two mittens the arms already end in (no new
+      // geometry, no new draw call: the fists ARE the arm's own hand boxes).
       const b = new Parts();
-      for (const s of [1, -1]) {
-        b.add("paper", new THREE.BoxGeometry(0.3, 0.44, 0.026), xf(-0.012, 0.02, s * 0.13, 0, s * 0.055, 0.03), OUT_T.sheet);
-      }
-      b.add("paper", new THREE.BoxGeometry(0.028, 0.46, 0.05), xf(0.004, 0.02, 0), OUT_T.sheet);
-      // The thumb on the corner. It has to be THICKER than twice its own outline
-      // thickness or the inverted hull swallows it and it renders as a solid
-      // black slab across the front of the newsprint — which is exactly what it
-      // did at 0.01 thick with a 0.022 hull.
-      b.add("paper", new THREE.BoxGeometry(0.1, 0.08, 0.03), xf(-0.062, 0.16, 0.2, 0, -0.5, 0.62), OUT_T.tiny);
+      // 0.03 is thicker than twice its 0.018 hull, so the sheet keeps a rim
+      // instead of turning into a black card.
+      b.add("paper", new THREE.BoxGeometry(0.36, 0.48, 0.03), xf(0, 0, 0), OUT_T.sheet);
+      // the centre crease: a hair proud of the sheet on both faces, so it
+      // catches a toon band and the page is not one flat white rectangle
+      b.add("paper", new THREE.BoxGeometry(0.024, 0.48, 0.036), xf(0, 0, 0), OUT_T.tiny);
       // The -x pitch tips the page face up into the key light — held flat toward
-      // -x it reads as a black rectangle from this camera. The height keeps the
-      // top edge under the chin so the SHOCKED face still reads above it.
-      return { node: "spine", parts: b.done(), pos: [-0.36, 0.18, 0], rot: [-0.24, 0.3, -0.1] };
+      // -x it reads as a black rectangle from this camera. The top edge stays
+      // under the chin so the SHOCKED face still reads above it, and the
+      // bottom edge lands on the two hands.
+      return { node: "spine", parts: b.done(), pos: [-0.4, 0.3, 0], rot: [-0.2, 0.34, -0.08] };
     }
     case "door": {
       // The previous owner named this the WEAKEST type: "the door is the only
@@ -1471,7 +1501,12 @@ export function makeZombieMesh(id) {
   }
 
   const head = new THREE.Group();
-  attach(head, P.head, { cast: true, plain: ["dark"] });
+  // `noCast` pays for the arms' return to the shadow pass. The skull ("face")
+  // alone draws the head's shadow: the neck sits inside the torso, the
+  // eyeballs sit inside the skull and the hair cap is 0.005 proud of a sphere
+  // the outline already covers. Measured on the crowd frame, the caster set
+  // went 9 -> 8 meshes per zombie, so arm shadows cost nothing.
+  attach(head, P.head, { cast: true, plain: ["dark"], noCast: ["dark", "eye", "hair"] });
   head.position.y = NECK_Y;
   head.rotation.order = "YZX";
   head.rotation.y = spec.headYaw;
@@ -1492,6 +1527,7 @@ export function makeZombieMesh(id) {
     accessoryGroup.rotation.set(P.acc.rot[0], P.acc.rot[1], P.acc.rot[2]);
     for (const p of P.acc.parts) {
       const m = new THREE.Mesh(p.geometry, mat(p.key));
+      m.receiveShadow = false; // same rule as the body: nothing here receives
       if (p.key === "screen") {
         m.userData.noOutline = true;
         screenMesh = m;

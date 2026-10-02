@@ -69,6 +69,34 @@ export class CameraRig {
      * cottage is narrow and tall, and the fit is driven by whichever point
      * spreads widest. Naming the pieces lets each one be fitted honestly —
      * see `this._fitSpec` below.
+     *
+     * WHAT THE CONTENT LIST COSTS, because it is not obvious. At 16:9 the
+     * horizontal half-angle (0.234) is wider than the vertical (0.132), so it is
+     * always the x spread that binds and the vertical has slack to spare — which
+     * means the lawn's share of the frame is set by exactly one number:
+     *
+     *     lawnWidthFrac ~= 0.953 * 9 / (|houseX0| + edgeX)
+     *
+     * and everything else in the shot — the cottage's height, how far back it
+     * sits, the foreground lip, the plant headroom — is free. Measured, by
+     * projecting the board's four corners with `ZOO.worldToScreen` at 1280x720,
+     * 1600x900 and 1920x1080 (all 16:9, so all three agree exactly):
+     *
+     *     houseX0 -2.2  ->  lawn 0.7034, strip left of the lawn 0.1952
+     *     houseX0 -1.4  ->  lawn 0.7511, strip left of the lawn 0.1411
+     *
+     * The strip is NOT proportional to |houseX0| the way the lawn is: its width
+     * is set by the board's left edge in the NEAR lane, where perspective has
+     * widened the world span behind it, so shrinking the cottage buys less than
+     * the linear model predicts and stops buying anything at all below about
+     * -0.9. The cottage's right eave cannot go past -0.55 either, because that
+     * is WORLD.LOSE_X and a zombie has to be gone before it clips the wall.
+     *
+     * `edgeX` is the other lever and it is NOT this file's to spend on its own:
+     * zombies spawn at COLS + 0.6 and the parked mowers live at COLS + 1.15,
+     * both in src/game/. Dropping edgeX buys roughly a point of lawn per 0.1
+     * and pushes the spawn point toward the frame edge, so it belongs to whoever
+     * owns those two systems.
      */
     this.frame = {
       /* the nine columns and five lanes: the correctness requirement */
@@ -85,7 +113,31 @@ export class CameraRig {
       houseZBack: -0.9,
       houseZFront: 1.2, // the porch step
       /* the rest of the picture */
-      edgeX: 10.0, // past the parked lawnmowers; zombies walk in from off-frame
+      /**
+       * edgeX — READ THIS BEFORE CHANGING IT. The comment this replaced said
+       * "past the parked lawnmowers", which was the opposite of the truth and
+       * cost more than it looks. The mowers park at `grid.width + 1.15` =
+       * 10.15 (src/game/lawnmowers.js), so at edgeX = 10.0 they sit 0.15
+       * OUTSIDE this boundary and the top mowers are visibly clipped at the
+       * right edge of frame. That is not an oversight to be tidied up: the
+       * composition has already been paid for out of the mowers' framing, and
+       * the strip right of the lawn (0.1078 of frame width) is what was bought
+       * with it.
+       *
+       * Raising edgeX to "restore" the mowers takes that strip straight out of
+       * the lawn again, at about one point of lawn per 0.1 of edgeX. Lowering it
+       * below SPAWN_X (COLS + 0.6 = 9.6) puts the opening of a wave outside the
+       * right edge of frame, which is the defect round 3 fixed by pulling
+       * SPAWN_X in to 9.6. So 10.0 is the number to leave alone: it is the only
+       * value that holds the spawn point AND spends nothing else.
+       *
+       * The real fix is upstream and is gameplay, not framing: in PvZ the
+       * mowers park just left of column 0 and run RIGHT when triggered, which
+       * would free roughly 0.7 units here — about seven points of lawn. That is
+       * src/game/lawnmowers.js, it moves the breach trigger, and it has to be
+       * re-verified against the balance gate.
+       */
+      edgeX: 10.0,
       foreZ: 5.55, // near lip of the flower strip — the rest is cropped
     };
 

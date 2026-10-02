@@ -602,13 +602,22 @@ async function runAll({ page, shot: shots, say }) {
     const s2 = await probe(page);
     const sunAfter = (await state(page)).sun;
     check("shovel", removed && s2.plants.length === 0 && sunAfter === sunBefore, `shovel removed it, sun unchanged (${sunBefore} -> ${sunAfter}, PvZ gives no refund)`);
-    // Seed packet stays selected after planting (PvZ rule, input layer).
+    // Planting CONSUMES the seed selection — that is what PvZ does, and the
+    // packet goes back in the bank. This assertion used to require the
+    // opposite ("packet stays selected after planting, PvZ rule"), encoding the
+    // same wrong belief that CONTRACTS.md gotcha 18 records, and the same one
+    // input-feel.mjs carried as C-keep until it was inverted there. Two copies
+    // of a false rule is how it survived a fix: nobody greps for the sentence.
     await page.evaluate(`window.ZOO.select("sunflower"); return true;`);
     const cell = await page.evaluate(`return window.ZOO.cellToScreen(4, ${ROW.mid});`);
     await page.click(cell.x, cell.y);
     const sel = await page.evaluate(`return window.ZOO.game.input.selected;`);
     const sun = (await state(page)).sun;
-    check("shovel", sel === "sunflower" && sun === sunAfter - 50, `packet stays selected after planting (selected=${sel}, charged ${sunAfter - sun} sun)`);
+    check(
+      "shovel",
+      sel === null && sun === sunAfter - 50,
+      `the packet goes back in the bank after planting (selected=${sel}, charged ${sunAfter - sun} sun)`,
+    );
     out.push({ placement: true });
   }
 
