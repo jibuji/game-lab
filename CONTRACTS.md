@@ -460,6 +460,44 @@ reading any single file.
     `ZOO_I18N.getLocale()` and throws with the exact command to re-run if it is
     not `en`, rather than quietly producing a round that gets thrown out later.
 
+31. **If a round of measurements looks too clean, it is probably fiction.** A
+    scenario whose override was not filtered by type painted all three
+    projectile skins with the last one applied, and produced a tidy table of
+    confident numbers in which the pea, the snow pea and the fire pea were all
+    exactly the same colour. Nothing crashed. Every number had three decimal
+    places. It was caught only because identical values across three things that
+    should differ is itself a signal.
+
+    The general form: **an A/B override that mutates shared state silently
+    applies to every consumer.** Before trusting a table, check that the rows
+    differ from each other in the way they are supposed to, and that the thing
+    you changed is the thing that moved. Numbers that agree suspiciously well are
+    a measurement bug until proven otherwise.
+
+32. **Reason from the reference, not from our own board.** This one cost two
+    rounds on a single pea. The first fix was correct in its own terms — the old
+    pea was a dark ring with a bright ball floating inside it, two competing
+    edges — and it was justified by an argument about figure-ground that held up
+    on our lawn. It was also anchored on our lawn rather than on what PvZ does.
+    Measured:
+
+        PvZ green pea   rgb(146,214,36)   L=186.7  hue  82.9  sat 83.2%
+        PvZ LAWN        rgb(11,151,22)    L=111.9  hue 124.7  sat 92.7%
+        our lawn        rgb(87,173,58)    L=146.4  hue 105.0  sat 66.0%
+
+    PvZ's pea is +75 L **above** its lawn. We had taken ours to 40 L **below**
+    ours. Our lawn is 25 L brighter and 20 degrees less yellow, which is why
+    copying PvZ's hue verbatim still leaves us 25 degrees of hue gap where PvZ
+    enjoys 42.
+
+    Three lessons, and the middle one is the expensive one. First, a locally
+    coherent argument is not the same as a correct one. Second, **"PvZ does X"
+    is a memory until it has been sampled** — an agent asserted a PvZ delta-L of
+    about 10 that turned out to be invented, and the invented number survived
+    long enough to justify a real change. Third, when comparing against a
+    reference, measure **both** sides: the thing you are copying AND the thing
+    you are copying it onto. Half the comparison is the background.
+
 ## The critic API — `window.ZOO`
 
 Present in the shipped build. A harness that needs the builder's cooperation is a
