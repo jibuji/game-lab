@@ -353,6 +353,40 @@ reading any single file.
     fixed-build-order instruments whose verdicts were read as facts about the
     level for many rounds.
 
+25. **The camera's `edgeX` is already spent — do not "reclaim" it.** Three
+    numbers are coupled across files and they are not obvious from any one of
+    them:
+
+    | what | where | value |
+    |---|---|---|
+    | camera fit boundary | `src/render/camera.js` `frame.edgeX` | 10.00 |
+    | parked lawnmower | `src/game/lawnmowers.js` `homeX` | 10.15 |
+    | zombie spawn | `src/config.js` `WORLD.SPAWN_X` | 9.60 |
+
+    The mowers already park 0.15 **outside** the fit, so they are already
+    clipped at the right edge — the composition was paid for out of their
+    framing long ago. The only headroom left is the 0.4 down to the spawn, and
+    spending it puts the opening of a wave back outside the frame, which is
+    the exact defect round 3 fixed. The mowers also cannot move left to free
+    the space: they were at +0.62, only 0.02 tiles from the spawn, and every
+    zombie was arriving standing inside one. They now sit 0.55 clear, and that
+    clearance is load-bearing.
+
+    The composition formula that follows from this is in `camera.js`:
+    `lawnWidthFrac ≈ 0.953 × COLS / (|houseX0| + edgeX)` — at 16:9 the
+    horizontal half-angle always binds, so the lawn's share of the frame is set
+    by those two numbers and nothing else. Measured, by projecting the board's
+    corners with `ZOO.worldToScreen`:
+
+        houseX0 -2.2  ->  lawn 0.7034, strip left of the lawn 0.1952
+        houseX0 -1.4  ->  lawn 0.7511, strip left of the lawn 0.1411
+
+    Note the strip is **not** linear in `houseX0` the way the lawn is — the near
+    lane's perspective widens the world span behind it, so shrinking the
+    cottage buys less than the model predicts and buys nothing at all below
+    about -0.9. The cottage's right eave also cannot pass -0.55, because that
+    is `WORLD.LOSE_X` and a zombie has to be gone before it clips the wall.
+
 ## The critic API — `window.ZOO`
 
 Present in the shipped build. A harness that needs the builder's cooperation is a
