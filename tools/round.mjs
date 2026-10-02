@@ -115,7 +115,23 @@ hr("3/4  capture the frames");
 if (args["skip-capture"]) {
   note("  skipped, using the frames already in shots/");
 } else {
-  const cap = runNode("ab-capture", [path.join(ROOT, "tools", "harness.mjs"), "run", "tools/scenarios/ab-capture.mjs", "--w", "1600", "--h", "900"]);
+  const cap = runNode("ab-capture", [
+    path.join(ROOT, "tools", "harness.mjs"),
+    "run",
+    "tools/scenarios/ab-capture.mjs",
+    "--w",
+    "1600",
+    "--h",
+    "900",
+    // English, explicitly. The game auto-detects the browser locale, and a
+    // zh-CN headless profile produces frames reading 向日葵 / 第 1 天 — which
+    // the judge cannot compare against an English reference, and which void the
+    // round on the impact-word audit. ab-capture asserts this and throws with
+    // the same instruction, so the failure is loud either way; naming the URL
+    // here means the normal path never hits it.
+    "--url",
+    `${(process.env.ZOO_URL || "http://127.0.0.1:5180/")}?lang=en`,
+  ]);
   if (cap.code !== 0) {
     console.error("\ncapture failed — there is nothing to judge. Stopping.");
     process.exit(1);
