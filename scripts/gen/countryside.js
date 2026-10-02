@@ -2,12 +2,15 @@
 // fences and boulders cost a draw call or two. params.items: [[type, x, y, z, yawDeg, scale, variant], ...]
 // in metres local to the object's feet (y = ground height the placer measured). Types:
 // 0 pine · 1 oak · 2 bush · 3 hedgerow (8 m along local X) · 4 white post-and-rail fence (8 m) · 5 boulder.
-// Red Rock Gully (the shortcut's dressing, rows laid from track.yml shortcuts[0]; local -Z faces the lane):
+// Red Rock Gully (the shortcut's dressing; local -Z faces the lane, and every row is placed from the
+// lane's own half-width out of track.yml — see GULLY_REACH below):
 // 6 strata cliff (~7 m wide rust/ochre sandstone bands) · 7 scree fan · 8 rusted tank wreck (half sunk)
-// 9 fuel-drum dump + hazard board · 10 sandstone arch spanning the lane (legs at x ±10.5, 12 m clear).
+// 9 fuel-drum dump + hazard board · 10 sandstone arch spanning the lane (legs 4.8 m thick, clear opening
+// the lane's half-width plus 4.1 m, so the arch is 21 m across the lane at today's 14 m).
 // Lane walls (laid 1-2 m past the road edge so the circuit runs down a lane, 8 m along local X, 1.6 m deep):
 // 11 tall clipped hedge, 2.6 m · 12 dry-stone wall with a hedge riding its top, 2.4 m.
 import { box, cyl, blob, hull8, face } from "../lib/mesh.js";
+import T from "../lib/data/track.yml";
 
 // Laptop-GPU budget (Iris Xe): only the faces a camera can meet. A trunk hides its cap inside the crown,
 // a lane piece abuts its neighbours so its end faces are buried; an open box draws top + long sides (6 tris).
@@ -127,6 +130,11 @@ function slab(g, r, x0, x1, y0, y1, zf, zb, jit) {
 }
 function cliff(ctx, g, lod, r) {
   const w = 3.4 + r() * 1.2, top = 7 + r() * 3.5, L = lod <= 2 ? 6 : lod <= 3 ? 4 : 2, band = r() * 5;
+  // A cliff is re-grounded on one sample of a bank that rises under it, so its lowest band starts below
+  // its own feet: the footing course is what makes the wall meet the slope instead of hovering over it
+  // or stopping short of it, whichever way the ground falls along its seven metres.
+  ctx.color(STRATA[Math.floor(band) % STRATA.length]);
+  slab(g, r, -w - r() * 0.6, w + r() * 0.6, -2.6, 0, -1.6, 2.4, lod <= 2 ? 0.7 : 0);
   let y = 0;
   for (let k = 0; k < L; k++) {
     const h = k === L - 1 ? top - y : (top / L) * (0.7 + r() * 0.6), jut = (r() - 0.5) * 1.3 - k * 0.12;
@@ -172,20 +180,26 @@ function drums(ctx, g, lod, r) {
   for (let i = 0; i < k; i++) { ctx.color(i % 2 ? "oklch(0.2 0.01 260)" : "oklch(0.82 0.17 72)"); box(g, -1.9 + bw * (i + 0.5), 1.4, 2.0, bw, 0.9, 0.08); }
 }
 function arch(ctx, g, lod, r) {
+  // The span is the lane's width plus a fixed thickness of rock: the legs are ARCH_LEG m of masonry from
+  // the lane's edge outward and the vault is ARCH_RISE m of rock over that. At the lane's present 14 m
+  // this is exactly the 21 m arch the gully was drawn with, and a wider lane carries the legs out with it
+  // instead of leaving a leg standing where the tank now drives. The legs are where the cut is deepest,
+  // so they are drawn from below the lane's floor and the wall buries their feet.
+  const leg = GHW + ARCH_LEG, out = leg + ARCH_RISE, rise = 5.6, spring = 6.5;
   for (const sx of [-1, 1]) { // legs: stacked strata, buried in the walls
     let y = -2;
-    for (let k = 0; k < 5; k++) { const h = 1.8 + r() * 0.4; ctx.color(STRATA[k % 5]); slab(g, r, sx * 10.5 - 2.4, sx * 10.5 + 2.4, y, y + h, -2.3 + (r() - 0.5) * 0.6, 2.3, 0.5); y += h; }
+    for (let k = 0; k < 5; k++) { const h = 1.8 + r() * 0.4; ctx.color(STRATA[k % 5]); slab(g, r, sx * leg - 2.4, sx * leg + 2.4, y, y + h, -2.3 + (r() - 0.5) * 0.6, 2.3, 0.5); y += h; }
   }
   const N = lod <= 2 ? 12 : lod <= 3 ? 8 : 5;
   for (let i = 0; i < N; i++) { // the span: an elliptical vault of chunky voussoirs
     const a0 = Math.PI * (i / N), a1 = Math.PI * ((i + 1) / N);
-    const P = (a, rr, ry, z) => [Math.cos(a) * rr, 6.5 + Math.sin(a) * ry, z];
+    const P = (a, rr, ry, z) => [Math.cos(a) * rr, spring + Math.sin(a) * ry, z];
     ctx.color(STRATA[(i + 2) % 5]);
     const zf = -2.1 + (r() - 0.5) * 0.4;
-    hull8(g, [P(a0, 10.5, 5.6, zf), P(a1, 10.5, 5.6, zf), P(a1, 10.5, 5.6, 2.1), P(a0, 10.5, 5.6, 2.1),
-      P(a0, 13.3, 8.6, zf), P(a1, 13.3, 8.6, zf), P(a1, 13.3, 8.6, 2.1), P(a0, 13.3, 8.6, 2.1)]);
+    hull8(g, [P(a0, leg, rise, zf), P(a1, leg, rise, zf), P(a1, leg, rise, 2.1), P(a0, leg, rise, 2.1),
+      P(a0, out, rise + 3, zf), P(a1, out, rise + 3, zf), P(a1, out, rise + 3, 2.1), P(a0, out, rise + 3, 2.1)]);
   }
-  if (lod <= 3) { ctx.color("oklch(0.88 0.17 132)"); box(g, 0, 15.1, 0, 5, 0.3, 3.6); }
+  if (lod <= 3) { ctx.color("oklch(0.88 0.17 132)"); box(g, 0, spring + rise + 2.6, 0, 5, 0.3, 3.6); }
 }
 function crowns(ctx, c, lod, r, y, rz) {
   if (lod >= 3) return; // mid-distance the flat top reads the same: crowns only up close
@@ -212,20 +226,83 @@ const DRAW = [pine, oak, bushItem, hedge, fence, boulder, cliff, scree, wreck, d
 const ROCK = new Set([5, 6, 7, 10]); // wear the rock picture
 const TREE = new Set([0, 1, 2, 13]);
 
+// ---- RED ROCK GULLY, PLACED FROM THE LANE'S OWN HALF-WIDTH -------------------------------------------
+// The gully's dressing used to be laid as world metres, authored for an 8 m lane. Nothing in a row's
+// coordinates referred to the lane's width, so when the lane was widened to 14 m the scree fans stayed
+// where they were and four metres of them ended up standing in the gravel, with the cliffs grazing its
+// edge — the lane was drivable and fast, with rock in it. A row now keeps only two things of its own: the
+// station it holds along the lane, and which side it stands on. How far out it goes is the lane's width,
+// read here from the one file every other reader of it uses (scripts/terrain.js, scripts/gen/road-lines.js
+// and scripts/bot-drive.js all take the same number from the same place).
+const SH = T.shortcuts?.[0];
+const GHW = (SH?.width ?? 8) / 2;         // the lane's half-width
+const GULLY = new Set([6, 7, 8, 9, 10]);
+// REACH: how far each type reaches ACROSS the lane from its own feet, at scale 1, in its own local frame —
+// the cliff's buttress stands 2.1 m in front of its face, a scree stone's toe can be 3.2 m out, the wreck
+// is 2.1 m across, the drum dump's nearest drum 0.95 m. CLEAR: bare gravel left between that reach and the
+// lane's edge. A row's feet therefore go REACH + CLEAR past the edge, whatever scale it was authored at,
+// and its worst-case toe lands CLEAR past the edge. GROUND: where under the row the ground is sampled —
+// the scree is sampled at its TOE, so its far stones climb into the bank instead of hovering over the
+// bench they are spilling onto.
+const GULLY_REACH = { 6: 2.1, 7: 3.2, 8: 2.1, 9: 0.95 };
+const GULLY_CLEAR = { 6: 2.1, 7: 0.6, 8: 1.1, 9: 1.2 };
+const GULLY_GROUND = { 6: 2.2, 7: 0.8, 8: 3.2, 9: 2.0 };
+// The arch spans the lane, so it has no side: its legs are 4.8 m of rock either side of a clear opening
+// that is the lane's half-width plus 4.1 m. At 14 m that is exactly the 21 m span the gully was authored
+// with, and a wider lane carries the arch out with it instead of pinching a tank that grew with the road.
+const ARCH_LEG = 3.5, ARCH_RISE = 2.8;    // leg centre, and the thickness of rock over the vault
+
+// The nearest point on the lane: s metres along it, off the signed distance from its centreline (positive
+// is one fixed side), the point itself, and that side's unit vector.
+function laneAt(x, z) {
+  const P = SH?.points;
+  if (!P || P.length < 2) return null;
+  let best = null, acc = 0;
+  for (let i = 0; i < P.length - 1; i++) {
+    const [ax, az] = P[i], [bx, bz] = P[i + 1], vx = bx - ax, vz = bz - az, L = Math.hypot(vx, vz) || 1;
+    let u = ((x - ax) * vx + (z - az) * vz) / (L * L);
+    u = u < 0 ? 0 : u > 1 ? 1 : u;
+    const px = ax + vx * u, pz = az + vz * u, d = Math.hypot(x - px, z - pz);
+    if (!best || d < best.d) best = { d, s: acc + L * u, off: ((x - px) * -vz + (z - pz) * vx) / L, x: px, z: pz, nx: -vz / L, nz: vx / L };
+    acc += L;
+  }
+  return best;
+}
+
+// Where a gully row actually stands, in metres local to the cell. The row's own y is only kept for the
+// arch, whose two legs are a clear opening apart and cannot both sit on one sample of the ground (the one
+// structural case left in this file); every other gully row is re-grounded where it now stands, because a
+// row that moved sideways and kept its old height is a row hanging in the air or buried in the bank.
+function gullyAt(ctx, t, x, y, z, s, ox, oz) {
+  if (!GULLY.has(t) || t === 10) return null;
+  const p = laneAt(ox + x, oz + z);
+  if (!p) return null;
+  const side = p.off < 0 ? -1 : 1;
+  const at = (d) => [p.x + p.nx * d, p.z + p.nz * d];
+  const [fx, fz] = at(side * (GHW + (GULLY_REACH[t] + GULLY_CLEAR[t]) * s));
+  const [gx, gz] = at(side * (GHW + GULLY_GROUND[t] * s));
+  return { x: fx - ox, y: ctx.groundY(gx, gz), z: fz - oz };
+}
+
 // A scenery item's y is the ground height the PLACER measured, baked into the scene cell. The terrain is
 // tuned after a cell is written, and nothing ever told the cell: 921 of this circuit's 1,636 countryside
 // items — 56% — ended up more than a metre from the ground they stand on, up to fifteen metres out. Most
 // of that lands below the horizon and nobody sees it, but the ones that land above show as whole trees and
 // rocks hanging in the sky with clear air under them, and that is what breaks the skyline against the
 // reference. So the ground is sampled where the item actually is, exactly as tree.js and hedge.js do, and
-// the baked number is only kept where it is doing structural work: the gully's cliffs, scree, wreck, drum
-// dump and the arch spanning the lane, whose two legs are 21 m apart and cannot both sit on one sample.
-const STRUCTURAL = new Set([6, 7, 8, 9, 10]);
+// the baked number is only kept where it is doing structural work: the arch spanning the lane, whose two
+// legs are a clear opening apart and cannot both sit on one sample. The gully's cliffs, scree, wreck and
+// drum dump used to be in that set too; they are placed from the lane's width now (see GULLY_REACH above),
+// so they move when the lane does and are re-grounded wherever they land.
+const STRUCTURAL = new Set([10]);
 function groundOf(ctx, ox, oz) {
   const gy0 = ctx.groundY(ox, oz);
   return {
     feet: gy0,
-    at: (t, lx, lz, baked) => (STRUCTURAL.has(t) || !Number.isFinite(baked) ? baked : ctx.groundY(ox + lx, oz + lz) - gy0),
+    // A gully row is first moved to where the lane's width says it stands, and only then asked how high
+    // the ground is under it: a row that moved sideways and kept its old height is a row in mid-air.
+    at: (t, lx, lz, baked) => gullyAt(ctx, t, lx, lz, baked, 1, ox, oz)?.y
+      ?? (STRUCTURAL.has(t) || !Number.isFinite(baked) ? baked : ctx.groundY(ox + lx, oz + lz) - gy0),
   };
 }
 
@@ -239,9 +316,13 @@ export function geometry(ctx) {
   // boulders last: they alone wear the rock picture (a second material, still one draw)
   for (const pass of [0, 1]) {
     if (pass === 1) { ctx.albedo("assets/textures/terrain-rock-realistic-albedo.png"); }
-    items.forEach(([t0, x, y, z, yaw, s, v], i) => {
+    items.forEach(([t0, x0, y, z0, yaw, s, v], i) => {
       if (ROCK.has(t0) !== (pass === 1)) return;
       if (lod >= 5 && t0 === 2) return;
+      // A gully row keeps its station along the lane and which side it is on, and takes how far out it
+      // stands from the lane's own half-width. Everything else stands exactly where the cell says.
+      const gp = gullyAt(ctx, t0, x0, y, z0, s, OX, OZ);
+      const x = gp ? gp.x : x0, z = gp ? gp.z : z0;
       const r = rng((v ?? 1) * 7919 + i * 104729 + Math.round(x * 13 + z * 7));
       let t = t0, h = 1;
       // WHICH species grows here is not the placer's per-tree choice: it is a stand. A field of
@@ -267,16 +348,18 @@ export function geometry(ctx) {
 export function collider(ctx) {
   const OX = ctx.params.ox ?? 0, OZ = ctx.params.oz ?? 0;
   const { at } = groundOf(ctx, OX, OZ);
-  for (const [t, x, y, z, yaw, s] of ctx.params.items ?? []) {
+  for (const [t, x0, y, z0, yaw, s] of ctx.params.items ?? []) {
+    const gp = gullyAt(ctx, t, x0, y, z0, s, OX, OZ);
+    const x = gp ? gp.x : x0, z = gp ? gp.z : z0;
     const g = xf(ctx, x, at(t, x, z, y), z, yaw, s);
     if (t === 0 || t === 1) box(g, 0, -0.5, 0, 0.8, 4.5, 0.8);
     else if (t === 3) box(g, 0, -0.7, 0, 8, 2.4, 1.5);
     else if (t === 4) box(g, 0, -0.5, 0, 8, 1.7, 0.3);
     else if (t === 5) box(g, 0, -0.3, 0, 1.7, 1.2, 1.6);
-    else if (t === 6) box(g, 0, 0, 0.4, 7.4, 8, 4);
+    else if (t === 6) box(g, 0, -2.2, 0.4, 7.4, 10.4, 4);
     else if (t === 8) box(g, 0, -0.9, 0, 4.2, 2.8, 6.2);
     else if (t === 9) box(g, 0, 0, 0.6, 3.6, 1.3, 2.6);
     else if (t === 11 || t === 12) box(g, 0, -0.6, 0, 8.1, 3, 1.6);
-    else if (t === 10) for (const sx of [-1, 1]) box(g, sx * 10.5, -2, 0, 4.8, 10, 4.6);
+    else if (t === 10) for (const sx of [-1, 1]) box(g, sx * (GHW + ARCH_LEG), -2, 0, 4.8, 10, 4.6);
   }
 }
