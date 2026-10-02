@@ -568,14 +568,17 @@ const order = race.standings.slice(0, 8);
 
   // how to play: open on a first visit until closed, H or the ? tag toggles it
   if (helpOpen) {
-    veil += `<div class="veil">${cached(helpMemo, `${touch ? 1 : 0}${small ? 1 : 0}`, () => {
+    // The card's own memo key names everything it reads. It read a hardcoded "3" for the lap count while the
+    // LAP plate beside it read race.laps, so the one number the card states about the race was the one number
+    // it could get wrong on its own. It is keyed on `laps` now, and reads the same source the plate does.
+    veil += `<div class="veil">${cached(helpMemo, `${touch ? 1 : 0}${small ? 1 : 0}:${laps}`, () => {
       const kk = (k) => `<span class="kk">${k.split(" ").map((x) => `<kbd>${x}</kbd>`).join("")}</span>`;
       const rows = (touch || small)
         ? [[`<span>STICK</span>`, "left thumb drives and steers"], ["FIRE", "tap to shoot ahead · hold and drag to aim"], ["ITEM", "use what the box gave you"], ["TURBO", "burst of speed, it refills"], ["RESET", "back on the road"], [kk("?"), "this card, any time"]]
         : [[kk("W S"), "throttle / reverse"], [kk("A D"), "steer"], [kk("CLICK"), "fire the cannon where you point"], [kk("E"), "use your item"], [kk("SHIFT"), "turbo — the bar refills"], [kk("R"), "stuck? back on the road"], [kk("H"), "open and close this card"]];
       return `<div class="card"><div class="hd"><h1>HOW TO PLAY</h1>
           <button onclick="sendAction('help')" class="x">${touch || small ? "GOT IT" : "GOT IT · H"}</button></div>
-        <div class="pitch">3 laps. <b>first across the line wins</b>. shoot and trip your rivals — you cannot destroy them.
+        <div class="pitch">${laps} laps. <b>first across the line wins</b>. shoot and trip your rivals — you cannot destroy them.
           drive through a <b>? box</b> for an item; you carry one at a time. the gravel gully on the east side is a shortcut.</div>
         <div class="cols">
           <div><div class="ttl">CONTROLS</div>${rows.map(([k, d]) => `<div class="krow">${k}<span>${d}</span></div>`).join("")}</div>
