@@ -9,10 +9,21 @@
 // reference frame for frame rather than as a plausible hull: from directly behind, a *stepped toy*. The
 // stern is a ziggurat — a recessed dark-olive radiator grille framed in body colour, a proud plate of three
 // louvre slots, then a tail plate that steps out furthest and carries the warm cream lamps and the two
-// exhausts — the wide track guards flare past the belts on both sides, and the low domed turret stands clear
-// above the deck with a circular hatch. Every one of those steps is its own box, so each casts its own hard
-// edge: a bevelled silhouette is the one thing a single mass never has, and at 60 m the edges are all the
-// player gets. Hull core |x| <= 1.16, guards to 2.52, belts 1.15..2.2, wheels to 2.36.
+// exhausts — the low domed turret stands clear above the deck with a circular hatch. Every one of those
+// steps is its own box, so each casts its own hard edge: a bevelled silhouette is the one thing a single
+// mass never has, and at 60 m the edges are all the player gets.
+//
+// THE LOWER HALF IS ONE SOLID MASS, and the four numbers below are the whole of it. Read off ref-04 and
+// ref-02 at 3x and checked against .shots/p29/side-by-side.png:
+//   TUB   |x| <= 1.36      64% of the span (it was 46%): the body between the tracks IS the tank
+//   TRACK 1.36 .. 1.98     0.62 m of band, inner face flush with the tub's own side
+//   FENDER 1.36 .. 2.14    a 0.16 m lip over the band — it OVERHANGS, by 3.7% of the span
+//   SPAN   4.28 m          (5.09 before) · screen height:width 0.76 (0.50 before, reference 0.79-0.81)
+// It used to be a 1.37 m plate hung off the sides of a 2.32 m box with a 0.08 m slot of daylight between
+// the plate and the band under it, and four lumps of bare machinery standing outboard of the band — the
+// "slab on stilts" a critic measured frame against frame. The fender's underside now sits BELOW the
+// band's top run, so the two interpenetrate and there is no slot anywhere; the band's top run runs up
+// into it; and nothing is drawn outboard of the band except its own links.
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function shade(hex, k) {
   if (typeof hex !== "string" || !/^#[0-9a-f]{6}$/i.test(hex)) return null;
@@ -106,46 +117,55 @@ function barrel(ctx, lod) {
   } else cyl(ctx, "z", 0, y, 0, 0.4, -3.1, -3.5, seg);
 }
 
-// The belts: their own child (params.part "treads"). Profile [z, y]; the lower run sits on the visual
-// ground (-0.3), the top run at 0.74; the stern wraps round the drive sprocket (centre z 2.05, y 0.22,
-// r 0.52) so the tread band shows from behind.
+// THE TRACKS: their own child (params.part "treads").
 //
-// They are drawn in their own colours rather than left white for a shader to tint. Renderer.buildScripted
-// builds a scripted primitive's materials from the geometry's DRAW GROUPS and never looks at obj.material,
-// so the cleat shader in scripts/material-tread.js was never in the picture and every tank in the game
-// carried two large near-white slabs down its flanks — the loudest thing in every frame. So the cleats are
-// what they look like: dark rubber, a steel link every PITCH metres, the same palette the shader used.
-const BX0 = 1.15, BX1 = 2.2, SPZ = 2.05, SPY = 0.22;
-const TP = [[-2.6, 0.16], [-2.15, -0.3], [2.05, -0.3], [2.418, -0.148], [2.57, 0.22], [2.418, 0.588], [2.05, 0.74], [-2.45, 0.74], [-2.65, 0.55]];
+// ONE CONTINUOUS RUN. The band is a SINGLE prism per side whose profile is a stadium — a straight top run
+// from the front idler to the rear sprocket, a straight bottom run on the visual ground, and a chamfered
+// wrap at each end. There is no seam anywhere along it, which is the whole of the critic's third ask: the
+// old track was a row of cleat plates hung off a band that stopped short at both ends, so from behind it
+// broke into separate blocks and the tank read as a hull on detached pads. The links are a second pass over
+// that same outline — a link every PITCH on both straight runs and all the way round each wrap — so the
+// step that says "track" comes from the silhouette of one closed loop, not from a row of boxes.
+//
+// Drawn in their own colours rather than left white for a shader to tint. Renderer.buildScripted builds a
+// scripted primitive's materials from the geometry's DRAW GROUPS and never looks at obj.material, so the
+// cleat shader in scripts/material-tread.js was never in the picture and every tank in the game carried two
+// large near-white slabs down its flanks. The links are what they look like: dark rubber, a steel link
+// every PITCH, the same palette the shader uses.
+const TX0 = 1.36;                 // the tub's half width == the track's INNER face: the bands touch the hull
+const TX1 = 1.98;                 // the track's outer face
+const FX = 2.14;                  // the FENDER's outer edge — 0.16 m clear of the track: it overhangs
+const TTOP = 0.78, TBOT = -0.30;  // the band's top run and its bottom run (the visual ground)
+const IZ = -2.28, IY = 0.24, IR = 0.54;   // the front idler: centre z, centre y, radius
+const SZ = 2.00, SY = 0.24, SR = 0.54;    // the rear sprocket
+const TP = [
+  [IZ - IR, IY], [IZ, TTOP], [SZ, TTOP], [SZ + SR, SY], [SZ, TBOT], [IZ, TBOT],
+];
 const RUBBER = "#31353c", RUBBER2 = "#3a3f47", CLEAT = "#5c636c";
+const TPITCH = 0.40;              // metres between links; scripts/material-tread.js carries the same number
 function treads(ctx, lod) {
   ctx.roughness(0.9); ctx.metalness(0.1);
   for (const s of [1, -1]) {
-    ctx.color(RUBBER); prismX(ctx, TP, s * BX0, s * BX1);
-    // the cleat links: a steel plate standing proud of the band every PITCH, so the track reads as a track
-    // from the chase camera instead of as a smooth slab. Only the outer face and the top run are drawn —
-    // the inner face is against the road wheels and never sees the light.
+    ctx.color(RUBBER); prismX(ctx, TP, s * TX0, s * TX1);
+    // THE LINKS, one pass round the whole outline. On the straight runs they sit inside the band's height
+    // and stand 0.06 proud of its outer face, so they read as grousers on a flat band; on the two wraps
+    // they are centred ON the arc, which is what gives the rear of the tank its stepped outline. Nothing
+    // here comes past the fender's outer edge, so the track can never break the silhouette.
+    const q = lod <= 2 ? 7 : lod <= 4 ? 5 : 4, L = 0.105;
+    const xa = Math.min(s * (TX1 - 0.17), s * (TX1 + 0.06));
+    const xb = Math.max(s * (TX1 - 0.17), s * (TX1 + 0.06));
+    const link = (y, z) => box(ctx, xa, y - L, z - L, xb, y + L, z + L);
     ctx.color(CLEAT); ctx.roughness(0.45); ctx.metalness(0.6);
-    const n = lod <= 2 ? 26 : lod <= 4 ? 18 : 12, P = 0.34;
-    for (let i = 0; i < n; i++) {
-      const z = -2.5 + i * P;
-      if (z > 2.05) break;
-      box(ctx, s > 0 ? BX1 - 0.01 : -BX1 - 0.13, -0.26, z, s > 0 ? BX1 + 0.13 : -BX1 + 0.01, 0.70, z + P * 0.55);
-      if (lod <= 3) box(ctx, s * 1.44, 0.72, z, s * 1.86, 0.8, z + P * 0.42);
-    }
-    if (lod <= 3) { // guide horns along the top run
-      ctx.color(RUBBER2); const xc = (BX0 + BX1) / 2;
-      for (let i = 0; i < 8; i++) { const z = -1.9 + i * 0.52; box(ctx, s * xc - 0.04, 0.74, z, s * xc + 0.04, 0.78, z + 0.12); }
-    }
-    // THE REAR WRAP, as a chain of square links. The reference track does not end in a smooth band: from
-    // behind it is a stepped outline of separate blocks round the drive sprocket, and that jagged edge is
-    // most of what says "track" rather than "black slab" in the one frame the player actually looks at. The
-    // band itself stays behind at radius 0.52; these stand 0.09 further out and 0.21 square.
+    for (let z = IZ; z <= SZ + 1e-6; z += TPITCH) link(TTOP - L, z);        // top run
+    for (let z = SZ; z >= IZ - 1e-6; z -= TPITCH) link(TBOT + L, z);        // bottom run
     ctx.color(RUBBER2); ctx.roughness(0.55); ctx.metalness(0.45);
-    const xa = s > 0 ? BX1 - 0.03 : -BX1 - 0.11, xb = s > 0 ? BX1 + 0.11 : -BX1 + 0.03;
-    for (let i = 0; i <= 6; i++) {
-      const a = -Math.PI / 2 + (i / 6) * Math.PI, y = SPY + Math.sin(a) * 0.60, z = SPZ + Math.cos(a) * 0.60;
-      box(ctx, xa, y - 0.105, z - 0.105, xb, y + 0.105, z + 0.105);
+    for (let i = 0; i <= q; i++) {                                          // round the drive sprocket
+      const a = Math.PI / 2 - (i / q) * Math.PI;
+      link(SY + Math.sin(a) * SR, SZ + Math.cos(a) * SR);
+    }
+    for (let i = 0; i <= q; i++) {                                          // round the front idler
+      const a = -Math.PI / 2 + (i / q) * Math.PI;
+      link(IY + Math.sin(a) * IR, IZ + Math.cos(a) * IR);
     }
     ctx.roughness(0.9); ctx.metalness(0.1);
   }
@@ -209,86 +229,86 @@ export function geometry(ctx) {
   const STEEL = "#3a3d42", CREAM = "#f4efe2";
   const seg = lod >= 5 ? 5 : lod >= 4 ? 6 : lod >= 3 ? 8 : 14;
   if (P.part === "turret") return turret(ctx, lod, C, L, D);
-  // road wheels outside the belts (bare, no skirt), painted hubs; front idler; the DRIVE SPROCKET on each rear
-  // corner, toothed and standing outboard of the belt so it reads from the chase camera
-  for (const s of [1, -1]) {
-    const x0 = s > 0 ? 2.2 : -2.32, x1 = s > 0 ? 2.32 : -2.2, h0 = s > 0 ? 2.32 : -2.36, h1 = s > 0 ? 2.36 : -2.32;
-    for (const z of [-1.55, -0.7, 0.15, 1.0]) {
-      ctx.roughness(0.7); ctx.metalness(0.2); ctx.color("#34373c"); cyl(ctx, "x", 0, 0.02, z, 0.32, x0, x1, seg);
-      if (lod <= 4) { ctx.color(L); ctx.roughness(0.5); cyl(ctx, "x", 0, 0.02, z, 0.15, h0, h1, seg); }
-      if (lod <= 2) { ctx.color("#1d1e21"); cyl(ctx, "x", 0, 0.02, z, 0.05, s > 0 ? 2.36 : -2.375, s > 0 ? 2.375 : -2.36, 8); }
-    }
-    ctx.color(D); cyl(ctx, "x", 0, 0.3, -2.2, 0.3, x0, x1, seg);                         // front idler
-    const sx0 = s > 0 ? 2.18 : -2.36, sx1 = s > 0 ? 2.36 : -2.18;
-    ctx.color(STEEL); ctx.metalness(0.5); cyl(ctx, "x", 0, SPY, SPZ, 0.46, sx0, sx1, seg + 2); // sprocket disc
-    ctx.color(C); cyl(ctx, "x", 0, SPY, SPZ, 0.22, s > 0 ? 2.36 : -2.42, s > 0 ? 2.42 : -2.36, seg); // painted hub cap
-    ctx.color("#1d1e21"); cyl(ctx, "x", 0, SPY, SPZ, 0.09, s > 0 ? 2.42 : -2.46, s > 0 ? 2.46 : -2.42, 6);
-    ctx.color(STEEL); // teeth past the belt's rear wrap: they catch the eye from behind
-    const nT = lod <= 3 ? 10 : 6;
-    for (let i = 0; i < nT; i++) { const a = (i / nT) * Math.PI * 2, y = SPY + Math.sin(a) * 0.56, z = SPZ + Math.cos(a) * 0.56; box(ctx, sx0, y - 0.07, z - 0.07, sx1, y + 0.07, z + 0.07); }
-    ctx.metalness(0.15);
-  }
-  // lower hull and the upper hull between the belts: sloped glacis, deck at 1.05, a flat stern face at 2.26
+  // THE ROAD WHEELS, THE FRONT IDLER AND THE DRIVE SPROCKET ARE NOT DRAWN HERE, and that is the change.
+  // They used to be: four bare wheels per side standing 0.12 m OUTSIDE the belt's outer face, plus a
+  // toothed sprocket disc with a painted hub cap standing 0.26 m outboard of it at the rear corner. Every
+  // one of them broke the band's outline — from behind, the lower half of every tank in the game was a
+  // clean dark band interrupted by four lumps of machinery sitting off its face, and the only thing
+  // separating a lump from the band was a slot you could see the road through. The band is now a closed
+  // loop with the links on it, the fender covers everything above TTOP, and the wheels live inside the
+  // band where the game's only camera has never been able to see them. That is what pays for the links.
+  //
+  // lower hull and the upper hull between the tracks: sloped glacis, deck at 1.05, a flat stern face at 2.26
   // for the grille to sit in. The bevel that used to run down to the stern is gone — a sloped rear deck
   // turned the back of the tank into one large soft ramp, and the reference's is a vertical face with the
-  // grille pressed into it.
+  // grille pressed into it. Both are now TX0 wide, not 1.15: the tub is 64% of the tank's span where it
+  // was 46%, which is the whole of "widen the hull" — the body is a broad low box and the fender is a lip
+  // ON it, not a wing hung off the sides of a narrow one.
   ctx.roughness(0.55); ctx.metalness(0.15);
-  ctx.color(D); box(ctx, -1.15, -0.1, -2.35, 1.15, 0.6, 2.2);
-  ctx.color(C); prismX(ctx, [[-2.75, 0.55], [2.26, 0.55], [2.26, 1.05], [-1.3, 1.05], [-2.75, 0.8]], -1.16, 1.16);
+  ctx.color(D); box(ctx, -TX0, -0.1, -2.35, TX0, 0.62, 2.2);
+  ctx.color(C); prismX(ctx, [[-2.75, 0.55], [2.26, 0.55], [2.26, 1.05], [-1.3, 1.05], [-2.75, 0.8]], -TX0, TX0);
 
   // --- THE STERN, as a ziggurat. Four steps, four hard edges, and they are what the tank IS from behind.
   // Top down: a recessed dark-olive radiator grille inside a body-colour frame, the louvre plate standing
   // 0.16 proud of it, then the tail plate standing 0.14 proud of that and carrying the lamps and the stacks.
+  // Their widths are measured, not guessed: read off ref-04 at 3x the grille is 0.42 of the tank's span, and
+  // these are 0.45 of ours (the span came in 16% narrower, the stern did not have to). Widening them with the
+  // tub instead — the first attempt — put the grille at 0.53 and turned the back of the tank into one broad
+  // slab with the fenders reduced to small lips, which is the same error the old tank made in reverse.
   ctx.color(OLIVE); box(ctx, -0.96, 0.62, 2.24, 0.96, 0.96, 2.34);          // the grille, sunk between its lips
   ctx.color(L); box(ctx, -1.06, 0.98, 2.26, 1.06, 1.06, 2.40);             // the lip over it, lit from above
   ctx.color(C); box(ctx, -1.06, 0.52, 2.26, 1.06, 0.60, 2.40);             // and the one under it
   ctx.color(C); box(ctx, -1.12, 0.26, 2.26, 1.12, 0.52, 2.42);             // the louvre plate
   ctx.color(SLAT);                                                          // three blades, proud of the plate
-  for (let i = 0; i < 3; i++) { const y = 0.31 + i * 0.07; box(ctx, -0.84, y, 2.42, 0.84, y + 0.045, 2.428); }
-  ctx.color(C); box(ctx, -1.18, -0.12, 2.20, 1.18, 0.26, 2.54);            // the tail plate
+  for (let i = 0; i < 3; i++) { const y = 0.31 + i * 0.07; box(ctx, -0.86, y, 2.42, 0.86, y + 0.045, 2.428); }
+  ctx.color(C); box(ctx, -1.20, -0.12, 2.20, 1.20, 0.26, 2.54);            // the tail plate
 
   for (const s of [1, -1]) {
-    const xi = s * BX0, xo = s * 2.52;
-    // track guard over each belt, raked up at the bow and widened out past the wheels, ending short of the
-    // stern so the sprocket and the tread's rear wrap stand bare; a cream racing stripe on its outer face
-    ctx.color(C); prismX(ctx, [[-2.92, 0.66], [-2.72, 0.82], [1.30, 0.82], [1.62, 0.92], [-2.72, 0.92], [-2.92, 0.80]], Math.min(xi, xo), Math.max(xi, xo));
-    ctx.color(CREAM); box(ctx, s > 0 ? 2.52 : -2.545, 0.84, -2.4, s > 0 ? 2.545 : -2.52, 0.9, 1.4);
-    ctx.color(D); box(ctx, s > 0 ? 2.44 : -2.545, 0.72, -2.6, s > 0 ? 2.545 : -2.44, 0.78, 1.35);
+    const xi = s * TX0, xo = s * FX;
+    // THE FENDER, as a solid wing over the band. Two pieces and both of them matter: the plate, whose
+    // underside sits at 0.70 — BELOW the band's top run at TTOP 0.78, so the band runs up into it and there
+    // is no daylight anywhere over the track; and the lip, which hangs 0.22 m down the band's outer face so
+    // the overhang reads as an overhang instead of as a paper plate with the road under it. The fender's
+    // outer edge clears the band's outer face by FX - TX1 = 0.16 m, which is 3.7% of the tank's span: the
+    // margin the reference's own frame shows, where the wing's edge sits just outside the dark band below it.
+    ctx.color(C); prismX(ctx, [[-2.74, 0.70], [-2.48, 0.74], [1.60, 0.74], [1.82, 0.98], [-2.48, 0.98], [-2.74, 0.92]], Math.min(xi, xo), Math.max(xi, xo));
+    ctx.color(D); box(ctx, s > 0 ? FX - 0.10 : -FX, 0.52, -2.62, s > 0 ? FX : -FX + 0.10, 0.76, 1.66);
+    ctx.color(CREAM); box(ctx, s > 0 ? FX : -FX - 0.025, 0.80, -2.3, s > 0 ? FX + 0.025 : -FX, 0.86, 1.3);
+    ctx.color(D); box(ctx, s > 0 ? FX - 0.08 : -FX - 0.025, 0.70, -2.5, s > 0 ? FX + 0.025 : -FX + 0.08, 0.76, 1.25);
     // the tail lamp: warm cream, the reference's own colour, lit from inside. It used to be handed to
     // ctx.emissive as three numbers, which is not a colour, and every tank in the game has worn two magenta
     // rectangles on its tail ever since — the loudest thing in the frame and in no other part of the palette.
     ctx.color(LAMP); ctx.emissive(LAMP_GLOW);
-    box(ctx, s > 0 ? 0.84 : -1.14, 0.00, 2.54, s > 0 ? 1.14 : -0.84, 0.15, 2.578);
+    box(ctx, s > 0 ? 0.86 : -1.16, 0.00, 2.54, s > 0 ? 1.16 : -0.86, 0.15, 2.578);
     ctx.emissive(null);
     // headlights on the guard fronts
-    const ha = s > 0 ? 1.5 : -1.9, hb = s > 0 ? 1.9 : -1.5;
-    ctx.color(LAMP); box(ctx, ha, 0.9, -2.6, hb, 1.12, -2.38);
-    ctx.emissive("#fff0cc"); box(ctx, ha + 0.04, 0.94, -2.63, hb - 0.04, 1.08, -2.6); ctx.emissive(null);
+    const ha = s > 0 ? 1.62 : -2.02, hb = s > 0 ? 2.02 : -1.62;
+    ctx.color(LAMP); box(ctx, ha, 0.86, -2.6, hb, 1.08, -2.38);
+    ctx.emissive("#fff0cc"); box(ctx, ha + 0.04, 0.90, -2.63, hb - 0.04, 1.04, -2.6); ctx.emissive(null);
     // exhausts out of the tail plate, between the lamps: black tubes with a blacker bore
-    ctx.metalness(0.6); ctx.color(BLACK); cyl(ctx, "z", s * 0.44, 0.06, 0, 0.11, 2.54, 2.86, seg);
-    ctx.color("#0b0c0d"); cyl(ctx, "z", s * 0.44, 0.06, 0, 0.072, 2.855, 2.862, seg); ctx.metalness(0.15);
+    ctx.metalness(0.6); ctx.color(BLACK); cyl(ctx, "z", s * 0.46, 0.06, 0, 0.11, 2.54, 2.86, seg);
+    ctx.color("#0b0c0d"); cyl(ctx, "z", s * 0.46, 0.06, 0, 0.072, 2.855, 2.862, seg); ctx.metalness(0.15);
     if (lod <= 2) { // tow hooks, headlight guards, smoke dischargers on the turret cheeks
       ctx.color(STEEL); box(ctx, s * 0.6 - 0.08, 0.36, -2.95, s * 0.6 + 0.08, 0.5, -2.84);
-      ctx.color(D); box(ctx, ha - 0.03, 1.12, -2.64, hb + 0.03, 1.15, -2.38);
+      ctx.color(D); box(ctx, ha - 0.03, 1.08, -2.64, hb + 0.03, 1.11, -2.38);
       ctx.color("#2e3136"); for (let i = 0; i < 3; i++) cyl(ctx, "z", s * 1.25, 1.98 + i * 0.1, 0, 0.06, -1.1 - i * 0.02, -1.4, 8);
     }
   }
-  // front bumper between the guards
-  ctx.color(D); box(ctx, -1.15, 0.42, -2.9, 1.15, 0.6, -2.66);
+  // front bumper between the fenders
+  ctx.color(D); box(ctx, -TX0, 0.42, -2.9, TX0, 0.6, -2.66);
   if (lod <= 2) {
-    ctx.color(D); for (let i = 0; i < 4; i++) box(ctx, -0.85 + i * 0.45, 0.95, -2.5, -0.63 + i * 0.45, 1.07, -2.34);
-    ctx.color("#1c1d20"); for (let i = 0; i < 4; i++) box(ctx, -0.9 + i * 0.45, 0.64, -2.72, -0.58 + i * 0.45, 0.86, -2.66);
+    ctx.color(D); for (let i = 0; i < 4; i++) box(ctx, -1.02 + i * 0.52, 0.95, -2.5, -0.76 + i * 0.52, 1.07, -2.34);
+    ctx.color("#1c1d20"); for (let i = 0; i < 4; i++) box(ctx, -1.08 + i * 0.52, 0.64, -2.72, -0.72 + i * 0.52, 0.86, -2.66);
   }
-  // THE STOWAGE BOXES on the guards. Olive boxes lying fore-and-aft with two strap lines round them, which is
-  // the reference's mark and the strongest read the fenders have at 60 m. They were fuel drums lying across:
-  // from behind, a cylinder end-on is a circle, and a circle there reads as nothing at all. They sit well
-  // outboard so the guard's own top plate — the broad lit surface either side of the hull, which is most of
-  // what the reference's wide winged fenders contribute to the silhouette — is left showing.
+  // THE STOWAGE BOXES on the fenders. Olive boxes lying fore-and-aft with two strap lines round them, which
+  // is the reference's mark. They sit well outboard so the fender's own top plate — the broad lit surface
+  // either side of the hull, which is most of what the reference's wide fenders contribute to the
+  // silhouette — is left showing.
   ctx.color(STOWAGE); ctx.roughness(0.6);
   for (const s of [1, -1]) {
-    box(ctx, s > 0 ? 1.66 : -2.34, 0.94, -0.80, s > 0 ? 2.34 : -1.66, 1.26, 0.26);
+    box(ctx, s > 0 ? 1.56 : -1.94, 0.98, -0.80, s > 0 ? 1.94 : -1.56, 1.30, 0.26);
     ctx.color(STOWAGE_D);
-    for (const z of [-0.44, -0.06]) box(ctx, s > 0 ? 1.63 : -2.37, 0.91, z, s > 0 ? 2.37 : -1.63, 1.29, z + 0.07);
+    for (const z of [-0.44, -0.06]) box(ctx, s > 0 ? 1.53 : -1.97, 0.95, z, s > 0 ? 1.97 : -1.53, 1.33, z + 0.07);
     ctx.color(STOWAGE);
   }
   // THE TURRET IS NOT DRAWN HERE. It used to be: the hull carried a second, slightly taller copy of the same
