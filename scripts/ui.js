@@ -512,7 +512,14 @@ const order = race.standings.slice(0, 8);
     const sec = Math.max(1, Math.ceil(left / 1000));
     const [txt, col] = left <= 0 ? ["GO!", "var(--green)"] : sec > 3 ? ["READY", "var(--paper)"] : [String(sec), ["", "var(--gold)", "#f08a4b", "var(--red)"][sec]];
     const lit = left <= 0 ? 4 : sec > 3 ? 0 : 4 - sec;
-    const lamp = (i) => { const c = left <= 0 ? "#5fe07a" : i < lit ? "#ff3b2e" : "#c9bfa9"; return `<i style="background:${c}${c === "#ff3b2e" ? ",0 0 16px 3px #ff3b2e" : ""}"></i>`; };
+    // The glow is a box-shadow, not more background. It used to be appended to `background` as
+    // `#ff3b2e,0 0 16px 3px #ff3b2e`, which is not a colour and not a shorthand: the browser threw the whole
+    // declaration away, so every lamp the countdown meant to LIGHT was drawn with no background at all and the
+    // plate's cream showed through. The three lamps therefore looked identical for the whole 3-2-1 — the only
+    // countdown feedback a player ever got was the numeral. Measured: at "1" all three computed to
+    // rgba(0,0,0,0) while the markup said #ff3b2e.
+    const lamp = (i) => { const c = left <= 0 ? "#5fe07a" : i < lit ? "#ff3b2e" : "#c9bfa9";
+      return `<i style="background:${c}${c === "#ff3b2e" ? ";box-shadow:0 0 0 3px var(--ink),0 0 16px 3px #ff3b2e" : ""}"></i>`; };
     out.push(`<div class="plate lamps">${[0, 1, 2].map(lamp).join("")}</div>`);
     out.push(`<div id="cd${race.raceNo}-${txt}" class="big" style="color:${col};font-size:${txt === "READY" ? "calc(var(--fz-big)*.42)" : "var(--fz-big)"};animation:rhpop 1s forwards">${txt}</div>`);
   }
