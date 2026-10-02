@@ -498,6 +498,25 @@ reading any single file.
     reference, measure **both** sides: the thing you are copying AND the thing
     you are copying it onto. Half the comparison is the background.
 
+33. **`git add -A src` while an agent is working will commit its half-finished
+    file.** This is the third time in this project that a measurement rule I
+    wrote down myself got broken in the same session, so it is worth stating as
+    a mechanic rather than a intention:
+
+    I ran `git add -A src` to commit the pea work while the zombie agent was
+    mid-edit. Its commit `0fabdff` — captioned "Peas: match PvZ's polarity…" —
+    contains `shirtHi` in `src/art/zombies.js`, which is that agent's unfinished
+    second pass and a **broken intermediate**: it tints a lit plane with a vertex
+    colour on a `spec.shirt` material, which multiplies and renders it darker.
+    The agent noticed by running `git log -S shirtHi`, re-baselined from
+    `b98ebbf`, and recovered — but it should not have had to.
+
+    The rule that actually holds: **commit the specific paths you changed, and
+    check `git status --porcelain` immediately before and after `git add`.** If
+    the list contains a file you did not expect, you are about to steal somebody's
+    work-in-progress. `git add -A` over a whole directory is fine on a quiet tree
+    and actively dangerous on a busy one.
+
 ## The critic API — `window.ZOO`
 
 Present in the shipped build. A harness that needs the builder's cooperation is a
