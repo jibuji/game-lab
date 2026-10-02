@@ -1,0 +1,10 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"wait","ms":1600},
+  {"do":"rig","seg":1,"t":0.25,"lat":0,"speed":18},
+  {"do":"hold","keys":["w","d"],"ms":2400},
+  {"do":"hold","keys":["w"],"ms":1500},
+  {"do":"eval","js":"(async () => { const g = window.__tankRally.runtime; const t = await import('/runtime/loader/tree.js'); const V = await import('/runtime/builtins/vec3.js'); const PHY = await import('/runtime/builtins/physics.js'); const T = (await t.loadModule('scripts/lib/data/tank.yml')).default; const RT = window.__RT; const id = g.place.players[0].state.tankId, o = g.getObject(id); const f = o.feetPosition, rot = o.rotation, vel = o.velocity ?? {x:0,y:0,z:0}, w = o.angularVelocity ?? {x:0,y:0,z:0}; const up = V.rotate(rot, {x:0,y:1,z:0}), fwd = V.rotate(rot, {x:0,y:0,z:-1}); const com = V.add(f, {x:up.x*T.comY, y:up.y*T.comY, z:up.z*T.comY}); const ctx = { __runtime: g }; const n = RT.nearestOnTrack(f); const SU = T.surface; const onRoad = n.d <= SU.roadM; const rows = []; for (let i = 0; i < T.contacts.length; i++) { const [cx,cz] = T.contacts[i]; const origin = V.add(f, V.rotate(rot, {x:cx, y:T.rayH, z:cz})); const hit = PHY.raycast(ctx, origin, {x:-up.x,y:-up.y,z:-up.z}, { distance: T.rest + 0.25, terrain: true, bodies: 'none' }); if (!hit || hit.distance >= T.rest) { rows.push([i, cx, cz, 'no contact', hit ? +hit.distance.toFixed(3) : null]); continue; } const nn = hit.normal ?? {x:0,y:1,z:0}; const r = V.sub(hit.position, com); const pv = V.add(vel, V.cross(w, r)); const comp = T.rest - hit.distance; const load = Math.max(0, T.spring*comp - T.damper*V.dot(pv, nn)); const cap = Math.min(T.driveCap, T.grip*load); rows.push([i, cx, cz, +hit.distance.toFixed(3), +comp.toFixed(3), Math.round(load), Math.round(cap), 'capXGrip=' + Math.round(cap * (onRoad?1:SU.grip))]); } return { onRoad, roadM: SU.roadM, lat: +n.d.toFixed(2), offRoadCap_mps: +(T.topSpeed*SU.speed).toFixed(1), gravity: g.world.place?.gravity, speed: +Math.hypot(vel.x,vel.z).toFixed(2), upY: +up.y.toFixed(3), rows }; })()"},
+  {"do":"shot","name":"p30-contacts"}
+]

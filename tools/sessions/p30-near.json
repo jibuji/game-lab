@@ -1,0 +1,12 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"rig","seg":1,"t":0.25,"lat":0,"speed":18},
+  {"do":"down","keys":["w","d"]},
+  {"do":"wait","ms":2400},
+  {"do":"up","keys":["d"]},
+  {"do":"eval","js":"(async () => { const g = window.__tankRally.runtime; const t0 = performance.now(); const id = g.place.players[0].state.tankId, o = g.getObject(id); let hit = null; while (performance.now() - t0 < 25000) { const sp = Math.hypot(o.velocity?.x??0, o.velocity?.z??0); if (sp < 0.8) { hit = { sim: Math.round(g.clock), sp: +sp.toFixed(2), x:+o.feetPosition.x.toFixed(2), y:+o.feetPosition.y.toFixed(2), z:+o.feetPosition.z.toFixed(2), yaw:+(((o.rotation?.yaw??0)%360+360)%360).toFixed(1) }; break; } await new Promise((r)=>requestAnimationFrame(r)); } if (!hit) return { hit: false }; const f = o.feetPosition; const near = []; for (const q of g.objects.values()) { if (q.id === id || (q.tags??[]).includes('tank')) continue; const p = q.feetPosition; if (!p) continue; const d = Math.hypot(p.x-f.x, p.z-f.z); if (d > 14) continue; near.push({ id: q.id, d: +d.toFixed(2), tags: (q.tags??[]).join('|'), phys: q.physics, prim: q.primitive?.kind, scriptedScript: q.primitive?.script ?? null, y: +p.y.toFixed(2) }); } near.sort((a,b)=>a.d-b.d); return { hit, near: near.slice(0, 14), nearCount: near.length }; })()"},
+  {"do":"up","keys":["w"]},
+  {"do":"shot","name":"p30-near"}
+]

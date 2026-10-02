@@ -1,0 +1,41 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"(async () => { const g = window.__tankRally.runtime; const t = await import('/runtime/loader/tree.js'); const TER = await t.loadModule('scripts/terrain.js'); const RT = await t.loadModule('scripts/lib/race-track.js'); const n = RT.nearestOnTrack({x:5,z:-78}); const prof=[]; for (let lat=-20; lat<=26; lat+=2) { const x=n.px + (-n.tz)*lat, z=n.pz + (n.tx)*lat; prof.push([lat, +TER.heightAt({x,z}).toFixed(2)]); } return prof; })()"},
+
+  {"do":"rig","seg":1,"t":0.25,"lat":8,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { lat:8, endSpeed:s.at(-1).spd, maxSpeed:Math.max(...s.map(x=>x.spd)), endLat:s.at(-1).lat, unsticks:s.at(-1).unst, glances:s.at(-1).gl }; })()"},
+
+  {"do":"rig","seg":1,"t":0.25,"lat":10.5,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { lat:10.5, endSpeed:s.at(-1).spd, maxSpeed:Math.max(...s.map(x=>x.spd)), endLat:s.at(-1).lat, unsticks:s.at(-1).unst, glances:s.at(-1).gl, tail:s.slice(-8).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.unst,x.gl]) }; })()"},
+
+  {"do":"rig","seg":1,"t":0.25,"lat":11.5,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { lat:11.5, endSpeed:s.at(-1).spd, maxSpeed:Math.max(...s.map(x=>x.spd)), endLat:s.at(-1).lat, unsticks:s.at(-1).unst, glances:s.at(-1).gl, tail:s.slice(-10).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.unst,x.gl]) }; })()"},
+
+  {"do":"rig","seg":1,"t":0.25,"lat":13,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { lat:13, endSpeed:s.at(-1).spd, maxSpeed:Math.max(...s.map(x=>x.spd)), endLat:s.at(-1).lat, unsticks:s.at(-1).unst, glances:s.at(-1).gl, tail:s.slice(-10).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.unst,x.gl]) }; })()"},
+
+  {"do":"rig","seg":1,"t":0.25,"lat":16,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { lat:16, endSpeed:s.at(-1).spd, maxSpeed:Math.max(...s.map(x=>x.spd)), endLat:s.at(-1).lat, unsticks:s.at(-1).unst, glances:s.at(-1).gl, tail:s.slice(-10).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.unst,x.gl]) }; })()"},
+
+  {"do":"rig","seg":1,"t":0.25,"lat":20,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { lat:20, endSpeed:s.at(-1).spd, maxSpeed:Math.max(...s.map(x=>x.spd)), endLat:s.at(-1).lat, unsticks:s.at(-1).unst, glances:s.at(-1).gl, tail:s.slice(-10).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.unst,x.gl]) }; })()"},
+  {"do":"shot","name":"p30-sweep-end"}
+]

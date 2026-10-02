@@ -1,0 +1,29 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"wait","ms":1600},
+  {"do":"rig","seg":1,"t":0.25,"lat":11.4,"yawOffset":-90,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":3500},
+  {"do":"shot","name":"p30-out-a-throttle-only"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { case:'A lat 11.4, nose 90 deg into the bank, THROTTLE ONLY', rescues:s.at(-1).resc, latStart:s[0].lat, latEnd:s.at(-1).lat, latMin:Math.min(...s.map(x=>x.lat)), maxSpeed:Math.max(...s.map(x=>x.spd)), endSpeed:s.at(-1).spd, unsticks:s.at(-1).unst, series:s.filter((_,i)=>i%6===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.vy,x.unst]) }; })()"},
+
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"wait","ms":1600},
+  {"do":"rig","seg":1,"t":0.25,"lat":11.4,"yawOffset":-90,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","a"],"ms":3500},
+  {"do":"shot","name":"p30-out-b-steering-in"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { case:'B lat 11.4, nose into the bank, THROTTLE + FULL STEER toward the road', rescues:s.at(-1).resc, latStart:s[0].lat, latEnd:s.at(-1).lat, latMin:Math.min(...s.map(x=>x.lat)), maxSpeed:Math.max(...s.map(x=>x.spd)), endSpeed:s.at(-1).spd, unsticks:s.at(-1).unst, series:s.filter((_,i)=>i%6===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.vy,x.unst]) }; })()"},
+
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"wait","ms":1600},
+  {"do":"rig","seg":1,"t":0.25,"lat":11.4,"yawOffset":0,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":3500},
+  {"do":"shot","name":"p30-out-c-nose-along"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { case:'C lat 11.4, nose ALONG the road, THROTTLE ONLY (baseline)', rescues:s.at(-1).resc, latStart:s[0].lat, latEnd:s.at(-1).lat, latMin:Math.min(...s.map(x=>x.lat)), maxSpeed:Math.max(...s.map(x=>x.spd)), endSpeed:s.at(-1).spd, unsticks:s.at(-1).unst, series:s.filter((_,i)=>i%6===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.vy,x.unst]) }; })()"}
+]

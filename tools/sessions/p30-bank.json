@@ -1,0 +1,21 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"rig","seg":1,"t":0.25,"lat":11.4,"yawOffset":-90,"speed":0},
+  {"do":"eval","js":"(async () => { const g = window.__tankRally.runtime; const t = await import('/runtime/loader/tree.js'); const TER = await t.loadModule('scripts/terrain.js'); const id = g.place.players[0].state.tankId, o = g.getObject(id); const f = o.feetPosition; const y = TER.heightAt({x:f.x,z:f.z}); const fwd = { x: -Math.sin(o.rotation.yaw*Math.PI/180), z: -Math.cos(o.rotation.yaw*Math.PI/180) }; const g1 = TER.heightAt({x:f.x+fwd.x*3, z:f.z+fwd.z*3}); return { ground: +y.toFixed(2), slopeAhead3m: +(((g1-y)/3)).toFixed(3), feetY: +f.y.toFixed(2) }; })()"},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":1500},
+  {"do":"shot","name":"p30-bank-1s"},
+  {"do":"hold","keys":["w"],"ms":1500},
+  {"do":"shot","name":"p30-bank-3s"},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"shot","name":"p30-bank-6s"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { case:'lat 11.4, nose 90 deg into the bank, throttle only', n:s.length, endSpeed:s.at(-1).spd, maxSpeed:Math.max(...s.map(x=>x.spd)), endLat:s.at(-1).lat, endYaw:s.at(-1).yaw, unsticks:s.at(-1).unst, glances:s.at(-1).gl, series:s.filter((_,i)=>i%6===0).map(x=>[x.sim,x.x,x.y,x.z,x.spd,x.yaw,x.vy,x.unst,x.gl]) }; })()"},
+
+  {"do":"rig","seg":1,"t":0.25,"lat":11.4,"yawOffset":-90,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","a"],"ms":8000},
+  {"do":"shot","name":"p30-bank-steering-out-8s"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { case:'lat 11.4, nose into the bank, throttle + full steer toward the road', n:s.length, latStart:s[0].lat, latMin:Math.min(...s.map(x=>x.lat)), latEnd:s.at(-1).lat, maxSpeed:Math.max(...s.map(x=>x.spd)), unsticks:s.at(-1).unst, glances:s.at(-1).gl, series:s.filter((_,i)=>i%8===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.unst,x.gl]) }; })()"}
+]

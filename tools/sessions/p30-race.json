@@ -1,0 +1,20 @@
+[
+  {"do":"wait","ms":6000},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"wait","ms":60000},
+  {"do":"shot","name":"p30-race-60s"},
+  {"do":"eval","js":"(async () => { const g = window.__tankRally.runtime; const t0 = performance.now(); while (performance.now() - t0 < 300000) { const p = g.place.state.race?.phase; if (p === 'finished') return { flagAt: Math.round(g.clock), raceNo: g.place.state.race.raceNo, winner: g.place.state.race.winner, me: (g.place.state.race.standings ?? []).find((x) => x.id === g.place.players[0]?.state?.tankId) ?? null }; await new Promise(r => setTimeout(r, 200)); } return { timedOut: true, phase: g.place.state.race?.phase }; })()"},
+  {"do":"shot","name":"p30-race-at-the-flag"},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; const plate = document.querySelector('#rh .plate.timer'); const lap = [...document.querySelectorAll('#rh .tl .plate')].map(p => p.textContent.replace(/\\s+/g,' ').trim()); return { at: 'the flag', lapPlates: lap, timerPlate: plate?.textContent?.replace(/\\s+/g,' ').trim() ?? null, clockNow: Math.round(g.clock), finishAt: g.place.state.race?.finishAt, resultsAt: g.place.state.race?.resultsAt, itemsSoFar: window.__P30.items ?? [] }; })()"},
+  {"do":"wait","ms":9000},
+  {"do":"shot","name":"p30-race-grace"},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; const plate = document.querySelector('#rh .plate.timer'); return { at: '+9 s into the grace', timerPlate: plate?.textContent?.replace(/\\s+/g,' ').trim() ?? null, clockNow: Math.round(g.clock), finishAt: g.place.state.race?.finishAt, lapPlates: [...document.querySelectorAll('#rh .tl .plate')].map(p => p.textContent.replace(/\\s+/g,' ').trim()) }; })()"},
+  {"do":"wait","ms":14000},
+  {"do":"shot","name":"p30-race-results"},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; return { at: 'results', phase: g.place.state.race?.phase, resultsShown: !!document.querySelector('#rh .veil.screen'), timerPlate: document.querySelector('#rh .plate.timer')?.textContent?.replace(/\\s+/g,' ').trim() ?? null }; })()"},
+  {"do":"wait","ms":14000},
+  {"do":"shot","name":"p30-race-next-grid"},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; return { at: 'next grid', phase: g.place.state.race?.phase, raceNo: g.place.state.race?.raceNo, lapPlates: [...document.querySelectorAll('#rh .tl .plate')].map(p => p.textContent.replace(/\\s+/g,' ').trim()), timerPlate: document.querySelector('#rh .plate.timer')?.textContent?.replace(/\\s+/g,' ').trim() ?? null }; })()"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const items = window.__P30.items ?? []; const c = {}; for (const i of items) c[i.item] = (c[i.item] ?? 0) + 1; const byBand = {}; for (const i of items) { byBand[i.band] ??= {}; byBand[i.band][i.item] = (byBand[i.band][i.item] ?? 0) + 1; } return { playerPickups: items.length, counts: c, byBand, detail: items }; })()"}
+]
