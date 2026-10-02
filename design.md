@@ -179,3 +179,21 @@ measurement that changed them. Most were not tuning: they were facts that had st
 - **A shortcut is only a shortcut if it is faster.** The gully is 42 m shorter than the road it cuts, which
   at road pace is the reference's 3 s — and it measured **worth 0.00–0.34 s**, because 8 m of rough lane
   made a bot do 11.6 m/s where the road allowed 15.2. The how-to-play card advertised it by name.
+- **A rescue costs about 1.2 seconds and never repeats.** It used to snap a hull back to the last *noticed*
+  progress, and a hull sliding along a bank keeps accumulating arc with no off-road test, so the snap point
+  never advanced: a tank resting on the north bank was rescued **nineteen times to the same metre** and
+  never gained ground. `snapTarget()` is now bounded three ways — never behind by more than `gainM`, never
+  ahead of driven ground by more than `nudgeM`, and never the same spot twice in a row. Measured over
+  6,096 incidents at every metre of the circuit: **5–90 m given back (mean 39.2, worst 4.85 s) is now
+  5–10 m (mean 9.2, worst 1.22 s)**, and the repeating case converges 10 → 3 → 0. In a game where nothing
+  can be destroyed this is the only penalty there is, so it has to be legible and it has to be finite.
+- **`idle` meant two opposite things to two systems.** It was set by *being stuck* — no progress for
+  `idleMs` — and the bots read it as *do not race this one*, so a tank that ran wide, sat on a bank for six
+  seconds and was rescued was returned to a field that had quietly stopped racing it. The referee's stuck
+  rule and the bots' pacing rule were reading the same number with opposite meanings, and nothing on the
+  HUD said either. `idle` is now "nobody in the seat", and `RACE.idleMs` is no longer read.
+- **A rule the player cannot see is a bug.** The card now reads every number it states out of the files —
+  turbo's 2 s and 8 s, the two rescues' trigger and cost, the box roll, R's reset — so tuning a number can
+  no longer leave the card quoting a number the referee stopped using. An item press inside the 900 ms
+  roulette is **refused and says so** rather than queued: queueing spends the item on a later tick, in a
+  different place, against a different rival, and choosing the moment is the whole of what an item is.
