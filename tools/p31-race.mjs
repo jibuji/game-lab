@@ -86,11 +86,19 @@ const WATCH = `(async () => {
   };
   window.__p31 = S;
   if (!window.__P31_DIAG) window.__P31_DIAG = { laps: [], cur: {} };
+  // Push each finished race straight out to the harness. Several agents edit this tree at once and every save
+  // makes vite reload the page, which takes window.__p31 with it; a race that was measured and then thrown away
+  // on a reload is a three-minute race thrown away for nothing. window.__p31sink is a Playwright binding.
+  const drainDiag = () => { const D = window.__P31_DIAG, out = D.laps.splice(0); return out; };
+  const send = (m) => { try { window.__p31sink?.(m); } catch {} };
+  send({ kind: "stamp", stamp });
 
   const finish = () => {
     const c = S.cur; if (!c) return;
     for (const id in c.rows) c.rows[id].prog = null;
     S.races.push(c); S.cur = null;
+    const D = window.__P31_DIAG;
+    send({ kind: "race", race: c, diag: drainDiag(), parkedAt: S.parkedAt, errors: S.errs.splice(0) });
   };
 
   const orig = rt.frame.bind(rt);
@@ -296,20 +304,28 @@ async function main() {
   await page.evaluate(async () => { window.RTX = await import("/scripts/lib/race-track.js"); }).catch(() => {});
 
   // Several agents edit this tree at once and every save makes vite reload the page, which throws away a
-  // three-minute race. So the rig harvests what it has BEFORE it re-arms, and waits patiently for the game to
-  // come back rather than giving up on the run. Races already harvested are kept.
+  // three-minute race. The page pushes each finished race out through __p31sink as it completes, so a reload
+  // costs nothing, and what arrives is written to disk immediately in case the rig itself is killed.
   const got = { races: [], diag: [], stamp: null, errs: [], parkedAt: null };
-  const harvest = async () => {
-    const o = await page.evaluate(HARVEST).catch(() => null);
-    if (!o) return false;
-    got.stamp ??= o.stamp; got.errs.push(...(o.errs ?? []));
-    got.parkedAt ??= o.parkedAt;
-    for (const c of o.races) if (!got.races.some((g) => g.raceNo === c.raceNo)) got.races.push(c);
-    got.diag.push(...o.diag);
-    return true;
+  const file = join(OUT, `p31-${TAG}-${HUMAN}.json`);
+  const flush = () => writeFileSync(file, JSON.stringify(got, null, 1), "utf8");
+  const bank = (m) => {
+    if (!m) return;
+    if (m.kind === "stamp") { got.stamp ??= m.stamp; flush(); return; }
+    if (m.kind !== "race") return;
+    if (!m.race) return;
+    got.parkedAt ??= m.parkedAt;
+    got.errs.push(...(m.errors ?? []));
+    const done = Object.values(m.race.rows).filter((r) => r.finishMs != null).length;
+    if (done < 3) return;                                  // a race torn in half by a reload is not a race
+    got.races.push(m.race);
+    got.diag.push(...(m.diag ?? []));
+    flush();
+    console.log(`  banked race ${m.race.raceNo} (${done} finishers, ${(m.diag ?? []).length} diag rows) — ${got.races.length} of ${RACES}`);
   };
+  await page.exposeFunction("__p31sink", (m) => { bank(m); });
   let done = false, attempt = 0;
-  while (!done && attempt < 12) {
+  while (!done && attempt < 20) {
     attempt++;
     if (attempt > 1) {
       console.log("  waiting for the game to come back after another agent's save...");
@@ -321,7 +337,7 @@ async function main() {
     const w = await page.evaluate(WATCH).catch((e) => ({ ok: false, why: String(e) }));
     if (!w?.ok) { console.log(`watcher install failed: ${w?.why}`); await sleep(2000); continue; }
     if (HUMAN === "drive") { await page.evaluate(AUTOPILOT).catch((e) => console.log("autopilot failed", e.message)); }
-    console.log(`\n### ${TAG} races=${RACES} human=${HUMAN} attempt ${attempt} (${got.races.length} races already banked)`);
+    console.log(`\n### ${TAG} races=${RACES} human=${HUMAN} attempt ${attempt} (${got.races.length} banked)`);
 
     // wait for the first race to start
     for (let i = 0; i < 240; i++) {
@@ -335,30 +351,29 @@ async function main() {
       const st = await page.evaluate(() => {
         const S = window.__p31; if (!S) return null;
         const R = window.__tankRally.runtime.place.state?.race;
-        return { done: S.races.filter((c) => Object.values(c.rows).some((r) => r.finishMs != null)).length,
-          cur: S.cur?.raceNo ?? null, phase: R?.phase, nextAt: R?.nextAt ? Math.round((R.nextAt - window.__tankRally.runtime.clock) / 1000) : null,
-          auto: window.__p31auto ? { on: window.__p31auto.on, err: window.__p31auto.err } : null };
+        return { cur: S.cur?.raceNo ?? null, phase: R?.phase, nextAt: R?.nextAt ? Math.round((R.nextAt - window.__tankRally.runtime.clock) / 1000) : null };
       }).catch(() => null);
-      if (!st) { console.log("  page reloaded (another agent saved); harvesting and re-arming"); await harvest(); break; }
-      if (st.done >= RACES) { done = true; break; }
+      if (!st) { console.log("  page reloaded (another agent saved); re-arming — banked races are already safe"); break; }
+      if (got.races.length >= RACES) { done = true; break; }
       if (st.cur != null && st.cur !== lastN) { lastN = st.cur; console.log(`  race ${st.cur} running (${st.phase}, next race in ${fmt(st.nextAt, 0)} s)`); }
       if (HUMAN === "drive") await syncKeys(page);
       await sleep(1000);
     }
     if (!done) console.log(`  attempt ${attempt} ended after ${((Date.now() - t0) / 60000).toFixed(1)} min`);
-    if (!done) await harvest();
   }
   await release(page);
+  // whatever is still in the page (the in-flight race) is worth taking if it actually finished
+  await page.evaluate(HARVEST).then((o) => { if (o) { o.races.forEach((c) => bank({ kind: "race", race: c, diag: [], parkedAt: o.parkedAt })); got.stamp ??= o.stamp; } }).catch(() => {});
 
-  const out = await harvest().then(() => ({ stamp: got.stamp, errs: got.errs, humanParked: !!got.parkedAt, parkedAt: got.parkedAt, races: got.races, diag: got.diag }));
-
-  const file = join(OUT, `p31-${TAG}-${HUMAN}.json`);
-  writeFileSync(file, JSON.stringify(out, null, 1), "utf8");
+  const out = got;
+  flush();
   console.log(`\nwrote ${file}`);
 
   if (!out) { console.log("no data"); }
   else {
     const st = out.stamp;
+    if (!st) console.log("\n===== BOTS.YML STAMP =====\n  *** no stamp was ever received: this run cannot prove which build it measured ***");
+    else {
     const onDisk = readFileSync(resolve(ROOT, "scripts/lib/data/bots.yml"), "utf8");
     const served = st.served ?? "";
     const same = served.replace(/\r\n/g, "\n") === onDisk.replace(/\r\n/g, "\n");
@@ -369,21 +384,24 @@ async function main() {
     if (!same) console.log("  *** STAMP FAILED — the dev server is NOT serving the edited bots.yml; these numbers measure the previous build ***");
     if (st.marker && !st.markerOk) console.log("  *** MARKER FAILED — the served file does not contain the string this build must have ***");
     if (!st.liveOk) console.log(`  *** bot-drive.js botConfig could not be read: ${st.liveOk}`);
+    }
     console.log(`  watcher errors  : ${out.errs.length}${out.errs.length ? " -> " + out.errs.slice(0, 3).join(" | ") : ""}`);
     if (out.parkedAt) console.log(`  human parked ${(out.parkedAt / 1000).toFixed(1)} s into the race`);
     report(out.races.filter((c) => Object.values(c.rows).filter((r) => r.finishMs != null).length >= 3));
     const D = out.diag ?? [];
     if (D.length) {
       console.log(`\n--- what limited each bot-lap (${D.length} bot-laps; s, and % of that lap) ---`);
-      console.log(`  ${"name".padEnd(11)}${"lap".padStart(4)}  ${"t".padStart(6)}  ${"corner".padStart(7)} ${"top".padStart(7)} ${"traffic".padStart(8)} ${"lock".padStart(6)} ${"stun".padStart(6)} ${"cut".padStart(6)} ${"band<1.5%".padStart(10)}  ${"meanV".padStart(6)} ${"paceMul".padStart(8)} ${"lift".padStart(6)}`);
+      console.log(`  ${"name".padEnd(11)}${"lap".padStart(4)}  ${"t".padStart(6)}  ${"corner".padStart(7)} ${"top".padStart(7)} ${"traffic".padStart(8)} ${"lock".padStart(6)} ${"stun".padStart(6)} ${"rub".padStart(6)} ${"cut".padStart(6)} ${"band".padStart(6)}  ${"meanV".padStart(6)} ${"paceXwob".padStart(9)} ${"tgtMean".padStart(9)} ${"arcm".padStart(6)} ${"paceMul".padStart(8)} ${"lift".padStart(6)}`);
       for (const r of D.filter((x) => !x.fin).sort((a, b) => (a.name > b.name ? 1 : -1) || a.lap - b.lap)) {
         const pc = (x) => `${(x).toFixed(1)} (${((x / r.t) * 100).toFixed(0)}%)`.padStart(7);
-        console.log(`  ${String(r.name).padEnd(11)}${String(r.lap).padStart(4)}  ${r.t.toFixed(1).padStart(6)}  ${pc(r.corner)} ${pc(r.top)} ${pc(r.traffic).padStart(8)} ${pc(r.lock)} ${pc(r.stun)} ${pc(r.cut)} ${pc(r.band).padStart(10)}  ${(r.vSum / r.n).toFixed(1).padStart(6)} ${(r.slowSum / r.n).toFixed(3).padStart(8)} ${(r.liftSum / r.n).toFixed(3).padStart(6)}`);
+        const band = (x) => `${(x).toFixed(0)}%`.padStart(6);
+        console.log(`  ${String(r.name).padEnd(11)}${String(r.lap).padStart(4)}  ${r.t.toFixed(1).padStart(6)}  ${pc(r.corner)} ${pc(r.top)} ${pc(r.traffic).padStart(8)} ${pc(r.lock)} ${pc(r.stun)} ${pc(r.hold)} ${pc(r.cut)} ${band((r.band / r.t) * 100)}  ${(r.vSum / r.n).toFixed(1).padStart(6)} ${(r.paceSum / r.n).toFixed(3).padStart(9)} ${(r.tgtSum / r.t).toFixed(1).padStart(9)} ${Math.round(r.arcSum).toString().padStart(6)} ${(r.slowSum / r.n).toFixed(3).padStart(8)} ${(r.liftSum / r.n).toFixed(3).padStart(6)}`);
       }
       const race = D.filter((x) => !x.fin);
-      const tot = race.reduce((p, r) => ({ t: p.t + r.t, corner: p.corner + r.corner, top: p.top + r.top, traffic: p.traffic + r.traffic, lock: p.lock + r.lock, cut: p.cut + r.cut, stun: p.stun + r.stun, band: p.band + r.band }), { t: 0, corner: 0, top: 0, traffic: 0, lock: 0, cut: 0, stun: 0, band: 0 });
-      console.log(`  ALL RACING LAPS: corner ${(tot.corner / tot.t * 100).toFixed(0)}%, top ${(tot.top / tot.t * 100).toFixed(0)}%, traffic ${(tot.traffic / tot.t * 100).toFixed(0)}%, lock ${(tot.lock / tot.t * 100).toFixed(0)}%, stun ${(tot.stun / tot.t * 100).toFixed(0)}%, shortcut ${(tot.cut / tot.t * 100).toFixed(0)}%, band on ${(tot.band / tot.t * 100).toFixed(0)}%`);
-      console.log(`  mean lift over racing laps ${(race.reduce((p, r) => p + r.liftSum, 0) / Math.max(1, race.length)).toFixed(3)}; laps with lift 0.000: ${race.filter((r) => r.liftSum === 0).length}/${race.length}`);
+      const tot = race.reduce((p, r) => ({ t: p.t + r.t, corner: p.corner + r.corner, top: p.top + r.top, traffic: p.traffic + r.traffic, lock: p.lock + r.lock, cut: p.cut + r.cut, stun: p.stun + r.stun, hold: p.hold + r.hold, band: p.band + r.band }), { t: 0, corner: 0, top: 0, traffic: 0, lock: 0, cut: 0, stun: 0, hold: 0, band: 0 });
+      console.log(`  ALL RACING LAPS: corner ${(tot.corner / tot.t * 100).toFixed(0)}%, top ${(tot.top / tot.t * 100).toFixed(0)}%, traffic ${(tot.traffic / tot.t * 100).toFixed(0)}%, lock ${(tot.lock / tot.t * 100).toFixed(0)}%, stun ${(tot.stun / tot.t * 100).toFixed(0)}%, rub ${(tot.hold / tot.t * 100).toFixed(0)}%, shortcut ${(tot.cut / tot.t * 100).toFixed(0)}%, band on ${(tot.band / tot.t * 100).toFixed(0)}%`);
+      console.log(`  mean paceXwob ${(race.reduce((p, r) => p + r.paceSum / r.n, 0) / Math.max(1, race.length)).toFixed(3)} (pace roll 0.97-1.0 x lap wobble 0.985-1.015); mean lift ${(race.reduce((p, r) => p + r.liftSum, 0) / Math.max(1, race.length)).toFixed(3)}; laps with lift 0.000: ${race.filter((r) => r.liftSum === 0).length}/${race.length}`);
+      console.log(`  arc the driver asked for, per lap: ${race.map((r) => Math.round(r.arcSum)).join(" ")} m (a lap is ${D[0] ? "" : ""}1014 m)`);
       console.log(`  shortcut taken: ${race.filter((r) => r.gullyT > 0.5).length} of ${race.length} bot-laps`);
     }
   }

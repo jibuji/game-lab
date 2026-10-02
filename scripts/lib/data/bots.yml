@@ -126,16 +126,26 @@ band:                    # the catch-up band. 2026-10-02 P31: it reads the FIELD
   # all three.
   hitNoCatchMs: 5000     # after a stun ends: no behindTop/behindCorner lift, so an item hit keeps its cost
   recover:               # by hit kind, after the stun ends: [hold ms with NO catch-up (behind + chase lifts), ramp ms back to full]
-    homing: [600000, 0]  # wave 13: to the flag again (was [25000, 10000]: the catch-up erased a homing hit within a lap), now with packSlow 0.10 + victimHold.packK 0.5 so the field no longer stretches to 190 m. wave 11: was [600000, 0]: a hit bot never rejoined, the field stretched to 190 m # wave 10: the rest of the race (was [30000, 15000]: race 80, pack + draft erased it in ~60 s) # wave 8: was [9000, 9000] (race 77: Ironside hit 3rd, back to 2nd in 33 s). A homing hit costs a place for most of a lap (~55 s)
-    mine: [600000, 0]    # wave 13: to the flag (was [20000, 10000]). wave 11: was [600000, 0] # wave 10: the rest of the race (was [24000, 12000])   # was [7000, 7000]
-    oil: [600000, 0]     # wave 15 (items, race 107): was [50000, 20000]: 8 oil flag entries, 0 lost a place, 1 gained 3 (o5>2). wave 13: was [30000, 15000]: nearly a lap with no catch-up (oil lands ~7 a race, so it is not held to the flag). wave 10: was [10000, 8000]     # was [4000, 5000]
+    # 2026-10-02 P31: homing/mine/oil were [600000, 0], which is the rest of the race and not what the comment
+    # on this line has always claimed ("a homing hit costs a place for most of a lap"). Measured over 30 bot-laps:
+    # a bot that had taken one item hit had lift 0.000 for the whole race — the entire catch-up budget, 13% of
+    # top speed — and its own three laps drifted 8-12 s apart while the bots that had not been hit ran 19.6 m/s.
+    # 35 s of no catch-up and then a 20 s ramp back is one lap: the hit costs the places it cost and the race
+    # goes on. wave 13: was to the flag (from [25000, 10000], which erased a homing hit inside a lap).
+    # wave 10: the rest of the race ([30000, 15000]: race 80, pack + draft erased it in ~60 s). wave 8: [9000, 9000].
+    homing: [35000, 20000]
+    mine: [35000, 20000]
+    oil: [35000, 20000]  # wave 15 (items, race 107): oil was [50000, 20000] and 8 oil flag entries lost no place.
     shell: [30000, 10000]  # wave 15 (rivals): was [5000, 0]: draft/chase won a cannon hit straight back.  # the cannon: as before (hitNoCatchMs); a later shell never shortens an item hit's hold (longest debt stands)
   lock:                  # wave 15: an item victim may not re-pass the racers that passed it during the hit (race 98: 11 of 18 item hits changed nothing at the flag, 3 gained)
     settleMs: 10000      # wave 15 (race 103): was 7000, now past the 8 s limp. wave 15: was 5000. ms after the stun ends: whoever is ahead now that was behind at the hit is locked ahead
     gap: 7               # m the victim holds behind a locked racer (it follows, never passes)
     closeK: 0.8          # m/s shed per m inside that gap
     freeBy: [homing, mine]   # wave 15 (items): was any item: an oil hit on a locked racer freed the lock (race 105: 1 of 13 item hits held a lock at the flag).
-    kinds: { homing: 600000, mine: 600000, oil: 600000 }   # wave 15 (items, race 107): oil was 70000: the lock ran out and the oil victim re-passed.   # ms a lock holds by hit kind (homing/mine: to the flag; oil: over a lap); a locked racer that takes an item hit itself frees the lock
+    kinds: { homing: 90000, mine: 90000, oil: 90000 }   # 2026-10-02 P31: was { 600000 x3 }, to the flag, so one item
+                          # hit pinned its victim behind whoever had passed it for the rest of the race. 90 s is over
+                          # a lap. wave 15 (items, race 107): oil was 70000 - the lock ran out and the oil victim
+                          # re-passed. ms a lock holds by hit kind; a locked racer that takes an item hit frees it
   debt: { kinds: [homing, mine, oil, shell], cap: 600 }   # wave 15 (rivals): shell joins, cap was 400 (the band refolded cannon metres: Ironside lost 255 m, finished 7.5 s back).  # wave 15: oil joins (was [homing, mine]: the band handed oil's metres back)   # wave 14: the band (median, pack cut, chase) reads prog + the m a bot lost to these hits, so the band never hands them back (race 91: 1068 m lost, flag spread 1.5 s)
   victimHold: { catchK: 1 }   # 2026-10-02 P31: this was { packK: 1, chaseK: 1 }, deliberately neutral since wave 14,
                           # and it must stay neutral. Set to 0 as an experiment: `recover` below holds an item

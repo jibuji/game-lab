@@ -322,7 +322,7 @@ export function update(ctx, dt) {
     const key = finished ? "fin" : me?.lapStartAt ?? `L${lap}`;
     if (D.cur[id]?.key !== key) {
       if (D.cur[id]?.t > 1) D.laps.push(D.cur[id]);
-      D.cur[id] = { id, name: s.racerName, key, lap, fin: !!finished, t: 0, corner: 0, top: 0, traffic: 0, lock: 0, cut: 0, stun: 0, band: 0, gullyT: 0, paceSum: 0, slowSum: 0, liftSum: 0, behindSum: 0, n: 0, vSum: 0, race: R?.raceNo };
+      D.cur[id] = { id, name: s.racerName, key, lap, fin: !!finished, t: 0, corner: 0, top: 0, traffic: 0, lock: 0, cut: 0, stun: 0, hold: 0, band: 0, gullyT: 0, paceSum: 0, slowSum: 0, liftSum: 0, behindSum: 0, limpSum: 0, tgtSum: 0, arcSum: 0, n: 0, vSum: 0, race: R?.raceNo };
     }
     const d = D.cur[id];
     const cand = [[cap * m.cornerMul * (boosting ? 1.15 : 1), "corner"], [top, "top"], [contactCap, "traffic"], [followCap, "traffic"], [lockCap, "lock"]];
@@ -334,8 +334,10 @@ export function update(ctx, dt) {
     // never binding, and the instrument's own mean speed came out below its own `top` share. It is its own row.
     if (stunned) w = "stun";
     else if (finished) w = "cut";
-    d[w] += dt; d.t += dt; d.n++; d.vSum += m.v; d.paceSum += m.pace * m.wob; d.slowSum += (m.paceMul ?? 1); d.liftSum += lift; d.behindSum += (m.topMul ?? 1);
+    d[w] += dt; d.t += dt; d.n++; d.vSum += m.v; d.paceSum += m.pace * m.wob; d.slowSum += (m.paceMul ?? 1); d.liftSum += lift; d.behindSum += (m.topMul ?? 1); d.limpSum += limpK; d.tgtSum += target * dt;
+    d.arcSum += m.v * dt;
     if ((m.paceMul ?? 1) < 0.985) d.band += dt;
+    D.last = { id, tgt: target, top, cap: Number.isFinite(cap) ? cap : -1, contactCap: Number.isFinite(contactCap) ? contactCap : -1, limpK, v: m.v, dt, w };
   }
   if (stunned) m.v = Math.max(Math.min(m.v, (m.vHit ?? m.v)) - B.hit.decel * dt, (m.vHit ?? 0) * (m.keepFloor ?? B.hit.keepMin));
   else m.v += cl(target - m.v, -B.brake * dt, B.accel * dt * (1 - 0.5 * cl(m.v / (top + 1), 0, 1)));
@@ -429,6 +431,9 @@ export function update(ctx, dt) {
     if (r.du > 0) m.v = Math.min(m.v, r.v + CT.yieldGap);   // they are ahead: sit behind, not inside
     else m.v = Math.max(0, m.v - CT.yield * Math.min(1, over / hullW) * B.brake * dt * 6);
   }
+  // The rub and give-ground rules cut the speed AFTER the target was chosen, so an instrument that attributes by
+  // target reads their cost as free. Hand it back to the lap it belongs to.
+  if (D && D.last?.id === self.id) { const dd = D.cur[self.id]; if (dd) dd.hold += Math.max(0, (D.last.tgt ?? 0) - m.v) * dt; }
 
   // pose from the corrected lane
   const x = p.x + p.nx * (p.off + m.lat), z = p.z + p.nz * (p.off + m.lat);
