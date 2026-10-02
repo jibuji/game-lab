@@ -27,6 +27,12 @@ export const CP_GAP_MIN = Math.min(...CP_ARC.slice(1).map((v, i) => v - CP_ARC[i
 export const CREDIT_M = Math.min(RESCUE.creditM ?? 160, CP_GAP_MIN); // exported for tests/race.test.js
 const GAIN_M = RESCUE.gainM ?? 10;
 const NUDGE_M = RESCUE.nudgeM ?? 12;
+// How far a snap's exit speed carries the hull before anything it does is its own. Measured on this circuit
+// (a hull set rolling at race.yml exitSpeed with nobody steering runs 30-47 m before the coast brake stops it;
+// rollM, the 20 m of road the referee guarantees is there to roll onto, is half of that). It belongs in
+// race.yml beside exitSpeed and rollM; this piece does not own that file, so it defaults here and is read
+// from there the moment the key exists.
+const GIFT_M = 40;
 const mem = { tanks: {}, last: "", lastRoster: "", beep: null, sweepAt: 0 };
 
 // The centreline point and driving tangent at a loop arc. scripts/lib/race-track.js projects a POINT onto
@@ -43,6 +49,19 @@ export function arcFrame(s) {
   const u = Math.max(0, Math.min(1, (t - CUM[i]) / len));
   return { s: t, x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, tx: (b.x - a.x) / len, tz: (b.z - a.z) / len };
 }
+
+// How many metres of loop a metre of ground on a shortcut is worth. On the loop it is 1. A shortcut is
+// scored as the stretch of road it cuts rather than as the lane it is, so the lane — which is shorter — is
+// worth more per metre, and that factor is why taking it is worth taking at all. It is measured here from the
+// same POINTS and the same cumulative lengths arcFrame() builds and the same `dist`, so the credit can never
+// disagree with the projection that produced it.
+export const SHORTCUT_K = new Map((TRACK.shortcuts ?? []).map((sc) => {
+  let len = 0;
+  for (let i = 0; i < sc.points.length - 1; i++) len += dist({ x: sc.points[i][0], z: sc.points[i][1] }, { x: sc.points[i + 1][0], z: sc.points[i + 1][1] });
+  const to = CUM[sc.to] ?? 0, from = CUM[sc.from] ?? 0;
+  const span = (to < from ? to + LOOP_LEN : to) - from;
+  return [sc.name, len > 0 ? span / len : 1];
+}));
 
 // Where a rescue puts a racer, in metres of track progress. Pure, and exported so the cost of the rule can be
 // measured over the whole circuit without a browser (tools/p27-cost.mjs).
@@ -252,22 +271,50 @@ function finishRacer(ctx, race, s, now, place) {
 // snap has to be able to say "you may go back to where you were" and "you may not go further than you earned"
 // in the same units.
 function progress(ctx, s, t, m, now, dt) {
-  const pr = trackProgress(t.feetPosition);
-  if (m.s == null) { let r = lapArc(pr.s); if (r > LOOP_LEN / 2) r -= LOOP_LEN; m.s = pr.s; m.prog = m.best = r; m.bestAt = now; m.off = 0; m.spot = pr; m.spotProg = r; return; }
+  const pr = trackProgress(t.feetPosition), p = t.feetPosition;
+  if (m.s == null) { let r = lapArc(pr.s); if (r > LOOP_LEN / 2) r -= LOOP_LEN; m.s = pr.s; m.prog = m.best = r; m.bestAt = now; m.off = 0; m.spot = pr; m.spotProg = r; m.px = p.x; m.pz = p.z; return; }
   // a snap (the referee's rescue or the tank's own reset) re-anchors progress to where the hull now stands
   const rs = (t.state.resets ?? 0) + (t.state.rescues ?? 0);
   if (m.rs != null && rs !== m.rs) m.settleUntil = now + (RESCUE.settleMs ?? 700);
   m.rs = rs;
-  if (now < (m.settleUntil ?? 0)) { m.s = pr.s; m.bestAt = now; m.off = 0; return; }
+  if (now < (m.settleUntil ?? 0)) { m.s = pr.s; m.bestAt = now; m.off = 0; m.px = p.x; m.pz = p.z; return; }
   let d = pr.s - m.s;
   if (d > LOOP_LEN / 2) d -= LOOP_LEN; else if (d < -LOOP_LEN / 2) d += LOOP_LEN;
+  // FORWARD GROUND, NOT ARC. The arc is where the hull's PROJECTION sits, and a projection moves when the
+  // hull does not: shoved sideways by a rival, spun across the vertex of a corner, or standing still while
+  // the nearest segment changes hands under it. That is not a metre of road covered, and `best` — the
+  // high-water mark every rescue ceiling is measured against — followed it up, so the nudge compounded on
+  // ground nobody drove. Measured over a race with the player parked on the grid and never touching the
+  // controls: the hull's progress ran -28 m to +7.7 m, 35.7 m of it credited without the throttle ever
+  // being pressed, and a rescue logged "back": 24.7 — twenty-four metres handed to a tank standing still.
+  // So the arc a tick may claim is capped by the ground the hull actually covered along the road's driving
+  // direction, valued on the surface it is standing on: 1 m per metre on the loop, and SHORTCUT_K on a
+  // shortcut, which is scored as the road it cuts. A racer who is driving is never capped — on the loop
+  // the two are the same number — and one who is not driving is credited nothing at all.
+  if (m.px != null) {
+    const lim = ((p.x - m.px) * pr.tx + (p.z - m.pz) * pr.tz) * (SHORTCUT_K.get(pr.on) ?? 1);
+    if (d > lim) d = lim; else if (d < -lim) d = -lim;
+  }
+  m.px = p.x; m.pz = p.z;
   if (Math.abs(d) < 60) m.prog += d;
   m.s = pr.s;
   // A snap may put the counter up to nudgeM past the driven high-water mark. It may not raise that mark, or the
   // nudge would compound — one rescue after another, each buying 12 m for nothing. So the gain test reads the
   // higher of the two, and `best` only moves once a racer has driven gainM past wherever it was last put down.
   const floor = Math.max(m.best, m.snapProg ?? -Infinity);
-  if (m.prog > floor + GAIN_M) { m.best = m.prog; m.bestAt = now; if (pr.d < (TRACK.width ?? 18) / 2) { m.spot = pr; m.spotProg = m.prog; } }
+  if (m.prog > floor + GAIN_M) {
+    m.bestAt = now;                                  // the stuck detector always reads a real gain
+    // The ground a snap HANDS OVER is not driven ground. A rescue sets the hull rolling down the road at
+    // exitSpeed with nobody steering it; measured over this circuit a hull runs 30-47 m before the coast
+    // brake stops it, and rollM — the stretch of road the referee guarantees is there to roll onto — is 20.
+    // Crediting that stretch let the rescue pay for itself: with the player parked on the grid and the
+    // throttle never touched, the mark followed the referee's own exit speed up the road — thirteen
+    // rescues in 190 s, and one of them handed "back": 24.7 to a tank standing still. So the mark every
+    // rescue ceiling is measured against waits out the gift; the counter itself still follows the hull,
+    // which really is standing there, and a racer driving away from a snap spends the gift in ~2 s.
+    const gift = (m.giftProg ?? -Infinity) - GAIN_M;
+    if (m.prog > gift) { m.best = m.prog; if (pr.d < (TRACK.width ?? 18) / 2) { m.spot = pr; m.spotProg = m.prog; } }
+  }
   if (!RESCUE.stuckMs || t.state.arcade) return; // an arcade bot rides the line: nothing to rescue
   const ts = t.state, H = s.bot ? null : RESCUE.humans;
   if (!s.bot && (!H || t.controller == null)) return;
@@ -313,7 +360,12 @@ function rescue(ctx, s, t, m, now) {
   } else m.sc = sp.on;
   m.prog = Math.max(m.best, target);
   m.snapProg = target; m.lane = off;
-  m.s = f.s; m.bestAt = now; m.settleUntil = now + (RESCUE.settleMs ?? 700); m.off = 0; m.last = null; m.wrong = 0;
+  // the stretch of road the exit speed carries the hull over before anything it does is its own; not driven
+  m.giftProg = target + (RESCUE.giftM ?? GIFT_M);
+  // the hull has been put down somewhere else, so the last ground it covered is the ground it is standing on:
+  // the arc cap above reads the gap between the two, and a stale one would read the whole snap as driven
+  m.s = f.s; m.px = x; m.pz = z;
+  m.bestAt = now; m.settleUntil = now + (RESCUE.settleMs ?? 700); m.off = 0; m.last = null; m.wrong = 0;
   m.atLine = null; // the snap re-anchors the hull, so its crossing time starts again from here
   m.side = lineFrame({ x, z }).along;
   ctx.emit("flash", { target: s.id, color: "#8fb8de", duration: 0.6 });
