@@ -759,12 +759,34 @@ const POSTURE = {
  * be. Skin is now darker than the brightest grass and cooler in hue (blue/green
  * 0.75 against the lawn's 0.3), so a zombie is a cool dark shape on a warm
  * bright field at any zoom.
+ *
+ * THE THREE TIERS. Measured on the board frame, not eyeballed. Every zombie
+ * used to render as ONE value: 81% of its body pixels fell in L20-L100 and 1%
+ * reached L110, so the figure read as a flat cut-out with a bright head. PvZ's
+ * buckethead puts 24% of its body pixels in L200-L240 — a pale shirt, a lit
+ * shoulder, a bright head — and that top tier is what makes the unit read as a
+ * CHARACTER rather than a silhouette. So each type now carries three tiers:
+ *
+ *   dark  (L10-L45)   trousers, shoes, the black hull outline
+ *   mid   (L45-L120)  skin: arms, neck, jaw — plus the shirt's far side
+ *   light (L150-L200) the shirt's lit near plane and the near shoulder
+ *
+ * `shirt` is the MID plane of the garment and `shirtHi` is its LIT plane. They
+ * are two colours rather than one because a single shirt colour cannot carry
+ * both tiers: the 3-step toon ramp already spans 0.42-1.00 on top of it, and
+ * one base colour over that range tops out around L130. `shirtHi` is applied
+ * as a BAKED VERTEX TINT on two sub-parts (the lit chest plane and the near
+ * deltoid) inside the existing shirt mesh, so the whole tier costs ZERO draw
+ * calls and zero new materials. Both stay cool and desaturated on purpose: the
+ * lawn is warm and vivid, so a cool pale plane still separates from it by hue
+ * even where it is brighter, and the black hull holds the edge either way.
  */
 const SPECS = {
   basic: {
     skin: 0x7d9872,
     skinDark: 0x5d7252,
     shirt: 0x7287a3,
+    shirtHi: 0xb4c6da,
     pants: 0x5f5a50,
     shoe: 0x3a3129,
     hair: 0x3b3229,
@@ -778,6 +800,7 @@ const SPECS = {
     skin: 0x829d76,
     skinDark: 0x617855,
     shirt: 0x99948a,
+    shirtHi: 0xd8d2c0,
     pants: 0x565149,
     shoe: 0x332b24,
     hair: 0x3b3229,
@@ -792,6 +815,7 @@ const SPECS = {
     skin: 0x77956c,
     skinDark: 0x576d4e,
     shirt: 0x6b7e9a,
+    shirtHi: 0xa6bad1,
     pants: 0x5c574e,
     shoe: 0x3a3129,
     hair: 0x3b3229,
@@ -806,6 +830,7 @@ const SPECS = {
     skin: 0x748f6b,
     skinDark: 0x55694c,
     shirt: 0x62738f,
+    shirtHi: 0xb0c6de,
     pants: 0x565149,
     shoe: 0x362e27,
     hair: 0x3b3229,
@@ -820,6 +845,7 @@ const SPECS = {
     skin: 0x8ba47c,
     skinDark: 0x667e5a,
     shirt: 0x9ea595,
+    shirtHi: 0xd4dac4,
     pants: 0x5b5750,
     shoe: 0x372f28,
     hair: 0x4a4036,
@@ -834,6 +860,7 @@ const SPECS = {
     skin: 0x768f6a,
     skinDark: 0x566a4d,
     shirt: 0x8a7053,
+    shirtHi: 0xc0a17b,
     pants: 0x5f564a,
     shoe: 0x352e26,
     hair: 0x3b3229,
@@ -848,6 +875,10 @@ const SPECS = {
     skin: 0x729066,
     skinDark: 0x51694a,
     shirt: 0xc02a1e,
+    // Not a pale plane: his white trousers are already his light tier, so his
+    // shirt's lit plane is a hot orange-red. Two light tiers on one figure is
+    // how a football zombie turns into a pink smudge at board distance.
+    shirtHi: 0xf07a52,
     pants: 0xdedad0,
     shoe: 0x2e2a26,
     hair: 0x2f2820,
@@ -997,30 +1028,83 @@ function buildParts(spec, typeId) {
 
   /* ---- torso: chest, collar, hunched deltoids and the hip block, all one ----
      The whole upper body shares the shirt material, which is why a zombie can
-     carry a torso, shoulders, collar and hips in ONE draw call. */
+     carry a torso, shoulders, collar and hips in ONE draw call.
+
+     THE LIGHT TIER lives here too, and it is deliberately made of geometry that
+     costs nothing: a proud arc of the SAME chest wall and the SAME deltoids,
+     carrying a baked vertex colour. No new material, no new mesh, no new draw
+     call. The alternative — a second shirt material — would have cost one mesh
+     and one outline hull per zombie, and 25.67 draw calls per zombie is a
+     number that was won twice.
+
+     The shirt material's base colour is WHITE (see materialFor), so a vertex
+     colour REPLACES the garment colour instead of multiplying it. On the skin
+     and trouser materials the vertex colour is a tint, which is right for a
+     shoe (darken the trouser toward black) and useless here: multiplying a mid
+     slate shirt by a pale hex lands DARKER, not lighter, and no hex can exceed
+     1.0 in the first place. */
   {
     const b = new Parts();
     const H = TORSO_H;
-    b.add("shirt", new THREE.CylinderGeometry(0.168, 0.118, H + 0.11, 10, 1), xf(0, (H - 0.11) / 2 + 0.055, 0, 0, 0, 0, 0.7, 1, 1.05), OUT_T.torso);
-    b.add("shirt", new THREE.CylinderGeometry(0.1, 0.126, 0.055, 9), xf(0, H - 0.016, 0), OUT_T.sheet);
+    const R0 = 0.168;
+    const R1 = 0.118;
+    // the chest's ellipse: wide in z, narrow in x
+    const chestXf = (s = 1) => xf(0, (H - 0.11) / 2 + 0.055, 0, 0, 0, 0, 0.7 * s, 1, 1.05 * s);
+    b.add("shirt", new THREE.CylinderGeometry(R0, R1, H + 0.11, 10, 1), chestXf(), OUT_T.torso, spec.shirt);
+    // The lit plane: the same cone, 1.055x the radius, wrapped 168 deg about +z.
+    // +z is the lit side twice over — the key light comes from (-7,15,9) and the
+    // camera sits on +z — so the arc is exactly where the light and the eye both
+    // already are, and it needs no fake.
+    //
+    // It is proud by only 0.008 and SHORTER than the chest (H+0.02 against
+    // H+0.11), so both its rims land on the chest wall with solid garment behind
+    // them. Run it to the chest's own height and the top rim would hang in space
+    // and show a one-pixel hole through the figure from the 27-degree camera.
+    // Its hull is held to OUT_T.sheet (0.018) rather than the torso's 0.05: at
+    // 0.05 the expanded shell reaches 0.058 past a wall that is only 0.009 proud
+    // and lays two black crescents along the plane's own silhouette.
+    b.add(
+      "shirt",
+      new THREE.CylinderGeometry(R0 * 1.05, R1 * 1.05, H + 0.02, 6, 1, true, -1.466, 2.932),
+      chestXf(1.05),
+      OUT_T.sheet,
+      spec.shirtHi,
+    );
+    // The collar sits on the lit side and under the key light head-on, so it
+    // takes the pale tier too: it is what ties the plane to the head.
+    b.add("shirt", new THREE.CylinderGeometry(0.1, 0.126, 0.055, 9), xf(0, H - 0.016, 0), OUT_T.sheet, spec.shirtHi);
     for (const s of [1, -1]) {
       // The deltoids are the trap. They are 0.086 caps sitting on a 0.168
       // torso, so they CANNOT carry the torso's 0.05 hull: expanded, they reach
       // 0.108 proud of the chest and their black backsides land on it as two
       // hard-edged wedges over the shirt. A part's hull is only allowed to be
       // as thick as the part is deep.
+      //
+      // Only the NEAR one (s = +1, the camera side) takes the light tier. Two
+      // pale shoulders would make the figure symmetric and dead; one pale
+      // shoulder against one mid shoulder is what says which way the light is,
+      // and it is the cheapest readable highlight on the whole rig.
       b.add(
         "shirt",
         new THREE.SphereGeometry(0.086, 9, 6, 0, Math.PI * 2, 0, Math.PI * 0.66),
         xf(-0.008, H - 0.048, s * 0.148, 0, 0, 0, 0.82, 0.85, 1),
         OUT_T.limb,
+        s > 0 ? spec.shirtHi : spec.shirt,
       );
     }
     // A flared, torn hem. It is a silhouette change, not decoration: it stops
     // the body reading as a featureless capsule at board distance. Its hull is
     // held to 0.032 — at the torso's full 0.05 the hem becomes a black hoop
-    // wider than the thigh it sits on.
-    b.add("shirt", new THREE.CylinderGeometry(0.128, 0.102, 0.082, 10), xf(0, -0.035, 0, 0, 0, 0, 0.78, 1, 1.1), OUT_T.hem);
+    // wider than the thigh it sits on. It stays on the MID tier, so the pale
+    // chest sits on a mid band that sits on the dark trousers: three tiers,
+    // top to bottom, exactly where the eye lands.
+    b.add(
+      "shirt",
+      new THREE.CylinderGeometry(0.128, 0.102, 0.082, 10),
+      xf(0, -0.035, 0, 0, 0, 0, 0.78, 1, 1.1),
+      OUT_T.hem,
+      spec.shirt,
+    );
     P.torso = b.done();
   }
 
@@ -1277,7 +1361,7 @@ function buildAccessory(spec) {
  * ==================================================================== */
 
 /** Material keys that read the baked `color` attribute. */
-const VCOL = new Set(["skin", "pants"]);
+const VCOL = new Set(["skin", "pants", "shirt"]);
 
 function materialFor(key, spec, typeId, register) {
   switch (key) {
@@ -1288,7 +1372,11 @@ function materialFor(key, spec, typeId, register) {
     case "dark":
       return register(toonMat(spec.skinDark, { steps: 3, map: skinTexLite() }));
     case "shirt":
-      return register(toonMat(spec.shirt, { steps: 3, map: shirtTex() }));
+      // vertexColors is what lets one shirt mesh carry two tiers: the parts
+      // tinted spec.shirtHi (the lit chest plane, the near deltoid) read as the
+      // pale plane, the untinted parts stay on spec.shirt. Every part that does
+      // NOT ask for a tint is baked white, so it renders exactly as before.
+      return register(toonMat(spec.shirt, { steps: 3, map: shirtTex(), vertexColors: VCOL.has(key) }));
     case "pants":
       return register(toonMat(spec.pants, { steps: 3, map: pantsTex(), vertexColors: VCOL.has(key) }));
     case "shoe":

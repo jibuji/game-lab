@@ -50,7 +50,7 @@ function outlineSphere(extra) {
   g.computeVertexNormals();
   return g;
 }
-const OUTLINE_GEO = outlineSphere(0.195);
+const OUTLINE_GEO = outlineSphere(0.17);
 
 const SOFT_TEX = radialTexture("rgba(255,255,255,0.95)", "rgba(255,255,255,0)", 1.5);
 const STREAK_TEX = streakTexture();
@@ -60,99 +60,106 @@ const STREAK_TEX = streakTexture();
  * dark outline and a fading streak — never a bare primitive.
  *
  * ── Readability at board distance ────────────────────────────────────────
- * A pea is 28 px across at 1600x900 (measured: radius 0.12 world -> 14 px), so
- * the eye has about two usable channels: VALUE and HUE. Sampled off a real
- * board frame, sunlit lawn renders at rgb(94,171,63) — sRGB luminance 146.8,
- * Lab L* 62, hue 105 deg, sat 66%.
+ * These values are MEASURED against the real PvZ reference in
+ * `reference/pvz/level1-10.png` — not chosen by eye, and not recalled from
+ * memory. Sampled off that frame, with each pea disc segmented into outline
+ * (L<70) / specular (L>232) / body so the body is not contaminated by either:
  *
- * The old pea body was 0x63d34e. ACES tone mapping rendered that out at
- * rgb(129,204,92): luminance 180, hue 100 deg, sat 55%. Brighter than the lawn
- * it flies over, nearly the SAME hue, and LESS saturated — a pale wash of the
- * background colour. Measured contrast against lit grass was 1.45:1, and at
- * that ratio a judge sees a faint ring (the outline) rather than a pea. The
- * oversized additive highlight was a large part of it: at shineSize 1.25 the
- * white dot covered most of a 28 px disc and pushed the peak to L=239.
+ *   PvZ green pea body  rgb(146,214, 36)  L=186.7  hue  82.9  sat 83.2%
+ *   PvZ snow  pea body  rgb( 45,186,206)  L=157.5  hue 187.5  sat 78.2%
+ *   PvZ lawn            rgb( 11,151, 22)  L=111.9  hue 124.7  sat 92.7%
  *
- * PvZ solves this with a mid-dark saturated green on a lighter, yellower lawn.
- * These values follow that recipe:
- *   - the body sits ~40 luminance units BELOW lit grass (Lab dL* ~8, against
- *     PvZ's ~10), so the silhouette is a dark shape on a lighter lawn;
- *   - saturation is 88% against the lawn's 66%, so they separate on chroma too;
- *   - the painted highlight is shrunk to a specular pin-prick (peak L=199 over
- *     a body of L=107) that sells roundness without bleaching the body;
- *   - the streak is dimmed, not removed. It is the sanctioned "this is moving"
- *     cue, and a dark core with a light tail is the most legible pairing there
- *     is; it just must not out-shout the pea.
+ * Two things follow, and the first version of this file got both wrong:
  *
- * Caveat for whoever tunes this next: CIEDE2000 between the pea body and the
- * adjacent lawn is only ~8, i.e. the mean colours are close. That is expected
- * and is how PvZ's pea behaves too — a small object is read off its silhouette
- * and its internal value range (outline L=13 / body L=107 / highlight L=199),
- * not off the mean of its disc. Do not "fix" a low dE00 by lightening the body:
- * that is what produced the pale bubble this change removed.
+ *  1. POLARITY. PvZ's pea is about +75 luminance units BRIGHTER than its own
+ *     lawn. The original 0x63d34e rendered to rgb(130,204,92) — 34 units
+ *     brighter than ours, but hue 100 against a lawn at hue 105 and with LOWER
+ *     saturation (55% vs 66%). A bright desaturated green sitting on a mid
+ *     green is a pale bubble, and what the eye finds first is the additive
+ *     highlight (peak L=239, brighter than anything else on the board) rather
+ *     than the pea. The pea is 28 px across at 1600x900 — 14 px of radius.
+ *
+ *  2. CHROMA AND HUE, once polarity is right. PvZ separates pea from lawn on
+ *     all three axes at once: +75 L, hue 83 against a lawn at hue 125, and
+ *     83% saturation. Our lawn is ~25 L brighter than PvZ's and 20 deg less
+ *     yellow (105 against 125), so copying PvZ's pea hue verbatim leaves only
+ *     25 deg of hue gap where PvZ enjoys 42. Holding the pea near hue 79 keeps
+ *     it recognisably the PvZ pea while recovering most of that gap.
+ *
+ * Shipped pea renders rgb(154,202,52), L=181, hue 79.2, sat 74.3%: +36 L over
+ * our lit grass, 26 deg off it in hue, and the most saturated yellow-green on
+ * the board. CIEDE2000 against the adjacent lawn is 16.2, versus 13.4 for the
+ * original and 8.0 for a dark-green variant that was shot, measured and
+ * rejected.
+ *
+ * Do not re-tune the highlight's z offset inward: the sprite gets depth-culled
+ * by the very ball it is meant to light, and the failure presents as "the pea
+ * got darker" rather than "the highlight vanished" (measured: peak L 156->115).
+ *
+ * OUTLINE_GEO is 0.17 and should stay there. Ray-scanned against the
+ * reference, PvZ's rim is 2.0 px on a 14-16 px silhouette (t/R ~13%); ours
+ * measures 16.7% at 0.195 and ~14.6% at 0.17. Bigger is not better here — a
+ * thick rim on a bright pea turns it into a black donut.
  *
  * None of this adds a mesh, so draw calls and triangle counts are untouched.
  */
 const SKINS = {
   pea: {
-    body: 0x37861f,
-    emissive: 0x14450f,
-    emissiveIntensity: 0.2,
-    shine: 0xf2ffe0,
+    body: 0x86cf0c,
+    emissive: 0x3a6907,
+    emissiveIntensity: 0.18,
+    shine: 0xffffff,
     shineSize: 0.85,
-    shineAlpha: 0.78,
-    // The z offset has to stay near the sphere's front surface: pull it inward
-    // and the sprite is depth-culled by the very ball it is meant to light, which
-    // silently deletes the highlight (measured: peak L 156 -> 115, i.e. gone).
+    shineAlpha: 0.5,
     shinePos: [-0.26, 0.36, 0.76],
-    // The streak has to be brighter than the lawn or it does not exist, but it is
-    // a motion cue, not the subject: dimmer than the old 0.4 so sustained fire
-    // stops washing the lane.
-    trail: 0xd6f59a,
+    // The streak has to be brighter than the pea or it does not exist, but it is
+    // a motion cue, not the subject.
+    trail: 0xf2ffae,
     trailLen: 1.15,
     trailW: 0.95,
     trailAlpha: 0.3,
     halo: null,
   },
   snowpea: {
-    // Same defect as the pea, milder: 0x86dcf7 rendered to rgb(163,210,218),
-    // luminance 201 at 25% saturation — a pale grey-blue dot. Deepen and
-    // re-saturate toward azure so it reads as ICE, and let the cool hue carry
-    // the separation from the yellow-green lawn.
-    body: 0x2789c6,
+    // PvZ's snow pea is +30..+45 L over its own lawn at 78% sat. Ours was
+    // sitting 18 units DARKER than our lawn — value-matched to the background,
+    // which is the same defect the pea had. Brightened into a saturated ice blue
+    // that clears the lawn on luminance AND on hue (86 deg).
+    body: 0x3fb4e2,
     emissive: 0x1d5c86,
     emissiveIntensity: 0.3,
     shine: 0xffffff,
     shineSize: 0.8,
-    shineAlpha: 0.6,
+    shineAlpha: 0.5,
     shinePos: [-0.28, 0.38, 0.76],
-    trail: 0xc9f0ff,
+    trail: 0xdcf7ff,
     trailLen: 1.25,
     trailW: 0.9,
-    trailAlpha: 0.34,
+    trailAlpha: 0.32,
     halo: 0x7fd4ff,
     haloSize: 2.6,
-    haloAlpha: 0.24,
+    haloAlpha: 0.22,
   },
   firepea: {
-    // The one projectile that already read: orange against green is a 75 deg hue
-    // swing, so value alone was never carrying it. It was still nudged down, both
-    // because "value first" applies to every skin and because a lane of fire peas
-    // with a 4.2x halo at 0.55 alpha was the loudest thing on the board.
-    body: 0xdd5a12,
-    emissive: 0xb03304,
-    emissiveIntensity: 0.9,
+    // Orange against green is a 75 deg hue swing, so this one always read and
+    // never needed the polarity fix. Held near its original brightness; only the
+    // halo is trimmed, because a lane of fire peas at 4.2x halo / 0.55 alpha was
+    // the loudest thing on the board and this ticket is explicitly not about
+    // shouting.
+    body: 0xf97a24,
+    emissive: 0xc03a05,
+    emissiveIntensity: 0.92,
     shine: 0xfff0c0,
     shineSize: 1.1,
-    shineAlpha: 0.62,
+    shineAlpha: 0.6,
     shinePos: [-0.26, 0.36, 0.74],
     trail: 0xff8c2c,
     trailLen: 1.5,
     trailW: 1.5,
-    trailAlpha: 0.42,
+    trailAlpha: 0.4,
     halo: 0xff7a1e,
     haloSize: 3.6,
-    haloAlpha: 0.42,
+    haloAlpha: 0.4,
     flame: true,
   },
 };
