@@ -350,6 +350,90 @@ export class Page {
     await sleep(delayMs);
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Touch                                                              */
+  /*                                                                    */
+  /* A mouse is not a finger. `Input.dispatchMouseEvent` cannot tell you  */
+  /* whether the game works under a real touch, because a browser served  */
+  /* a touch device still gets pointer events with pointerType "mouse"   */
+  /* from synthetic mouse input — it never exercises the touch-only     */
+  /* paths (touch-action, preventDefault, gesture suppression), which    */
+  /* are exactly the ones that break. These helpers dispatch real touch  */
+  /* points, so a scenario can play the game the way a phone would.      */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * Put the page into touch mode. `maxTouchPoints: 1` is the honest default:
+   * it is a single-finger device, and it is what catches the two-finger cases
+   * the game has no opinion about rather than letting them pass silently.
+   */
+  async enableTouch({ maxTouchPoints = 1 } = {}) {
+    await this.s("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints });
+    // Mobile metrics: a phone-shaped viewport, so the layout is exercised too.
+    await this.s("Emulation.setDeviceMetricsOverride", {
+      width: 844,
+      height: 390,
+      deviceScaleFactor: 3,
+      mobile: true,
+    });
+    this.touchEnabled = true;
+  }
+
+  async disableTouch() {
+    this.touchEnabled = false;
+    await this.s("Emulation.setTouchEmulationEnabled", { enabled: false }).catch(() => {});
+  }
+
+  #touchPoints(x, y, id = 0) {
+    return [{ x: Math.round(x), y: Math.round(y), radiusX: 12, radiusY: 12, force: 1, id }];
+  }
+
+  async touchStart(x, y, id = 0) {
+    await this.s("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: this.#touchPoints(x, y, id) });
+  }
+
+  async touchMove(x, y, id = 0) {
+    await this.s("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: this.#touchPoints(x, y, id) });
+  }
+
+  async touchEnd(x, y, id = 0) {
+    await this.s("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: this.#touchPoints(x, y, id) });
+  }
+
+  /** A finger down and up in the same place, with a human-ish gap between. */
+  async tap(x, y, { holdMs = 60, id = 0 } = {}) {
+    await this.touchStart(x, y, id);
+    await sleep(holdMs);
+    await this.touchEnd(x, y, id);
+    await sleep(40);
+  }
+
+  /**
+   * A finger dragged from one point to another. Touch has no hover, so this is
+   * the ONLY way a packet can reach the lawn on a phone — which makes it the
+   * path that matters, not a convenience.
+   */
+  async touchDrag(x1, y1, x2, y2, { steps = 14, stepMs = 16, holdMs = 50 } = {}) {
+    await this.touchStart(x1, y1);
+    await sleep(holdMs);
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      await this.touchMove(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+      await sleep(stepMs);
+    }
+    await sleep(holdMs);
+    await this.touchEnd(x2, y2);
+    await sleep(40);
+  }
+
+  /** A press held down long enough to count as a long-press, then released. */
+  async longPress(x, y, { holdMs = 700 } = {}) {
+    await this.touchStart(x, y);
+    await sleep(holdMs);
+    await this.touchEnd(x, y);
+    await sleep(40);
+  }
+
   async drag(x1, y1, x2, y2, steps = 12) {
     await this.mouseMove(x1, y1);
     await this.mouseDown(x1, y1);

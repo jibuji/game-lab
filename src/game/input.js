@@ -138,6 +138,7 @@ export class InputSystem {
     this._onContext = (e) => e.preventDefault();
     this._onDocDown = this.onDocumentDown.bind(this);
     this._onDocClick = this.onDocumentClickCapture.bind(this);
+    this._onCancel = this.onPointerCancel.bind(this);
 
     // Pointer position is tracked on the window, not the canvas: a drag that
     // starts on a seed packet moves over the HUD first, and the canvas would
@@ -146,6 +147,14 @@ export class InputSystem {
     canvas.addEventListener("pointerdown", this._onDown);
     canvas.addEventListener("contextmenu", this._onContext);
     window.addEventListener("pointerup", this._onUp);
+    // A cancelled pointer is NOT a pointerup. The browser sends this when it
+    // takes a gesture over — a scroll, a pinch, a system edge-swipe — and after
+    // that the pointer stream for that finger simply stops. Without this, a
+    // drag armed on a seed packet stays armed forever, and the next tap on the
+    // lawn is silently swallowed as the tail of a drag the player never
+    // finished. On touch this is not an edge case; it is what happens whenever
+    // the OS decides it wants the gesture.
+    window.addEventListener("pointercancel", this._onCancel);
     window.addEventListener("keydown", this._onKey);
     window.addEventListener("resize", this._onResize);
     window.addEventListener("blur", this._onBlur);
@@ -398,6 +407,19 @@ export class InputSystem {
   /* pointer down / up                                                  */
   /* ------------------------------------------------------------------ */
 
+  /**
+   * The browser took the gesture. Abandon the drag without planting.
+   *
+   * Deliberately does NOT clear the selection: a cancelled pointer says nothing
+   * about what the player wants selected, and dropping their seed because the OS
+   * decided to scroll would be the game over-reacting to a platform decision.
+   * It only makes sure nothing is left half-armed.
+   */
+  onPointerCancel() {
+    this.clearDrag();
+    this.dragClickGuard = 0;
+  }
+
   onPointerDown(e) {
     this.pointerClientX = e.clientX;
     this.pointerClientY = e.clientY;
@@ -432,6 +454,25 @@ export class InputSystem {
    * plain click on a packet and the HUD's own click handler owns the selection —
    * input deliberately does not steal it.
    */
+  /**
+   * Is this point inside any seed packet's box?
+   *
+   * Layout, not event targeting — see the note in onPointerUp. Returns false
+   * when there is no seed bank on screen rather than throwing, because the
+   * check runs on every release and a missing packet is a legal state (menus,
+   * the title screen, mid-rebuild).
+   */
+  isOverSeedBank(x, y) {
+    const bank = document.querySelector(".seed-packet");
+    if (!bank) return false;
+    for (const el of document.querySelectorAll(".seed-packet")) {
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+    }
+    return false;
+  }
+
   onPointerUp(e) {
     if (!this.drag.active) return;
     const seedId = this.drag.seedId;
@@ -446,8 +487,21 @@ export class InputSystem {
     this.updatePointer();
 
     // Dropping a drag on a packet is a click again; let the HUD have it.
-    const overPacket = e.target && e.target.closest ? !!e.target.closest(".seed-packet") : false;
-    if (overPacket) return;
+    //
+    // This has to be a GEOMETRY test, not an event-target test, and the reason
+    // is the single most important difference between a mouse and a finger:
+    // a touch pointer's target is LOCKED to the element the touch started on,
+    // for the whole life of that touch, no matter where the finger travels. A
+    // mouse's pointerup targets whatever is under the cursor at release.
+    //
+    // So `e.target.closest(".seed-packet")` is permanently true for a touch
+    // drag that began on a packet — the finger is over the lawn, the event
+    // still says it is over the packet, and the drag returns before it can
+    // plant. Measured: elementFromPoint at the release position reported CANVAS
+    // while the event target was an SVG <path> inside the packet. The symptom
+    // is that tapping works, dragging does nothing at all, and every existing
+    // test passed, because every existing test used a mouse.
+    if (this.isOverSeedBank(this.pointerClientX, this.pointerClientY)) return;
     // Whatever the click event that follows this release does, it must not be
     // the seed packet re-selecting itself.
     this.dragClickGuard = 1;
@@ -469,6 +523,19 @@ export class InputSystem {
    */
   onDocumentDown(e) {
     if (!this.enabled) return;
+    // Every press anywhere clears the click guard, not just presses on the
+    // canvas. The guard is set by a drag that ended in a drop, to swallow the
+    // synthetic click that follows it; on a mouse that click reliably arrives
+    // and consumes the guard, so it never outlives the drop. A browser does not
+    // owe you a click after a touch, so on a phone the guard survived — and
+    // `onPointerDown` could not reset it, because it is bound to the canvas and
+    // a tap on a seed packet never reaches the canvas. The player's next tap on
+    // a packet was then silently eaten, which reads as the game ignoring you.
+    //
+    // This is the one handler that sees every press, including on the HUD, so
+    // it is the only place this can be done correctly.
+    this.dragClickGuard = 0;
+
     const el = e.target && e.target.closest ? e.target.closest(".seed-packet[data-id]") : null;
     if (!el) return;
     this.drag.active = true;
@@ -787,6 +854,7 @@ export class InputSystem {
     this.canvas.removeEventListener("pointerdown", this._onDown);
     this.canvas.removeEventListener("contextmenu", this._onContext);
     window.removeEventListener("pointerup", this._onUp);
+    window.removeEventListener("pointercancel", this._onCancel);
     window.removeEventListener("keydown", this._onKey);
     window.removeEventListener("resize", this._onResize);
     window.removeEventListener("blur", this._onBlur);

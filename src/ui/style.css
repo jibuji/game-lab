@@ -62,11 +62,40 @@ html, body {
   font-family: var(--face);
   color: var(--cream);
   -webkit-font-smoothing: antialiased;
+
+  /* A tower-defense board is not a document. Without these, dragging a finger
+     anywhere on the page pans it, and on a phone that also means
+     pull-to-refresh and rubber-banding fire in the middle of a wave. */
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 #app { position: relative; width: 100vw; height: 100vh; }
 
-#stage { display: block; width: 100%; height: 100%; }
+#stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  /* THE touch fix, and it is one line.
+   *
+   * With the default `touch-action: auto`, a finger that travels more than a
+   * few pixels on the canvas is claimed by the browser as a pan gesture: the
+   * page scrolls and the browser fires `pointercancel`, so the game's drag dies
+   * mid-air. A tap still works, because a tap is too short to become a pan.
+   * That combination is what makes a game look touch-capable and not be: taps
+   * land, and carrying a seed packet from the bank to the lawn — the one thing
+   * a phone player has to be able to do, since there is no hover — silently
+   * does nothing.
+   *
+   * `none` says the app owns every gesture on the canvas. The game is a fixed
+   * full-viewport board with nothing to scroll, so there is nothing to lose. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
 
 /* ==================================================================== *
  *  shell
@@ -80,7 +109,21 @@ html, body {
   -webkit-user-select: none;
 }
 
-.hud button { pointer-events: auto; font-family: var(--face); }
+/*
+ * The two HUD controls a finger actually uses.
+ *
+ * Deliberately element-level rather than on `.hud`. `touch-action` is combined
+ * down the ancestor chain as an intersection — a descendant cannot opt back IN
+ * to a gesture an ancestor disabled — so putting `none` on `.hud` would also
+ * kill scrolling inside the help panel, which is a real scroll container and
+ * genuinely needs a finger to drag it. Two elements, instead.
+ */
+.hud button {
+  pointer-events: auto;
+  font-family: var(--face);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
 
 /* While a menu owns the screen the play chrome steps out of the way. */
 .hud.menu-open .hud-top,
@@ -203,6 +246,16 @@ html, body {
   border-radius: calc(var(--u) * (9/16));
   background: linear-gradient(180deg, #fdf6e0 0%, #efe0b8 62%, #ddc894 100%);
   cursor: pointer;
+
+  /* Without this the drag never starts on a phone. A finger that travels more
+   * than a few pixels on this element is claimed by the browser as a pan, it
+   * fires `pointercancel`, and the packet cannot be carried to the lawn — while
+   * a plain tap still works, because a tap is too short to become a pan. That
+   * is the exact shape of a game that looks touch-capable and is not. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   overflow: hidden;
   padding: 0;
   display: flex;
