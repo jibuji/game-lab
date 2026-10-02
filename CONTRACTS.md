@@ -517,6 +517,39 @@ reading any single file.
     work-in-progress. `git add -A` over a whole directory is fine on a quiet tree
     and actively dangerous on a busy one.
 
+34. **The blind judge's individual axes are noise; only the aggregate margin is
+    a measurement.** Measured, not assumed — the same four frames judged three
+    times with nothing changed between the runs:
+
+    | axis | delta | spread over 3 judgements |
+    |---|---|---|
+    | READABILITY | −0.5 | −1 .. −0.5 |
+    | ART | −2 | −2 .. −1 |
+    | COMPOSITION | **+1.5** | **−1 .. +1.5** |
+    | FEEL | −2 | −2.5 .. −2 |
+    | PARITY | −2 | −2 .. −2 |
+    | **mean margin** | **−1.00** | **−1.50 .. −1.00** |
+
+    **COMPOSITION flipped from −1 to +1.5 across judgements of an identical set.**
+    The reference's own scores moved too (ART 8→9, READABILITY 9→8): the judge
+    does not reliably hold its own ground truth either. The aggregate margin,
+    over the same three runs, spanned only half a point.
+
+    The consequence is structural and it has been wrong for several rounds: the
+    loop has been steering on `worstAxis`, which this data shows is close to
+    random. Round 7 was dispatched on READABILITY −1.5 and round 8 on ART −2,
+    and both of those axes move by more than their own value between judgements.
+
+    **Steer on the margin, and on evidence that is not the judge at all.** The
+    pea and zombie fixes were justified by measured luminance against the
+    reference — numbers that do not move when you ask twice. That is why they
+    were worth doing even though the judge could not confirm them.
+
+    `ab.mjs --repeat N` now reports the median with a per-axis spread and the
+    margin range, and warns when the sign of the verdict flips. Use it. A round
+    without `--repeat` is a single sample, and a single sample cannot answer the
+    only question a round exists to answer.
+
 ## The critic API — `window.ZOO`
 
 Present in the shipped build. A harness that needs the builder's cooperation is a

@@ -197,6 +197,12 @@
       "files": "git",
       "status": "done",
       "note": "Running `git add -A src` to commit the pea work while the zombie agent was mid-edit put its unfinished second pass into commit 0fabdff, captioned 'Peas: match PvZ's polarity...'. That commit contains a BROKEN intermediate: shirtHi tinted onto a spec.shirt material, which multiplies and renders the lit plane darker. The agent found it with `git log -S shirtHi`, re-baselined from b98ebbf, and recovered on its own — but it should not have had to, and it is the third time in this project that a discipline I wrote down myself was broken in the same session. The mechanic worth keeping: commit specific paths and read `git status --porcelain` immediately before and after staging. `git add -A` over a whole directory is fine on a quiet tree and actively dangerous on a busy one, because 'the file is modified' and 'the modification is finished' are completely different claims. Written up as CONTRACTS gotcha 33."
+    },
+    {
+      "name": "The blind judge cannot measure single axes",
+      "files": "tools/ab.mjs, CONTRACTS.md",
+      "status": "done",
+      "note": "Judged the same four frames three times with nothing changed between runs. Mean margins: 1.00, 1.20, 1.00 — a range of half a point. Per-axis spreads up to 2.5 points: COMPOSITION came out +1.5 on one run and -1 on another, and the judge's scores for the REFERENCE moved too (ART 8 to 9, READABILITY 9 to 8), so it does not reliably hold its own ground truth either. Two rounds ago the loop read READABILITY -1.5 and dispatched on it; this round it read ART -2 and dispatched on that. Both of those axes move by more than their own value between judgements of identical images. The instrument has been steering the work on noise. ab.mjs now takes --repeat N, reports the median with a per-axis spread and the margin range, and prints a loud warning when the sign of the verdict flips between judgements. The rule going forward: steer on the aggregate margin, and on evidence that is not the judge at all - measured luminance against the reference, which does not move when you ask twice."
     }
   ],
   "rounds": [
@@ -324,6 +330,47 @@
       ],
       "note": "First round that is genuinely trustworthy. Ours = median over 4 verified gameplay frames; every frame was checked by the harness for overlay/phase/blank and by the scenario itself for content. Mean gap 2.80 -> 0.60 (-79%). ART flipped from negative to +0.5. FEEL went from -5 to -1. The round did NOT void, so the impact-word audit passed: our bomb really does say SPUDOW!, matching the reference.",
       "gap": "READABILITY -1.5, and the cause is verified rather than guessed: the pea body is rgb(136,207,96), which sits at almost exactly the value of sunlit grass at board distance, so the projectile is a thin outline the eye slides over. The streak texture itself is correct at 5x; the VALUE is wrong. A pea you cannot see is a shot you cannot watch. Dispatched to a single-file owner in src/game/projectiles.js, with instructions to value-separate from the lawn, check every other projectile the same way, and verify at board distance rather than macro."
+    },
+    {
+      "n": 8,
+      "verdict": "OURS LOSES",
+      "win": false,
+      "margin": 1.1,
+      "marginRange": [
+        1,
+        1.5
+      ],
+      "ref": "reference/pvz/level1-10.png",
+      "scores": {
+        "READABILITY": [
+          7.25,
+          8.5
+        ],
+        "ART": [
+          7.5,
+          8.5
+        ],
+        "COMPOSITION": [
+          7.25,
+          7
+        ],
+        "FEEL": [
+          6.25,
+          8
+        ],
+        "PARITY": [
+          7,
+          8.5
+        ]
+      },
+      "frames": [
+        "shots/ab-1-early.png",
+        "shots/ab-2-combat.png",
+        "shots/ab-4-final.png",
+        "shots/ab-3-impact.png"
+      ],
+      "note": "Read this round with the noise floor attached. Three judgements of the IDENTICAL four frames gave mean margins of 1.00, 1.20 and 1.00, and per-axis spreads of up to 2.5 points — COMPOSITION came out +1.5 on one run and -1 on another, on the same images. The reference's own scores moved too. So: round 7 at 0.60 and round 8 at ~1.1 are separated by more than the aggregate noise (±0.25) but not enormously, and no individual axis in this round means anything. What the round DID do was confirm the capture is deterministic — it reproduced round 7's frame content exactly (wave 9, 35 plants, 5 zombies, 3 projectiles, impact word at 0.90s), so the two rounds are finally comparable rather than merely similar. Three verified improvements shipped this round (pea polarity and highlight, zombie highlight tier, earlier composition work) and the judge cannot confirm any of them; that is a statement about the instrument, not about the art.",
+      "gap": "Not the worst axis — the worst axis is not a measurement. COMPOSITION swung 2.5 points between judgements of identical frames, and the judge's scores for the REFERENCE moved as well. The loop has been dispatching on worstAxis for several rounds, which is steering on noise. Steering now moves to the aggregate margin plus evidence the judge is not part of: measured luminance against the reference, which is stable when you ask twice. ab.mjs --repeat N exists for this and warns when the verdict's sign flips."
     }
   ],
   "shots": [

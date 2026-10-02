@@ -259,17 +259,61 @@ if (isMain) {
   const theirs = a.theirs || "reference/pvz/level1-10.png";
   const ours = a.frames ? String(a.frames).split(",") : a.ours ? [a.ours] : null;
   if (!ours) {
-    console.error('usage: node tools/ab.mjs --frames a.png,b.png,c.png --theirs reference/pvz/level1-10.png');
+    console.error('usage: node tools/ab.mjs --frames a.png,b.png,c.png --theirs reference/pvz/level1-10.png [--repeat N]');
     process.exit(1);
   }
-  const r = await round({ ours, theirs, flip: a.flip ? true : a.noflip ? false : undefined, model: a.model, label: a.label });
-  console.log(`\n${"═".repeat(72)}\nBLIND A/B — ${r.label}   (ours was Image ${r.oursIsA ? "A" : "B"})\n${"═".repeat(72)}\n`);
-  console.log(r.void ? "per-axis, ours = median over " + r.oursScores.length + " frames  [NOT SCORED — see below]" : "per-axis, ours = median over " + r.oursScores.length + " frames:");
-  console.log("  axis          ours  theirs   delta");
+
+  // --repeat N: judge the SAME frames N times and report the median with its
+  // spread.
+  //
+  // This exists because the instrument's own noise was measured, not assumed.
+  // Two consecutive judgements of four identical frames gave:
+  //
+  //     READABILITY 7.0/7.0   ART 7.5/8.0   COMPOSITION 6.5/6.0
+  //     FEEL        6.5/6.0   PARITY 7.5/7.0   mean gap 1.00/1.20
+  //
+  // i.e. about +-0.5 per axis and +-0.20 on the mean, with NOTHING changed
+  // between them. Round 7 read 0.60 and round 8 read 1.00 — a difference inside
+  // roughly one sigma. That means a single round cannot answer the only
+  // question the round exists to answer, whether a change helped, and the
+  // correct response to a noisy instrument is to average it rather than to
+  // chase the noise. Rounds before this one were steering on it anyway.
+  const reps = Math.max(1, Number(a.repeat) || 1);
+  const runs = [];
+  for (let i = 0; i < reps; i++) {
+    if (reps > 1) process.stderr.write(`  … judgement ${i + 1}/${reps}\n`);
+    runs.push(await round({ ours, theirs, flip: a.flip ? true : a.noflip ? false : undefined, model: a.model, label: a.label }));
+  }
+  const r = runs[0];
+
+  const banner = "═".repeat(72);
+  console.log(`\n${banner}\nBLIND A/B — ${r.label}   (ours was Image ${r.oursIsA ? "A" : "B"})\n${banner}\n`);
+  const nFrames = r.oursScores.length;
+  const head = reps > 1 ? `per-axis, ours = median over ${nFrames} frames x ${reps} judgements` : `per-axis, ours = median over ${nFrames} frames`;
+  console.log(r.void ? `${head}  [NOT SCORED — see below]` : head + ":");
+  console.log("  axis          ours  theirs   delta" + (reps > 1 ? "   spread" : ""));
+  const spreads = {};
   for (const [ax, m] of Object.entries(r.medians)) {
-    console.log(`  ${ax.padEnd(12)} ${String(m.ours ?? "-").padStart(4)}  ${String(m.theirs ?? "-").padStart(7)}  ${m.delta === null ? "-" : (m.delta > 0 ? "+" : "") + m.delta}`);
+    const line = `  ${ax.padEnd(12)} ${String(m.ours ?? "-").padStart(4)}  ${String(m.theirs ?? "-").padStart(7)}  ${m.delta === null ? "-" : (m.delta > 0 ? "+" : "") + m.delta}`;
+    if (reps > 1) {
+      const d = runs.map((x) => x.medians[ax]?.delta).filter((v) => typeof v === "number");
+      const lo = Math.min(...d), hi = Math.max(...d);
+      spreads[ax] = { lo, hi, n: d.length };
+      console.log(line + `   ${d.length > 1 ? `${lo}..${hi}` : lo}`);
+    } else {
+      console.log(line);
+    }
   }
   console.log("\n" + r.verdict);
+  if (reps > 1) {
+    const ms = runs.map((x) => x.margin).filter((v) => typeof v === "number");
+    const lo = Math.min(...ms), hi = Math.max(...ms);
+    const med = median(ms);
+    console.log(`  margin over ${ms.length} judgements: median ${med.toFixed(2)}, range ${lo.toFixed(2)}..${hi.toFixed(2)}`);
+    if (r.margin !== null && lo > 0 && hi < 0) {
+      console.log(`  ! the sign of the verdict FLIPPED between judgements (${lo} .. ${hi}) — this round cannot say which side we are on.`);
+    }
+  }
   if (r.void) {
     console.log("\nwhy this round was thrown out:");
     for (const v of r.voids) console.log("  ! " + v);
