@@ -28,10 +28,26 @@ function scenarios() {
     .filter((n) => !n.startsWith("_") && n !== "critic-play");
 }
 
+/**
+ * Scenarios that exist to feed the blind judge need the English build.
+ *
+ * The game auto-detects the browser locale and this machine's headless profile
+ * resolves to zh, so `ab-capture` produced frames reading 向日葵 / 第 1 天 —
+ * which the judge cannot compare against the English PvZ reference and which
+ * void the round on the impact-word audit. ab-capture asserts the locale and
+ * throws with this same instruction, and the first suite run after adding that
+ * guard failed on it, which is the guard working exactly as intended.
+ */
+const NEEDS_ENGLISH = new Set(["ab-capture"]);
+
 function run(name) {
   return new Promise((resolve) => {
     const t0 = Date.now();
-    const proc = spawn(process.execPath, [path.join(ROOT, "tools", "harness.mjs"), "run", path.join("tools", "scenarios", `${name}.mjs`)], {
+    const argv = [path.join(ROOT, "tools", "harness.mjs"), "run", path.join("tools", "scenarios", `${name}.mjs`)];
+    if (NEEDS_ENGLISH.has(name)) {
+      argv.push("--url", `${process.env.ZOO_URL || "http://127.0.0.1:5180/"}?lang=en`);
+    }
+    const proc = spawn(process.execPath, argv, {
       cwd: ROOT,
       stdio: ["ignore", "pipe", "pipe"],
     });

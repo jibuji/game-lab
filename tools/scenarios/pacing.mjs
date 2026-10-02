@@ -131,6 +131,20 @@ export default async function pacing({ page, shot, advance, sleep, say }) {
     window.__PACE_RUN__ = (chunkSeconds, botEvery) => {
       const ZOO = window.ZOO;
       const g = ZOO.game, loop = ZOO.loop, step = loop.step;
+      // Assert the freeze HERE, at the top of every chunk, rather than trusting
+      // that some earlier step paused the loop. It did not hold: pausing right
+      // after the first startLevel() left the rAF loop running through the
+      // reload-recovery path, which calls startLevel() a second time and clears
+      // the flag. The director's rhythm table stayed deterministic either way —
+      // which is exactly why the bug hid — but the BOT's play drifted, and that
+      // decides whether the level is won or lost, so the same code won one run
+      // and lost the next with an identical rhythm table printed above.
+      //
+      // Everything below steps loop.update(step) directly, which the pause flag
+      // does not affect, so the turbo is unaffected by this line. (No backticks
+      // in this comment: it lives inside a template literal, and a stray one
+      // truncates the string and turns the whole scenario into a SyntaxError.)
+      loop.paused = true;
       const aliveCount = () => {
         const n = g.zombies.aliveCount;
         return typeof n === "number" ? n : g.zombies.zombies.filter((z) => !z.dead).length;
@@ -428,6 +442,27 @@ export default async function pacing({ page, shot, advance, sleep, say }) {
   const w10 = byWave.get(10);
   const wPrev = byWave.get(lastN - 1);
   const wFinal = byWave.get(lastN);
+
+  // `meanLate` was referenced by two checks below and never defined, so the
+  // scenario threw a ReferenceError at the end of every run and reported a
+  // failure that had nothing to do with the level. The checks are "wave 10 >=
+  // 2.5x mean late wave" and "final wave >= 2.5x mean late wave", both paired
+  // with a variant against the single wave before them; the only reading that
+  // makes both halves meaningful is that a huge wave must be a genuine spike
+  // against the ORDINARY waves of the late game, not merely bigger than its own
+  // predecessor. So: the mean size of the late-game waves excluding the two
+  // spikes being tested.
+  //
+  // This is an INFERRED definition, not a recovered one — there is no history
+  // to read it back out of. It is written down here so the next reader can
+  // disagree with it, and the check prints the mean alongside both spike sizes,
+  // so a wrong inference shows up as a wrong number rather than a silent pass.
+  const ordinaryLate = rows
+    .filter((r) => r.wave >= 8 && r.wave < lastN && r.wave !== 10)
+    .map((r) => r.n);
+  const meanLate = ordinaryLate.length
+    ? ordinaryLate.reduce((a, b) => a + b, 0) / ordinaryLate.length
+    : 0;
 
   let mono = true;
   for (let i = 1; i < progress.length; i++) if (progress[i] < progress[i - 1] - 1e-9) mono = false;
