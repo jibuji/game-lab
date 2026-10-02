@@ -1,0 +1,10 @@
+import { Browser, sleep } from "./cdp.mjs";
+const b = await Browser.launch({ width: 900, height: 600 });
+const p = await b.newPage();
+await p.goto("http://127.0.0.1:5180/");
+await sleep(5000);
+console.log("ZOO:", await p.evaluate("return typeof window.ZOO;"));
+console.log("ERRORS:\n" + b.pageErrors.map(e=>String(e.stack||e).split("\n").slice(0,4).join("\n")).join("\n===\n"));
+console.log("CONSOLE:\n" + b.consoleLog.slice(-6).map(c=>c.text).join("\n"));
+await b.close();
+process.exit(0);

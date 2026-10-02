@@ -1,0 +1,314 @@
+{
+  "pieces": [
+    {
+      "name": "Verification harness (browser + screenshots + vision)",
+      "files": "tools/cdp.mjs, tools/harness.mjs, tools/vlm.mjs, tools/judge.mjs, tools/suite.mjs, tools/syntaxcheck.mjs",
+      "status": "done",
+      "note": "Custom CDP driver (Playwright and full chrome.exe both unusable here). GPU Intel Iris Xe via D3D11 instead of SwiftShader. 3-browser cap. Pre-flight syntax gate parses all 28 src files in <1s, because one syntax error otherwise makes every scenario fail with the same opaque message."
+    },
+    {
+      "name": "Engine core (loop, bus, rng, config, hub)",
+      "files": "src/core/*, src/game/game.js, src/debug.js",
+      "status": "done",
+      "note": "Fixed-step loop, seeded RNG, event bus, window.ZOO critic API. Seeded replays bit-identical."
+    },
+    {
+      "name": "PvZ reference frames + blind A/B judge",
+      "files": "reference/pvz/*.png, tools/judge.mjs",
+      "status": "done",
+      "note": "Three blind rounds. Trajectory 6.2 -> 6.9 -> 7.4 against PvZ's 10.0."
+    },
+    {
+      "name": "Audio engine",
+      "files": "src/audio/audio.js",
+      "status": "done",
+      "note": "20+ SFX, 4 tracks. Fixed: wave cue played twice every wave, huge-wave stinger never played, 'enrage' sound did not exist, gulp fired 181x in 140s."
+    },
+    {
+      "name": "Economy & sun",
+      "files": "src/game/sun.js, SUN block of src/config.js",
+      "status": "done",
+      "note": "33/33 assertions. THE most expensive defect: sun was uncollectable where drawn (31/145 clicks). Radius now scales with height -> 6/6."
+    },
+    {
+      "name": "Zombie behaviour",
+      "files": "src/game/zombies.js",
+      "status": "done",
+      "note": "Wall-nut eaten in 40.02s, mouth reach 0.492 tiles, all assertions pass."
+    },
+    {
+      "name": "Plant behaviour",
+      "files": "src/game/plants.js",
+      "status": "done",
+      "note": "39/39, 13/13 plants."
+    },
+    {
+      "name": "Combat & effects",
+      "files": "src/game/projectiles.js",
+      "status": "done",
+      "note": "DPS 14.00/28.00/14.00, hits==shots. Fixed: Snow Pea silently lost its chill through a Torchwood; pea trails additively saturated to a hard white line."
+    },
+    {
+      "name": "Wave pacing director",
+      "files": "src/game/director.js",
+      "status": "done",
+      "note": "3.2x period spread, 15.7s quiet before the flag wave, waves 2-6 cross lanes. CRITICAL FIX: a wave used to clear on a resolve estimate with zombies alive - the level could WIN with 12 corpses under 'THE ZOMBIES ARE DEAD! Every last one.'"
+    },
+    {
+      "name": "Board & camera art",
+      "files": "src/render/lawn.js, src/render/camera.js, src/art/props.js",
+      "status": "done",
+      "note": "House rebuilt front-facing after diagnosing the facade was edge-on to the lens."
+    },
+    {
+      "name": "Plant art",
+      "files": "src/art/plants.js",
+      "status": "done",
+      "note": "Outline 0.026 -> 0.05 with per-part thickness. Repeater/Tall-nut/Threepeater now separable at board distance."
+    },
+    {
+      "name": "Zombie art",
+      "files": "src/art/zombies.js",
+      "status": "done",
+      "note": "85 -> 18.8 draw calls per zombie; geometries 4014-and-climbing -> 1050 and flat."
+    },
+    {
+      "name": "Cartoon impact language",
+      "files": "src/render/fx.js",
+      "status": "done",
+      "note": "11 pooled comic words (KABOOM/SPUDOW/CRUNCH/GULP/FROST/YUM/BONK) + squash/stretch. Bounded: 200 impacts added 49 draw calls, 0 geometries."
+    },
+    {
+      "name": "Interface",
+      "files": "src/ui/hud.js, src/ui/style.css",
+      "status": "done",
+      "note": "Root cause of the 'broken at every resolution' HUD was calc(var(--u) * Npx) - length x length, invalid CSS."
+    },
+    {
+      "name": "Input & selection feel",
+      "files": "src/game/input.js",
+      "status": "done",
+      "note": "41/41 with real synthetic mouse and keyboard."
+    },
+    {
+      "name": "Localisation — English + Simplified Chinese",
+      "files": "src/i18n/index.js, src/i18n/locales/en.js, src/i18n/locales/zh.js, tools/i18n-check.mjs, tools/scenarios/i18n.mjs, src/ui/hud.js, src/render/fx.js, src/ui/style.css",
+      "status": "done",
+      "note": "114 keys, en + zh. Resolution order: localStorage choice -> navigator.languages -> navigator.language -> en. Any zh* tag (incl. zh-TW/zh-Hant) maps to Simplified. Live switching without a reload, including mid-level; the choice persists. config.js deliberately untouched: def.name stays English forever so ZOO.catalog() and every scenario keep a stable id, and the UI resolves display names through tPlant/tZombie. 45/45 assertions in tools/scenarios/i18n.mjs, plus a static coverage check wired into the suite pre-flight."
+    },
+    {
+      "name": "Help page / almanac",
+      "files": "src/ui/help.js, src/ui/plant-art.js, src/ui/hud.js, src/ui/style.css",
+      "status": "done",
+      "note": "Reachable from the title screen and the pause menu, in both languages, switchable live without leaving the page. Every number it shows is read from config at render time — costs, cooldowns, wave count, bite damage, and the derived zombie speed multipliers — so a retune updates the page instead of making it lie. Plant cards reuse the exact SVG the seed packets draw; the 200 lines of art moved to src/ui/plant-art.js rather than being copied."
+    },
+    {
+      "name": "Hand-reported experience bugs (sun, selection, cherry bomb)",
+      "files": "src/game/sun.js, src/game/input.js, src/game/plants.js, tools/scenarios/experience.mjs, tools/harness.mjs, tools/suite.mjs",
+      "status": "done",
+      "note": "Three defects from playing by hand, each reproduced in the running game before any code changed. (1) Sun: the click test was a world-space radius of PICKUP_RADIUS+PAD+|y|*1.9, which measures 2.03 cells at rest against cell centres 1.0 apart, so one resting sun silently swallowed clicks meant for 13 of the 45 cells — and because commitCell asks the sun before it plants, that was a planting click producing no plant, no sun and no message. On top of that, a sun on the back row is drawn high enough that the click's ray leaves the lawn, resolves to no cell, and was dropped before the sun was ever asked. Fixed by moving the sun check ahead of the cell lookup and by asking the question in SCREEN space (two discs: the ball and its contact shadow, 0.62 cells of radius). 20/20 coins collectable, was 16/20. (2) Selection: the code asserted in a comment that PvZ keeps the packet in hand after planting. It does not — planting consumes the selection. Every later click on the lawn therefore planted something the player never chose. Fixed, and the input-feel assertion that encoded the wrong belief (C-keep) is now C-consume. (3) Cherry bomb next to a zombie: NOT reproduced as described — it plants, arms, detonates and clears its whole 3x3 (checked at five offsets, all in-grid kills). The cherry test that appeared to fail was failing because a sunflower coin swallowed the click, i.e. defect (1) wearing a different hat. No uncaught exceptions, console clean. 20/20 in tools/scenarios/experience.mjs."
+    },
+    {
+      "name": "Console-log gate for every scenario",
+      "files": "tools/harness.mjs, tools/suite.mjs, tools/scenarios/critic-qa-chaos.mjs",
+      "status": "done",
+      "note": "Requested after playing by hand. tools/harness.mjs now prints one 'REPORT console: clean, N warning(s), M request failure(s)' line at the end of every run, and tools/suite.mjs FAILS a scenario whose console had errors — or that never printed a report at all. A page throwing every frame used to print its assertions as PASS while the tab was on fire. Also repaired critic-qa-chaos, which had been red since it was written: C2 and C3 re-used their leak probe via a direct eval, where a top-level return is a SyntaxError, so both steps had been reporting THREW and nothing else. They now run, and show a clean restart (root children 15 -> 6)."
+    },
+    {
+      "name": "Balance gate rebuilt (the level was never overtuned)",
+      "files": "tools/scenarios/spend-bot.mjs, tools/scenarios/gate-replay.mjs",
+      "status": "done",
+      "note": "gate-replay reported lost@w12 for all three 'honest build orders' for many rounds and that was read as 'the endgame is overtuned'. It was wrong. Those are FIXED PLANT LISTS: finite, so once a bot spends its list it buys nothing more, and the trace showed it on 1875 sun at wave 12 with 24 plants on a 45-cell board — hoarding, not playing. New gate: a need-driven bot that collects its sun and spends the bank down a documented priority list, winning 2 seeds of 3 at 291-360s with 2-4 of 5 mowers left (36-40 plants). Two-sided on purpose: it also asserts that doing nothing, and building only sunflowers, still lose at wave 7. gate-replay is kept as a diagnostic and its header now says plainly that it cannot decide winnability. Two bot bugs were found and fixed on the way, both of which had been manufacturing false verdicts: it never collected sun (bought 1 plant per run), and it treated 'I can afford it' as 'I can place it' (ignored recharge cooldowns, reported 10 purchases a tick that placed nothing)."
+    },
+    {
+      "name": "Blind A/B instrument that can be checked",
+      "files": "tools/ab.mjs, tools/round.mjs, tools/scenarios/ab-capture.mjs, tools/scenarios/_spend-policy.mjs, CONTRACTS.md",
+      "status": "done",
+      "note": "Replaces the single-frame judge. Per-image multi-frame scoring with ours taken as a median; describe-before-judge; and a VOID check against a ground-truth manifest, so a judge that misreads the image gets its round thrown out instead of its opinion counted. Only unambiguous facts are audited (rows, seed bar, impact word) — column count is recorded but never audited, after the first run voided a good round over a 9-vs-7 column count that a careful look cannot resolve. tools/round.mjs drives a whole round with one command — gates, suite, capture, judge — and appends the result to this file, so the ledger can no longer stop at round 4 the way it did. A void round is appended AS void, with its reason, because 'we threw a round out and here is why' is a result. Also corrected a wrong note in CONTRACTS.md that said to swap the reference away from level1-10: level1-8 is the seed-chooser screen, level1-5 is a near-empty lawn, and level1-10 is the correct dense gameplay frame. First scored run on pre-fix frames: OURS LOSES by 2.80 mean, worst axis FEEL (-5). Rounds 5 and 6 have now been added to the ledger, with round 6 recorded as VOID and the reason."
+    }
+  ],
+  "rounds": [
+    {
+      "n": 1,
+      "verdict": "OURS LOSES",
+      "win": false,
+      "gap": "No cartoon impact language. The judge: 'In PvZ every interaction screams via distortion, text, particles and squash/stretch. Ours treats combat like a spreadsheet - units occupy cells, but nothing happens.' No SPUDOW-style impact text exists anywhere in the build.",
+      "scores": {
+        "ours": 6.2,
+        "pvz": 9.8
+      },
+      "judge_axes": {
+        "readability": "7 vs 10",
+        "art": "6 vs 10",
+        "composition": "7 vs 9",
+        "feel": "5 vs 10"
+      }
+    },
+    {
+      "n": 2,
+      "verdict": "OURS LOSES",
+      "win": false,
+      "gap": "Named gap moved from impact language to spatial clarity. Judge: 'Zombie designs are generic (no bucket/cone/flag distinction at glance)'; 'plants [have] thick outlines, zombies less so'; HUD 'floats over playfield (sun counter overlaps top-left grass)'; dead space left and bottom.",
+      "scores": {
+        "ours": 6.9,
+        "pvz": 10
+      },
+      "judge_axes": {
+        "readability": "8 vs 10",
+        "art": "7 vs 10",
+        "composition": "6 vs 10",
+        "feel": "7 vs 10"
+      },
+      "note": "Feel improved 5 -> 7 exactly as the impact-language work intended. Composition got WORSE (7 -> 6) and is now the weakest axis."
+    },
+    {
+      "n": 3,
+      "verdict": "OURS LOSES",
+      "win": false,
+      "gap": "Outlines and silhouette again: 'silhouettes lack instant recognizability', 'outlines are thin and inconsistent'. BONK!/FROST! impact text confirmed present and legible. Composition 7 (recovered from 6).",
+      "scores": {
+        "ours": 7.4,
+        "pvz": 10
+      },
+      "judge_axes": {
+        "readability": "8 vs 10",
+        "art": "7 vs 10",
+        "composition": "7 vs 10",
+        "feel": "6 vs 10"
+      },
+      "note": "Trajectory 6.2 -> 6.9 -> 7.4. Judge caught that the dense foreground flower bed added in round 2 read as 'pebbles/gumballs' crowding the lawn's front edge - my fix for its own complaint made it worse. Reverted to a sparse cottage-side border; PvZ simply lets the lawn end cleanly at the bottom."
+    },
+    {
+      "n": 4,
+      "verdict": "OURS LOSES",
+      "win": false,
+      "gap": "Judge names outlines again: 'lack of bold, consistent black outlines on all game objects, resulting in poor silhouette contrast and visual mush'. But this frame caught a QUIET moment - no impact text on screen.",
+      "scores": {
+        "ours": 6.5,
+        "pvz": 10
+      },
+      "judge_axes": {
+        "readability": "7 vs 10",
+        "art": "6 vs 10",
+        "composition": "8 vs 10",
+        "feel": "5 vs 10"
+      },
+      "note": "METHODOLOGICAL FINDING: the four blind rounds scored 6.2, 6.9, 7.4, 6.5 while the build improved underneath them. The variance tracks whether an impact happened to be on screen when the frame was captured, not real regression or progress. A single static frame is a noisy instrument for a game whose entire point is what happens over time - the FEEL axis alone swings 5-7 on capture luck."
+    },
+    {
+      "n": 5,
+      "verdict": "OURS LOSES",
+      "win": false,
+      "gap": "Impact language landed (round 1's named gap was closed and the judge confirmed it), and the gap moved to density and finish: the board reads emptier than PvZ at the same moment, and the plants are still softer-edged than the reference.",
+      "scores": {
+        "ours": 7.7,
+        "pvz": 9.8
+      },
+      "note": "Reconstructed from the session record; this round was never written to the ledger at the time, which is the gap that produced the next entry. Judgement was correct on this one, so the scores stand."
+    },
+    {
+      "n": 6,
+      "verdict": "VOID",
+      "void": true,
+      "win": false,
+      "scores": null,
+      "voidReason": "The judge asserted that 'SPUDOW!! is not from Plants vs. Zombies' and that the reference 'shows 6 rows'. The reference frame is a genuine PvZ gameplay capture with 5 rows, a full seed bar and SPUDOW!! on screen — the most PvZ thing in the game. The instrument was sound; the reading was not.",
+      "note": "Reconstructed from the session record. The raw numbers (7.5 vs 3.5) were never a result and must not be cited as one. Re-opened and checked directly during round 61: reference/pvz/level1-10.png was opened and inspected, and it IS the correct dense PvZ gameplay frame. A later note in CONTRACTS.md had wrongly concluded the reference itself should be swapped for level1-8/level1-5; level1-8 is the seed-chooser screen and level1-5 is a near-empty lawn. That correction is now recorded in CONTRACTS.md, and tools/ab.mjs voids a round on a misread rather than scoring it."
+    }
+  ],
+  "shots": [
+    "shots/ab-round3.png",
+    "shots/z-gate.png",
+    "shots/comp2.png"
+  ],
+  "log": [
+    {
+      "t": "00:00",
+      "msg": "Playwright unusable; wrote a CDP driver over chrome-headless-shell. Vision bridge online so critics can actually look at screenshots."
+    },
+    {
+      "t": "01:05",
+      "msg": "Fixed four boot-level bugs found by running: toonMat dropped texture maps; view factories returned plain objects so nothing rendered; game.sun name collision; rng.shuffle typo."
+    },
+    {
+      "t": "01:45",
+      "msg": "First blind A/B vs a seed-chooser reference scored 5/10 parity. Judge inverted itself and called our frame 'the original' - proof the blind harness works and that reference choice matters."
+    },
+    {
+      "t": "02:10",
+      "msg": "CRITICAL: firstInPath never returned a target, so the game had zero offence and nothing could die."
+    },
+    {
+      "t": "02:20",
+      "msg": "CRITICAL: camera solveDistance built its probe basis from lookAt(eye===target), never converged, parked the camera 200 units out. Board rendered as empty sky."
+    },
+    {
+      "t": "02:35",
+      "msg": "GPU fix: was forcing SwiftShader (pure CPU). Now Intel Iris Xe via D3D11. Added a 3-browser cap so parallel agents stop saturating the machine."
+    },
+    {
+      "t": "03:00",
+      "msg": "Autoplay bot exposed that a level ran 17-20 minutes against PvZ's 3-5. Root cause: wave spacing governed by kill time, not the schedule."
+    },
+    {
+      "t": "03:20",
+      "msg": "Pacing fixed: 12 waves / 92 zombies / 5.2 min, bot wins with 1 of 5 mowers left."
+    },
+    {
+      "t": "03:30",
+      "msg": "Zombies were spawning outside the right edge of frame; pulled SPAWN_X in so a wave's opening is visible."
+    },
+    {
+      "t": "03:45",
+      "msg": "CRITICAL: passed the ARRAY WAVE.counts as a scalar. NaN silently disabled the progress bar, the win condition, the final wave and all spawn timing. No exception - a smoke test looked fine."
+    },
+    {
+      "t": "04:00",
+      "msg": "QA critic: NOT SHIPPABLE. Pause menu did not pause (you can be defeated from the pause screen) and restart left the progress bar stuck at 100%. Both fixed and re-verified."
+    },
+    {
+      "t": "04:10",
+      "msg": "QA critic also cleared state leaks (root 6/6/6 over three restarts), soft locks, and bit-identical seeded replays. 0 uncaught exceptions across 40 hostile probes."
+    },
+    {
+      "t": "04:20",
+      "msg": "Perf: ~85 draw calls per zombie, 5200 under a heavy wave. Routed to the zombie artist with targets."
+    },
+    {
+      "t": "04:35",
+      "msg": "BLIND A/B ROUND 1 (vs real PvZ gameplay frame): ours 6.2, PvZ 9.8. Biggest gap: no cartoon impact language - no SPUDOW-style impact text, no squash/stretch. Routed to a new juice owner."
+    },
+    {
+      "t": "06:20",
+      "msg": "Income is the binding constraint, proven by a single-lane probe: sun ZERO at every checkpoint, 11 zombies came and 2 died. Raised the sky-sun ramp and sunflower cadence; economy assertions updated to match rather than deleted."
+    },
+    {
+      "t": "06:35",
+      "msg": "Final: suite 4/4 PASS, economy 33/33, all three honest build orders reach wave 12 of 12, doNothing correctly loses at wave 7. Production build 738KB (204KB gzipped)."
+    },
+    {
+      "t": "10:24",
+      "msg": "Localisation: en + zh, 114 keys, auto-detected (zh* -> Chinese, else English) with a live language switcher. 45/45 behavioural assertions + a static coverage gate now in the suite pre-flight. Found and fixed a real ordering bug in locale detection along the way."
+    },
+    {
+      "t": "11:22",
+      "msg": "Help page added (EN/ZH, 151 keys total, 76/76 assertions). Numeric-parity test between locales caught two real defects the key-coverage check could not see: an empty {speed} slot on the newspaper zombie, and a Chinese sunflower line that quoted 25s instead of the configured 19s. All plant blurbs now take their numbers from config."
+    },
+    {
+      "t": "12:40",
+      "msg": "Hand-reported bugs triaged. Sun pickup was a 2.03-cell world-space reach around a resting sun, swallowing clicks meant for 13 of 45 cells with no message; and back-row suns were dropped entirely because the click's ray leaves the lawn. Now a screen-space test (ball + contact shadow, 0.62 cells). Planting now consumes the seed selection, as PvZ does — a comment had asserted the opposite and an input-feel assertion had encoded it. Cherry bomb beside a zombie did NOT reproduce: it plants, arms, detonates and clears its 3x3 at five measured offsets with a clean console; the failing cherry test was a sunflower coin eating the click. 20/20 new regression checks."
+    },
+    {
+      "t": "12:55",
+      "msg": "Console is now part of every scenario's result: one REPORT console line per run, and the suite fails a scenario with console errors or no report. Fixed critic-qa-chaos, red since it was written (direct eval of a probe containing a top-level return)."
+    },
+    {
+      "t": "13:40",
+      "msg": "BALANCE: the level is not overtuned. gate-replay's 'honest build orders' are fixed plant lists that run out — the bot was hoarding 1875 sun at wave 12 with 24 of 45 cells used. A need-driven bot that spends its bank wins 2 seeds of 3 (291-360s, 2-4 of 5 mowers). spend-bot.mjs is now the gate, two-sided: a competent bot must win AND doing nothing must still lose. The conclusion many rounds had been building on was a broken instrument."
+    },
+    {
+      "t": "13:55",
+      "msg": "Blind A/B rebuilt in tools/ab.mjs: per-image multi-frame medians, describe-before-judge, and a void check against a ground-truth manifest. Corrected a wrong CONTRACTS.md note that said to move off level1-10 — level1-8 is the seed chooser and level1-5 is a near-empty lawn; level1-10 is the right frame and the round-6 judge simply hallucinated. First valid scored round on pre-fix frames: OURS LOSES 2.80, worst axis FEEL."
+    }
+  ]
+}

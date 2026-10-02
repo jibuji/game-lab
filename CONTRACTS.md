@@ -1,0 +1,436 @@
+# Module contracts and file ownership
+
+## The one rule
+
+**One file, one owner.** Nobody edits a file they do not own. If you need a
+change in someone else's file, describe it in your report and let the integrator
+apply it. This is what lets a dozen agents work at once without a merge.
+
+## System shape
+
+Every gameplay system is a class constructed with `game`, registered on the hub,
+and ticked by `Game.update(dt)` in registration order:
+
+```js
+class System {
+  constructor(game) {}
+  reset() {}
+  update(dt) {}
+}
+```
+
+Systems reach each other only through the hub (`game.plants`, `game.zombies`, …).
+No system imports another system's entity class.
+
+## The hub — `src/game/game.js` (integrator only)
+
+```js
+game.sun            // number: the player's sun balance
+game.score          // number
+game.phase          // "title" | "playing" | "won" | "lost"
+game.waveIndex      // number
+game.elapsed        // simulated seconds since the level began
+game.grid           // Grid: cell <-> world mapping
+game.rng            // seeded Rng
+game.root           // THREE.Group every gameplay entity is added to
+game.bus            // event bus (core/bus.js)
+
+game.plants         // PlantSystem
+game.zombies        // ZombieSystem
+game.projectiles    // ProjectileSystem
+game.sunField       // SunSystem   (NOT `game.sun` — that is the number)
+game.lawnmowers     // LawnmowerSystem
+game.director       // WaveDirector
+game.fx             // Fx
+game.hud            // Hud
+game.audio          // AudioEngine
+game.input          // InputSystem
+
+game.addSun(n)      game.spendSun(n)     game.addScore(n)
+game.begin(seed)    game.restart()       game.win()     game.lose()
+```
+
+## View (art) contract — this one bites
+
+Art factories return a **`THREE.Group` that is also the view object**, carrying
+animation hooks as properties. They are added to the scene with `group.add(view)`.
+
+```js
+// plants
+makePlantMesh(id) -> THREE.Group & {
+  update(dt, plant),        // called every tick while alive
+  dispose(),
+}
+
+// zombies
+makeZombieMesh(id) -> THREE.Group & {
+  walkPhase,                // number the logic layer advances
+  update(dt, zombie),
+  onHit(),                  // took damage
+  onArmorBroken(),          // its cone/bucket/door just fell off
+  onDeath(),
+  dispose(),
+}
+```
+
+A factory that returns a bare `{group, update}` object will silently render
+nothing. This bug shipped once already; do not reintroduce it.
+
+## File ownership map
+
+| File | Owner role | What lives there |
+| --- | --- | --- |
+| `src/config.js` | integrator | every tunable number |
+| `src/core/*` | integrator | bus, loop, rng, math |
+| `src/game/game.js`, `grid.js` | integrator | hub and coordinates |
+| `src/main.js`, `src/debug.js` | integrator | bootstrap and `window.ZOO` |
+| `src/render/lawn.js` | **board artist** | lawn, house, fence, backdrop, cell highlight |
+| `src/art/plants.js` | **plant artist** | every plant mesh and its animation |
+| `src/art/zombies.js` | **zombie artist** | every zombie mesh and its animation |
+| `src/art/props.js` | **board artist** | lawnmower and other props |
+| `src/game/plants.js` | **plant systems** | plant behaviour, targeting, placement rules |
+| `src/game/zombies.js` | **zombie systems** | zombie AI, eating, armour, damage |
+| `src/game/projectiles.js` | **combat** | projectiles, collisions, torchwood, splash |
+| `src/game/sun.js` | **economy** | sun drops, pickup, sunflower payout |
+| `src/game/lawnmowers.js` | **economy** | mowers and the loss condition |
+| `src/game/director.js` | **pacing** | wave planning, budgets, huge waves |
+| `src/game/input.js` | **input** | pointer, selection, placement, shovel |
+| `src/render/fx.js` | **juice** | particles, impacts, shakes, floating text |
+| `src/render/camera.js`, `scene.js`, `toon.js`, `textures.js` | shared | rendering primitives |
+| `src/ui/hud.js`, `src/ui/style.css` | **interface** | seed bank, sun counter, progress, screens |
+| `src/ui/plant-art.js` | **interface** | the SVG a plant packet shows — shared, never duplicated |
+| `src/ui/help.js` | **interface** | the help/almanac page |
+| `src/audio/audio.js` | **audio** | SFX and music |
+| `src/i18n/index.js` | integrator | locale resolution, `t()`, persistence |
+| `src/i18n/locales/*.js` | **interface** | the strings themselves (en, zh) |
+
+## Localisation — `src/i18n/`
+
+Two locales ship: **en** and **zh** (Simplified). Resolution order is
+`localStorage["zoo.locale"]` → `navigator.languages` → `navigator.language` → `en`.
+
+```js
+import { t, tPlant, tZombie, getLocale, setLocale, onLocaleChange } from "../i18n/index.js";
+
+t("hud.banner.wave", { wave: 3 })   // → "Wave 3"  /  "第 3 波"
+tPlant("sunflower")                 // → "Sunflower"  /  "向日葵"
+tPlant("sunflower", "blurb")
+```
+
+Four rules, each of which exists because breaking it produces a bug that does not
+look like a localisation bug:
+
+1. **Never use `def.name` or `def.blurb` for display.** They stay English
+   forever, because `ZOO.catalog()` and every scenario assert on them as stable
+   ids. Display goes through `tPlant`/`tZombie`. Locale is presentation and must
+   never become an identifier that can change under a test.
+2. **Emit a `key` next to every `text`.** `bus.emit(EV.MESSAGE, { text, key, params })`.
+   `text` stays English for the debug API; the HUD prefers `key`. A system that
+   emits only `text` still works — the toast just never translates, which is why
+   `tools/i18n-check.mjs` exists.
+3. **A refusal reason carries `reasonKey` too.** `canPlant()` returns
+   `{ ok, reason, reasonKey }`. Adding a reason without a key is a silent
+   regression, and the checker compares the two lists key-for-key.
+4. **Anything that bakes text into a texture must re-bake on locale change.**
+   The impact words are drawn into canvases once at boot; `fx.js` subscribes to
+   `onLocaleChange` and calls `rebuildWordTextures()`. The same applies to
+   anything you add that renders to a canvas.
+
+5. **Any number a string quotes is passed in, never typed.** Plant blurbs say
+   "20 damage" / "每 19 秒结出 25 阳光"; those come from
+   `plantParams(id)` in `src/i18n/index.js`. A blur b with a literal 20 starts
+   lying the moment the pea is retuned and nothing complains: the sentence still
+   reads, still translates, still passes the key-coverage check. It is just
+   false. Pass the number.
+
+6. **Both locales must render the SAME numbers.** `tools/scenarios/i18n.mjs`
+   asserts the digit multiset of the help page is identical in en and zh. This
+   is the check that catches an empty parameter: the newspaper zombie's line once
+   rendered `以 倍速度狂奔` because its helper returned nothing for a zombie whose
+   speed equals the baseline. The translation was correct; the data was not, and
+   a key-coverage test is blind to that entirely.
+
+`t()` returns the key itself for an unknown key and records it in `missingKeys`,
+which the i18n scenario asserts is empty. A missing key fails the check rather
+than shipping as a dotted path in the middle of a fight.
+
+`?lang=zh` / `?lang=en` forces a locale for testing without touching storage.
+
+## Events — communicate through the bus
+
+Defined in `src/core/bus.js`. Emit these; do not call other systems directly.
+
+```
+GAME_START GAME_OVER GAME_WIN GAME_RESTART
+SUN_CHANGED SUN_SPAWNED SUN_COLLECTED
+PLANT_PLANTED PLANT_REMOVED PLANT_DAMAGED PLANT_DESTROYED
+ZOMBIE_SPAWNED ZOMBIE_DAMAGED ZOMBIE_ARMOR_BROKEN ZOMBIE_EATING ZOMBIE_DIED ZOMBIE_ESCAPED
+PROJECTILE_FIRED PROJECTILE_HIT
+WAVE_START WAVE_CLEARED WAVE_HUGE WAVE_PROGRESS
+MOWER_TRIGGERED SEED_SELECTED SEED_DESELECTED SHOVEL_TOGGLED MESSAGE SFX SHAKE
+```
+
+## Gotchas that have already cost real time
+
+Each of these shipped a real bug. They are here because they are not obvious from
+reading any single file.
+
+1. **`WAVE.counts` is an ARRAY (the authored wave table), not a count.** Passing
+   it where a number is expected coerces to `NaN` and fails *silently* in four
+   places at once: the plan loop never runs (progress bar pinned at 0),
+   `wave >= totalWaves` is never true (the level cannot be won), `wave ===
+   totalWaves` is never true (the final wave never fires), and the spacing
+   divide yields `NaN` spawn times. Nothing throws. Use `WAVE.counts.length`.
+
+2. **View factories return a `THREE.Group` that is *also* the view object.** A
+   factory returning a bare `{ group, update }` renders nothing, silently.
+
+3. **`Vector3.project()` is destructive.** Any camera-fit bisection that projects
+   its corner vectors in place measures garbage from iteration 2 onward and
+   returns a plausible-looking wrong distance. Re-seed from a pristine spec array
+   on every pass.
+
+4. **`lookAt` with the camera at its own target is degenerate.** The view
+   direction is the zero vector, so the basis is garbage. Build a probe
+   orientation from a camera *displaced* along the view direction.
+
+5. **`ZOO.advance()` steps the simulation without real time passing**, so
+   anything driven by wall-clock `setTimeout` never fires during a fast-forward.
+   Banners, toasts and delayed screens must be driven by game time, or they
+   accumulate forever and a reviewer fast-forwarding sees four stacked banners.
+
+6. **`ZOO.advance()` also respects the pause flag — and that is deliberate.**
+   A test that pauses and then fast-forwards is asserting the pause works, so
+   stepping underneath it would make the game look correct to a smoke test and
+   wrong to a player. The cost is that a scenario which pauses to stop real-time
+   drift and then needs the clock to move cannot use it. Those call
+   **`ZOO.advanceDeterministic(seconds)`**, which is the same step with
+   `ignorePause`. Use one or the other on purpose; do not quietly un-pause.
+
+7. **`ZOO.startLevel()` must call `game.restart()`, never `game.begin()`.**
+   `begin` does not reset the systems, so a second call layered the new level on
+   top of the previous run's surviving plants and zombies. Two calls with the
+   same seed then produced different levels, which makes every seeded A/B
+   comparison worthless — and an unseeded second call silently stacked levels.
+
+6. **Pointer listeners belong on `window`, not the canvas**, when a drag can
+   start over the HUD — the canvas never hears those moves.
+
+7. **`Page.captureScreenshot` can return a stale compositor frame** under load.
+   A reviewer then judges a picture of a scene that already changed, which is
+   worse than no picture. Force two presented frames before capturing.
+
+8. **One owner per transform.** The plant systems layer writes
+   `plant.group.scale` (pop, burial, leap, chew); the art layer writes its own
+   inner nodes (`view.scale`). They compose. Two owners on one transform fight.
+
+9. **An illegal-placement highlight must survive compositing over grass.** A red
+   fill at 0.5 opacity blends to roughly `#A46C34` over green — it reads as
+   *mud*, the one thing the player must never misread. Push it toward opaque.
+
+10. **The title screen freezes the simulation.** `phase: "title"` stops
+    `Game.update`, so every `advance` is a no-op until the seed chooser is
+    dismissed. Any harness that plants through real clicks must call
+    `ZOO.startLevel()` first, or the clicks are rejected for the wrong reason
+    and the test passes or fails for no real cause.
+
+11. **Zombie view state is pushed onto the VIEW, not the instance.**
+    `deathProgress`, `eating`, `enraged` and `chilled` are published on the
+    art view, so `zombie.deathProgress` is `undefined` by design — drive death
+    from inside `view.update`. Likewise there is no `zombie.speed`; it is
+    `baseSpeed` / `currentSpeed`. Pin a target by setting `baseSpeed = 0`.
+
+12. **Draw calls, not polygons, are the budget.** A 60-zombie wave is ~180k
+    triangles, which is nothing; it was 5,200 draw calls, which is not. Merging
+    per material and building geometry once per zombie TYPE (shared across
+    instances) is what buys headroom. A painted texture beats a dozen small
+    meshes for anything the outline cannot resolve.
+
+13. **`en` is the catch-all locale, so it must be consulted LAST.** `detectLocale`
+    walks the browser's preference list in order and returns the first locale
+    that can serve each tag; because `en.match` is `() => true`, putting it
+    first made `detectLocale(["zh-CN"])` return `"en"` — a Chinese system
+    silently served an English game. Note the asymmetry that makes the obvious
+    "fix" wrong too: `["en-GB", "zh-CN"]` must be **en**, not zh. First
+    preference wins, even when a later tag is one we translate.
+
+14. **The impact-word font stack needs CJK families, and the fit rule has to
+    GROW type.** Impact and Arial Black have no Han glyphs, so the stack fell
+    through to whatever the OS offered at an unknown weight — a shout came out
+    as a whisper. And Latin shouts are 5-7 narrow glyphs against Chinese's 2-3
+    full-width ones, so fitting to a fixed point size made Chinese occupy half
+    the box. `fitWordFont` now fits to the BOX, growing up to a cap.
+
+15. **Impact words have a real per-word cooldown (`WORDS[x].cool`).** Firing
+    `KABOOM!` twice inside 1.2s silently returns `false` and draws nothing — so
+    a screenshot taken immediately after a previous one can be missing its word
+    for a reason that has nothing to do with what you were testing. Step past
+    the cooldown, and pause the loop before capturing a 0.92s sprite.
+
+16. **Sun pickup is a SCREEN-SPACE question, and it has to stay one.** A sun is
+    drawn 0.6 above the grass, so the ray through the sprite meets the ground
+    0.76 cells *beyond* it at rest and 6.8 cells beyond it by the top of its
+    fall. A world-space radius has to grow with height to compensate, and the
+    moment it does it also grows sideways: the old rule
+    (`PICKUP_RADIUS + PAD + |y| * 1.9`) reached 2.03 cells at rest, and with
+    cell centres 1.0 apart that silently swallowed clicks meant for 13 of the
+    45 cells on the board. Because `commitCell` asks the sun before it plants,
+    that was a planting click that produced no plant, no sun and no message.
+    `tryCollect(client, camera, rect)` now projects the ball and its contact
+    shadow and compares in pixels, so the height offset, the perspective and
+    the sprite's size are all already correct. `FORGIVE_CELLS` is the measured
+    budget: 0.62 cells of radius clears PvZ-level forgiveness (the economy
+    scenario requires 0.5) and stays clear of the cells either side (measured
+    1.52 / 1.54 / 1.15 — see `tools/scenarios/_measure-sun-margin.mjs`).
+
+17. **The sun check runs BEFORE the "did this click land on a cell" check.**
+    The cell lookup is a ray against the ground plane, and a sun on the BACK
+    row is drawn high enough that the ray through it leaves the lawn entirely
+    and resolves to no cell. Asking the grid first made every back-row sun
+    unclickable: the click was dropped, the held seed silently thrown away, and
+    the sun sat there until it faded. Measured 4 of 20 coins lost, all row 0.
+
+18. **Planting CONSUMES the seed selection — that is what PvZ does.** The packet
+    drops back into the bank the instant the plant lands; you pick it up again
+    to place another. Keeping it selected (which this build did, on the strength
+    of a comment that asserted the opposite) meant every later click on the
+    lawn planted something the player never chose, and a click aimed at a sun
+    became an unwanted plant. The assertion that encoded the wrong belief was in
+    `tools/scenarios/input-feel.mjs` as `C-keep`; it is now `C-consume`.
+
+19. **A sun legitimately covers the cell BEHIND it.** The ball is drawn 0.6 up
+    and the far rows are compressed by perspective, so it lands almost exactly
+    over the row behind — measured 0.18 against 1.0 for "last pixel that still
+    collects". Clicking that cell gathers the sun, which is correct and matches
+    PvZ. Do not "fix" this by shrinking the pick area; the defect was the
+    sideways reach, not this.
+
+20. **A balance gate built on a FIXED BUILD ORDER measures the bot, not the
+    level.** `gate-replay.mjs` ran three hand-written plant lists and reported
+    `lost@w12` for all of them, which was read for many rounds as "the endgame
+    is overtuned". The lists are finite: once a bot has bought its last plant it
+    buys nothing more, and the trace showed it sitting on 1875 sun at wave 12
+    with 24 plants on a 45-cell board. That is a bot hoarding, not a level
+    being hard. A need-driven bot that collects its sun and spends the bank
+    down a priority list wins 2 seeds of 3, at 291-360s with 2-4 of 5 mowers
+    left. **The gate is `tools/scenarios/spend-bot.mjs`.** It is two-sided: a
+    competent bot must win at least 2 of 3, AND doing nothing (or building only
+    sunflowers) must still lose — a level that cannot be lost is not balanced
+    either.
+
+21. **"I can afford it" is not "I can place it".** `canPlant()` also refuses a
+    seed that is still recharging. A bot that checks only the purse will report
+    purchases that silently did nothing, exhaust its per-tick budget on no-ops
+    and conclude the level is unwinnable. Every purchase must be confirmed by
+    `place()` returning a plant. Related: `remove()` + `place()` is **not
+    atomic** — if the replacement is on cooldown the removal stands and the
+    player has been handed a free deletion. Check legality before removing.
+
+## The critic API — `window.ZOO`
+
+Present in the shipped build. A harness that needs the builder's cooperation is a
+harness that can be lied to.
+
+## The blind A/B — `tools/ab.mjs`
+
+```powershell
+node tools\ab.mjs --frames shots\f1.png,shots\f2.png,shots\f3.png,shots\f4.png `
+                   --theirs reference/pvz/level1-10.png
+node tools\ab.mjs --ours shots\a.png --theirs reference/pvz/level1-5.png --noflip
+$env:AB_VERBOSE="1"   # also print the judge's raw descriptions
+```
+
+**`reference/pvz/level1-10.png` is the right reference. Do not change it.** A
+previous note in this repo suggested swapping to `level1-8`/`level1-5`; that was
+wrong. `level1-8` is the seed-chooser screen, not a game. `level1-5` is a real
+frame but a nearly empty lawn, which is the "quiet frame" trap that made round 4
+read 6.5. The judge rejected `level1-10` once by claiming "SPUDOW!! is not from
+PvZ" and that it "shows 6 rows" — it is a genuine PvZ frame with 5 rows and the
+most PvZ thing in the game on it. The instrument was fine; the reading was not.
+
+`ab.mjs` exists because a single static frame is a noisy instrument for a game
+whose whole point is what happens over time: four rounds of one-frame judging
+scored 6.2 / 6.9 / 7.4 / 6.5 while the build improved throughout, and the FEEL
+axis alone swung 5-7 on whether an impact happened to be on screen at capture.
+So a round is now:
+
+1. **Per-image, multi-frame.** Each side scored alone on one rubric, ours as a
+   median over several frames. The number that means something.
+2. **Describe before judging.** The judge must first report rows, seed bar,
+   impact word, HUD text and subject counts.
+3. **Void the round on a contradiction.** `REFERENCES` in `ab.mjs` records the
+   ground truth per file. A description that contradicts it voids the round
+   rather than scoring it. Only unambiguous facts are audited (rows, seed bar,
+   impact word) — **column count is collected but never audited**, because
+   plants do not fill every column and all three plausible readings are
+   legitimate. The first run voided a round over 9-vs-7 columns on a perfectly
+   good file; a gate you cannot pass by looking carefully just teaches people to
+   ignore gates.
+4. **Side by side, blind, last**, so it cannot colour steps 1-2.
+
+A void round prints its numbers but says `NOT SCORED`. Do not quote one.
+
+```js
+ZOO.state()                    // full honest snapshot: sun, plants[], zombies[], wave, fps, draw calls
+ZOO.catalog()                  // every plant and zombie with its numbers
+ZOO.cellToScreen(col, row)     // where to aim a synthetic mouse click
+ZOO.worldToScreen(x,y,z)
+ZOO.advance(seconds)           // deterministic fast-forward, ignores real time
+ZOO.setSpeed(v) / ZOO.pause() / ZOO.resume()
+ZOO.restart(seed)              // honours the seed; replays are deterministic
+ZOO.startLevel(seedTypes?)     // get past the title screen / seed chooser
+ZOO.screenState()              // which overlay and banners are mounted right now
+ZOO.threatByLane()             // the one-glance read: nearest zombie per lane, cells to house
+ZOO.audioState() / ZOO.audioPlay(name) / ZOO.audioTrack(name)
+ZOO.select(id) / ZOO.plant(id,col,row) / ZOO.remove(col,row) / ZOO.shovel(bool)
+ZOO.addSun(n) / ZOO.collectAllSun() / ZOO.spawn(type,row) / ZOO.startWave()
+ZOO.eventLog                   // [{t, name, payload}] of UI/feedback events that fired
+ZOO.help()                     // self-documenting list of the above
+```
+
+## Testing your work
+
+```powershell
+node tools\harness.mjs shot myshot.png                  # load + screenshot + state
+node tools\harness.mjs run tools\scenarios\basic-play.mjs
+node tools\harness.mjs look shots\myshot.png --prompt "describe what you see"
+```
+
+`tools/scenarios/basic-play.mjs` is the reference scenario. Write your own for
+your subsystem. **Always look at the screenshot you produced** before reporting
+done — `read_image` on the PNG, not a description of what you intended.
+
+Remember seed recharges: you cannot plant two of the same plant back to back
+without advancing game time.
+
+### The console is part of the result
+
+`tools/harness.mjs` prints one line per run:
+
+```
+REPORT console: clean, 0 warning(s), 0 request failure(s)
+```
+
+`tools/suite.mjs` **fails a scenario whose console had errors**, or that never
+printed a line at all. A page that is throwing every frame will otherwise print
+its assertions as PASS while the tab is on fire, and that is exactly the class
+of bug a critic should not have to find by hand. Warnings are reported but do
+not fail the gate — Three.js is chatty about recoverable things.
+
+So: never claim a scenario passes without quoting its `REPORT console` line.
+
+### Scenarios that move something must freeze the clock
+
+`window.ZOO.pause()` at the top, `window.ZOO.advanceDeterministic(s)` to move
+time. With the real-time loop running, the gap between "where do I measure this"
+and "where do I click" is enough for a moving object to have moved: measured
+295 px of drift on a falling sun at y=3.6, which no amount of correctness in
+the code under test can survive. A scenario whose only failure is a
+moving-target miss is a broken scenario, not a broken game.
+
+### `Zombie.x` is a getter
+
+`z.x = 4.5` is a **silent no-op** — `x` reads `group.position.x`. Set
+`z.group.position.x`. A scenario that quietly fails to move a zombie will then
+report that whatever it was testing does not work, and you will go looking for
+a catastrophic bug in the blast code that was never there.

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zombie Attack — build progress</title>
+    <style>
+      :root {
+        --bg: #10180f;
+        --panel: #1b2418;
+        --panel2: #232f1d;
+        --line: #34452c;
+        --text: #e8f0dd;
+        --dim: #9db088;
+        --ok: #7fc95a;
+        --work: #f2c14e;
+        --todo: #566b4c;
+        --bad: #e0715c;
+        --crit: #b98cf0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; background: var(--bg); color: var(--text);
+        font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 80px; }
+      h1 { font-size: 27px; margin: 0 0 4px; letter-spacing: .4px; }
+      .sub { color: var(--dim); font-size: 14px; margin-bottom: 22px; }
+      .sub b { color: var(--ok); }
+      .bar { height: 10px; background: var(--panel2); border-radius: 6px; overflow: hidden; margin: 14px 0 6px; border: 1px solid var(--line); }
+      .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #4f8f36, #8ed36a); transition: width .5s; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-top: 26px; }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+      .card h3 { margin: 0 0 3px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .card .file { color: var(--dim); font-size: 11.5px; font-family: ui-monospace, Consolas, monospace; }
+      .card p { margin: 8px 0 0; font-size: 13px; color: #cfdcc2; }
+      .tag { font-size: 10.5px; text-transform: uppercase; letter-spacing: .7px; padding: 3px 8px; border-radius: 20px; font-weight: 700; white-space: nowrap; }
+      .t-todo { background: #2b3a24; color: var(--todo); }
+      .t-work { background: #4a3d16; color: var(--work); }
+      .t-done { background: #1e3a1c; color: var(--ok); }
+      .t-crit { background: #33244d; color: var(--crit); }
+      .t-bad { background: #4a211a; color: var(--bad); }
+      h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--dim); margin: 34px 0 4px; }
+      .log { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 0; max-height: 620px; overflow: auto; }
+      .log div { padding: 8px 16px; border-bottom: 1px solid #1e2a19; font-size: 13.5px; }
+      .log div:last-child { border-bottom: 0; }
+      .log .ts { color: var(--dim); font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; margin-right: 10px; }
+      .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+      .shots figure { margin: 0; }
+      .shots img { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; }
+      .shots figcaption { font-size: 11.5px; color: var(--dim); margin-top: 4px; }
+      .empty { color: var(--dim); font-style: italic; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Zombie Attack — build progress</h1>
+      <div class="sub">Three.js lane-defence game · target: Plants vs. Zombies parity · <b id="pct">0%</b> of pieces shipped</div>
+      <div class="bar"><i id="bar" style="width:0%"></i></div>
+      <div class="sub" id="counts"></div>
+
+      <h2>Pieces</h2>
+      <div class="grid" id="pieces"></div>
+
+      <h2>Critic rounds</h2>
+      <div class="grid" id="rounds"></div>
+
+      <h2>Live shots</h2>
+      <div class="shots" id="shots"></div>
+
+      <h2>Log</h2>
+      <div class="log" id="log"></div>
+    </div>
+
+    <script>
+      const TAGS = { todo: "t-todo", work: "t-work", done: "t-done", crit: "t-crit", bad: "t-bad" };
+      const LABEL = { todo: "queued", work: "building", done: "shipped", crit: "in review", bad: "rejected" };
+
+      async function load() {
+        let data;
+        try {
+          data = await (await fetch("/progress.json?t=" + Date.now())).json();
+        } catch {
+          document.getElementById("log").innerHTML = '<div class="empty">progress.json not readable</div>';
+          return;
+        }
+        const done = data.pieces.filter((p) => p.status === "done").length;
+        const pct = Math.round((done / data.pieces.length) * 100);
+        document.getElementById("pct").textContent = pct + "%";
+        document.getElementById("bar").style.width = pct + "%";
+        const inWork = data.pieces.filter((p) => p.status === "work" || p.status === "crit").length;
+        document.getElementById("counts").textContent =
+          `${done}/${data.pieces.length} shipped · ${inWork} in flight · ${data.rounds.length} critic rounds`;
+
+        document.getElementById("pieces").innerHTML = data.pieces
+          .map(
+            (p) => `<div class="card">
+              <h3><span>${p.name}</span><span class="tag ${TAGS[p.status]}">${LABEL[p.status]}</span></h3>
+              <div class="file">${p.files}</div>
+              ${p.note ? `<p>${p.note}</p>` : ""}
+            </div>`,
+          )
+          .join("");
+
+        document.getElementById("rounds").innerHTML = data.rounds.length
+          ? data.rounds
+              .map(
+                (r) => `<div class="card">
+              <h3><span>Round ${r.n} — ${r.verdict}</span><span class="tag ${r.win ? "t-done" : "t-crit"}">${r.win ? "ours wins" : "ours loses"}</span></h3>
+              <p>${r.gap}</p>
+            </div>`,
+              )
+              .join("")
+          : '<div class="card"><p class="empty">No blind comparisons run yet.</p></div>';
+
+        document.getElementById("shots").innerHTML = (data.shots || [])
+          .map((s) => `<figure><img src="/${s}" loading="lazy"><figcaption>${s.split("/").pop()}</figcaption></figure>`)
+          .join("");
+
+        document.getElementById("log").innerHTML = data.log.map((l) => `<div><span class="ts">${l.t}</span>${l.msg}</div>`).join("");
+      }
+      load();
+      setInterval(load, 5000);
+    </script>
+  </body>
+</html>

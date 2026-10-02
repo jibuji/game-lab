@@ -1,0 +1,30 @@
+# Build output and dependencies — regenerable, and enormous.
+node_modules/
+dist/
+
+# A previous Windows-sandbox ACL diagnosis left backups, logs and image crops
+# here. Diagnostic debris, not project source.
+.acl-recovery/
+
+# Harness byproducts.
+# .browser-slots/ is a cross-process semaphore: the files are locks, and a stale
+# one left by a killed run looks exactly like a live one. Never commit them.
+.browser-slots/
+shots/
+
+# The visual critic's verdict. Judgements are evidence that should be argued
+# with and re-run, not diffed; the record of them lives in progress.json, which
+# IS tracked. Keeping hundreds of PNGs in history makes every clone worse and
+# tells a reviewer nothing they cannot regenerate.
+tools/*.log
+
+# Editor / OS noise.
+.vscode/
+.idea/
+*.log
+Thumbs.db
+Desktop.ini
+
+# A local override for the vision gateway would be a secret. Keep it out.
+.env
+.env.local
