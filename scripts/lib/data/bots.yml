@@ -92,36 +92,38 @@ hit:
   limp: { homing: [0.5, 8000], mine: [0.5, 7500], oil: [0.5, 7500] }   # wave 15 (items, race 109): oil was [0.55, 6000] (flag: 1 of 8 oil hits left the victim lower). wave 15: was [0.65, 4500] (race 105: oil flag o2>3, o4>4, o3>2: ~55 m, no place).   # wave 15 (race 103): was homing [0.55,5000], mine [0.55,4500], oil [0.7,3000]: the P1 bot took h1+m1 and won, 4 of 10 item hits left the victim lower. wave 15: after an item stun, top speed x share for ms (race 100: a homing hit cost ~40 m against 40-80 m pack gaps, 9 of 14 item hits changed no place)
   kindKeep: { oil: 0.45, shell: 0.5 }   # wave 15 (rivals): cannon shell 0.5 was none (a 0.42 s stall off full speed cost ~5 m: 31 of 46 hits in race 98 changed nothing).  # wave 15: oil had no keep (a 0.9 s stall off full speed, ~15 m: oil victims went o5>2); share of speed kept on an oil hit
   leader: { keep: 0.3, floor: 0.12, limpMul: { k: 0.8, ms: 1.25 } }   # wave 15 (items): limpMul new: the leader's limp share x0.8, length x1.25 (race 105: h1>1 twice, the leader held P1).   # wave 13: keep was 0.15 (race 91: the leader lost ~30 m a hit, 4 hits in the last lap folded the field back). a hit on the race leader: speed cut to this share of pre-hit, stun floor this share (~25-35 m lost, a place in the pack)
-band:                    # rubber band by standings prog (m since GO): the fight stays around the human
-  dead: 12
-  range: 70
-  aheadSlow: 0.10        # 2026-10-02 P24: was 0.32, and that was not a band, it was a speed limit. Measured in the
-                         # running game over a whole race: 81.6% of the bots' best clean lap had "top/band" as the
-                         # binding limit, against 2.8% corner and 15.2% traffic — the corner cap was 21-31 m/s at
-                         # all 51 stations, i.e. above the tank's 22 m/s top speed almost everywhere, so the circuit
-                         # never limited a bot at all. paceMul sat at 0.68 for two-thirds of the lap and the field
-                         # ran 15.2 m/s: best clean laps 69.6-78.0 s, race 231 s. 0.06 gave 53.5 s laps and 170-193 s
-                         # races but one bot won 3 in a row, so the leash went back up to 10%: a bot 82 m clear is
-                         # 10% slower, not 32%, and the field still has 3% of pace spread between its cars.
-  packDead: 6            # wave 11: was 12 (race 85: Ironside led wire to wire, 1st-5th 110-190 m)
-  packRange: 30          # wave 11: was 60: the cut is full by 36 m ahead of the median
-  packSlow: 0.06         # top-speed cut for a bot well ahead of the field's median. Raised to 0.12 and back:
-                         # it closed nothing (the flag spread stayed ~8 s — that is the cost of the cannon,
-                         # which the band's `debt` rule deliberately does not hand back) and it squeezed the
-                         # field close enough for hulls to lean on each other again (2.5 m centre to centre)
-  behindTop: 0.09        # 2026-10-02 P24: was 0.05. aheadSlow governs the LEADER's absolute pace (the thing that was
-                         # broken); this is what actually closes a gap, and at 0.05 plus liftCap 0.06 the whole
-                         # catch-up budget was 1.3 m/s, so a 100 m gap took 77 s to close. The critic measured a
-                         # leader opening 549 m in a race and never being reeled in; this is that number's cause.
+band:                    # the catch-up band. 2026-10-02 P31: it reads the FIELD, not the player.
+  stand: 6                # m/s. A human under this is not racing, so they are not in the field the band judges.
+                          # The band used to measure every bot against the human's track progress, so a parked
+                          # or crashed player put the whole field "ahead of the reference" at the same instant:
+                          # measured over 30 bot-laps with the player parked, paceMul sat at exactly 0.900
+                          # (= 1 - aheadSlow) for 88% of every lap and the catch-up lift was 0.000 in 22 of 30
+                          # laps. A brake with no gradient and no accelerator. Best laps 53.4-65.7 s, field 416 m.
+  dead: 34                # m: the field is together under this and the band does not touch anyone. ~1.5 s of
+                          # road at 22 m/s. Inside it the only thing separating the cars is the pace roll,
+                          # which is what makes them race rather than queue.
+  range: 75               # m: full authority at dead+range = 109 m of stretch (~5 s). In between the band's
+                          # power is a smoothstep, so it grows into a stretched field instead of switching on.
+  span: 85                # m: the baseline each car's share is measured over. Deliberately much longer than
+                          # the gap between first and second, so taking the lead never steps anyone's pace.
+  aheadSlow: 0.09        # x up (0 at the back of the field, 1 at the front). Was 0.10, but keyed to the human:
+                          # a bot 82 m clear of a parked player was 10% slower — and so was every other car,
+                          # which is a field-wide speed limit wearing a band's name.
+  behindTop: 0.11        # x dn (1 at the back, 0 at the front). Was 0.09 and, measured against the human, it
+                          # was almost never non-zero. Leader -9%, tail +11% is a 4.4 m/s differential, against
+                          # the 0.66 m/s at which the 3% pace roll lets a field drift apart on its own.
   behindCorner: 0.04     # corner-grip lift for a bot well behind
   finishedPace: 0.6
-  holdPace: 1.0           # wave 10: top-speed share while an item hit's hold runs (homing/mine: the rest of the race): the victim can't re-pass the pack it fell into
-  liftCap: 0.11           # 2026-10-02 P24: was 0.06 (~1.3 m/s, a 100 m gap took 77 s to close). Now behind+chase+draft
-                         # together can buy 2.4 m/s, against a leader 82 m clear being slowed 10% (-2.1 m/s): a 4.5 m/s
-                         # differential closes 100 m in 22 s, so the last lap is run rather than watched. wave 15
-                         # (rivals): was 0.10. wave 10: the sum never exceeds this share of top speed (was up to
-                         # +29%: race 80 Major Tom gained 130 m in 60 s). The cap is what keeps this a reel-in and
-                         # not a teleport, and `draftHeld` below keeps a hit bot from drafting its way back.
+  holdPace: 1.0           # wave 10: top-speed share while an item hit's hold runs (homing/mine: the rest of the
+                          # race): the victim cannot re-pass the pack it fell into
+  liftCap: 0.13           # 2026-10-02 P31: was 0.11, and behindTop alone is now 0.11, so the cap was eating most
+                          # of the catch-up the band exists to give. behind + chase + draft together cannot beat
+                          # it. This is what keeps the band a reel-in and not a teleport, and `draftHeld` below
+                          # keeps a hit bot from drafting its way back.
+  # packDead / packRange / packSlow are gone. They belonged to the median-of-the-field term, which was the
+  # other half of the flat penalty: a parked player dragged the median down with them, so the term read "the
+  # whole field is ahead of the pack" and handed its ceiling to everyone at once. stretch / up / dn replaces
+  # all three.
   hitNoCatchMs: 5000     # after a stun ends: no behindTop/behindCorner lift, so an item hit keeps its cost
   recover:               # by hit kind, after the stun ends: [hold ms with NO catch-up (behind + chase lifts), ramp ms back to full]
     homing: [600000, 0]  # wave 13: to the flag again (was [25000, 10000]: the catch-up erased a homing hit within a lap), now with packSlow 0.10 + victimHold.packK 0.5 so the field no longer stretches to 190 m. wave 11: was [600000, 0]: a hit bot never rejoined, the field stretched to 190 m # wave 10: the rest of the race (was [30000, 15000]: race 80, pack + draft erased it in ~60 s) # wave 8: was [9000, 9000] (race 77: Ironside hit 3rd, back to 2nd in 33 s). A homing hit costs a place for most of a lap (~55 s)
@@ -135,7 +137,13 @@ band:                    # rubber band by standings prog (m since GO): the fight
     freeBy: [homing, mine]   # wave 15 (items): was any item: an oil hit on a locked racer freed the lock (race 105: 1 of 13 item hits held a lock at the flag).
     kinds: { homing: 600000, mine: 600000, oil: 600000 }   # wave 15 (items, race 107): oil was 70000: the lock ran out and the oil victim re-passed.   # ms a lock holds by hit kind (homing/mine: to the flag; oil: over a lap); a locked racer that takes an item hit itself frees the lock
   debt: { kinds: [homing, mine, oil, shell], cap: 600 }   # wave 15 (rivals): shell joins, cap was 400 (the band refolded cannon metres: Ironside lost 255 m, finished 7.5 s back).  # wave 15: oil joins (was [homing, mine]: the band handed oil's metres back)   # wave 14: the band (median, pack cut, chase) reads prog + the m a bot lost to these hits, so the band never hands them back (race 91: 1068 m lost, flag spread 1.5 s)
-  victimHold: { packK: 1, chaseK: 1 }   # wave 14: neutral (was 0.5/0: debt replaces it).    # wave 13: packK was 0 (with holds to the flag someone is always held, so 0 switched the pack cut off all race). wave 12: while a bot behind me sits in an item hit's recover hold, packSlow and the chase lift x these (race 88: 11 item hits, 601 m lost, all 5 bots within 2.2 s at the flag)
+  victimHold: { catchK: 1 }   # 2026-10-02 P31: this was { packK: 1, chaseK: 1 }, deliberately neutral since wave 14,
+                          # and it must stay neutral. Set to 0 as an experiment: `recover` below holds an item
+                          # hit's no-catch-up window open to the FLAG, so one bot's hit switched the lift off for
+                          # every car in front of it for the rest of the race — measured with catchK 0 the whole
+                          # field's lift was 0.000 and the five bots' best laps were 54.6-64.2 s with the field
+                          # stretched to 405 m, worse than no band at all. A single hit must not be able to
+                          # switch the catch-up off for the field.
   draftHeld: true          # the slipstream lift waits out the hold too (race 77: the hit bot drafted the pack it fell into straight back)
 gully:
   chance: 0.3            # per lap

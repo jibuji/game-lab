@@ -85,6 +85,7 @@ const WATCH = `(async () => {
     t0: rt.clock,
   };
   window.__p31 = S;
+  if (!window.__P31_DIAG) window.__P31_DIAG = { laps: [], cur: {} };
 
   const finish = () => {
     const c = S.cur; if (!c) return;
@@ -125,7 +126,7 @@ const WATCH = `(async () => {
           for (const s of (R.standings ?? [])) {
             let row = c.rows[s.id];
             if (!row) { row = c.rows[s.id] = { id: s.id, name: s.name, bot: !!s.bot, laps: [], samples: [], finishMs: null, best: null, lead: 0 }; }
-            if (s.lastLap != null && row.last !== s.lastLap && row.lapStartAt != null) {
+            if (s.lastLap != null && row.last !== s.lastLap && s.lapStartAt != null) {
               row.last = s.lastLap;
               row.laps.push({ t: +(s.lastLap / 1000).toFixed(2), lap: s.lap, at: Math.round(s.lapStartAt - R.startAt) });
             }
@@ -246,6 +247,11 @@ function report(races) {
     }
     for (const r of humans) if (r.laps.length) console.log(`      ${(r.name + " [you]").padEnd(14)} ${r.laps.map((l) => l.t.toFixed(2)).join(" / ")}`);
     console.log(`  field spread (bots, leader - tail): median ${fmt(med(fm), 0)} m, peak ${fmt(peak, 0)} m, last 40% median ${fmt(med(late), 0)} m`);
+    if (fm.length) {
+      const buckets = new Map();
+      for (const x of c.fieldM) { const b = Math.floor(x.at / 20000) * 20; if (!buckets.has(b)) buckets.set(b, []); buckets.get(b).push(x.spread); }
+      console.log(`  stretch over the race (m, 20 s buckets): ${[...buckets.entries()].map(([b, v]) => `${b}:${Math.round(v.reduce((p, q) => p + q, 0) / v.length)}`).join("  ")}`);
+    }
     console.log(`  flag: P1-P2 ${fmt(p12)} s, P1-P5 ${fmt(p15)} s   lead changes ${c.leads}`);
     console.log(`  finish order     : ${fin.map((r, i) => `${i + 1} ${r.name}`).join(" | ")}`);
     allBest.push(...bests); if (spread != null) allSpread.push(spread);
@@ -269,28 +275,57 @@ async function main() {
 
   let reloads = 0;
   page.on("load", () => { reloads++; });
+  const HARVEST = `(() => {
+    const S = window.__p31;
+    if (!S) return null;
+    const c = S.cur; if (c) { S.cur = null; S.races.push(c); }
+    const D = window.__P31_DIAG;
+    return { stamp: S.stamp, errs: S.errs, humanParked: S.humanParked, parkedAt: S.parkedAt, races: S.races,
+      diag: D ? [...D.laps, ...Object.values(D.cur)].filter((r) => r && r.t > 1) : [] };
+  })()`;
+  const boot = async () => {
+    for (let i = 0; i < 240; i++) { if (await page.evaluate(() => !!window.__tankRally).catch(() => false)) return true; await sleep(500); }
+    return false;
+  };
   await page.goto("http://localhost:5173/", { waitUntil: "domcontentloaded" });
-  for (let i = 0; i < 120; i++) { if (await page.evaluate(() => !!window.__tankRally).catch(() => false)) break; await sleep(500); }
+  await boot();
   await sleep(800);
   await page.keyboard.press("h").catch(() => {});          // close the how-to-play card
   await sleep(400);
-
   // The autopilot needs a track helper in scope; install it before the watcher wraps the frame.
-  await page.evaluate(async () => {
-    window.RTX = await import("/scripts/lib/race-track.js");
-  });
+  await page.evaluate(async () => { window.RTX = await import("/scripts/lib/race-track.js"); }).catch(() => {});
 
+  // Several agents edit this tree at once and every save makes vite reload the page, which throws away a
+  // three-minute race. So the rig harvests what it has BEFORE it re-arms, and waits patiently for the game to
+  // come back rather than giving up on the run. Races already harvested are kept.
+  const got = { races: [], diag: [], stamp: null, errs: [], parkedAt: null };
+  const harvest = async () => {
+    const o = await page.evaluate(HARVEST).catch(() => null);
+    if (!o) return false;
+    got.stamp ??= o.stamp; got.errs.push(...(o.errs ?? []));
+    got.parkedAt ??= o.parkedAt;
+    for (const c of o.races) if (!got.races.some((g) => g.raceNo === c.raceNo)) got.races.push(c);
+    got.diag.push(...o.diag);
+    return true;
+  };
   let done = false, attempt = 0;
-  while (!done && attempt < 6) {
+  while (!done && attempt < 12) {
     attempt++;
+    if (attempt > 1) {
+      console.log("  waiting for the game to come back after another agent's save...");
+      if (!(await boot())) { console.log("  the game did not come back; stopping"); break; }
+      await sleep(1200);
+      await page.keyboard.press("h").catch(() => {});
+      await page.evaluate(async () => { window.RTX = await import("/scripts/lib/race-track.js"); }).catch(() => {});
+    }
     const w = await page.evaluate(WATCH).catch((e) => ({ ok: false, why: String(e) }));
     if (!w?.ok) { console.log(`watcher install failed: ${w?.why}`); await sleep(2000); continue; }
     if (HUMAN === "drive") { await page.evaluate(AUTOPILOT).catch((e) => console.log("autopilot failed", e.message)); }
-    console.log(`\n### ${TAG} races=${RACES} human=${HUMAN} attempt ${attempt}`);
+    console.log(`\n### ${TAG} races=${RACES} human=${HUMAN} attempt ${attempt} (${got.races.length} races already banked)`);
 
     // wait for the first race to start
-    for (let i = 0; i < 200; i++) {
-      const st = await page.evaluate(() => ({ ph: window.__tankRally.runtime.place.state?.race?.phase, r: window.__p31?.races?.length ?? 0, n: window.__tankRally.runtime.place.state?.race?.raceNo })).catch(() => null);
+    for (let i = 0; i < 240; i++) {
+      const st = await page.evaluate(() => ({ ph: window.__tankRally.runtime.place.state?.race?.phase, n: window.__tankRally.runtime.place.state?.race?.raceNo })).catch(() => null);
       if (st?.ph === "racing") { console.log(`  race ${st.n} under way`); break; }
       await sleep(500);
     }
@@ -304,23 +339,18 @@ async function main() {
           cur: S.cur?.raceNo ?? null, phase: R?.phase, nextAt: R?.nextAt ? Math.round((R.nextAt - window.__tankRally.runtime.clock) / 1000) : null,
           auto: window.__p31auto ? { on: window.__p31auto.on, err: window.__p31auto.err } : null };
       }).catch(() => null);
-      if (!st) { console.log("  page gone (another agent saved); re-arming"); break; }
+      if (!st) { console.log("  page reloaded (another agent saved); harvesting and re-arming"); await harvest(); break; }
       if (st.done >= RACES) { done = true; break; }
       if (st.cur != null && st.cur !== lastN) { lastN = st.cur; console.log(`  race ${st.cur} running (${st.phase}, next race in ${fmt(st.nextAt, 0)} s)`); }
       if (HUMAN === "drive") await syncKeys(page);
       await sleep(1000);
     }
-    if (!done) console.log(`  attempt ${attempt} ended after ${((Date.now() - t0) / 60000).toFixed(1)} min with ${await page.evaluate(() => window.__p31?.races?.length ?? 0)} races collected`);
+    if (!done) console.log(`  attempt ${attempt} ended after ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+    if (!done) await harvest();
   }
   await release(page);
 
-  const out = await page.evaluate(() => {
-    const S = window.__p31;
-    if (!S) return null;
-    // roll the in-flight race in so a partial is never silently dropped
-    const c = S.cur; if (c) { S.cur = null; S.races.push(c); }
-    return { stamp: S.stamp, errs: S.errs, humanParked: S.humanParked, parkedAt: S.parkedAt, races: S.races };
-  }).catch(() => null);
+  const out = await harvest().then(() => ({ stamp: got.stamp, errs: got.errs, humanParked: !!got.parkedAt, parkedAt: got.parkedAt, races: got.races, diag: got.diag }));
 
   const file = join(OUT, `p31-${TAG}-${HUMAN}.json`);
   writeFileSync(file, JSON.stringify(out, null, 1), "utf8");
@@ -342,6 +372,20 @@ async function main() {
     console.log(`  watcher errors  : ${out.errs.length}${out.errs.length ? " -> " + out.errs.slice(0, 3).join(" | ") : ""}`);
     if (out.parkedAt) console.log(`  human parked ${(out.parkedAt / 1000).toFixed(1)} s into the race`);
     report(out.races.filter((c) => Object.values(c.rows).filter((r) => r.finishMs != null).length >= 3));
+    const D = out.diag ?? [];
+    if (D.length) {
+      console.log(`\n--- what limited each bot-lap (${D.length} bot-laps; s, and % of that lap) ---`);
+      console.log(`  ${"name".padEnd(11)}${"lap".padStart(4)}  ${"t".padStart(6)}  ${"corner".padStart(7)} ${"top".padStart(7)} ${"traffic".padStart(8)} ${"lock".padStart(6)} ${"stun".padStart(6)} ${"cut".padStart(6)} ${"band<1.5%".padStart(10)}  ${"meanV".padStart(6)} ${"paceMul".padStart(8)} ${"lift".padStart(6)}`);
+      for (const r of D.filter((x) => !x.fin).sort((a, b) => (a.name > b.name ? 1 : -1) || a.lap - b.lap)) {
+        const pc = (x) => `${(x).toFixed(1)} (${((x / r.t) * 100).toFixed(0)}%)`.padStart(7);
+        console.log(`  ${String(r.name).padEnd(11)}${String(r.lap).padStart(4)}  ${r.t.toFixed(1).padStart(6)}  ${pc(r.corner)} ${pc(r.top)} ${pc(r.traffic).padStart(8)} ${pc(r.lock)} ${pc(r.stun)} ${pc(r.cut)} ${pc(r.band).padStart(10)}  ${(r.vSum / r.n).toFixed(1).padStart(6)} ${(r.slowSum / r.n).toFixed(3).padStart(8)} ${(r.liftSum / r.n).toFixed(3).padStart(6)}`);
+      }
+      const race = D.filter((x) => !x.fin);
+      const tot = race.reduce((p, r) => ({ t: p.t + r.t, corner: p.corner + r.corner, top: p.top + r.top, traffic: p.traffic + r.traffic, lock: p.lock + r.lock, cut: p.cut + r.cut, stun: p.stun + r.stun, band: p.band + r.band }), { t: 0, corner: 0, top: 0, traffic: 0, lock: 0, cut: 0, stun: 0, band: 0 });
+      console.log(`  ALL RACING LAPS: corner ${(tot.corner / tot.t * 100).toFixed(0)}%, top ${(tot.top / tot.t * 100).toFixed(0)}%, traffic ${(tot.traffic / tot.t * 100).toFixed(0)}%, lock ${(tot.lock / tot.t * 100).toFixed(0)}%, stun ${(tot.stun / tot.t * 100).toFixed(0)}%, shortcut ${(tot.cut / tot.t * 100).toFixed(0)}%, band on ${(tot.band / tot.t * 100).toFixed(0)}%`);
+      console.log(`  mean lift over racing laps ${(race.reduce((p, r) => p + r.liftSum, 0) / Math.max(1, race.length)).toFixed(3)}; laps with lift 0.000: ${race.filter((r) => r.liftSum === 0).length}/${race.length}`);
+      console.log(`  shortcut taken: ${race.filter((r) => r.gullyT > 0.5).length} of ${race.length} bot-laps`);
+    }
   }
   const errs = logs.filter((l) => /pageerror|\[error\]/i.test(l));
   if (errs.length) { console.log(`--- ${errs.length} console error(s) ---`); for (const e of [...new Set(errs)].slice(0, 8)) console.log(e); }

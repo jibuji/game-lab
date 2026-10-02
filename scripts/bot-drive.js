@@ -28,6 +28,12 @@ if (SC) {
   GULLY.joinU = (project(GULLY, P(TRACK.points[SC.to]), null).i + 5) * GULLY.DS;
   GULLY.entryU = project(LOOP, P(lead), null).i * LOOP.DS;
 }
+// The numbers this driver is actually running with, exported so a measurement can read the LOADED module
+// rather than the file on disk. This project has retracted two conclusions taken against a dev server that
+// was still serving a pre-edit bots.yml; the only check that catches it is reading the config out of the
+// module the game imported. tools/p31-race.mjs asserts this against the bytes the server serves.
+export const botConfig = B;
+
 const mem = new Map();
 const groundY = (ctx, x, z) => { let h = null; try { h = ctx.place.terrain?.heightAt?.(x, z); } catch {} return Number.isFinite(h) ? h : TRACK.groundY ?? 0; };
 const wrapDu = (path, du) => (path.closed ? ((((du + path.len / 2) % path.len) + path.len) % path.len) - path.len / 2 : du);
@@ -105,19 +111,42 @@ export function update(ctx, dt) {
       const DK = BD.debt, dcap = DK?.cap ?? 0; // the pack is judged as if item hits never happened: a victim's lost metres are not the band's to hand back
       const adj = (e) => { if (!DK || !e.bot) return e.prog; const d = e.id === self.id ? m.debt : ctx.getObject(e.id)?.state?.itemDebt; const v = typeof d === "number" ? d : d && d.r === R.raceNo ? d.m : 0; return e.prog + Math.min(dcap, v || 0); };
       const AP = new Map(); for (const e of live) AP.set(e.id, adj(e)); // local only: never written onto the referee's rows
-      const ds = live.map((e) => AP.get(e.id)).sort((a, b) => a - b), med = ds.length ? ds[ds.length >> 1] : me.prog;
-      let ref = null; for (const h of live) if (!h.bot && !h.idle && (ref == null || h.prog > ref)) ref = h.prog;
-      const myA = adj(me), gh = me.prog - (ref ?? med), gp = myA - med;
-      const VH = BD.victimHold; let vk = 1; // an item victim behind me is mid-hold: my pack cut and chase lift wait, so its lost metres stand at the flag
-      if (VH) for (const e of live) { if (e.id === self.id || !e.bot || e.prog >= me.prog) continue; const ih = ctx.getObject(e.id)?.state?.itemHold; if (ih && ih.r === R.raceNo && now < ih.end) { vk = 0; break; } }
+      const speedOf = (e) => { const v = ctx.getObject(e.id)?.velocity; return v ? Math.hypot(v.x ?? 0, v.z ?? 0) : 0; };
+      const F = live.filter((e) => e.bot || speedOf(e) > (BD.stand ?? 6));
+      const VH = BD.victimHold; let vk = 1; // an item victim behind me is mid-hold: my catch-up lift waits, so its lost metres stand at the flag
+      if (VH) for (const e of F) { if (e.id === self.id || !e.bot || e.prog >= me.prog) continue; const ih = ctx.getObject(e.id)?.state?.itemHold; if (ih && ih.r === R.raceNo && now < ih.end) { vk = VH.catchK ?? 0; break; } }
       m.victimK = vk;
-      const slow = Math.max(BD.aheadSlow * S3((gh - BD.dead) / BD.range), BD.packSlow * (vk ? 1 : VH.packK) * S3((gp - BD.packDead) / BD.packRange));
+      // ---- THE FIELD IS THE FIELD. It used to be the player.
+      //
+      // `gh` was every bot's gap to the HUMAN's track progress, and a human who parks, crashes or walks away
+      // leaves every car ahead of that reference at the same instant. Both halves of the band die together
+      // then: `slow` saturates at its flat ceiling for the whole field (a brake with no gradient) and the
+      // catch-up term S3((-gh-dead)/range) goes to zero for everyone but the very last car (no accelerator
+      // at all). Measured with the player parked, over 30 bot-laps: the band was active 88% of every lap,
+      // paceMul was pinned at 0.900 — exactly `1 - aheadSlow` — and `lift` was 0.000 in 22 of 30 laps.
+      // Best laps 53.4-65.7 s and the field stretched to 416 m. That band cannot hold five cars together;
+      // it can only tax them equally, which is the opposite of a band.
+      //
+      // So the geometry is the race's own. `stretch` is how far the field runs from its front to its back,
+      // `auth` is the authority that earns (zero while the field is together, so the pace roll is what makes
+      // the racing rather than the band), and each car's share of the slow and of the lift is where it sits
+      // between those two ends. A player who has stopped is not racing and is not in the field: a crashed
+      // player leaves five bots racing each other rather than five bots racing a marker 200 m behind the
+      // start line, which is what "a bad lap costs you places" has to mean before it can stop meaning "a bad
+      // lap hands over the race".
       const since = now - (m.holdEnd ?? 0), catchK = since <= 0 ? 0 : (m.rampMs ?? 0) > 0 ? Math.min(1, since / m.rampMs) : 1; // an item hit: no catch-up until holdEnd, then it ramps back
       m.catchK = catchK;
-      const behind = catchK * Math.max(S3((-gh - BD.dead) / BD.range), S3((-gp - BD.packDead) / BD.packRange));
-      let ahead = null; for (const e of live) { const ap = AP.get(e.id); if (e.id !== self.id && ap > myA && (ahead == null || ap < ahead)) ahead = ap; }
-      const CH = B.rivals.chase, chase = CH && ahead != null && now >= (s.stunUntil ?? 0) ? CH.lift * catchK * (vk ? 1 : VH.chaseK) * S3((ahead - myA - CH.from) / CH.range) : 0; // hunt the car directly ahead, not only the leader
-      m.paceMul = (1 - slow) * (catchK < 1 ? BD.holdPace ?? 1 : 1); m.topMul = 1 + BD.behindTop * behind + chase; m.liftCap = BD.liftCap ?? Infinity; m.cornerMul = 1 + BD.behindCorner * behind; m.gap = gh; // liftCap: summed with the draft below
+      const myA = adj(me), span = Math.max(BD.span ?? 85, 1);
+      let leadA = -Infinity, tailA = Infinity;
+      for (const e of F) { const a = AP.get(e.id); if (a > leadA) leadA = a; if (a < tailA) tailA = a; }
+      const stretch = F.length >= 2 ? Math.max(0, leadA - tailA) : 0;
+      const auth = S3((stretch - BD.dead) / BD.range);   // one authority for the whole field, and it is zero while the field is together
+      const up = S3((myA - tailA) / span);               // 0 at the back of the field, 1 at the front
+      const dn = S3((leadA - myA) / span);               // 1 at the back, 0 at the front
+      const behind = auth * catchK * vk * dn;
+      let ahead = null; for (const e of F) { const ap = AP.get(e.id); if (e.id !== self.id && ap > myA && (ahead == null || ap < ahead)) ahead = ap; }
+      const CH = B.rivals.chase, chase = CH && ahead != null && now >= (s.stunUntil ?? 0) ? CH.lift * catchK * vk * S3((ahead - myA - CH.from) / CH.range) : 0; // hunt the car directly ahead, not only the leader
+      m.paceMul = (1 - auth * BD.aheadSlow * up) * (catchK < 1 ? BD.holdPace ?? 1 : 1); m.topMul = 1 + BD.behindTop * behind + chase; m.liftCap = BD.liftCap ?? Infinity; m.cornerMul = 1 + BD.behindCorner * behind; m.gap = myA - leadA; // liftCap: summed with the draft below
     } else { m.paceMul = 1; m.topMul = 1; m.cornerMul = 1; m.gap = 0; }
   }
 
@@ -270,12 +299,44 @@ export function update(ctx, dt) {
   const lift = Math.min(m.liftCap ?? Infinity, (m.topMul - 1) + (draft - 1)); // behind + chase + draft together never beat liftCap: the back can't run 100 m/min down
   const limpK = (m.limp && now < m.limp.until && !finished ? m.limp.k : 1) * ((s.blindUntil ?? 0) > now ? (IT.smoke?.slow ?? 1) : 1); // smoke: blinded, slowed
   const top = (boosting ? VMAX : T.topSpeed * m.pace * m.wob * m.paceMul * (1 + lift)) * limpK;
+  const followCap = follow ? Math.max(0, follow.v + (follow.du - RV.followGap) * 0.8) : Infinity;
+  let lockCap = Infinity;
+  const LKs = B.band.lock;
+  if (LKs && !finished && m.locks?.length) for (const r of rivals) if (locked(r.id) && r.du > -8 && r.du < 40) lockCap = Math.min(lockCap, Math.max(0, r.v + (r.du - LKs.gap) * LKs.closeK)); // wave 15: hold behind a locked racer
   let target = Math.min(cap * m.cornerMul * (boosting ? 1.15 : 1), top, contactCap);
   if (path === GULLY) target = Math.min(target, B.gully.maxSpeed);
-  if (follow) target = Math.min(target, Math.max(0, follow.v + (follow.du - RV.followGap) * 0.8));
-  const LKs = B.band.lock;
-  if (LKs && !finished && m.locks?.length) for (const r of rivals) if (locked(r.id) && r.du > -8 && r.du < 40) target = Math.min(target, Math.max(0, r.v + (r.du - LKs.gap) * LKs.closeK)); // wave 15: hold behind a locked racer
+  if (follow) target = Math.min(target, followCap);
+  if (lockCap < target) target = lockCap;
   if (finished) target = T.topSpeed * B.band.finishedPace;
+  // Which limit actually bound this frame, and what the band was doing while it did. The measurement lives
+  // here because nothing else can see it: a bot that is slow looks the same whether it is the circuit, the
+  // pack in front of it, the shortcut it chose or the band, and four of those four have been blamed in turn.
+  // Off unless the page sets the flag, so a normal race pays one min() it already had.
+  const D = globalThis.__P31_DIAG;
+  if (D) {
+    const id = self.id;
+    // Keyed on the referee's lapStartAt, not on `lap`: the lap a bot is on does not change when it crosses the
+    // line for the last time (the referee sets lap = LAPS and the bot keeps crawling at finishedPace until the
+    // next race), so a `lap`-keyed bucket swallowed the whole post-finish crawl into the last lap and made
+    // every final lap read 30 s long.
+    const key = finished ? "fin" : me?.lapStartAt ?? `L${lap}`;
+    if (D.cur[id]?.key !== key) {
+      if (D.cur[id]?.t > 1) D.laps.push(D.cur[id]);
+      D.cur[id] = { id, name: s.racerName, key, lap, fin: !!finished, t: 0, corner: 0, top: 0, traffic: 0, lock: 0, cut: 0, stun: 0, band: 0, gullyT: 0, paceSum: 0, slowSum: 0, liftSum: 0, behindSum: 0, n: 0, vSum: 0, race: R?.raceNo };
+    }
+    const d = D.cur[id];
+    const cand = [[cap * m.cornerMul * (boosting ? 1.15 : 1), "corner"], [top, "top"], [contactCap, "traffic"], [followCap, "traffic"], [lockCap, "lock"]];
+    if (path === GULLY) { cand.push([B.gully.maxSpeed, "cut"]); d.gullyT += dt; }
+    let bestV = Infinity, w = "top";
+    for (const [v, k] of cand) if (v < bestV) { bestV = v; w = k; }
+    // A stunned hull's speed is not set by any of the targets above — the line below overwrites m.v outright —
+    // so attributing those seconds to `top` put 14 m/s^2 of deceleration in the bucket of a limit that was
+    // never binding, and the instrument's own mean speed came out below its own `top` share. It is its own row.
+    if (stunned) w = "stun";
+    else if (finished) w = "cut";
+    d[w] += dt; d.t += dt; d.n++; d.vSum += m.v; d.paceSum += m.pace * m.wob; d.slowSum += (m.paceMul ?? 1); d.liftSum += lift; d.behindSum += (m.topMul ?? 1);
+    if ((m.paceMul ?? 1) < 0.985) d.band += dt;
+  }
   if (stunned) m.v = Math.max(Math.min(m.v, (m.vHit ?? m.v)) - B.hit.decel * dt, (m.vHit ?? 0) * (m.keepFloor ?? B.hit.keepMin));
   else m.v += cl(target - m.v, -B.brake * dt, B.accel * dt * (1 - 0.5 * cl(m.v / (top + 1), 0, 1)));
   m.v = Math.max(0, m.v);
@@ -480,6 +541,20 @@ export function update(ctx, dt) {
       else item = held > 3;
     }
   }
+  // ---- the 900 ms the box's dice are still turning
+  //
+  // A press inside the roll is refused rather than queued, and that is the right rule: choosing the moment is
+  // the whole of what an item is (scripts/lib/items.js). The bug was never the refusal — it was this driver's
+  // reaction to it. The decision below is a LEVEL, and `pulse` turns a level into a rising edge, so a bot that
+  // wanted to use its item while the dice were turning pressed once, was refused, and then held the item for
+  // the rest of the race: `m.ai` never changed, so no second edge was ever written. Measured over two races:
+  // 23 `item refused` lines from five bots, and every one of those bots carried the item to the flag.
+  //
+  // Two changes, both about the bot rather than the rule. It does not press while the roll is running, and it
+  // re-decides the moment the roll ends — so it uses the item where it meant to, which is a third of a second
+  // later than it first wanted to, at the place it wanted to be.
+  if (item && now < (s.itemAt ?? 0)) { m.aiWant = "i"; item = false; }
+  else if (item && m.aiWant === "i") m.aiWant = null;   // the roll is over and the condition still holds: press now
   pulse(s, m, fire, item);
 }
 
