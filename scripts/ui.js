@@ -8,6 +8,7 @@
 import TRACK from "./lib/data/track.yml";
 import RACE from "./lib/data/race.yml";
 import ITEMCFG from "./lib/data/items.yml";
+import TANK from "./lib/data/tank.yml";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ord = (n) => { const s = ["TH", "ST", "ND", "RD"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
@@ -36,14 +37,35 @@ const ICONS = {
 };
 // key, full name (the card and the pickup flash), short name (the slot caption), what it does
 const ITEMS = [
-  ["boost", "TURBO BOOST", "TURBO", "a long shove forward"],
-  ["shell", "HOMING SHELL", "HOMING", "hunts the racer ahead"],
-  ["mine", "MINE", "MINE", "dropped behind you"],
-  ["oil", "OIL SLICK", "OIL", "spins whoever drives in"],
+  ["boost", "TURBO BOOST", "TURBO", "a shove forward — longer the further back you are"],
+  ["shell", "HOMING SHELL", "HOMING", "hunts the racer ahead; from mid or back, the LEADER"],
+  ["mine", "MINE", "MINE", "behind you — unless you are last, when it lands on the leader's road"],
+  ["oil", "OIL SLICK", "OIL", "spins whoever drives in — the leader's road, if you are last"],
   ["shield", "SHIELD", "SHIELD", "7 s, nothing hurts you"],
-  ["smoke", "SMOKE GRENADE", "SMOKE", "blinds the chasers"],
+  ["smoke", "SMOKE GRENADE", "SMOKE", "9 m behind you for 9 s; blinded 1.3 s after you leave"],
 ];
 const ITEM_SHORT = Object.fromEntries(ITEMS.map(([k, , s]) => [k, s]));
+
+// The rules the card has to state, read from the files rather than typed in, so it cannot drift from the game.
+// A card that quotes a number the referee no longer uses is worse than no card.
+const R = RACE.rescue ?? {}, RH = R.humans ?? {};
+const FACTS = {
+  laps: 0,                                            // filled in per render from the race table
+  turboS: Math.round(TANK.turboSeconds ?? 2),
+  turboF: Math.round(TANK.turboRefill ?? 8),
+  reload: ((TANK.reloadMs ?? 1200) / 1000).toFixed(1),
+  shellLife: ITEMCFG.shell?.life ?? 6,
+  shieldS: ITEMCFG.shield?.seconds ?? 7,
+  smokeDrop: ITEMCFG.smoke?.drop ?? 9,
+  smokeLife: ITEMCFG.smoke?.life ?? 9,
+  blind: ((ITEMCFG.smoke?.blindMs ?? 1300) / 1000).toFixed(1),
+  roll: ((ITEMCFG.boxes?.rollMs ?? 900) / 1000).toFixed(1),
+  stuckS: ((RH.stuckMs ?? 6000) / 1000).toFixed(0),
+  edgeM: RH.edgeM ?? 8,
+  offM: R.offTrackM ?? 20,
+  offS: ((RH.offMs ?? 4000) / 1000).toFixed(0),
+  half: (TANK.recover?.resetSpeed ?? 14) / 2,        // what R sets a human down rolling at
+};
 
 const THEME = `<style>
 /* The overlay: a fixed, click-through box. The #hud #rh pair outranks the page's own "#hud > * { pointer-events: auto }",
@@ -161,7 +183,7 @@ const THEME = `<style>
 #rh .veil{position:absolute;inset:0;display:grid;place-items:center;padding:var(--pad);z-index:6;
   background:rgba(8,11,18,.55);pointer-events:auto;animation:rhv .18s ease-out}
 #rh .card{background:var(--paper);color:var(--ink);text-shadow:none;border-radius:6px;padding:16px 18px;
-  max-width:min(620px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;
+  max-width:min(940px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;
   box-shadow:0 0 0 4px var(--ink),8px 8px 0 4px var(--ink);animation:rhin .2s}
 #rh .card .hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #rh .card h1{margin:0;font-size:clamp(19px,3.4vmin,30px);font-weight:900;letter-spacing:.04em;line-height:1}
@@ -169,7 +191,7 @@ const THEME = `<style>
   font-weight:900;letter-spacing:.06em;cursor:pointer;white-space:nowrap;box-shadow:0 0 0 3px var(--ink)}
 #rh .card .pitch{font-size:calc(var(--fz-sm)*1.02);line-height:1.38;margin:11px 0 13px;font-weight:600}
 #rh .card .pitch b{font-weight:900}
-#rh .card .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:12px 22px}
+#rh .card .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:12px 22px}
 #rh .card .ttl{font-size:var(--fz-lbl);letter-spacing:.14em;margin:0 0 6px;opacity:.7}
 #rh .card .krow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 10px;align-items:center;
   font-size:calc(var(--fz-sm)*.98);min-height:1.9em}
@@ -180,6 +202,12 @@ const THEME = `<style>
   font-size:calc(var(--fz-sm)*.95);min-height:1.9em}
 #rh .card .ic{width:30px;height:30px;background:var(--gold);border-radius:3px;padding:3px;box-shadow:0 0 0 2px var(--ink)}
 #rh .card .irow b{font-weight:900}
+/* the rules: one line each, a bold lead and the rest of the sentence. They are the reason the card exists —
+   a rule the player is never told is a rule they cannot play against. */
+#rh .card .rrow{font-size:calc(var(--fz-sm)*.95);line-height:1.28;padding:4px 0 5px;border-bottom:2px solid rgba(20,26,38,.12)}
+#rh .card .rrow:last-child{border-bottom:0}
+#rh .card .rrow b{font-weight:900}
+#rh .card .rrow .q{background:var(--ink);color:var(--gold);border-radius:3px;padding:1px 4px;font-weight:900;font-size:.82em;letter-spacing:.04em}
 /* --- the results screen ---------------------------------------------------------------------------
    A sheet of the same paper as every other plate, filling the frame instead of hovering over the tank.
    It is laid out top to bottom in five parts — who won, the finishing order, the two gaps that matter,
@@ -263,6 +291,14 @@ const THEME = `<style>
   #rh .hb{padding:12px 14px}
   #rh .gaps .gap.dn{display:none}
   #rh .gaps.no-up{display:none}   /* leading: the only row here is the hidden one, so the rule goes too */
+  /* the card stacks to one column on a phone, so it has to be tightened to finish inside the frame: an
+     instruction card you have to scroll to the end of is one most players never read to the end. */
+  #rh .card{padding:13px 14px}
+  #rh .card .pitch{margin:9px 0 10px}
+  #rh .card .cols{gap:9px}
+  #rh .card .krow{min-height:1.7em}
+  #rh .card .irow{min-height:1.7em}
+  #rh .card .rrow{padding:3px 0 4px;line-height:1.24;font-size:calc(var(--fz-sm)*.93)}
   /* the results sheet stacks: one gap under the other, the header's button drops beneath the title, and the
      five columns give up their slack so a racer's name is still readable on a phone */
   #rh .sheet .g2{grid-template-columns:1fr}
@@ -576,19 +612,32 @@ const order = race.standings.slice(0, 8);
   if (helpOpen) {
     // The card's own memo key names everything it reads. It read a hardcoded "3" for the lap count while the
     // LAP plate beside it read race.laps, so the one number the card states about the race was the one number
-    // it could get wrong on its own. It is keyed on `laps` now, and reads the same source the plate does.
-    veil += `<div class="veil">${cached(helpMemo, `${touch ? 1 : 0}${small ? 1 : 0}:${laps}`, () => {
+    // it could get wrong on its own. It is keyed on `laps` now, and reads the same source the plate does — and
+    // on the rule numbers too, so a tuning change in race.yml, items.yml or tank.yml reaches the card.
+    veil += `<div class="veil">${cached(helpMemo, `${touch ? 1 : 0}${small ? 1 : 0}:${laps}:${JSON.stringify(FACTS)}`, () => {
       const kk = (k) => `<span class="kk">${k.split(" ").map((x) => `<kbd>${x}</kbd>`).join("")}</span>`;
       const rows = (touch || small)
-        ? [[`<span>STICK</span>`, "left thumb drives and steers"], ["FIRE", "tap to shoot ahead · hold and drag to aim"], ["ITEM", "use what the box gave you"], ["TURBO", "burst of speed, it refills"], ["RESET", "back on the road"], [kk("?"), "this card, any time"]]
-        : [[kk("W S"), "throttle / reverse"], [kk("A D"), "steer"], [kk("CLICK"), "fire the cannon where you point"], [kk("E"), "use your item"], [kk("SHIFT"), "turbo — the bar refills"], [kk("R"), "stuck? back on the road"], [kk("H"), "open and close this card"]];
+        ? [[`<span>STICK</span>`, "left thumb drives and steers"], ["FIRE", "tap to shoot ahead · hold and drag to aim"], ["ITEM", "use what the box gave you"], ["TURBO", "a budget, not a button — see RULES"], ["RESET", "back on the road beside you"], [kk("?"), "this card, any time"], [kk("✕"), "quit the race"]]
+        : [[kk("W S"), "throttle / brake and reverse"], [kk("A D"), "steer"], [kk("CLICK"), "fire the cannon where you point"], [kk("E"), "use your item — not while the box is still rolling"],
+           [kk("SHIFT"), "turbo — a budget, not a button"], [kk("R"), "stuck? back on the road beside you"],
+           [kk("H"), "open and close this card"], [kk("ESC"), "quit this race — everyone parks, the next starts itself"]];
+      // Every one of these was a rule the game applied and the card did not say. Each line says what the thing
+      // is, what it costs, and when it is not available — which is the whole job of an instruction card.
+      const rules = [
+        [`<b>TURBO is a budget, not a button.</b> The bar is ${FACTS.turboS} s of boost. It empties, and then it takes ${FACTS.turboF} s to fill again.`],
+        [`<b>You carry one item.</b> A second ? box will not replace it. Use it or it is wasted — the slot says SLOT FULL for a moment and then looks ordinary. It is not ordinary.`],
+        [`<b>From the back of the pack, MINE and OIL SLICK land on the LEADER's road ahead</b>, not behind you. From the front they drop behind.`],
+        [`<b>Two rescues, two rules.</b> <span class="q">R</span> puts you on the road beside you at ${FACTS.half} m/s. The referee fetches you after ${FACTS.stuckS} s of no progress past ${FACTS.edgeM} m off the middle — or ${FACTS.offS} s past ${FACTS.offM} m. About 1.5 s, and never back where you already were.`],
+        [`<b>The gully on the east side is 42 m shorter and worth about 0.7 s.</b> Narrow, loose, and a gamble — not a shortcut you can lean on.`],
+        [`<b>The cannon reloads in ${FACTS.reload} s</b> and can only spin, stall or shove. Nobody is ever destroyed; every racer finishes.`],
+      ];
       return `<div class="card"><div class="hd"><h1>HOW TO PLAY</h1>
           <button onclick="sendAction('help')" class="x">${touch || small ? "GOT IT" : "GOT IT · H"}</button></div>
-        <div class="pitch">${laps} laps. <b>first across the line wins</b>. shoot and trip your rivals — you cannot destroy them.
-          drive through a <b>? box</b> for an item; you carry one at a time. the gravel gully on the east side is a shortcut.</div>
+        <div class="pitch">${laps} laps. <b>first across the line wins</b>. drive through a <b>? box</b> for an item — you cannot destroy a rival, only slow them down.</div>
         <div class="cols">
           <div><div class="ttl">CONTROLS</div>${rows.map(([k, d]) => `<div class="krow">${k}<span>${d}</span></div>`).join("")}</div>
           <div><div class="ttl">ITEMS</div>${ITEMS.map(([k, n, , d]) => `<div class="irow"><span class="ic"><svg viewBox="0 0 32 32" width="100%" height="100%">${ICONS[k]}</svg></span><span><b>${n}</b> — ${d}</span></div>`).join("")}</div>
+          <div><div class="ttl">RULES</div>${rules.map(([r]) => `<div class="rrow">${r}</div>`).join("")}</div>
         </div></div>`;
     })}</div>`;
   }
