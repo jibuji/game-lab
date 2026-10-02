@@ -6,6 +6,11 @@ dist/
 # here. Diagnostic debris, not project source.
 .acl-recovery/
 
+# A project-local npm cache (.npmrc points cache= at it) and a build scratch
+# directory. Both are machine state; the first alone was 167 files.
+.npm-cache/
+.buildtmp/
+
 # Harness byproducts.
 # .browser-slots/ is a cross-process semaphore: the files are locks, and a stale
 # one left by a killed run looks exactly like a live one. Never commit them.
