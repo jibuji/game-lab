@@ -23,6 +23,7 @@ import {
   SOUNDS, KNOWN_CLIPS, MUSIC_CLIPS, LOOP_CLIPS, AMBIENCE_CLIP, ENGINE_CLIP, trimOf, makeSpace,
   createEngineVoice, createLoopVoice, createAmbience, createMusic, measureClip,
 } from "../builtins/audio.js";
+import { assetUrl } from "../loader/asset.js";
 
 const clipOf = (p) => String(p ?? "").replace(/^\/+/, "");
 const nameOf = (p) => clipOf(p).split("/").pop().replace(/\.mp3$/, "");
@@ -285,7 +286,7 @@ export class Audio {
     if (this.buffers.has(path)) return this.buffers.get(path);
     const ctx = this.ensure();
     if (!ctx) return null;
-    const url = "/" + String(path).replace(/^\/+/, "");
+    const url = assetUrl(path);
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error(String(res.status));

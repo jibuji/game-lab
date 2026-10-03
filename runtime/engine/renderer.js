@@ -4,6 +4,7 @@
 
 import * as THREE from "three";
 import { parseColor } from "../loader/color.js";
+import { assetUrl } from "../loader/asset.js";
 import { loadModule } from "../loader/tree.js";
 import { makeNoiseKit } from "./world.js";
 import { setSun } from "../builtins/lighting.js";
@@ -789,7 +790,7 @@ export class Renderer {
   // Load a local texture by its tree path. A missing file is a flat material, never a throw.
   texture(path) {
     if (this.textureCache.has(path)) return this.textureCache.get(path);
-    const url = "/" + String(path).replace(/^\/+/, "");
+    const url = assetUrl(path);
     const tex = new THREE.TextureLoader().load(url, undefined, undefined, () => {
       // Load failed (file not present yet): leave the flat material in place.
       this.textureCache.set(path, null);

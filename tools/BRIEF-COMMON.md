@@ -6,7 +6,7 @@ anything. Your own task is in your prompt, on top of this.
 
 ## Where things are
 
-- Repo: `C:\code\projects\tank-rally-local`, branch **`local`**. Commit here, never switch branches.
+- Repo: `C:\code\projects\tank-rally`, branch **`local`**. Commit here, never switch branches.
 - The game: `world.config.yaml`, `places/main/`, `scripts/`, `templates/`, `ui/`, `sim.js`.
   The engine: `runtime/`. Do not confuse them — see `AGENTS.md`.
 - `design.md` is the game's one page. Read it before changing a decision that several systems read,

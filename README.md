@@ -45,6 +45,26 @@ Until you add them the game is silent and textures render as flat colour. A miss
 error: sounds are skipped and textures fall back. Both manifests are plain YAML, so renaming a file means
 editing the reference too.
 
+### Where those paths resolve to
+
+Media is not in this repository — it is 40-odd mp3s and a texture set, and that is not what a git
+repository is for. `runtime/loader/asset.js` is the single place that turns a tree path into a URL, and by
+default it points at OSS:
+
+```
+https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/tank-rally/assets/audio/…
+```
+
+Override it when you want the files served from somewhere else:
+
+```bash
+VITE_ASSET_BASE=/ npm run dev     # serve your own assets/ directory from the web root
+```
+
+Because a missing file is already a supported state (silent / flat colour), moving media off-box costs
+nothing: point `VITE_ASSET_BASE` somewhere, put the files there, and the tree does not know the
+difference.
+
 ## How the project is laid out
 
 - `world.config.yaml`, `places/`, `templates/`, `scripts/`, `ui/`, `sim.js` — **the game**
