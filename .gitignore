@@ -95,3 +95,25 @@ BRIEF.md
 tools/.expose.html
 *.gate.json
 tools/.soak-profile/
+
+# per-track scratch that tracks committed via `git add -A`
+.col0.json
+.edits1.json
+.eyes-sts2-*.txt
+.hist-ref-topbar.json
+.hud.ts.snapshot.txt
+.hudedit.cjs
+.hudpatch.cjs
+.probe-*.json
+.scrimprobe.mjs
+*.gate.json
+cap.sh
+iter.sh
+crop.mjs
+cal.mjs
+grid.mjs
+tiermap.mjs
+probe2.mjs
+aimfield.mjs
+TRACK-REPORT.md
+tools/.sheet.html
