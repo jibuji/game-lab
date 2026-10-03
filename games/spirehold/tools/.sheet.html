@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>sheet</title>
+<style>
+  html,body{margin:0;background:#101014;}
+  .sheet{display:flex;gap:18px;padding:18px;align-items:flex-start;}
+  .panel{flex:1;display:flex;flex-direction:column;gap:8px;}
+  .frame{background:#000;border:1px solid #2a2a32;border-radius:4px;overflow:hidden;
+        display:flex;align-items:center;justify-content:center;min-height:200px;}
+  .frame img{max-width:100%;max-height:78vh;display:block;}
+  .tag{font:600 13px/1 ui-monospace,monospace;color:#9aa0b0;letter-spacing:.16em;
+       text-transform:uppercase;text-align:center;padding:2px 0;}
+</style>
+<body><div class="sheet" id="sheet"></div>
+<script>
+window.build = async (entries) => {
+  const sheet = document.getElementById('sheet');
+  sheet.innerHTML = '';
+  for (const e of entries) {
+    const p = document.createElement('div');
+    p.className = 'panel';
+    const f = document.createElement('div'); f.className = 'frame';
+    const img = document.createElement('img');
+    img.src = e.url;
+    const t = document.createElement('div'); t.className = 'tag'; t.textContent = e.tag;
+    f.appendChild(img); p.appendChild(f); p.appendChild(t);
+    sheet.appendChild(p);
+  }
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return true;
+};
+document.title = 'ready';
+</script>

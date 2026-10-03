@@ -1,0 +1,56 @@
+node_modules
+dist
+dist-ssr
+*.local
+
+# Headless-Chrome profiles the tooling creates. Every tool here launches its own
+# isolated profile so it never touches the everyday browser; those are ~1GB of
+# cache and were 2114 of 2230 tracked files.
+tools/.*-profile/
+tools/.sheet-profile/
+
+# Screenshots are evidence, not source. review/sheets/*.key.json IS tracked:
+# the blind-sheet key is the only record of which side was ours.
+shots/
+!shots/.gitkeep
+
+# Runtime art is on OSS, not in git. The 26 matted sprites are ~37 MB, and a
+# repository is the wrong home for that; `bash deploy/upload-assets.sh` is the
+# only thing that puts them there and src/render/sprites.ts is the only thing
+# that reads them. Local copies stay on this machine for the art pipeline.
+assets/generated/
+assets/raw/
+
+# Reference frames are screenshots of a commercial game. They are the yardstick
+# for the blind sheets, so they are needed here — and they are not ours to
+# publish, so they never leave this disk.
+reference/
+
+# Process evidence: crops, zoom passes, side-by-side reads. Reproducible from
+# tools/capture.mjs and tools/review.mjs, so it is not worth a repository.
+.tmp/
+.view/
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.log
+
+# tooling scratch, never part of a deliverable
+.vfxcrop-profile/
+
+# whatever a killed workflow run leaves behind
+.agents/rescue/
+*.zip
+
+# Workflow run logs: state.json carries a heartbeatAt that a live run
+# rewrites every ~20s, so while any workflow is running this repo can never
+# report a clean status. The skills in .agents/skills/ stay tracked.
+.agents/workflows/
+
+# The blind sheets themselves. review/**/*.key.json stays: the key is the
+# only record of which side was ours, and it is a few hundred bytes.
+review/**/*.png
