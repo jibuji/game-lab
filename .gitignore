@@ -33,3 +33,10 @@ Desktop.ini
 # A local override for the vision gateway would be a secret. Keep it out.
 .env
 .env.local
+
+# Plants vs. Zombies reference stills. They are the yardstick the art and the
+# readability numbers were read off — they are needed on the machine that runs
+# the critic, and they are not ours to publish, so they stay out of the repo.
+# Every doc path that references them (DESIGN.md §5a, CRITIC.md, tools/ab.mjs)
+# keeps working; the directory is just empty for anyone else.
+reference/
