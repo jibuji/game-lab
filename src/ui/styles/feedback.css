@@ -1,0 +1,262 @@
+/* ==================================================================== *
+ *  wave banners
+ * ==================================================================== */
+
+/* In the band between the top row and the lawn: high enough to clear the seed
+   bank and its progress bar, low enough not to sit on the board. */
+.banner-layer {
+  position: absolute;
+  top: 25%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * (8/16));
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* One shared plate. A banner is a heavy sign hung over the lawn, so it is
+   sized off the CHROME ramp (two steps darker than a modal panel) — that value
+   gap against the grass is what stops it dissolving into the board behind it.
+   One rule of iron, learned the hard way in round 1: the plate is the FIELD and
+   the word is the FIGURE. They move in opposite directions on the contrast axis
+   and a banner has to win at being loud per unit area, not at being heavy. Two
+   consequences, both enforced below — each colour step is a real one (no two
+   stops within one step of each other), and any decorative inset that eats the
+   text's contrast gets cut.
+   Static paint only: it is composited once and cached, and it never repaints
+   while the banner animates because the animation touches transform alone. */
+.banner {
+  --face-1: var(--wood-chrome);
+  --face-2: var(--wood-chrome-2);
+  --face-3: #2c1c0a;
+  --frame: var(--brown-edge);
+  --bevel: rgba(255, 231, 176, 0.26);
+
+  position: relative;
+  isolation: isolate;
+  opacity: 0;
+  transform: scale(0.62) translateY(calc(var(--u) * (14/16)));
+  transition: opacity 0.28s ease-out, transform 0.44s cubic-bezier(0.18, 1.5, 0.4, 1);
+  font-weight: 900;
+  line-height: 1.16;
+  text-align: center;
+  white-space: nowrap;
+  /* Ceiling on a long string, so the plate can never outgrow the frame.
+     Nothing is animated here — it is a measure-time bound, not a per-frame cost. */
+  max-width: min(94vw, calc(var(--u) * (880/16)));
+  padding: calc(var(--u) * (11/16)) calc(var(--u) * (34/16)) calc(var(--u) * (13/16));
+  border-radius: calc(var(--u) * (12/16));
+  border: calc(var(--u) * (4/16)) solid var(--frame);
+  background-image:
+    var(--grain),
+    linear-gradient(180deg,
+      var(--face-1) 0%,
+      var(--face-2) 62%,
+      var(--face-3) 100%);
+  background-blend-mode: soft-light, normal;
+  box-shadow:
+    0 calc(var(--u) * (5/16)) 0 var(--frame),
+    0 calc(var(--u) * (12/16)) calc(var(--u) * (26/16)) rgba(0, 0, 0, 0.5),
+    inset 0 calc(var(--u) * (3/16)) 0 var(--bevel),
+    inset 0 calc(var(--u) * (-4/16)) 0 rgba(0, 0, 0, 0.34);
+  color: var(--ink-primary);
+  -webkit-text-stroke: calc(var(--u) * (2.2/16)) #1d1206;
+  paint-order: stroke fill;
+  text-shadow:
+    0 calc(var(--u) * (3/16)) 0 rgba(0, 0, 0, 0.9),
+    0 calc(var(--u) * (1/16)) 0 rgba(0, 0, 0, 0.75);
+}
+
+.banner.show { opacity: 1; transform: scale(1) translateY(0); }
+
+/* The rivets, halved and then halved again. Round 1 drew a dotted column of
+   light specks down both long edges at full strength and the critic called it
+   "visual noise in the card row" — it was the loudest thing on the plate after
+   the word itself, and it stole the word's contrast to do it. They are now two
+   quiet, dark, small studs per edge: still a material cue that this is a
+   fastened wooden sign, but a whisper beside the letterforms. */
+.banner::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * (4/16));
+  border-radius: calc(var(--u) * (8/16));
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at center,
+      rgba(0, 0, 0, 0.34) 0 calc(var(--u) * (0.8/16)),
+      rgba(255, 231, 176, 0.13) calc(var(--u) * (0.9/16)) calc(var(--u) * (1.3/16)),
+      rgba(0, 0, 0, 0) calc(var(--u) * (1.5/16))),
+    radial-gradient(circle at center,
+      rgba(0, 0, 0, 0.34) 0 calc(var(--u) * (0.8/16)),
+      rgba(255, 231, 176, 0.13) calc(var(--u) * (0.9/16)) calc(var(--u) * (1.3/16)),
+      rgba(0, 0, 0, 0) calc(var(--u) * (1.5/16)));
+  background-size: calc(var(--u) * (13/16)) calc(var(--u) * (13/16));
+  background-position:
+    calc(var(--u) * (3.6/16)) calc(var(--u) * (3.6/16)),
+    calc(var(--u) * (3.6/16)) calc(100% - calc(var(--u) * (3.6/16)));
+  background-repeat: repeat-y;
+}
+
+/* ---- the plain wave call: one loud word on a small plate, wood and bone ---- */
+.banner-wave {
+  --bevel: rgba(255, 231, 176, 0.30);
+  font-size: min(calc(var(--u) * (30/16)), 3.4vw);
+  letter-spacing: calc(var(--u) * (3/16));
+  padding: calc(var(--u) * (7/16)) calc(var(--u) * (28/16)) calc(var(--u) * (9/16));
+  border-radius: calc(var(--u) * (10/16));
+  border-width: calc(var(--u) * (3/16));
+  color: var(--gold);
+  box-shadow:
+    0 calc(var(--u) * (4/16)) 0 var(--frame),
+    0 calc(var(--u) * (10/16)) calc(var(--u) * (22/16)) rgba(0, 0, 0, 0.55),
+    inset 0 calc(var(--u) * (2/16)) 0 var(--bevel),
+    inset 0 calc(var(--u) * (-3/16)) 0 rgba(0, 0, 0, 0.34);
+}
+
+/* ---- "A HUGE WAVE OF ZOMBIES IS APPROACHING!" ----
+   The plate turns red and deepens, so the DANGER reads from the object itself
+   and not only from the size of the words. Shake is transform-only. */
+.banner-huge {
+  --face-1: #a32e18;
+  --face-2: #d3541b;
+  --face-3: #5e1406;
+  --frame: #2b0a03;
+  --bevel: rgba(255, 196, 150, 0.34);
+
+  font-size: min(calc(var(--u) * (38/16)), 4.4vw);
+  letter-spacing: calc(var(--u) * (1.6/16));
+  padding: calc(var(--u) * (11/16)) calc(var(--u) * (34/16)) calc(var(--u) * (13/16));
+  border-radius: calc(var(--u) * (14/16));
+  border-width: calc(var(--u) * (4.5/16));
+  color: #fff8ec;
+  text-shadow:
+    0 calc(var(--u) * (3/16)) 0 rgba(40, 6, 2, 0.95),
+    0 calc(var(--u) * (5/16)) calc(var(--u) * (14/16)) rgba(46, 6, 2, 0.85);
+  -webkit-text-stroke: calc(var(--u) * (2.4/16)) #fff4de;
+  animation: hugeShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) 3,
+             hugePulse 0.6s ease-in-out infinite alternate 1.2s;
+  z-index: 2;
+}
+@keyframes hugeShake {
+  0%, 100% { transform: scale(1) translateX(0) rotate(0deg); }
+  25% { transform: scale(1.04) translateX(calc(var(--u) * (-8/16))) rotate(-1.4deg); }
+  75% { transform: scale(1.04) translateX(calc(var(--u) * (8/16))) rotate(1.4deg); }
+}
+@keyframes hugePulse {
+  0% { opacity: 0.92; }
+  100% { opacity: 1; }
+}
+
+/* ---- the final wave ----
+   Round 1 made this the heaviest, widest, most haloed thing the interface ever
+   put on screen, and it collided with the game's own combat callouts in the
+   play area: "A introduces overlapping, low-contrast combat callouts". The
+   correction is the bar's — loud per unit area instead of massive. The type and
+   the padding come down (the shadow keeps its weight, so it still reads as hung
+   off the lawn rather than printed into it), and the loudness moves into
+   colour instead: a bright ember field with near-white letters on it. */
+.banner-final {
+  --face-1: #9a540a;
+  --face-2: #c97b0d;
+  --face-3: #4a2003;
+  --frame: #210e02;
+  --bevel: rgba(255, 226, 160, 0.38);
+
+  font-size: min(calc(var(--u) * (42/16)), 4.8vw);
+  letter-spacing: calc(var(--u) * (4/16));
+  padding: calc(var(--u) * (11/16)) calc(var(--u) * (38/16)) calc(var(--u) * (13/16));
+  border-radius: calc(var(--u) * (16/16));
+  border-width: calc(var(--u) * (4.5/16));
+  color: #fff7e4;
+  text-shadow:
+    0 calc(var(--u) * (3/16)) 0 rgba(40, 14, 2, 0.95),
+    0 calc(var(--u) * (5/16)) calc(var(--u) * (15/16)) rgba(44, 14, 2, 0.85);
+  -webkit-text-stroke: calc(var(--u) * (2.4/16)) #fff0cc;
+  animation: finalBeat 0.5s ease-in-out infinite alternate;
+}
+@keyframes finalBeat {
+  0% { transform: scale(1); opacity: 0.92; }
+  100% { transform: scale(1.04); opacity: 1; }
+}
+
+/* The one line of advice under the two loud banners. Three levels of ink:
+   headline, then this at --ink-secondary, then the rivets at --ink-faint. */
+.banner-sub {
+  margin-top: calc(var(--u) * (5/16));
+  font-size: min(calc(var(--u) * (17/16)), 1.9vw);
+  font-weight: 700;
+  letter-spacing: calc(var(--u) * (1.4/16));
+  color: var(--ink-secondary);
+  -webkit-text-stroke: calc(var(--u) * (2/16)) #1d1206;
+  paint-order: stroke fill;
+  text-shadow:
+    0 calc(var(--u) * (2/16)) 0 rgba(0, 0, 0, 0.9),
+    0 calc(var(--u) * (4/16)) calc(var(--u) * (10/16)) rgba(0, 0, 0, 0.7);
+}
+
+/* ==================================================================== *
+ *  toasts — parked at the very bottom so they never sit on the lawn
+ * ==================================================================== */
+
+.toast-layer {
+  position: absolute;
+  bottom: calc(var(--u) * (20/16));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 28;
+  pointer-events: none;
+}
+
+/* A message is a wooden tag wedged into the grass, so it belongs to the CHROME
+   ramp rather than the well: still clearly darker than the seed bank above it,
+   still a value or two lighter than the lawn. No grain at this size — it would
+   be invisible and would still cost a raster. */
+.toast {
+  position: relative;
+  isolation: isolate;
+  opacity: 0;
+  transform: translateY(calc(var(--u) * (10/16)));
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+  padding: calc(var(--u) * (7/16)) calc(var(--u) * (20/16)) calc(var(--u) * (9/16));
+  border-radius: calc(var(--u) * (9/16));
+  border: calc(var(--u) * (2.5/16)) solid var(--brown-edge);
+  background-image: linear-gradient(180deg,
+    #8b5f2c 0%,
+    var(--wood-chrome) 34%,
+    #402812 88%,
+    #251507 100%);
+  box-shadow:
+    0 calc(var(--u) * (3/16)) 0 var(--brown-edge),
+    0 calc(var(--u) * (8/16)) calc(var(--u) * (18/16)) rgba(0, 0, 0, 0.5),
+    inset 0 calc(var(--u) * (2/16)) 0 rgba(255, 236, 186, 0.32),
+    inset 0 calc(var(--u) * (-3/16)) 0 rgba(0, 0, 0, 0.32);
+  color: var(--ink-primary);
+  font-size: min(calc(var(--u) * (16/16)), 1.9vw);
+  font-weight: 700;
+  line-height: 1.25;
+  text-shadow: 0 calc(var(--u) * (2/16)) 0 rgba(0, 0, 0, 0.85);
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* The mark that makes it a game message and not a system one: a notched
+   warning tag in the gold the sun counter uses, sitting outside the padding
+   so it never disturbs the centred text. */
+.toast::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--u) * (2.5/16));
+  bottom: calc(var(--u) * (2.5/16));
+  left: calc(var(--u) * (-1/16));
+  width: calc(var(--u) * (5/16));
+  border-radius: calc(var(--u) * (3/16));
+  background-image: linear-gradient(180deg,
+    #ffe58a 0%, var(--gold) 55%, var(--gold-dk) 100%);
+  box-shadow:
+    0 0 0 calc(var(--u) * (1.4/16)) var(--brown-edge),
+    inset 0 calc(var(--u) * (1/16)) 0 rgba(255, 255, 255, 0.45);
+}

@@ -40,3 +40,9 @@ Desktop.ini
 # Every doc path that references them (DESIGN.md §5a, CRITIC.md, tools/ab.mjs)
 # keeps working; the directory is just empty for anyone else.
 reference/
+
+# Raw sub-agent transcripts from the UI redesign. The reports next to them are
+# the record worth keeping; these are process noise and change every run.
+.uiwork/logs/
+.uiwork/tokens.css
+.uiwork/rebuild-style.py
