@@ -1,0 +1,230 @@
+{
+  "t": "2026-09-30T13:40:46.496Z",
+  "url": "http://localhost:5173/",
+  "scenes": [
+    "start",
+    "aim",
+    "volley",
+    "hit",
+    "card",
+    "gameover"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-integration\\20260930-214004_start.png",
+      "bytes": 631462,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 3,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "aim",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-integration\\20260930-214004_aim.png",
+      "bytes": 648476,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "target": {
+          "id": "o295",
+          "kind": "green",
+          "x": 0,
+          "z": -4.5,
+          "hpText": "330",
+          "visible": true
+        },
+        "aim": {
+          "ok": true,
+          "u": 0.5,
+          "v": 0.19271416577863948,
+          "a": 2.282170542635659,
+          "aimedAt": {
+            "x": 0,
+            "z": -4.5
+          }
+        }
+      }
+    },
+    {
+      "scene": "volley",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-integration\\20260930-214004_volley.png",
+      "bytes": 654713,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o395",
+            "kind": "green",
+            "x": -1,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.47407680346591946,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659,
+            "aimedAt": {
+              "x": -1,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.47407680346591946,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659
+          }
+        }
+      }
+    },
+    {
+      "scene": "hit",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-integration\\20260930-214004_hit.png",
+      "bytes": 656566,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 3,
+        "combo": 1,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o502",
+            "kind": "green",
+            "x": -1,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.47407680346591946,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659,
+            "aimedAt": {
+              "x": -1,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.47407680346591946,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659
+          }
+        },
+        "hitState": {
+          "combo": 1,
+          "dmg": 330
+        }
+      }
+    },
+    {
+      "scene": "card",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-integration\\20260930-214004_card.png",
+      "bytes": 463838,
+      "state": {
+        "phase": "cards",
+        "round": 4,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 5,
+        "combo": 1,
+        "cards": [
+          "blast",
+          "power",
+          "multi"
+        ],
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o609",
+            "kind": "green",
+            "x": 2,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.5518463930681611,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659,
+            "aimedAt": {
+              "x": 2,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.5518463930681611,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659
+          }
+        },
+        "cards": [
+          "blast",
+          "power",
+          "multi"
+        ]
+      }
+    },
+    {
+      "scene": "gameover",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-integration\\20260930-214004_gameover.png",
+      "bytes": 415992,
+      "state": {
+        "phase": "over",
+        "round": 1,
+        "hp": 0,
+        "maxHp": 3700,
+        "monsters": 7,
+        "combo": 1,
+        "cards": null,
+        "boss": null
+      },
+      "note": {}
+    },
+    {
+      "consoleErrors": []
+    }
+  ]
+}

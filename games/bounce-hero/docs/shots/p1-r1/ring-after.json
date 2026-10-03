@@ -1,0 +1,1448 @@
+{
+ "ring": {
+  "rows": [
+   {
+    "i": 0,
+    "name": "monster-L3",
+    "aimed": {
+     "x": -3,
+     "z": -2.5
+    },
+    "finger": {
+     "x": -3,
+     "z": -2.5
+    },
+    "fired": true,
+    "ring": {
+     "x": -2.6681,
+     "z": -4.939
+    },
+    "gunRoll": 19.278,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 1,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": -0.39,
+      "z": 3.56
+     },
+     {
+      "x": -3.36,
+      "z": -3.38
+     },
+     {
+      "x": -2.67,
+      "z": -4.94
+     }
+    ],
+    "real": [
+     {
+      "x": -0.39,
+      "z": 3.56
+     },
+     {
+      "x": -3.36,
+      "z": -3.38
+     },
+     {
+      "x": -2.67,
+      "z": -4.94
+     }
+    ],
+    "dir": {
+     "x": -0.395,
+     "z": -0.919
+    },
+    "end": {
+     "x": -2.668,
+     "z": -4.939
+    },
+    "endVsNearestReal": 0.002,
+    "ringPredIndex": 2,
+    "err": {
+     "ringVsPred_k": 0.002,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.002,
+     "fingerVsRing": 2.461
+    },
+    "perpErr": 0.005,
+    "alongErr": 6.6
+   },
+   {
+    "i": 1,
+    "name": "monster-C2",
+    "aimed": {
+     "x": 0,
+     "z": -3.5
+    },
+    "finger": {
+     "x": 0,
+     "z": -3.5
+    },
+    "fired": true,
+    "ring": {
+     "x": -0.3746,
+     "z": -4.939
+    },
+    "gunRoll": 15.282,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 2,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": 1.8,
+      "z": 3.52
+     },
+     {
+      "x": -0.37,
+      "z": -4.94
+     }
+    ],
+    "real": [
+     {
+      "x": 1.8,
+      "z": 3.52
+     },
+     {
+      "x": -0.37,
+      "z": -4.94
+     }
+    ],
+    "dir": {
+     "x": -0.249,
+     "z": -0.969
+    },
+    "end": {
+     "x": -0.375,
+     "z": -4.939
+    },
+    "endVsNearestReal": 0.005,
+    "ringPredIndex": 1,
+    "err": {
+     "ringVsPred_k": 0.005,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.005,
+     "fingerVsRing": 1.487
+    },
+    "perpErr": 0.004,
+    "alongErr": 7.251
+   },
+   {
+    "i": 2,
+    "name": "monster-R1",
+    "aimed": {
+     "x": 3,
+     "z": -4.5
+    },
+    "finger": {
+     "x": 3,
+     "z": -4.5
+    },
+    "fired": true,
+    "ring": {
+     "x": 1.5333,
+     "z": -1.947
+    },
+    "gunRoll": -28.284,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 3,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": -1.73,
+      "z": 3.69
+     },
+     {
+      "x": 1.53,
+      "z": -1.95
+     }
+    ],
+    "real": [
+     {
+      "x": -1.73,
+      "z": 3.69
+     },
+     {
+      "x": 1.53,
+      "z": -1.95
+     }
+    ],
+    "dir": {
+     "x": 0.5,
+     "z": -0.866
+    },
+    "end": {
+     "x": 1.533,
+     "z": -1.947
+    },
+    "endVsNearestReal": 0.004,
+    "ringPredIndex": 1,
+    "err": {
+     "ringVsPred_k": 0.004,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.004,
+     "fingerVsRing": 2.944
+    },
+    "perpErr": 0.001,
+    "alongErr": 9.458
+   },
+   {
+    "i": 3,
+    "name": "lane-center",
+    "aimed": {
+     "x": 0,
+     "z": -6
+    },
+    "finger": {
+     "x": 0,
+     "z": -6
+    },
+    "fired": true,
+    "ring": {
+     "x": 0.1462,
+     "z": -3.939
+    },
+    "gunRoll": 4.742,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 4,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": 0.68,
+      "z": 3.45
+     },
+     {
+      "x": 0.15,
+      "z": -3.94
+     }
+    ],
+    "real": [
+     {
+      "x": 0.68,
+      "z": 3.45
+     },
+     {
+      "x": 0.15,
+      "z": -3.94
+     }
+    ],
+    "dir": {
+     "x": -0.072,
+     "z": -0.997
+    },
+    "end": {
+     "x": 0.146,
+     "z": -3.939
+    },
+    "endVsNearestReal": 0.004,
+    "ringPredIndex": 1,
+    "err": {
+     "ringVsPred_k": 0.004,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.004,
+     "fingerVsRing": 2.066
+    },
+    "perpErr": 0.002,
+    "alongErr": 9.471
+   },
+   {
+    "i": 4,
+    "name": "lane-near-top",
+    "aimed": {
+     "x": 0,
+     "z": -6.8
+    },
+    "finger": {
+     "x": 0,
+     "z": -6.8
+    },
+    "fired": false,
+    "ring": null,
+    "gunRoll": 0,
+    "diag": {
+     "mode": "dev",
+     "phase": "aim",
+     "shotsLen": 0,
+     "hasDbg": false
+    },
+    "rec": null
+   },
+   {
+    "i": 5,
+    "name": "wall-L-top",
+    "aimed": {
+     "x": -3.45,
+     "z": -6.2
+    },
+    "finger": {
+     "x": -3.45,
+     "z": -6.2
+    },
+    "fired": true,
+    "ring": {
+     "x": -3.0605,
+     "z": -6.86
+    },
+    "gunRoll": 15.265,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 1,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": -0.22,
+      "z": 3.52
+     },
+     {
+      "x": -3.36,
+      "z": -5.97
+     },
+     {
+      "x": -3.06,
+      "z": -6.86
+     }
+    ],
+    "real": [
+     {
+      "x": -0.22,
+      "z": 3.52
+     },
+     {
+      "x": -3.36,
+      "z": -5.97
+     },
+     {
+      "x": -3.06,
+      "z": -6.86
+     }
+    ],
+    "dir": {
+     "x": -0.315,
+     "z": -0.949
+    },
+    "end": {
+     "x": -3.061,
+     "z": -6.86
+    },
+    "endVsNearestReal": 0.001,
+    "ringPredIndex": 2,
+    "err": {
+     "ringVsPred_k": 0.001,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.001,
+     "fingerVsRing": 0.766
+    },
+    "perpErr": 0.003,
+    "alongErr": 10.242
+   },
+   {
+    "i": 6,
+    "name": "wall-R-top",
+    "aimed": {
+     "x": 3.45,
+     "z": -6.2
+    },
+    "finger": {
+     "x": 3.45,
+     "z": -6.2
+    },
+    "fired": true,
+    "ring": {
+     "x": 3.0205,
+     "z": -3.939
+    },
+    "gunRoll": -4.636,
+    "diag": {
+     "mode": "play",
+     "phase": "aim",
+     "shotsLen": 0,
+     "hasDbg": false
+    },
+    "rec": null
+   },
+   {
+    "i": 7,
+    "name": "wall-L-mid",
+    "aimed": {
+     "x": -3.45,
+     "z": -1
+    },
+    "finger": {
+     "x": -3.45,
+     "z": -1
+    },
+    "fired": true,
+    "ring": {
+     "x": -0.9137,
+     "z": -4.939
+    },
+    "gunRoll": 25.784,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 1,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": -0.65,
+      "z": 3.65
+     },
+     {
+      "x": -3.36,
+      "z": -0.89
+     },
+     {
+      "x": -0.91,
+      "z": -4.94
+     }
+    ],
+    "real": [
+     {
+      "x": -0.65,
+      "z": 3.65
+     },
+     {
+      "x": -3.36,
+      "z": -0.89
+     },
+     {
+      "x": -0.91,
+      "z": -4.94
+     },
+     {
+      "x": 3.36,
+      "z": 2.18
+     }
+    ],
+    "dir": {
+     "x": -0.515,
+     "z": -0.857
+    },
+    "end": {
+     "x": -0.914,
+     "z": -4.939
+    },
+    "endVsNearestReal": 0.004,
+    "ringPredIndex": 2,
+    "err": {
+     "ringVsPred_k": 0.004,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.004,
+     "fingerVsRing": 4.685
+    },
+    "perpErr": 0.005,
+    "alongErr": 5.427
+   },
+   {
+    "i": 8,
+    "name": "wall-R-mid",
+    "aimed": {
+     "x": 3.45,
+     "z": -1
+    },
+    "finger": {
+     "x": 3.45,
+     "z": -1
+    },
+    "fired": true,
+    "ring": {
+     "x": 2.7874,
+     "z": -2.939
+    },
+    "gunRoll": -7.881,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 2,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": 2.33,
+      "z": 3.46
+     },
+     {
+      "x": 3.36,
+      "z": -0.66
+     },
+     {
+      "x": 2.79,
+      "z": -2.94
+     }
+    ],
+    "real": [
+     {
+      "x": 2.33,
+      "z": 3.46
+     },
+     {
+      "x": 3.36,
+      "z": -0.66
+     },
+     {
+      "x": 2.79,
+      "z": -2.94
+     }
+    ],
+    "dir": {
+     "x": 0.244,
+     "z": -0.97
+    },
+    "end": {
+     "x": 2.787,
+     "z": -2.939
+    },
+    "endVsNearestReal": 0.003,
+    "ringPredIndex": 2,
+    "err": {
+     "ringVsPred_k": 0.003,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.003,
+     "fingerVsRing": 2.049
+    },
+    "perpErr": 0.002,
+    "alongErr": 4.599
+   },
+   {
+    "i": 9,
+    "name": "shallow-L",
+    "aimed": {
+     "x": -3.2,
+     "z": 5
+    },
+    "finger": {
+     "x": -3.2,
+     "z": 5
+    },
+    "fired": true,
+    "ring": {
+     "x": -3.36,
+     "z": 4.717
+    },
+    "gunRoll": 78.633,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 3,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": -1.21,
+      "z": 5.06
+     },
+     {
+      "x": -3.36,
+      "z": 4.72
+     },
+     {
+      "x": 3.36,
+      "z": 3.65
+     }
+    ],
+    "real": [
+     {
+      "x": -1.21,
+      "z": 5.06
+     },
+     {
+      "x": -3.36,
+      "z": 4.72
+     },
+     {
+      "x": 3.36,
+      "z": 3.65
+     },
+     {
+      "x": -3.36,
+      "z": 2.57
+     }
+    ],
+    "dir": {
+     "x": -0.988,
+     "z": -0.156
+    },
+    "end": {
+     "x": -3.36,
+     "z": 4.717
+    },
+    "endVsNearestReal": 0.003,
+    "ringPredIndex": 1,
+    "err": {
+     "ringVsPred_k": 0.003,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.003,
+     "fingerVsRing": 0.325
+    },
+    "perpErr": 0.251,
+    "alongErr": 1.975
+   },
+   {
+    "i": 10,
+    "name": "shallow-R",
+    "aimed": {
+     "x": 3.2,
+     "z": 5
+    },
+    "finger": {
+     "x": 3.2,
+     "z": 5
+    },
+    "fired": true,
+    "ring": {
+     "x": 3.36,
+     "z": 4.7246
+    },
+    "gunRoll": -78.629,
+    "diag": {
+     "mode": "play",
+     "phase": "aim",
+     "shotsLen": 0,
+     "hasDbg": false
+    },
+    "rec": null
+   },
+   {
+    "i": 11,
+    "name": "hero-face",
+    "aimed": {
+     "x": 0,
+     "z": 4.6
+    },
+    "finger": {
+     "x": 0,
+     "z": 4.6
+    },
+    "fired": true,
+    "ring": {
+     "x": -1.956,
+     "z": -4.939
+    },
+    "gunRoll": 21.928,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 1,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": 0.2,
+      "z": 5
+     },
+     {
+      "x": -3.36,
+      "z": -2.16
+     },
+     {
+      "x": -1.96,
+      "z": -4.94
+     }
+    ],
+    "real": [
+     {
+      "x": 0.2,
+      "z": 5
+     },
+     {
+      "x": -3.36,
+      "z": -2.16
+     },
+     {
+      "x": -1.96,
+      "z": -4.94
+     },
+     {
+      "x": -1.56,
+      "z": -4.13
+     }
+    ],
+    "dir": {
+     "x": -0.446,
+     "z": -0.895
+    },
+    "end": {
+     "x": -1.956,
+     "z": -4.939
+    },
+    "endVsNearestReal": 0.004,
+    "ringPredIndex": 2,
+    "err": {
+     "ringVsPred_k": 0.004,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.004,
+     "fingerVsRing": 9.737
+    },
+    "perpErr": 0.001,
+    "alongErr": 0.447
+   },
+   {
+    "i": 12,
+    "name": "behind-L",
+    "aimed": {
+     "x": -2,
+     "z": 6.2
+    },
+    "finger": {
+     "x": -2,
+     "z": 6.2
+    },
+    "fired": false,
+    "ring": null,
+    "gunRoll": 0,
+    "diag": {
+     "mode": "dev",
+     "phase": "aim",
+     "shotsLen": 0,
+     "hasDbg": false
+    },
+    "rec": null
+   },
+   {
+    "i": 13,
+    "name": "far-corner-L",
+    "aimed": {
+     "x": -3.4,
+     "z": 0.5
+    },
+    "finger": {
+     "x": -3.4,
+     "z": 0.5
+    },
+    "fired": true,
+    "ring": {
+     "x": 0.439,
+     "z": -4.4296
+    },
+    "gunRoll": 31.723,
+    "diag": {
+     "mode": "play",
+     "phase": "aim",
+     "shotsLen": 0,
+     "hasDbg": false
+    },
+    "rec": null
+   },
+   {
+    "i": 14,
+    "name": "monster-L3",
+    "aimed": {
+     "x": -3,
+     "z": -2.5
+    },
+    "finger": {
+     "x": -3,
+     "z": -2.5
+    },
+    "fired": true,
+    "ring": {
+     "x": -1.8577,
+     "z": -6.86
+    },
+    "gunRoll": 19.278,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 1,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": -0.39,
+      "z": 3.56
+     },
+     {
+      "x": -3.36,
+      "z": -3.38
+     },
+     {
+      "x": -1.86,
+      "z": -6.86
+     }
+    ],
+    "real": [
+     {
+      "x": -0.39,
+      "z": 3.56
+     },
+     {
+      "x": -3.36,
+      "z": -3.38
+     },
+     {
+      "x": -1.86,
+      "z": -6.86
+     },
+     {
+      "x": -1.07,
+      "z": -5.06
+     }
+    ],
+    "dir": {
+     "x": -0.395,
+     "z": -0.919
+    },
+    "end": {
+     "x": -1.858,
+     "z": -6.86
+    },
+    "endVsNearestReal": 0.002,
+    "ringPredIndex": 2,
+    "err": {
+     "ringVsPred_k": 0.002,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.002,
+     "fingerVsRing": 4.507
+    },
+    "perpErr": 0.005,
+    "alongErr": 6.6
+   },
+   {
+    "i": 15,
+    "name": "monster-C2",
+    "aimed": {
+     "x": 0,
+     "z": -3.5
+    },
+    "finger": {
+     "x": 0,
+     "z": -3.5
+    },
+    "fired": true,
+    "ring": {
+     "x": -0.067,
+     "z": -4.939
+    },
+    "gunRoll": 2.82,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 1,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": 0.32,
+      "z": 3.44
+     },
+     {
+      "x": -0.07,
+      "z": -4.94
+     }
+    ],
+    "real": [
+     {
+      "x": 0.32,
+      "z": 3.44
+     },
+     {
+      "x": -0.07,
+      "z": -4.94
+     }
+    ],
+    "dir": {
+     "x": -0.046,
+     "z": -0.999
+    },
+    "end": {
+     "x": -0.067,
+     "z": -4.939
+    },
+    "endVsNearestReal": 0.003,
+    "ringPredIndex": 1,
+    "err": {
+     "ringVsPred_k": 0.003,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.003,
+     "fingerVsRing": 1.441
+    },
+    "perpErr": 0,
+    "alongErr": 6.948
+   },
+   {
+    "i": 16,
+    "name": "monster-R1",
+    "aimed": {
+     "x": 3,
+     "z": -4.5
+    },
+    "finger": {
+     "x": 3,
+     "z": -4.5
+    },
+    "fired": true,
+    "ring": {
+     "x": 2.5454,
+     "z": -3.0154
+    },
+    "gunRoll": -14.221,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 2,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": 0.46,
+      "z": 3.51
+     },
+     {
+      "x": 2.55,
+      "z": -3.02
+     },
+     {
+      "x": 3.36,
+      "z": -4.14
+     }
+    ],
+    "real": [
+     {
+      "x": 0.46,
+      "z": 3.51
+     },
+     {
+      "x": 3.36,
+      "z": -4.14
+     },
+     {
+      "x": 2.73,
+      "z": -4.94
+     },
+     {
+      "x": 2.56,
+      "z": -4.7
+     }
+    ],
+    "dir": {
+     "x": 0.303,
+     "z": -0.953
+    },
+    "end": {
+     "x": 2.545,
+     "z": -3.015
+    },
+    "endVsNearestReal": 1.389,
+    "ringPredIndex": 1,
+    "err": {
+     "ringVsPred_k": 0.007,
+     "pred_kVsReal_k": 1.382,
+     "ringVsReal_k": 1.389,
+     "fingerVsRing": 1.553
+    },
+    "perpErr": 0.006,
+    "alongErr": 8.403
+   },
+   {
+    "i": 17,
+    "name": "lane-center",
+    "aimed": {
+     "x": 0,
+     "z": -6
+    },
+    "finger": {
+     "x": 0,
+     "z": -6
+    },
+    "fired": true,
+    "ring": {
+     "x": -0.0526,
+     "z": -6.86
+    },
+    "gunRoll": 3.881,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 3,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": 0.56,
+      "z": 3.44
+     },
+     {
+      "x": -0.05,
+      "z": -6.86
+     }
+    ],
+    "real": [
+     {
+      "x": 0.56,
+      "z": 3.44
+     },
+     {
+      "x": -0.05,
+      "z": -6.86
+     }
+    ],
+    "dir": {
+     "x": -0.059,
+     "z": -0.998
+    },
+    "end": {
+     "x": -0.053,
+     "z": -6.86
+    },
+    "endVsNearestReal": 0.003,
+    "ringPredIndex": 1,
+    "err": {
+     "ringVsPred_k": 0.003,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.003,
+     "fingerVsRing": 0.862
+    },
+    "perpErr": 0.002,
+    "alongErr": 9.454
+   },
+   {
+    "i": 18,
+    "name": "lane-near-top",
+    "aimed": {
+     "x": 0,
+     "z": -6.8
+    },
+    "finger": {
+     "x": 0,
+     "z": -6.8
+    },
+    "fired": true,
+    "ring": {
+     "x": -0.0598,
+     "z": -4.939
+    },
+    "gunRoll": -2.169,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 4,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": -0.33,
+      "z": 3.44
+     },
+     {
+      "x": -0.06,
+      "z": -4.94
+     }
+    ],
+    "real": [
+     {
+      "x": -0.33,
+      "z": 3.44
+     },
+     {
+      "x": -0.06,
+      "z": -4.94
+     }
+    ],
+    "dir": {
+     "x": 0.032,
+     "z": -0.999
+    },
+    "end": {
+     "x": -0.06,
+     "z": -4.939
+    },
+    "endVsNearestReal": 0.001,
+    "ringPredIndex": 1,
+    "err": {
+     "ringVsPred_k": 0.001,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.001,
+     "fingerVsRing": 1.862
+    },
+    "perpErr": 0.002,
+    "alongErr": 10.24
+   },
+   {
+    "i": 19,
+    "name": "wall-L-top",
+    "aimed": {
+     "x": -3.45,
+     "z": -6.2
+    },
+    "finger": {
+     "x": -3.45,
+     "z": -6.2
+    },
+    "fired": true,
+    "ring": {
+     "x": -3.0408,
+     "z": -6.86
+    },
+    "gunRoll": 16.762,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 5,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": 0.02,
+      "z": 3.53
+     },
+     {
+      "x": -3.36,
+      "z": -5.98
+     },
+     {
+      "x": -3.04,
+      "z": -6.86
+     }
+    ],
+    "real": [
+     {
+      "x": 0.02,
+      "z": 3.53
+     },
+     {
+      "x": -3.36,
+      "z": -5.98
+     },
+     {
+      "x": -3.04,
+      "z": -6.86
+     },
+     {
+      "x": -1.56,
+      "z": -2.67
+     }
+    ],
+    "dir": {
+     "x": -0.336,
+     "z": -0.942
+    },
+    "end": {
+     "x": -3.041,
+     "z": -6.86
+    },
+    "endVsNearestReal": 0.001,
+    "ringPredIndex": 2,
+    "err": {
+     "ringVsPred_k": 0.001,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.001,
+     "fingerVsRing": 0.777
+    },
+    "perpErr": 0.001,
+    "alongErr": 10.332
+   },
+   {
+    "i": 20,
+    "name": "wall-R-top",
+    "aimed": {
+     "x": 3.45,
+     "z": -6.2
+    },
+    "finger": {
+     "x": 3.45,
+     "z": -6.2
+    },
+    "fired": true,
+    "ring": {
+     "x": 2.439,
+     "z": -2.8276
+    },
+    "gunRoll": -13.192,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 6,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": 0.55,
+      "z": 3.5
+     },
+     {
+      "x": 2.44,
+      "z": -2.83
+     },
+     {
+      "x": 2.1,
+      "z": -3.94
+     }
+    ],
+    "real": [
+     {
+      "x": 0.55,
+      "z": 3.5
+     },
+     {
+      "x": 2.44,
+      "z": -2.83
+     },
+     {
+      "x": 2.1,
+      "z": -3.94
+     },
+     {
+      "x": 1.56,
+      "z": -2.12
+     }
+    ],
+    "dir": {
+     "x": 0.286,
+     "z": -0.958
+    },
+    "end": {
+     "x": 2.439,
+     "z": -2.828
+    },
+    "endVsNearestReal": 0.002,
+    "ringPredIndex": 1,
+    "err": {
+     "ringVsPred_k": 0.003,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.003,
+     "fingerVsRing": 3.521
+    },
+    "perpErr": 0.004,
+    "alongErr": 10.122
+   },
+   {
+    "i": 21,
+    "name": "wall-L-mid",
+    "aimed": {
+     "x": -3.45,
+     "z": -1
+    },
+    "finger": {
+     "x": -3.45,
+     "z": -1
+    },
+    "fired": true,
+    "ring": {
+     "x": -1.2077,
+     "z": -2.939
+    },
+    "gunRoll": 43.304,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 7,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": 1.9,
+      "z": 4.01
+     },
+     {
+      "x": -3.36,
+      "z": -0.95
+     },
+     {
+      "x": -1.21,
+      "z": -2.94
+     }
+    ],
+    "real": [
+     {
+      "x": 1.9,
+      "z": 4.01
+     },
+     {
+      "x": -3.36,
+      "z": -0.95
+     },
+     {
+      "x": -1.21,
+      "z": -2.94
+     },
+     {
+      "x": 0.44,
+      "z": -1.37
+     }
+    ],
+    "dir": {
+     "x": -0.73,
+     "z": -0.684
+    },
+    "end": {
+     "x": -1.208,
+     "z": -2.939
+    },
+    "endVsNearestReal": 0.002,
+    "ringPredIndex": 2,
+    "err": {
+     "ringVsPred_k": 0.003,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.003,
+     "fingerVsRing": 2.964
+    },
+    "perpErr": 0.002,
+    "alongErr": 7.332
+   },
+   {
+    "i": 22,
+    "name": "wall-R-mid",
+    "aimed": {
+     "x": 3.45,
+     "z": -1
+    },
+    "finger": {
+     "x": 3.45,
+     "z": -1
+    },
+    "fired": true,
+    "ring": {
+     "x": 1.4764,
+     "z": -4.9508
+    },
+    "gunRoll": -18.764,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 8,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": 1.38,
+      "z": 3.55
+     },
+     {
+      "x": 3.36,
+      "z": -0.81
+     },
+     {
+      "x": 1.48,
+      "z": -4.95
+     }
+    ],
+    "real": [
+     {
+      "x": 1.38,
+      "z": 3.55
+     },
+     {
+      "x": 3.36,
+      "z": -0.81
+     },
+     {
+      "x": 1.48,
+      "z": -4.95
+     },
+     {
+      "x": 3.36,
+      "z": -0.43
+     }
+    ],
+    "dir": {
+     "x": 0.414,
+     "z": -0.91
+    },
+    "end": {
+     "x": 1.476,
+     "z": -4.951
+    },
+    "endVsNearestReal": 0.004,
+    "ringPredIndex": 2,
+    "err": {
+     "ringVsPred_k": 0.004,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.004,
+     "fingerVsRing": 4.416
+    },
+    "perpErr": 0,
+    "alongErr": 4.997
+   },
+   {
+    "i": 23,
+    "name": "shallow-L",
+    "aimed": {
+     "x": -3.2,
+     "z": 5
+    },
+    "finger": {
+     "x": -3.2,
+     "z": 5
+    },
+    "fired": true,
+    "ring": {
+     "x": -3.36,
+     "z": 4.6784
+    },
+    "gunRoll": 78.649,
+    "diag": {
+     "mode": "dev",
+     "phase": "step",
+     "shotsLen": 8,
+     "hasDbg": true
+    },
+    "pred": [
+     {
+      "x": -0.98,
+      "z": 5.06
+     },
+     {
+      "x": -3.36,
+      "z": 4.68
+     },
+     {
+      "x": 3.36,
+      "z": 3.61
+     }
+    ],
+    "real": [
+     {
+      "x": -0.98,
+      "z": 5.06
+     },
+     {
+      "x": -3.36,
+      "z": 4.68
+     },
+     {
+      "x": 3.36,
+      "z": 3.61
+     },
+     {
+      "x": -3.36,
+      "z": 2.54
+     }
+    ],
+    "dir": {
+     "x": -0.988,
+     "z": -0.156
+    },
+    "end": {
+     "x": -3.36,
+     "z": 4.678
+    },
+    "endVsNearestReal": 0.002,
+    "ringPredIndex": 1,
+    "err": {
+     "ringVsPred_k": 0.002,
+     "pred_kVsReal_k": 0,
+     "ringVsReal_k": 0.002,
+     "fingerVsRing": 0.359
+    },
+    "perpErr": 0.287,
+    "alongErr": 2.203
+   }
+  ],
+  "consoleErrors": []
+ }
+}

@@ -1,0 +1,9 @@
+[smoke] browserWs = ws://127.0.0.1:9499/devtools/browser/d59578dc-44eb-4033-a485-06a55f3ab817
+[smoke] viewport {"iw":2208,"ih":968,"dpr":1,"cw":2208,"chh":968}
+[smoke] FULL  png = 2208x968  bytes=531958  grabMs=1627,487,874,1884,640
+[smoke] ZOOM  png = 1248x792  bytes=156447  grabMs=285,342,174,447,278
+[smoke] full-ROI(300x300@centre) = {"white":0,"gold":0,"magenta":0,"red":0,"total":90000,"box":{"x":954,"y":334,"w":300,"h":300},"heat":0,"heatPct":0,"whitePct":0,"goldPct":0,"magentaPct":0}
+[smoke] PARALLEL full+zoom = 691ms (serial would be ~829ms), bytes=8493/4673
+[smoke] FATAL: Error: page: {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":15,"scriptId":"76","stackTrace":{"callFrames":[{"functionName":"","scriptId":"76","url":"","lineNumber":0,"columnNumber":15}]},"exception":{"type":"object","subtype":"error","className":"ReferenceError","description":"ReferenceError: __bh is not defined\n    at <anonymous>:1:16","objectId":"7864974225523449001.3.2"}}
+    at Object.evalJson (file:///C:/code/projects/empty/game-2/docs/shots/p4-lead-peak/_lib.mjs:75:35)
+    at async file:///C:/code/projects/empty/game-2/docs/shots/p4-lead-peak/_smoke.mjs:47:16

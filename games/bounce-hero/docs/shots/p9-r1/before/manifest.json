@@ -1,0 +1,225 @@
+{
+  "t": "2026-09-30T09:20:10.294Z",
+  "url": "http://localhost:5173/",
+  "scenes": [
+    "start",
+    "aim",
+    "volley",
+    "hit",
+    "card",
+    "boss",
+    "gameover"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r1\\before\\20260930-171953_start.png",
+      "bytes": 359907,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "aim",
+      "error": "CDP POST /eval?target=B917BD0D07B28819DA7A38B142B32BDF -> HTTP 400: {\"error\":\"Uncaught\"}"
+    },
+    {
+      "scene": "volley",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r1\\before\\20260930-171953_volley.png",
+      "bytes": 347192,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 3,
+        "combo": 1,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o195",
+            "kind": "green",
+            "x": -1,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.4723535287807766,
+            "v": 0.2452144741171931,
+            "a": 2.0107671601615076,
+            "aimedAt": {
+              "x": -1,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.4723535287807766,
+            "v": 0.2452144741171931,
+            "a": 2.0107671601615076
+          }
+        }
+      }
+    },
+    {
+      "scene": "hit",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r1\\before\\20260930-171953_hit.png",
+      "bytes": 351905,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 3,
+        "combo": 1,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o298",
+            "kind": "green",
+            "x": 0,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.5,
+            "v": 0.2452144741171931,
+            "a": 2.0107671601615076,
+            "aimedAt": {
+              "x": 0,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.5,
+            "v": 0.2452144741171931,
+            "a": 2.0107671601615076
+          }
+        },
+        "hitState": {
+          "combo": 1,
+          "dmg": 330
+        }
+      }
+    },
+    {
+      "scene": "card",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r1\\before\\20260930-171953_card.png",
+      "bytes": 218147,
+      "state": {
+        "phase": "cards",
+        "round": 4,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 6,
+        "combo": 1,
+        "cards": [
+          "chain",
+          "rocket",
+          "pierce"
+        ],
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o401",
+            "kind": "blue",
+            "x": 1,
+            "z": -4.5,
+            "hpText": "264",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.5276464712192234,
+            "v": 0.2452144741171931,
+            "a": 2.0107671601615076,
+            "aimedAt": {
+              "x": 1,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.5276464712192234,
+            "v": 0.2452144741171931,
+            "a": 2.0107671601615076
+          }
+        },
+        "cards": [
+          "chain",
+          "rocket",
+          "pierce"
+        ]
+      }
+    },
+    {
+      "scene": "boss",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r1\\before\\20260930-171953_boss.png",
+      "bytes": 412591,
+      "state": {
+        "phase": "aim",
+        "round": 10,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 6,
+        "combo": 1,
+        "cards": null,
+        "boss": {
+          "hp": 15300,
+          "max": 15300
+        }
+      },
+      "note": {
+        "attempt": 1,
+        "boss": {
+          "hp": 15300,
+          "max": 15300
+        }
+      }
+    },
+    {
+      "scene": "gameover",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r1\\before\\20260930-171953_gameover.png",
+      "bytes": 209513,
+      "state": {
+        "phase": "over",
+        "round": 1,
+        "hp": 0,
+        "maxHp": 3700,
+        "monsters": 5,
+        "combo": 1,
+        "cards": null,
+        "boss": null
+      },
+      "note": {}
+    },
+    {
+      "consoleErrors": []
+    }
+  ]
+}

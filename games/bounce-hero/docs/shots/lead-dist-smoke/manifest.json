@@ -1,0 +1,70 @@
+{
+  "t": "2026-09-30T15:47:20.490Z",
+  "url": "http://localhost:5176/",
+  "scenes": [
+    "start",
+    "aim",
+    "hit"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-dist-smoke\\20260930-234640_start.png",
+      "bytes": 634605,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "aim",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-dist-smoke\\20260930-234640_aim.png",
+      "bytes": 640951,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "target": {
+          "id": "o320",
+          "kind": "green",
+          "x": 0,
+          "z": -4.5,
+          "hpText": "330",
+          "visible": true
+        },
+        "aim": {
+          "ok": true,
+          "u": 0.5,
+          "v": 0.19271416577863948,
+          "a": 2.282170542635659,
+          "aimedAt": {
+            "x": 0,
+            "z": -4.5
+          }
+        }
+      }
+    },
+    {
+      "scene": "hit",
+      "error": "pollJson timeout (10000ms): first hit (last={\"combo\":0,\"dmg\":0})"
+    },
+    {
+      "consoleErrors": []
+    }
+  ]
+}

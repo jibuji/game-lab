@@ -1,0 +1,6 @@
+[perf] browser=existing-chrome cdp=9466 dropped=0 tag=final sec=20 boss=false cycles=1
+[perf] phone-portrait cpu4x round1: n=188 mean=99.26ms fps=10.1 p95=331.8ms p99=516 max=566.5ms >50ms=49.47% heap=33.2MB phases={"frames":200,"updateMs":1.72,"tickMs":2.28,"hudMs":6.13,"viewMs":51.04,"worstMs":739.5,"worstPhase":"view"}
+[perf] phone-landscape round1 FAILED: eval: Uncaught "ReferenceError: __bh is not defined\n    at <anonymous>:1:16"
+[perf] tablet-portrait cpu4x round1: n=206 mean=93.33ms fps=10.7 p95=350ms p99=599.9 max=817.1ms >50ms=45.63% heap=40.9MB phases={"frames":211,"updateMs":0.75,"tickMs":2.73,"hudMs":8.76,"viewMs":42.56,"worstMs":1505.7,"worstPhase":"view"}
+[perf] desktop-ref cpu1x round1: n=321 mean=63.79ms fps=15.7 p95=183.5ms p99=334 max=483.5ms >50ms=40.81% heap=17.4MB phases={"frames":323,"updateMs":0.32,"tickMs":1.29,"hudMs":1.04,"viewMs":20.06,"worstMs":1505.7,"worstPhase":"view"}
+[perf] -> C:\code\projects\empty\game-2\docs\shots\p11-r1\perf-final.json

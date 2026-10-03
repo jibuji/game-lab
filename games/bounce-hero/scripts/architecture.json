@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "basedOnSpecVersion": 205,
+  "updatedAt": "2026-09-30T03:47:14.155Z",
+  "summary": "弹射小英雄 Bounce Hero is a fixed-camera board-defense game: aim bouncing-ball volleys through lanes at advancing monsters, collect coins and skill cards, and survive 30 waves across 20 levels. scripts/game.js owns each player's local simulation and spawned presentation; player.state stores progression and language choice, SQL stores leaderboard bests, and scripts/ui.js renders the localized HUD, results and help.",
+  "scriptPaths": [
+    "scripts/arrival.js",
+    "scripts/camera.js",
+    "scripts/db.js",
+    "scripts/flat-starter-terrain.js",
+    "scripts/game.js",
+    "scripts/gen/_box.js",
+    "scripts/gen/barrier.js",
+    "scripts/gen/board.js",
+    "scripts/gen/hero.js",
+    "scripts/gen/monster.js",
+    "scripts/gen/pillar.js",
+    "scripts/grass-look.js",
+    "scripts/grass.js",
+    "scripts/humanoid-locomotion.js",
+    "scripts/lib/board.js",
+    "scripts/lib/cards.js",
+    "scripts/lib/i18n.js",
+    "scripts/lib/progress.js",
+    "scripts/lighting.js",
+    "scripts/look-default.js",
+    "scripts/player.js",
+    "scripts/sim.js",
+    "scripts/templates/camera.js",
+    "scripts/templates/player.js",
+    "scripts/ui.js",
+    "scripts/ui/nametag.js"
+  ],
+  "places": [
+    "places/main - sole 3D play board; x0z0.scene assembles board-floor, barrier-top, ground and mirrored side walls; terrain is off and spawn is (0,0,16).",
+    "places/main/config.yaml - owns board atmosphere, fog, gravity, default spawn and 3D mode."
+  ],
+  "roots": [
+    "world.config.yaml - world entry: multiplayer networking, main default place, arrival behavior, inputs (including H/help and lang), player/camera templates, lighting, HUD and nametag.",
+    "templates/player.js#player - invisible character-body player running scripts/game.js; that behavior owns the player's run.",
+    "templates/camera.js#camera - custom camera rig running scripts/camera.js.",
+    "scripts/game.js - player-local run entry (onInput/update/onDestroy): aim, combat, levels, scoring, leaderboard and spawned local entities.",
+    "scripts/ui.js - HUD renderer and pointer/mount handlers; sends game actions and renders run, help, boss, level-select, result and leaderboard views.",
+    "places/main/cells/x0z0.scene - static board assembly: board-floor, barrier-top, ground, wall-left and wall-right."
+  ],
+  "shared": [
+    "scripts/lib/board.js - canonical board dimensions/positions, camera pose and projectors; reused by game aim, camera and HUD.",
+    "scripts/lib/cards.js - CARDS definitions/max levels/descriptions; game offers them and HUD/help displays them.",
+    "scripts/lib/data/tuning.yml - combat, monster, economy, card, special-ball, row-gap, ram, combo-heal and boss constants consumed by scripts/game.js; bossHealMult/bossHealMax affect heal spawns during bosses.",
+    "scripts/lib/data/levels.yml - 20 per-level difficulty rows and 30-wave limit; game uses HP growth, row counts, spawn odds and per-level heal/mystery/ram/orb multipliers.",
+    "scripts/db.js - migrate creates SQL best leaderboard table and level/score index; scripts/game.js submits and queries it.",
+    "scripts/gen/_box.js - mesh-building primitives reused by active board, barrier, monster and pillar generators.",
+    "scripts/lib/progress.js - static WAVE/PIECES progress-panel data for HUD; sim.js owns aggregate shared ctx.world.state writes.",
+    "scripts/lib/i18n.js - zh/en level and card dictionaries plus langOf/popText; scripts/ui.js uses translations and scripts/game.js localizes 3D pop text."
+  ],
+  "notableExports": [
+    "scripts/game.js - exports onInput, update, onDestroy; scripts/ui.js - exports aimDown, aimMove, aimLost, aimCancel, aimUp, declineRevive, default, onMount, onDestroy.",
+    "scripts/lib/board.js - exports B, colX, rowZ, cameraPose, unproject, project; scripts/lib/cards.js exports CARDS; scripts/lib/progress.js exports WAVE, PIECES.",
+    "scripts/lib/i18n.js - exports langOf, LEVEL_EN, CARDS_EN, popText.",
+    "scripts/db.js - exports migrate; scripts/gen/_box.js - exports face, box, softBox, cyl, disc, stripesZ, barricade, sheared.",
+    "scripts/gen/{barrier,board,hero,monster,pillar}.js - export geometry and collider; scripts/camera.js exports update.",
+    "scripts/lighting.js exports lighting; scripts/arrival.js exports onArrive and onLeave; sim.js exports cadence and tick."
+  ],
+  "ownership": [
+    "scripts/game.js - ctx.self.state owns per-player phase, round, coins, HP/maxHp, balls, combo/bestCombo, pause/speed, skills/cards, kills, defeat/revive and bonus-card fields.",
+    "scripts/game.js - ctx.self.state owns level/unlocked/stars/bestScore, score inputs, result and leaderboard view data; progression is player-local.",
+    "scripts/game.js - sets ctx.self.state.devOpen from editor identity plus world.mode === 'dev'; this derived flag grants creator level access, not player progression.",
+    "scripts/game.js - RUNS owns transient simulation objects keyed by player; the game owns spawned local hero/gun, balls, monsters/effects and monster-label state.t.",
+    "scripts/game.js - owns monster combat state, frozen turns, poison/heal tracking, special-ball state and monster birth round; bosses use multi-cell occupancy and move-cycle state.",
+    "scripts/game.js - run state owns drifting open lane, ball rally contacts, deferred healing and development shot-preview/actual-hit records; strongPct tracks 强壮's independent +50% cap.",
+    "scripts/game.js - writes player.state.lang/langAuto from lang actions; manual lang overrides detected langAuto. scripts/ui.js holds transient resolved LANG and pointer/mount state; SQL owns persistent per-user, per-level leaderboard records."
+  ],
+  "flows": [
+    "Mouse and touch HUD aim pad → aimDown/aimMove send normalized screen u/v and aspect ratio with aim actions → game onInput/pickAim and board.unproject → aimSolve; release sends up to fire the solved trajectory.",
+    "Touch aim uses the same direct target-under-finger path as mouse; pointercancel → aimCancel sends an offscreen up/release point so browser-interrupted touch does not fire; lost pointer capture → aimLost resends a move at the event point.",
+    "HUD pause/speed/progress/pick/reroll/revive/restart/next/level/menu and help controls → game onInput → player state or level/run transition → scripts/ui.js renders the result.",
+    "HUD level map → ui.js reads s.devOpen (all levels in editor dev, otherwise s.unlocked) → game validates startLevel and clamps live-player run level.",
+    "Browser navigator.languages/language → ui.js detects zh* as Chinese or otherwise English; the top-bar 中｜EN two-cell switch selects current language and sends lang action → game writes player.state.lang/langAuto → UI locale; help has no separate language control and follows the same locale.",
+    "UI locale → scripts/lib/i18n.js level/card dictionaries and scripts/ui.js translations; game reads langOf(player.state) and popText translates 3D pop labels.",
+    "Game combat, wave, card and death logic → ctx.self.state counters/phase and spawned label state.t → HUD counters, HP/combo, cards, overlays and monster HP text.",
+    "Monster kill → game updates player coin state and emits player-targeted uiEvent 'coins' with x/z/n → ui.js onMount animates coin feedback.",
+    "Game spawns/destroys local hero, gun, balls, effects and monsters; levels.yml/tuning.yml select row contents and gen/monster.js renders monster kinds; static board uses gen/board.js, barrier.js and pillar.js.",
+    "Aim direction → game solves gun roll through board.project using actual camera aspect and leaned hand/muzzle positions; preview and release physics share reflections and fixed 0.05 m steps; shots emit muzzle FX/recoil and update monster labels.",
+    "Wave 10/20/30 row spawn → game creates one 2x2 boss if placement fits and no boss lives; while it lives, tuning bossHealMult/bossHealMax modify heal-monster spawn chance/cap → boss state drives HUD HP bar/banner.",
+    "Boss summon/orb-rain/shield/death → game creates minions/orbs, damages hero, buffs neighbours or grants coins, bonus card and effects; clear/defeat submits or queries SQL and updates progression/result state → ui.js renders result and leaderboard."
+  ],
+  "behaviorFamilies": [
+    "scripts/gen/{barrier,board,hero,monster,pillar}.js - scripted geometry/collider family built from scripts/gen/_box.js primitives; hero.js remains in the family source but is not used by the live run.",
+    "scripts/gen/pillar.js - both scene side walls use one generator; right instance mirrors left with negative X scale.",
+    "scripts/gen/monster.js - green, blue, heal, mystery, super and boss variants share one mesh generator via params.kind; game, levels.yml and tuning set stats/behavior.",
+    "scripts/lib/board.js - one board coordinate/camera model reused across gameplay, camera and HUD."
+  ],
+  "probableOrphans": [
+    "scripts/gen/hero.js - game.js spawns sprite cards for the hero and gun rather than this scripted geometry.",
+    "scripts/player.js - no configured template or placed entity references it; active player template runs scripts/game.js.",
+    "scripts/humanoid-locomotion.js - no active template or behavior references it.",
+    "scripts/flat-starter-terrain.js - terrain is off and no place terrain config references this heightmap placeholder.",
+    "scripts/grass.js and scripts/grass-look.js - no active place terrain layer or scene/config references this meadow pair."
+  ],
+  "migrationNotes": [
+    "Run state and game-spawned presentation are player-local; multiplayer networking does not make runs shared. Unlocks/stars/bestScore and manual language choice live in player.state; leaderboard rows are separate SQL data.",
+    "devOpen is derived from editor identity plus world.mode === 'dev'; keep startLevel's access check and the new-run level clamp aligned so creator access never opens locked levels to live players.",
+    "scripts/lib/board.js is the coordinate contract: align board geometry, camera framing, HUD projection and gameplay aim when changing it; barrier sits at z -1 with a rear lane, board.top is -7.0.",
+    "Aim coordinates are normalized screen u/v plus aspect ratio; mouse and touch use the pointer position as target. Keep UI event points consistent with game unprojection; cancel releases use an offscreen point; gun projection and preview/release trajectory must stay aligned.",
+    "Boss occupies a 2x2 cell footprint using b.col/b.row plus hs collision size; keep cellsOf, collision, row-step blocking and row-spawn occupancy aligned. levels.yml has 20 rows and WAVES=30; wave-30 victory requires clearing all monsters.",
+    "Language precedence is player.state.lang (zh/en) over detected player.state.langAuto; the top-bar 中｜EN switch is the sole manual selector and help follows the same UI locale; game.js uses langOf/popText for in-world 3D text as well as UI dictionaries."
+  ]
+}

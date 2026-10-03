@@ -1,0 +1,1247 @@
+{
+  "t": "2026-10-01T02:41:08.466Z",
+  "kind": "p12-drawcall-decomposition",
+  "label": "base",
+  "url": "http://localhost:5173/?perf=1",
+  "viewport": "desktop-ref",
+  "size": "1280x720@1",
+  "cpuThrottle": 1,
+  "dt": 16.666666666666668,
+  "stepEvery": 6,
+  "frames": 900,
+  "checkpoints": [
+    180,
+    360,
+    540,
+    720,
+    900
+  ],
+  "script": "autoplay",
+  "snaps": [
+    {
+      "tag": "f180",
+      "inventory": {
+        "objects": 132,
+        "byCat": {
+          "hero": {
+            "n": 1,
+            "visible": 1
+          },
+          "hero-gun": {
+            "n": 1,
+            "visible": 1
+          },
+          "aim": {
+            "n": 117,
+            "visible": 44
+          },
+          "monster": {
+            "n": 4,
+            "visible": 4
+          },
+          "label": {
+            "n": 4,
+            "visible": 4
+          },
+          "ball": {
+            "n": 2,
+            "visible": 2
+          },
+          "prop:cone": {
+            "n": 2,
+            "visible": 2
+          },
+          "num": {
+            "n": 1,
+            "visible": 1
+          }
+        },
+        "phase": "fire",
+        "round": 2,
+        "kills": 2,
+        "monsters": 4,
+        "flyingBalls": 2,
+        "viewGroups": 132,
+        "mergeInfo": {
+          "mergedGroups": 120,
+          "meshesMergedAway": 2085,
+          "droppedNonFinite": 0,
+          "meshesLeft": 143,
+          "triangles": 29842
+        },
+        "fx": {
+          "add": 9,
+          "alpha": 61,
+          "rings": 0,
+          "drawAdd": 9,
+          "drawAlpha": 61
+        }
+      },
+      "sigs": {
+        "scenery": {
+          "meshes": 143,
+          "bucketsToday": 143,
+          "bucketsIfColorDropped": 8,
+          "distinctColors": 122,
+          "bucketSizes": [
+            75,
+            37,
+            26,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "singles": 5
+        },
+        "oneMonster": {
+          "meshes": 11,
+          "bucketsToday": 11,
+          "bucketsIfColorDropped": 2,
+          "distinctColors": 11,
+          "bucketSizes": [
+            10,
+            1
+          ],
+          "singles": 1
+        },
+        "monstersByKind": {
+          "green": 3,
+          "mystery": 1
+        },
+        "mergeInfo": {
+          "mergedGroups": 120,
+          "meshesMergedAway": 2085,
+          "droppedNonFinite": 0,
+          "meshesLeft": 143,
+          "triangles": 29842
+        }
+      },
+      "fingerprint": {
+        "render": "2ab7cae612b31e05",
+        "objects": "63dadd6c9ad0dd8c",
+        "renderLines": 312,
+        "objLines": 132
+      },
+      "draw": {
+        "totalCalls": 197,
+        "shadowPassCalls": 183,
+        "totalTris": 32830,
+        "leaves": 312,
+        "visibleLeaves": 195,
+        "cats": {
+          "fx-points": {
+            "nodes": 2,
+            "visible": 2,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 346.66666666666663,
+            "shadowCapable": 0,
+            "kinds": {
+              "points": 2
+            }
+          },
+          "scenery": {
+            "nodes": 143,
+            "visible": 143,
+            "calls": 143,
+            "allPasses": 287,
+            "tris": 30608,
+            "shadowCapable": 142,
+            "kinds": {
+              "mesh/cast/recv": 142,
+              "mesh": 1
+            }
+          },
+          "hero": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 1
+            }
+          },
+          "hero-gun": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 1
+            }
+          },
+          "aim": {
+            "nodes": 117,
+            "visible": 0,
+            "calls": 0,
+            "allPasses": 2,
+            "tris": 3504,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 117
+            }
+          },
+          "monster": {
+            "nodes": 39,
+            "visible": 39,
+            "calls": 39,
+            "allPasses": 76,
+            "tris": 1820,
+            "shadowCapable": 35,
+            "kinds": {
+              "mesh/cast/recv": 35,
+              "mesh": 4
+            }
+          },
+          "label": {
+            "nodes": 4,
+            "visible": 4,
+            "calls": 4,
+            "allPasses": 6,
+            "tris": 8,
+            "shadowCapable": 0,
+            "kinds": {
+              "sprite": 4
+            }
+          },
+          "ball": {
+            "nodes": 2,
+            "visible": 2,
+            "calls": 2,
+            "allPasses": 6,
+            "tris": 336,
+            "shadowCapable": 2,
+            "kinds": {
+              "mesh/recv": 2
+            }
+          },
+          "prop:cone": {
+            "nodes": 2,
+            "visible": 2,
+            "calls": 2,
+            "allPasses": 6,
+            "tris": 48,
+            "shadowCapable": 2,
+            "kinds": {
+              "mesh/recv": 2
+            }
+          },
+          "num": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 1,
+            "allPasses": 3,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "sprite": 1
+            }
+          }
+        },
+        "allPasses": 380
+      }
+    },
+    {
+      "tag": "f360",
+      "inventory": {
+        "objects": 136,
+        "byCat": {
+          "hero": {
+            "n": 1,
+            "visible": 1
+          },
+          "hero-gun": {
+            "n": 1,
+            "visible": 1
+          },
+          "aim": {
+            "n": 117,
+            "visible": 44
+          },
+          "monster": {
+            "n": 6,
+            "visible": 6
+          },
+          "label": {
+            "n": 6,
+            "visible": 6
+          },
+          "ball": {
+            "n": 2,
+            "visible": 2
+          },
+          "prop:cone": {
+            "n": 2,
+            "visible": 2
+          },
+          "num": {
+            "n": 1,
+            "visible": 1
+          }
+        },
+        "phase": "fire",
+        "round": 3,
+        "kills": 4,
+        "monsters": 6,
+        "flyingBalls": 2,
+        "viewGroups": 136,
+        "mergeInfo": {
+          "mergedGroups": 120,
+          "meshesMergedAway": 2085,
+          "droppedNonFinite": 0,
+          "meshesLeft": 143,
+          "triangles": 29842
+        },
+        "fx": {
+          "add": 0,
+          "alpha": 25,
+          "rings": 0,
+          "drawAdd": 0,
+          "drawAlpha": 25
+        }
+      },
+      "sigs": {
+        "scenery": {
+          "meshes": 143,
+          "bucketsToday": 143,
+          "bucketsIfColorDropped": 8,
+          "distinctColors": 122,
+          "bucketSizes": [
+            75,
+            37,
+            26,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "singles": 5
+        },
+        "oneMonster": {
+          "meshes": 11,
+          "bucketsToday": 11,
+          "bucketsIfColorDropped": 2,
+          "distinctColors": 11,
+          "bucketSizes": [
+            10,
+            1
+          ],
+          "singles": 1
+        },
+        "monstersByKind": {
+          "green": 4,
+          "mystery": 1,
+          "blue": 1
+        },
+        "mergeInfo": {
+          "mergedGroups": 120,
+          "meshesMergedAway": 2085,
+          "droppedNonFinite": 0,
+          "meshesLeft": 143,
+          "triangles": 29842
+        }
+      },
+      "fingerprint": {
+        "render": "18e90d76f0ab0ad8",
+        "objects": "5f607365602e163a",
+        "renderLines": 336,
+        "objLines": 136
+      },
+      "draw": {
+        "totalCalls": 221,
+        "shadowPassCalls": 203,
+        "totalTris": 33654,
+        "leaves": 336,
+        "visibleLeaves": 219,
+        "cats": {
+          "fx-points": {
+            "nodes": 2,
+            "visible": 2,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 346.66666666666663,
+            "shadowCapable": 0,
+            "kinds": {
+              "points": 2
+            }
+          },
+          "scenery": {
+            "nodes": 143,
+            "visible": 143,
+            "calls": 143,
+            "allPasses": 287,
+            "tris": 30608,
+            "shadowCapable": 142,
+            "kinds": {
+              "mesh/cast/recv": 142,
+              "mesh": 1
+            }
+          },
+          "hero": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 1
+            }
+          },
+          "hero-gun": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 1
+            }
+          },
+          "aim": {
+            "nodes": 117,
+            "visible": 0,
+            "calls": 0,
+            "allPasses": 2,
+            "tris": 3504,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 117
+            }
+          },
+          "monster": {
+            "nodes": 61,
+            "visible": 61,
+            "calls": 61,
+            "allPasses": 118,
+            "tris": 2640,
+            "shadowCapable": 55,
+            "kinds": {
+              "mesh/cast/recv": 55,
+              "mesh": 6
+            }
+          },
+          "label": {
+            "nodes": 6,
+            "visible": 6,
+            "calls": 6,
+            "allPasses": 8,
+            "tris": 12,
+            "shadowCapable": 0,
+            "kinds": {
+              "sprite": 6
+            }
+          },
+          "ball": {
+            "nodes": 2,
+            "visible": 2,
+            "calls": 2,
+            "allPasses": 6,
+            "tris": 336,
+            "shadowCapable": 2,
+            "kinds": {
+              "mesh/recv": 2
+            }
+          },
+          "prop:cone": {
+            "nodes": 2,
+            "visible": 2,
+            "calls": 2,
+            "allPasses": 6,
+            "tris": 48,
+            "shadowCapable": 2,
+            "kinds": {
+              "mesh/recv": 2
+            }
+          },
+          "num": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 1,
+            "allPasses": 3,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "sprite": 1
+            }
+          }
+        },
+        "allPasses": 424
+      }
+    },
+    {
+      "tag": "f540",
+      "inventory": {
+        "objects": 134,
+        "byCat": {
+          "hero": {
+            "n": 1,
+            "visible": 1
+          },
+          "hero-gun": {
+            "n": 1,
+            "visible": 1
+          },
+          "aim": {
+            "n": 117,
+            "visible": 44
+          },
+          "monster": {
+            "n": 7,
+            "visible": 7
+          },
+          "label": {
+            "n": 7,
+            "visible": 7
+          },
+          "num": {
+            "n": 1,
+            "visible": 1
+          }
+        },
+        "phase": "step",
+        "round": 4,
+        "kills": 8,
+        "monsters": 7,
+        "flyingBalls": 0,
+        "viewGroups": 134,
+        "mergeInfo": {
+          "mergedGroups": 120,
+          "meshesMergedAway": 2085,
+          "droppedNonFinite": 0,
+          "meshesLeft": 143,
+          "triangles": 29842
+        },
+        "fx": {
+          "add": 0,
+          "alpha": 2,
+          "rings": 0,
+          "drawAdd": 0,
+          "drawAlpha": 2
+        }
+      },
+      "sigs": {
+        "scenery": {
+          "meshes": 143,
+          "bucketsToday": 143,
+          "bucketsIfColorDropped": 8,
+          "distinctColors": 122,
+          "bucketSizes": [
+            75,
+            37,
+            26,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "singles": 5
+        },
+        "oneMonster": {
+          "meshes": 11,
+          "bucketsToday": 11,
+          "bucketsIfColorDropped": 4,
+          "distinctColors": 11,
+          "bucketSizes": [
+            8,
+            1,
+            1,
+            1
+          ],
+          "singles": 3
+        },
+        "monstersByKind": {
+          "mystery": 1,
+          "green": 4,
+          "heal": 1,
+          "blue": 1
+        },
+        "mergeInfo": {
+          "mergedGroups": 120,
+          "meshesMergedAway": 2085,
+          "droppedNonFinite": 0,
+          "meshesLeft": 143,
+          "triangles": 29842
+        }
+      },
+      "fingerprint": {
+        "render": "2c3261b93983bf20",
+        "objects": "3581a745be5e9969",
+        "renderLines": 342,
+        "objLines": 134
+      },
+      "draw": {
+        "totalCalls": 227,
+        "shadowPassCalls": 207,
+        "totalTris": 33652,
+        "leaves": 342,
+        "visibleLeaves": 225,
+        "cats": {
+          "fx-points": {
+            "nodes": 2,
+            "visible": 2,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 346.66666666666663,
+            "shadowCapable": 0,
+            "kinds": {
+              "points": 2
+            }
+          },
+          "scenery": {
+            "nodes": 143,
+            "visible": 143,
+            "calls": 143,
+            "allPasses": 287,
+            "tris": 30608,
+            "shadowCapable": 142,
+            "kinds": {
+              "mesh/cast/recv": 142,
+              "mesh": 1
+            }
+          },
+          "hero": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 1
+            }
+          },
+          "hero-gun": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 1
+            }
+          },
+          "aim": {
+            "nodes": 117,
+            "visible": 0,
+            "calls": 0,
+            "allPasses": 2,
+            "tris": 3504,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 117
+            }
+          },
+          "monster": {
+            "nodes": 70,
+            "visible": 70,
+            "calls": 70,
+            "allPasses": 135,
+            "tris": 3020,
+            "shadowCapable": 63,
+            "kinds": {
+              "mesh/cast/recv": 63,
+              "mesh": 7
+            }
+          },
+          "label": {
+            "nodes": 7,
+            "visible": 7,
+            "calls": 7,
+            "allPasses": 9,
+            "tris": 14,
+            "shadowCapable": 0,
+            "kinds": {
+              "sprite": 7
+            }
+          },
+          "num": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 1,
+            "allPasses": 3,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "sprite": 1
+            }
+          }
+        },
+        "allPasses": 434
+      }
+    },
+    {
+      "tag": "f720",
+      "inventory": {
+        "objects": 139,
+        "byCat": {
+          "hero": {
+            "n": 1,
+            "visible": 1
+          },
+          "hero-gun": {
+            "n": 1,
+            "visible": 1
+          },
+          "aim": {
+            "n": 117,
+            "visible": 44
+          },
+          "monster": {
+            "n": 10,
+            "visible": 10
+          },
+          "label": {
+            "n": 10,
+            "visible": 10
+          }
+        },
+        "phase": "step",
+        "round": 5,
+        "kills": 9,
+        "monsters": 10,
+        "flyingBalls": 0,
+        "viewGroups": 139,
+        "mergeInfo": {
+          "mergedGroups": 120,
+          "meshesMergedAway": 2085,
+          "droppedNonFinite": 0,
+          "meshesLeft": 143,
+          "triangles": 29842
+        },
+        "fx": {
+          "add": 0,
+          "alpha": 0,
+          "rings": 0,
+          "drawAdd": 0,
+          "drawAlpha": 0
+        }
+      },
+      "sigs": {
+        "scenery": {
+          "meshes": 143,
+          "bucketsToday": 143,
+          "bucketsIfColorDropped": 8,
+          "distinctColors": 122,
+          "bucketSizes": [
+            75,
+            37,
+            26,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "singles": 5
+        },
+        "oneMonster": {
+          "meshes": 11,
+          "bucketsToday": 11,
+          "bucketsIfColorDropped": 2,
+          "distinctColors": 11,
+          "bucketSizes": [
+            10,
+            1
+          ],
+          "singles": 1
+        },
+        "monstersByKind": {
+          "green": 8,
+          "heal": 1,
+          "blue": 1
+        },
+        "mergeInfo": {
+          "mergedGroups": 120,
+          "meshesMergedAway": 2085,
+          "droppedNonFinite": 0,
+          "meshesLeft": 143,
+          "triangles": 29842
+        }
+      },
+      "fingerprint": {
+        "render": "4d936702b2e3ed8b",
+        "objects": "a449e3269fc8666f",
+        "renderLines": 382,
+        "objLines": 139
+      },
+      "draw": {
+        "totalCalls": 267,
+        "shadowPassCalls": 242,
+        "totalTris": 35336,
+        "leaves": 382,
+        "visibleLeaves": 265,
+        "cats": {
+          "fx-points": {
+            "nodes": 2,
+            "visible": 2,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 346.66666666666663,
+            "shadowCapable": 0,
+            "kinds": {
+              "points": 2
+            }
+          },
+          "scenery": {
+            "nodes": 143,
+            "visible": 143,
+            "calls": 143,
+            "allPasses": 287,
+            "tris": 30608,
+            "shadowCapable": 142,
+            "kinds": {
+              "mesh/cast/recv": 142,
+              "mesh": 1
+            }
+          },
+          "hero": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 1
+            }
+          },
+          "hero-gun": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 1
+            }
+          },
+          "aim": {
+            "nodes": 117,
+            "visible": 0,
+            "calls": 0,
+            "allPasses": 2,
+            "tris": 3504,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 117
+            }
+          },
+          "monster": {
+            "nodes": 108,
+            "visible": 108,
+            "calls": 108,
+            "allPasses": 208,
+            "tris": 4700,
+            "shadowCapable": 98,
+            "kinds": {
+              "mesh/cast/recv": 98,
+              "mesh": 10
+            }
+          },
+          "label": {
+            "nodes": 10,
+            "visible": 10,
+            "calls": 10,
+            "allPasses": 12,
+            "tris": 20,
+            "shadowCapable": 0,
+            "kinds": {
+              "sprite": 10
+            }
+          }
+        },
+        "allPasses": 509
+      }
+    },
+    {
+      "tag": "f900",
+      "inventory": {
+        "objects": 139,
+        "byCat": {
+          "hero": {
+            "n": 1,
+            "visible": 1
+          },
+          "hero-gun": {
+            "n": 1,
+            "visible": 1
+          },
+          "aim": {
+            "n": 117,
+            "visible": 44
+          },
+          "monster": {
+            "n": 10,
+            "visible": 10
+          },
+          "label": {
+            "n": 10,
+            "visible": 10
+          }
+        },
+        "phase": "fire",
+        "round": 7,
+        "kills": 11,
+        "monsters": 10,
+        "flyingBalls": 0,
+        "viewGroups": 139,
+        "mergeInfo": {
+          "mergedGroups": 120,
+          "meshesMergedAway": 2085,
+          "droppedNonFinite": 0,
+          "meshesLeft": 143,
+          "triangles": 29842
+        },
+        "fx": {
+          "add": 0,
+          "alpha": 0,
+          "rings": 0,
+          "drawAdd": 0,
+          "drawAlpha": 0
+        }
+      },
+      "sigs": {
+        "scenery": {
+          "meshes": 143,
+          "bucketsToday": 143,
+          "bucketsIfColorDropped": 8,
+          "distinctColors": 122,
+          "bucketSizes": [
+            75,
+            37,
+            26,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "singles": 5
+        },
+        "oneMonster": {
+          "meshes": 11,
+          "bucketsToday": 11,
+          "bucketsIfColorDropped": 2,
+          "distinctColors": 11,
+          "bucketSizes": [
+            10,
+            1
+          ],
+          "singles": 1
+        },
+        "monstersByKind": {
+          "green": 8,
+          "blue": 1,
+          "mystery": 1
+        },
+        "mergeInfo": {
+          "mergedGroups": 120,
+          "meshesMergedAway": 2085,
+          "droppedNonFinite": 0,
+          "meshesLeft": 143,
+          "triangles": 29842
+        }
+      },
+      "fingerprint": {
+        "render": "8e2634fc51c4b411",
+        "objects": "d493b8ffd7403f9f",
+        "renderLines": 379,
+        "objLines": 139
+      },
+      "draw": {
+        "totalCalls": 264,
+        "shadowPassCalls": 239,
+        "totalTris": 35276,
+        "leaves": 379,
+        "visibleLeaves": 262,
+        "cats": {
+          "fx-points": {
+            "nodes": 2,
+            "visible": 2,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 346.66666666666663,
+            "shadowCapable": 0,
+            "kinds": {
+              "points": 2
+            }
+          },
+          "scenery": {
+            "nodes": 143,
+            "visible": 143,
+            "calls": 143,
+            "allPasses": 287,
+            "tris": 30608,
+            "shadowCapable": 142,
+            "kinds": {
+              "mesh/cast/recv": 142,
+              "mesh": 1
+            }
+          },
+          "hero": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 1
+            }
+          },
+          "hero-gun": {
+            "nodes": 1,
+            "visible": 1,
+            "calls": 2,
+            "allPasses": 4,
+            "tris": 2,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 1
+            }
+          },
+          "aim": {
+            "nodes": 117,
+            "visible": 0,
+            "calls": 0,
+            "allPasses": 2,
+            "tris": 3504,
+            "shadowCapable": 0,
+            "kinds": {
+              "mesh": 117
+            }
+          },
+          "monster": {
+            "nodes": 105,
+            "visible": 105,
+            "calls": 105,
+            "allPasses": 202,
+            "tris": 4640,
+            "shadowCapable": 95,
+            "kinds": {
+              "mesh/cast/recv": 95,
+              "mesh": 10
+            }
+          },
+          "label": {
+            "nodes": 10,
+            "visible": 10,
+            "calls": 10,
+            "allPasses": 12,
+            "tris": 20,
+            "shadowCapable": 0,
+            "kinds": {
+              "sprite": 10
+            }
+          }
+        },
+        "allPasses": 503
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "state": {
+    "phase": "fire",
+    "round": 7,
+    "kills": 11,
+    "monsters": 10,
+    "objects": 139
+  },
+  "frozenFrame": {
+    "tag": "f900",
+    "inventory": {
+      "objects": 139,
+      "byCat": {
+        "hero": {
+          "n": 1,
+          "visible": 1
+        },
+        "hero-gun": {
+          "n": 1,
+          "visible": 1
+        },
+        "aim": {
+          "n": 117,
+          "visible": 44
+        },
+        "monster": {
+          "n": 10,
+          "visible": 10
+        },
+        "label": {
+          "n": 10,
+          "visible": 10
+        }
+      },
+      "phase": "fire",
+      "round": 7,
+      "kills": 11,
+      "monsters": 10,
+      "flyingBalls": 0,
+      "viewGroups": 139,
+      "mergeInfo": {
+        "mergedGroups": 120,
+        "meshesMergedAway": 2085,
+        "droppedNonFinite": 0,
+        "meshesLeft": 143,
+        "triangles": 29842
+      },
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      }
+    },
+    "sigs": {
+      "scenery": {
+        "meshes": 143,
+        "bucketsToday": 143,
+        "bucketsIfColorDropped": 8,
+        "distinctColors": 122,
+        "bucketSizes": [
+          75,
+          37,
+          26,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "singles": 5
+      },
+      "oneMonster": {
+        "meshes": 11,
+        "bucketsToday": 11,
+        "bucketsIfColorDropped": 2,
+        "distinctColors": 11,
+        "bucketSizes": [
+          10,
+          1
+        ],
+        "singles": 1
+      },
+      "monstersByKind": {
+        "green": 8,
+        "blue": 1,
+        "mystery": 1
+      },
+      "mergeInfo": {
+        "mergedGroups": 120,
+        "meshesMergedAway": 2085,
+        "droppedNonFinite": 0,
+        "meshesLeft": 143,
+        "triangles": 29842
+      }
+    },
+    "fingerprint": {
+      "render": "8e2634fc51c4b411",
+      "objects": "d493b8ffd7403f9f",
+      "renderLines": 379,
+      "objLines": 139
+    },
+    "draw": {
+      "totalCalls": 264,
+      "shadowPassCalls": 239,
+      "totalTris": 35276,
+      "leaves": 379,
+      "visibleLeaves": 262,
+      "cats": {
+        "fx-points": {
+          "nodes": 2,
+          "visible": 2,
+          "calls": 2,
+          "allPasses": 4,
+          "tris": 346.66666666666663,
+          "shadowCapable": 0,
+          "kinds": {
+            "points": 2
+          }
+        },
+        "scenery": {
+          "nodes": 143,
+          "visible": 143,
+          "calls": 143,
+          "allPasses": 287,
+          "tris": 30608,
+          "shadowCapable": 142,
+          "kinds": {
+            "mesh/cast/recv": 142,
+            "mesh": 1
+          }
+        },
+        "hero": {
+          "nodes": 1,
+          "visible": 1,
+          "calls": 2,
+          "allPasses": 4,
+          "tris": 2,
+          "shadowCapable": 0,
+          "kinds": {
+            "mesh": 1
+          }
+        },
+        "hero-gun": {
+          "nodes": 1,
+          "visible": 1,
+          "calls": 2,
+          "allPasses": 4,
+          "tris": 2,
+          "shadowCapable": 0,
+          "kinds": {
+            "mesh": 1
+          }
+        },
+        "aim": {
+          "nodes": 117,
+          "visible": 0,
+          "calls": 0,
+          "allPasses": 2,
+          "tris": 3504,
+          "shadowCapable": 0,
+          "kinds": {
+            "mesh": 117
+          }
+        },
+        "monster": {
+          "nodes": 105,
+          "visible": 105,
+          "calls": 105,
+          "allPasses": 202,
+          "tris": 4640,
+          "shadowCapable": 95,
+          "kinds": {
+            "mesh/cast/recv": 95,
+            "mesh": 10
+          }
+        },
+        "label": {
+          "nodes": 10,
+          "visible": 10,
+          "calls": 10,
+          "allPasses": 12,
+          "tris": 20,
+          "shadowCapable": 0,
+          "kinds": {
+            "sprite": 10
+          }
+        }
+      },
+      "allPasses": 503
+    }
+  }
+}

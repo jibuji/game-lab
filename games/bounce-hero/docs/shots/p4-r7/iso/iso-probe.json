@@ -1,0 +1,2471 @@
+{
+  "tag": "probe",
+  "views": [
+    {
+      "tag": "probe",
+      "view": "2208x968x1",
+      "viewport": [
+        2208,
+        968
+      ],
+      "scen": {
+        "level": 20,
+        "wave": 9
+      },
+      "seed": 12345,
+      "age": 0.096,
+      "hideNum": true,
+      "noflash": true,
+      "clip": {
+        "x": 1002,
+        "y": 50,
+        "width": 320,
+        "height": 240,
+        "scale": 1
+      },
+      "target": {
+        "id": "o257",
+        "kind": "blue",
+        "x": 1,
+        "z": -4.5,
+        "hpText": "954",
+        "visible": true
+      },
+      "contact": {
+        "x": 0.9629232590337747,
+        "y": 0.35,
+        "z": -4.08
+      },
+      "contactCss": [
+        157,
+        158
+      ],
+      "roiScale": null,
+      "calib": {
+        "frameSource": "1x 真实对局 + 命中即冻 + 冻结后立刻掐 fx.trail（R5 §1.2 坑 A/B）；不用慢放",
+        "peakAge": 0.096,
+        "tophat": {
+          "R": 5,
+          "deScore": 8,
+          "deNewPixels": 10
+        },
+        "sampleWindow": "每颗粒子取「自己的等效直径」为半径的方窗内最大 top-hat ΔE76（固定 3×3 会把过小的粒子也判成可辨，而「太小」正是被问的原因之一）",
+        "attribution": "iso=只画L时不可辨 ⇒ 它自己就画不出来（配色/尺寸）；iso 可辨而 all 不可辨 ⇒ 被埋；两者皆可辨 ⇒ 本来就读得出来",
+        "knownBias": [
+          "怪物全白剪影（flash 事件）与街景遮挡**不在 fx.js 的开关范围内**；本轮用 NOFLASH 掐掉逐物体剪影、用 HIDENUM 掐掉跳字，两者都不计入任何层的归因。",
+          "留一法只逐出「关掉哪一层能让目标层恢复可辨」，不区分是哪几层**叠加**造成的 —— 多层协同埋人的情况会漏。",
+          "隔离下这一层的背景是「没有暗池的裸跑道」，与全开时的背景不同；所以 iso/all 两列的 ΔV 不可直接相减，只能各自读。"
+        ]
+      },
+      "defaultPathUnchanged": {
+        "diffPx": 0,
+        "maxChannelDiff": 0,
+        "identical": true,
+        "isoOffAtStart": null,
+        "isoAfterSweep": null,
+        "drawNone": {
+          "add": 0,
+          "alpha": 0,
+          "liveAdd": 32,
+          "liveAlpha": 23,
+          "rings": 1,
+          "ringVisible": [
+            {
+              "scorch": false,
+              "shade": false,
+              "mesh": false,
+              "echo": false,
+              "inner": false,
+              "star": false,
+              "corona": false
+            }
+          ]
+        },
+        "zeroDrawnOk": true,
+        "drawAfter": {
+          "add": 32,
+          "alpha": 23,
+          "liveAdd": 32,
+          "liveAlpha": 23,
+          "rings": 1,
+          "ringVisible": [
+            {
+              "scorch": true,
+              "shade": true,
+              "mesh": true,
+              "echo": true,
+              "inner": true,
+              "star": false,
+              "corona": true
+            }
+          ]
+        }
+      },
+      "fxDump": {
+        "popTotal": 55,
+        "pops": {
+          "glint": {
+            "n": 1,
+            "sizeMin": 0.054,
+            "sizeMax": 0.054,
+            "ageMin": 0.263,
+            "ageMax": 0.263,
+            "tex": 1,
+            "add": true,
+            "stretch": 0.18
+          },
+          "fire": {
+            "n": 14,
+            "sizeMin": 0.037,
+            "sizeMax": 0.05,
+            "ageMin": 0.096,
+            "ageMax": 0.096,
+            "tex": 1,
+            "add": true,
+            "stretch": 0.18
+          },
+          "fire2": {
+            "n": 8,
+            "sizeMin": 0.038,
+            "sizeMax": 0.042,
+            "ageMin": 0.096,
+            "ageMax": 0.096,
+            "tex": 1,
+            "add": true,
+            "stretch": 0.18
+          },
+          "core": {
+            "n": 7,
+            "sizeMin": 0.054,
+            "sizeMax": 0.082,
+            "ageMin": 0.096,
+            "ageMax": 0.096,
+            "tex": 1,
+            "add": true,
+            "stretch": 0.18
+          },
+          "ring": {
+            "n": 1,
+            "sizeMin": 1.5,
+            "sizeMax": 1.5,
+            "ageMin": 0.096,
+            "ageMax": 0.096,
+            "tex": 7,
+            "add": true,
+            "stretch": 1
+          },
+          "ring2": {
+            "n": 1,
+            "sizeMin": 1.05,
+            "sizeMax": 1.05,
+            "ageMin": 0.096,
+            "ageMax": 0.096,
+            "tex": 7,
+            "add": true,
+            "stretch": 1
+          },
+          "smoke": {
+            "n": 1,
+            "sizeMin": 0.208,
+            "sizeMax": 0.208,
+            "ageMin": 0.529,
+            "ageMax": 0.529,
+            "tex": 3,
+            "add": false,
+            "stretch": 1
+          },
+          "trail": {
+            "n": 2,
+            "sizeMin": 0.213,
+            "sizeMax": 0.232,
+            "ageMin": 0.146,
+            "ageMax": 0.146,
+            "tex": 0,
+            "add": false,
+            "stretch": 1
+          },
+          "scorch": {
+            "n": 1,
+            "sizeMin": 2.4,
+            "sizeMax": 2.4,
+            "ageMin": 0.096,
+            "ageMax": 0.096,
+            "tex": 9,
+            "add": false,
+            "stretch": 1
+          },
+          "shard": {
+            "n": 10,
+            "sizeMin": 0.053,
+            "sizeMax": 0.075,
+            "ageMin": 0.096,
+            "ageMax": 0.096,
+            "tex": 4,
+            "add": false,
+            "stretch": 1
+          },
+          "emberd": {
+            "n": 3,
+            "sizeMin": 0.057,
+            "sizeMax": 0.076,
+            "ageMin": 0.096,
+            "ageMax": 0.096,
+            "tex": 5,
+            "add": false,
+            "stretch": 1
+          },
+          "dust": {
+            "n": 5,
+            "sizeMin": 0.157,
+            "sizeMax": 0.235,
+            "ageMin": 0.096,
+            "ageMax": 0.096,
+            "tex": 3,
+            "add": false,
+            "stretch": 1
+          },
+          "heat": {
+            "n": 1,
+            "sizeMin": 0.5,
+            "sizeMax": 0.5,
+            "ageMin": 0.096,
+            "ageMax": 0.096,
+            "tex": 8,
+            "add": false,
+            "stretch": 1
+          }
+        },
+        "rings": 1
+      },
+      "layersSwept": [
+        "core",
+        "dust",
+        "emberd",
+        "fire",
+        "fire2",
+        "glint",
+        "heat",
+        "ring",
+        "ring2",
+        "scorch",
+        "shard",
+        "shock:corona",
+        "shock:echo",
+        "shock:inner",
+        "shock:mesh",
+        "shock:scorch",
+        "shock:shade",
+        "shock:star",
+        "smoke",
+        "trail"
+      ],
+      "layers": {
+        "core": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-core.png",
+          "live": 7,
+          "inRoi": 7,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 7,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "dust": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-dust.png",
+          "live": 5,
+          "inRoi": 5,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 5,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "emberd": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-emberd.png",
+          "live": 3,
+          "inRoi": 3,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 3,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "fire": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-fire.png",
+          "live": 14,
+          "inRoi": 14,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 14,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "fire2": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-fire2.png",
+          "live": 8,
+          "inRoi": 8,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 8,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "glint": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-glint.png",
+          "live": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 1,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "heat": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-heat.png",
+          "live": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 1,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "ring": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-ring.png",
+          "live": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 1,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "ring2": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-ring2.png",
+          "live": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 1,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "scorch": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-scorch.png",
+          "live": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 1,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "shard": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-shard.png",
+          "live": 10,
+          "inRoi": 10,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 10,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "shock:corona": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-shock_corona.png",
+          "live": 1,
+          "inRoi": 0,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 0,
+            "buriedPts": []
+          },
+          "perParticleIso": []
+        },
+        "shock:echo": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-shock_echo.png",
+          "live": 1,
+          "inRoi": 0,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 0,
+            "buriedPts": []
+          },
+          "perParticleIso": []
+        },
+        "shock:inner": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-shock_inner.png",
+          "live": 1,
+          "inRoi": 0,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 0,
+            "buriedPts": []
+          },
+          "perParticleIso": []
+        },
+        "shock:mesh": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-shock_mesh.png",
+          "live": 1,
+          "inRoi": 0,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 0,
+            "buriedPts": []
+          },
+          "perParticleIso": []
+        },
+        "shock:scorch": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-shock_scorch.png",
+          "live": 1,
+          "inRoi": 0,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 0,
+            "buriedPts": []
+          },
+          "perParticleIso": []
+        },
+        "shock:shade": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-shock_shade.png",
+          "live": 1,
+          "inRoi": 0,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 0,
+            "buriedPts": []
+          },
+          "perParticleIso": []
+        },
+        "shock:star": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-shock_star.png",
+          "live": 1,
+          "inRoi": 0,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": null,
+            "medScore": null,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 0,
+            "buriedPts": []
+          },
+          "perParticleIso": []
+        },
+        "smoke": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-smoke.png",
+          "live": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 1,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        },
+        "trail": {
+          "rel": "docs/shots/p4-r7/iso/probe/only-trail.png",
+          "live": 2,
+          "inRoi": 2,
+          "outside": 0,
+          "iso": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "all": {
+            "disc": 0,
+            "discRate": 0,
+            "medScore": -1,
+            "medDiaPx": null,
+            "medDV": null,
+            "medHue": null,
+            "medSat": null,
+            "medV": null,
+            "medRGB": [
+              null,
+              null,
+              null
+            ]
+          },
+          "attribution": {
+            "both": 0,
+            "buried": 0,
+            "selfUnreadable": 2,
+            "buriedPts": []
+          },
+          "perParticleIso": [
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            },
+            {
+              "x": null,
+              "y": null,
+              "dPx": null,
+              "score": -1,
+              "scoreNew": -1,
+              "disc": false
+            }
+          ]
+        }
+      },
+      "burial": {
+        "fire": {
+          "baseline": {
+            "allOpen": 0,
+            "isolated": 0,
+            "inRoi": 14,
+            "discAll": 0,
+            "discIso": 0
+          },
+          "ranked": [
+            {
+              "off": "core",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "dust",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "emberd",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "fire2",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "glint",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "heat",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "ring",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "ring2",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "scorch",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shard",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:corona",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:echo",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:inner",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:mesh",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:scorch",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:shade",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:star",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "smoke",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "trail",
+              "disc": 0,
+              "inRoi": 14,
+              "rate": 0,
+              "medScore": -1
+            }
+          ],
+          "culprits": []
+        },
+        "trail": {
+          "baseline": {
+            "allOpen": 0,
+            "isolated": 0,
+            "inRoi": 2,
+            "discAll": 0,
+            "discIso": 0
+          },
+          "ranked": [
+            {
+              "off": "core",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "dust",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "emberd",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "fire",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "fire2",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "glint",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "heat",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "ring",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "ring2",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "scorch",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shard",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:corona",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:echo",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:inner",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:mesh",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:scorch",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:shade",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:star",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "smoke",
+              "disc": 0,
+              "inRoi": 2,
+              "rate": 0,
+              "medScore": -1
+            }
+          ],
+          "culprits": []
+        },
+        "heat": {
+          "baseline": {
+            "allOpen": 0,
+            "isolated": 0,
+            "inRoi": 1,
+            "discAll": 0,
+            "discIso": 0
+          },
+          "ranked": [
+            {
+              "off": "core",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "dust",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "emberd",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "fire",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "fire2",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "glint",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "ring",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "ring2",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "scorch",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shard",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:corona",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:echo",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:inner",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:mesh",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:scorch",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:shade",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "shock:star",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "smoke",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            },
+            {
+              "off": "trail",
+              "disc": 0,
+              "inRoi": 1,
+              "rate": 0,
+              "medScore": -1
+            }
+          ],
+          "culprits": []
+        }
+      },
+      "allLayersByPop": {
+        "glint": {
+          "n": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1
+          ],
+          "dPx": [
+            null
+          ],
+          "dV": [
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "fire": {
+          "n": 14,
+          "inRoi": 14,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "dPx": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dV": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "fire2": {
+          "n": 8,
+          "inRoi": 8,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "dPx": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dV": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "core": {
+          "n": 7,
+          "inRoi": 7,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "dPx": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dV": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "ring": {
+          "n": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1
+          ],
+          "dPx": [
+            null
+          ],
+          "dV": [
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "ring2": {
+          "n": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1
+          ],
+          "dPx": [
+            null
+          ],
+          "dV": [
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "smoke": {
+          "n": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1
+          ],
+          "dPx": [
+            null
+          ],
+          "dV": [
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "trail": {
+          "n": 2,
+          "inRoi": 2,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1,
+            -1
+          ],
+          "dPx": [
+            null,
+            null
+          ],
+          "dV": [
+            null,
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "scorch": {
+          "n": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1
+          ],
+          "dPx": [
+            null
+          ],
+          "dV": [
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "shard": {
+          "n": 10,
+          "inRoi": 10,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "dPx": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dV": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "emberd": {
+          "n": 3,
+          "inRoi": 3,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1,
+            -1,
+            -1
+          ],
+          "dPx": [
+            null,
+            null,
+            null
+          ],
+          "dV": [
+            null,
+            null,
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "dust": {
+          "n": 5,
+          "inRoi": 5,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "dPx": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dV": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        },
+        "heat": {
+          "n": 1,
+          "inRoi": 1,
+          "outside": 0,
+          "disc": 0,
+          "scores": [
+            -1
+          ],
+          "dPx": [
+            null
+          ],
+          "dV": [
+            null
+          ],
+          "hue": [],
+          "sat": [],
+          "V": [],
+          "discRate": 0,
+          "medScore": -1,
+          "medDiaPx": null,
+          "medDV": null,
+          "medHue": null,
+          "medSat": null,
+          "medV": null
+        }
+      },
+      "consoleErrors": 0,
+      "errorList": []
+    }
+  ]
+}

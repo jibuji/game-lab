@@ -1,0 +1,34 @@
+[p1r2] 2208x968 aim -> 2208x968 match=true 535947B
+[p1r2] 2208x968 drag-01 -> 2208x968 match=true 537589B
+[p1r2] 2208x968 drag-02 -> 2208x968 match=true 540421B
+[p1r2] 2208x968 drag-03 -> 2208x968 match=true 547336B
+[p1r2] 2208x968 drag-04 -> 2208x968 match=true 548822B
+[p1r2] 2208x968 fire -> 2208x968 match=true 540354B
+[p1r2] 2241x1115 aim -> 2241x1115 match=true 602897B
+[p1r2] 2241x1115 drag-01 -> 2241x1115 match=true 607345B
+[p1r2] 2241x1115 drag-02 -> 2241x1115 match=true 609525B
+[p1r2] 2241x1115 drag-03 -> 2241x1115 match=true 616688B
+[p1r2] 2241x1115 drag-04 -> 2241x1115 match=true 619691B
+[p1r2] 2241x1115 fire -> 2241x1115 match=true 593976B
+[p1r2] 390x844 aim -> 780x1688 match=true 408620B
+[p1r2] 390x844 FAILED: eval: Uncaught "ReferenceError: __bh is not defined\n    at <anonymous>:1:16"
+{
+ "tag": "after",
+ "shots": 13,
+ "errors": [
+  {
+   "vp": "2208x968",
+   "n": 0,
+   "sample": []
+  },
+  {
+   "vp": "2241x1115",
+   "n": 0,
+   "sample": []
+  },
+  {
+   "vp": "390x844",
+   "fatal": "eval: Uncaught \"ReferenceError: __bh is not defined\\n    at <anonymous>:1:16\""
+  }
+ ]
+}

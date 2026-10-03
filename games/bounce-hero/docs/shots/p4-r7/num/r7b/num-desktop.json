@@ -1,0 +1,196 @@
+{
+  "tag": "r7b",
+  "view": "desktop",
+  "viewport": [
+    2208,
+    968,
+    1
+  ],
+  "seed": 12345,
+  "num": [
+    {
+      "id": "o261",
+      "visible": true,
+      "text": "undefined",
+      "feet": {
+        "x": 1.15051086852327,
+        "y": 1.0678478784169922,
+        "z": -4.3
+      },
+      "hasNode": true,
+      "isSprite": true
+    }
+  ],
+  "box": {
+    "x": 1042,
+    "y": 25,
+    "width": 260,
+    "height": 150,
+    "scale": 1,
+    "anchor": [
+      1172,
+      175
+    ],
+    "w": 2208,
+    "h": 968
+  },
+  "texture": {
+    "w": 512,
+    "h": 222,
+    "nonZero": 75641,
+    "maxChannel": 255,
+    "meanRGB": [
+      94,
+      84,
+      88
+    ],
+    "pureWhitePx": 23078,
+    "pureWhiteMaxAlpha": 255,
+    "colorSpace": "srgb",
+    "matColor": [
+      1,
+      1,
+      1
+    ],
+    "toneMapped": true,
+    "fog": true,
+    "opacity": 1,
+    "transparent": true,
+    "depthWrite": false,
+    "depthTest": true,
+    "blending": 1
+  },
+  "swatch": {
+    "w": 56,
+    "h": 20,
+    "dpr": 1,
+    "swatches": [
+      {
+        "css": "#ffffff",
+        "want": [
+          255,
+          255,
+          255
+        ],
+        "onScreen": [
+          255,
+          255,
+          255
+        ],
+        "maxAbsErr": 0
+      },
+      {
+        "css": "#c4122f",
+        "want": [
+          196,
+          18,
+          47
+        ],
+        "onScreen": [
+          196,
+          18,
+          47
+        ],
+        "maxAbsErr": 0
+      },
+      {
+        "css": "#8b1a00",
+        "want": [
+          139,
+          26,
+          0
+        ],
+        "onScreen": [
+          139,
+          26,
+          0
+        ],
+        "maxAbsErr": 0
+      },
+      {
+        "css": "#fff27a",
+        "want": [
+          255,
+          242,
+          122
+        ],
+        "onScreen": [
+          255,
+          242,
+          122
+        ],
+        "maxAbsErr": 0
+      }
+    ]
+  },
+  "screen": {
+    "shown": {
+      "w": 260,
+      "h": 150,
+      "maskPx": 5785,
+      "maxChannel": 255,
+      "meanRGB": [
+        94,
+        113,
+        127
+      ],
+      "Vmedian": 111,
+      "Vp99": 224,
+      "Vmax": 238
+    },
+    "toneMappedOff": {
+      "w": 260,
+      "h": 150,
+      "maskPx": 5785,
+      "maxChannel": 255,
+      "meanRGB": [
+        94,
+        113,
+        127
+      ],
+      "Vmedian": 111,
+      "Vp99": 224,
+      "Vmax": 238
+    },
+    "fogOff": {
+      "w": 260,
+      "h": 150,
+      "maskPx": 5785,
+      "maxChannel": 255,
+      "meanRGB": [
+        94,
+        113,
+        127
+      ],
+      "Vmedian": 111,
+      "Vp99": 224,
+      "Vmax": 238
+    },
+    "color4x": {
+      "w": 260,
+      "h": 150,
+      "maskPx": 5785,
+      "maxChannel": 255,
+      "meanRGB": [
+        94,
+        113,
+        127
+      ],
+      "Vmedian": 111,
+      "Vp99": 224,
+      "Vmax": 238
+    }
+  },
+  "verdict": {
+    "screenMaxVsTextureMax": 255,
+    "textureMax": 255,
+    "darkened": false,
+    "domSwatchOK": true,
+    "domSwatchMaxErr": 0,
+    "toneMappingIsCause": false,
+    "fogIsCause": false,
+    "colorIsCause": false
+  },
+  "consoleErrors": 0,
+  "errorList": []
+}

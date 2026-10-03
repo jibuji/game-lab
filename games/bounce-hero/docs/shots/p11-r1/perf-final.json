@@ -1,0 +1,601 @@
+{
+  "t": "2026-09-30T14:24:07.392Z",
+  "tag": "final",
+  "sec": 20,
+  "boss": false,
+  "level": 1,
+  "runs": [
+    {
+      "viewport": "phone-portrait",
+      "size": "390x844@2",
+      "cpuThrottle": 4,
+      "round": 1,
+      "frames": {
+        "n": 188,
+        "spanS": 18.66,
+        "meanMs": 99.26,
+        "fpsMean": 10.1,
+        "p50": 50,
+        "p95": 331.8,
+        "p99": 516,
+        "max": 566.5,
+        "longOver50": 93,
+        "longOver33": 112,
+        "longOver50Pct": 49.47,
+        "longOver33Pct": 59.57
+      },
+      "buckets": [
+        {
+          "bucket": 1,
+          "fromS": 0,
+          "n": 49,
+          "spanS": 4.65,
+          "meanMs": 94.87,
+          "fpsMean": 10.5,
+          "p50": 49.9,
+          "p95": 233.3,
+          "p99": 566.5,
+          "max": 566.5,
+          "longOver50": 23,
+          "longOver33": 26,
+          "longOver50Pct": 46.94,
+          "longOver33Pct": 53.06
+        },
+        {
+          "bucket": 2,
+          "fromS": 4.7,
+          "n": 50,
+          "spanS": 4.57,
+          "meanMs": 91.3,
+          "fpsMean": 11,
+          "p50": 49.8,
+          "p95": 316.6,
+          "p99": 366.9,
+          "max": 366.9,
+          "longOver50": 24,
+          "longOver33": 28,
+          "longOver50Pct": 48,
+          "longOver33Pct": 56
+        },
+        {
+          "bucket": 3,
+          "fromS": 9.3,
+          "n": 36,
+          "spanS": 4.62,
+          "meanMs": 128.2,
+          "fpsMean": 7.8,
+          "p50": 99.8,
+          "p95": 456.7,
+          "p99": 516,
+          "max": 516,
+          "longOver50": 21,
+          "longOver33": 29,
+          "longOver50Pct": 58.33,
+          "longOver33Pct": 80.56
+        },
+        {
+          "bucket": 4,
+          "fromS": 14,
+          "n": 49,
+          "spanS": 4.52,
+          "meanMs": 92.15,
+          "fpsMean": 10.9,
+          "p50": 49.3,
+          "p95": 334.4,
+          "p99": 448.6,
+          "max": 448.6,
+          "longOver50": 23,
+          "longOver33": 27,
+          "longOver50Pct": 46.94,
+          "longOver33Pct": 55.1
+        }
+      ],
+      "heap": [
+        {
+          "t": 0,
+          "usedSize": 20674288,
+          "totalSize": 53583872,
+          "embedderHeapUsedSize": 2758808,
+          "backingStorageSize": 7010841
+        },
+        {
+          "t": 5,
+          "usedSize": 23682296,
+          "totalSize": 54632448,
+          "embedderHeapUsedSize": 4742544,
+          "backingStorageSize": 7091294
+        },
+        {
+          "t": 10,
+          "usedSize": 22988192,
+          "totalSize": 55418880,
+          "embedderHeapUsedSize": 8277088,
+          "backingStorageSize": 7050951
+        },
+        {
+          "t": 15,
+          "usedSize": 22697456,
+          "totalSize": 56205312,
+          "embedderHeapUsedSize": 11954112,
+          "backingStorageSize": 7268130
+        },
+        {
+          "t": 20,
+          "usedSize": 34853984,
+          "totalSize": 56467456,
+          "embedderHeapUsedSize": 15644208,
+          "backingStorageSize": 7438740
+        }
+      ],
+      "cpu": {
+        "scriptDeltaS": 12.516,
+        "layoutDeltaS": 0.567,
+        "taskDeltaS": 16.77,
+        "styleAndLayout": 0.407,
+        "nodes": 3319,
+        "jsEventListeners": 357,
+        "documents": 91
+      },
+      "state": {
+        "phase": "fire",
+        "round": 4,
+        "hp": 3700,
+        "kills": 8,
+        "combo": 6,
+        "coins": 160,
+        "monsters": 6,
+        "objects": 117,
+        "tweens": 9,
+        "steps": 95,
+        "autoErr": null,
+        "coarse": true,
+        "dpr": 2,
+        "cv": [
+          585,
+          1266
+        ],
+        "camAsp": 0.46208530805687204
+      },
+      "shots": [
+        {
+          "scene": "play",
+          "viewport": "phone-portrait",
+          "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p11-r1\\perf-final-phone-portrait.png",
+          "bytes": 407112,
+          "sha": "79d47da02349286993cd5d0b30fed737c4139ef6634d436340ca57d1c2fff41d",
+          "pngW": 780,
+          "pngH": 1688,
+          "expectW": 780,
+          "expectH": 1688,
+          "match": true,
+          "state": {
+            "phase": "fire",
+            "round": 4,
+            "hp": 3700,
+            "kills": 8,
+            "combo": 6,
+            "coins": 160,
+            "monsters": 6,
+            "objects": 117,
+            "tweens": 9,
+            "steps": 95,
+            "autoErr": null,
+            "coarse": true,
+            "dpr": 2,
+            "cv": [
+              585,
+              1266
+            ],
+            "camAsp": 0.46208530805687204
+          }
+        }
+      ],
+      "framePhases": {
+        "frames": 200,
+        "updateMs": 1.72,
+        "tickMs": 2.28,
+        "hudMs": 6.13,
+        "viewMs": 51.04,
+        "worstMs": 739.5,
+        "worstPhase": "view"
+      }
+    },
+    {
+      "viewport": "phone-landscape",
+      "round": 1,
+      "error": "eval: Uncaught \"ReferenceError: __bh is not defined\\n    at <anonymous>:1:16\""
+    },
+    {
+      "viewport": "tablet-portrait",
+      "size": "768x1024@2",
+      "cpuThrottle": 4,
+      "round": 1,
+      "frames": {
+        "n": 206,
+        "spanS": 19.23,
+        "meanMs": 93.33,
+        "fpsMean": 10.7,
+        "p50": 33.4,
+        "p95": 350,
+        "p99": 599.9,
+        "max": 817.1,
+        "longOver50": 94,
+        "longOver33": 108,
+        "longOver50Pct": 45.63,
+        "longOver33Pct": 52.43
+      },
+      "buckets": [
+        {
+          "bucket": 1,
+          "fromS": 0,
+          "n": 51,
+          "spanS": 4.67,
+          "meanMs": 91.57,
+          "fpsMean": 10.9,
+          "p50": 50.1,
+          "p95": 216.2,
+          "p99": 817.1,
+          "max": 817.1,
+          "longOver50": 27,
+          "longOver33": 31,
+          "longOver50Pct": 52.94,
+          "longOver33Pct": 60.78
+        },
+        {
+          "bucket": 2,
+          "fromS": 4.8,
+          "n": 49,
+          "spanS": 4.71,
+          "meanMs": 96.04,
+          "fpsMean": 10.4,
+          "p50": 33.4,
+          "p95": 383.6,
+          "p99": 550.2,
+          "max": 550.2,
+          "longOver50": 20,
+          "longOver33": 26,
+          "longOver50Pct": 40.82,
+          "longOver33Pct": 53.06
+        },
+        {
+          "bucket": 3,
+          "fromS": 9.6,
+          "n": 53,
+          "spanS": 4.72,
+          "meanMs": 88.97,
+          "fpsMean": 11.2,
+          "p50": 50.1,
+          "p95": 350,
+          "p99": 549.4,
+          "max": 549.4,
+          "longOver50": 27,
+          "longOver33": 30,
+          "longOver50Pct": 50.94,
+          "longOver33Pct": 56.6
+        },
+        {
+          "bucket": 4,
+          "fromS": 14.4,
+          "n": 49,
+          "spanS": 4.1,
+          "meanMs": 83.63,
+          "fpsMean": 12,
+          "p50": 17.3,
+          "p95": 332.9,
+          "p99": 666.3,
+          "max": 666.3,
+          "longOver50": 16,
+          "longOver33": 17,
+          "longOver50Pct": 32.65,
+          "longOver33Pct": 34.69
+        }
+      ],
+      "heap": [
+        {
+          "t": 0,
+          "usedSize": 29115828,
+          "totalSize": 98951168,
+          "embedderHeapUsedSize": 3215384,
+          "backingStorageSize": 7588205
+        },
+        {
+          "t": 5,
+          "usedSize": 19468504,
+          "totalSize": 98951168,
+          "embedderHeapUsedSize": 4747256,
+          "backingStorageSize": 7688059
+        },
+        {
+          "t": 10,
+          "usedSize": 19605716,
+          "totalSize": 86892544,
+          "embedderHeapUsedSize": 4275088,
+          "backingStorageSize": 7200279
+        },
+        {
+          "t": 15,
+          "usedSize": 33335148,
+          "totalSize": 86892544,
+          "embedderHeapUsedSize": 7154440,
+          "backingStorageSize": 7364463
+        },
+        {
+          "t": 20,
+          "usedSize": 42862740,
+          "totalSize": 86892544,
+          "embedderHeapUsedSize": 8995688,
+          "backingStorageSize": 7580775
+        }
+      ],
+      "cpu": {
+        "scriptDeltaS": 11.204,
+        "layoutDeltaS": 1.196,
+        "taskDeltaS": 15.73,
+        "styleAndLayout": 0.632,
+        "nodes": 1629,
+        "jsEventListeners": 206,
+        "documents": 37
+      },
+      "state": {
+        "phase": "fire",
+        "round": 4,
+        "hp": 3700,
+        "kills": 5,
+        "combo": 2,
+        "coins": 80,
+        "monsters": 6,
+        "objects": 108,
+        "tweens": 1,
+        "steps": 105,
+        "autoErr": null,
+        "coarse": true,
+        "dpr": 2,
+        "cv": [
+          1152,
+          1536
+        ],
+        "camAsp": 0.75
+      },
+      "shots": [
+        {
+          "scene": "play",
+          "viewport": "tablet-portrait",
+          "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p11-r1\\perf-final-tablet-portrait.png",
+          "bytes": 804223,
+          "sha": "183b26f491ca9f725f89ac18b0375d69823e93822c4fcbdfd7c4cae692b8a670",
+          "pngW": 1536,
+          "pngH": 2048,
+          "expectW": 1536,
+          "expectH": 2048,
+          "match": true,
+          "state": {
+            "phase": "fire",
+            "round": 4,
+            "hp": 3700,
+            "kills": 5,
+            "combo": 2,
+            "coins": 80,
+            "monsters": 6,
+            "objects": 108,
+            "tweens": 1,
+            "steps": 105,
+            "autoErr": null,
+            "coarse": true,
+            "dpr": 2,
+            "cv": [
+              1152,
+              1536
+            ],
+            "camAsp": 0.75
+          }
+        }
+      ],
+      "framePhases": {
+        "frames": 211,
+        "updateMs": 0.75,
+        "tickMs": 2.73,
+        "hudMs": 8.76,
+        "viewMs": 42.56,
+        "worstMs": 1505.7,
+        "worstPhase": "view"
+      }
+    },
+    {
+      "viewport": "desktop-ref",
+      "size": "1280x720@1",
+      "cpuThrottle": 1,
+      "round": 1,
+      "frames": {
+        "n": 321,
+        "spanS": 20.48,
+        "meanMs": 63.79,
+        "fpsMean": 15.7,
+        "p50": 33.3,
+        "p95": 183.5,
+        "p99": 334,
+        "max": 483.5,
+        "longOver50": 131,
+        "longOver33": 160,
+        "longOver50Pct": 40.81,
+        "longOver33Pct": 49.84
+      },
+      "buckets": [
+        {
+          "bucket": 1,
+          "fromS": 0,
+          "n": 113,
+          "spanS": 5.06,
+          "meanMs": 44.82,
+          "fpsMean": 22.3,
+          "p50": 19.8,
+          "p95": 134.1,
+          "p99": 166.2,
+          "max": 167.4,
+          "longOver50": 34,
+          "longOver33": 47,
+          "longOver50Pct": 30.09,
+          "longOver33Pct": 41.59
+        },
+        {
+          "bucket": 2,
+          "fromS": 5.1,
+          "n": 101,
+          "spanS": 4.93,
+          "meanMs": 48.83,
+          "fpsMean": 20.5,
+          "p50": 33.3,
+          "p95": 132.8,
+          "p99": 177.1,
+          "max": 242.1,
+          "longOver50": 35,
+          "longOver33": 47,
+          "longOver50Pct": 34.65,
+          "longOver33Pct": 46.53
+        },
+        {
+          "bucket": 3,
+          "fromS": 10.2,
+          "n": 73,
+          "spanS": 4.88,
+          "meanMs": 66.87,
+          "fpsMean": 15,
+          "p50": 33,
+          "p95": 233,
+          "p99": 334,
+          "max": 334,
+          "longOver50": 29,
+          "longOver33": 33,
+          "longOver50Pct": 39.73,
+          "longOver33Pct": 45.21
+        },
+        {
+          "bucket": 4,
+          "fromS": 15.4,
+          "n": 30,
+          "spanS": 4.85,
+          "meanMs": 161.54,
+          "fpsMean": 6.2,
+          "p50": 150.2,
+          "p95": 349.7,
+          "p99": 483.5,
+          "max": 483.5,
+          "longOver50": 29,
+          "longOver33": 29,
+          "longOver50Pct": 96.67,
+          "longOver33Pct": 96.67
+        }
+      ],
+      "heap": [
+        {
+          "t": 0,
+          "usedSize": 30179884,
+          "totalSize": 87154688,
+          "embedderHeapUsedSize": 9575928,
+          "backingStorageSize": 7594462
+        },
+        {
+          "t": 5,
+          "usedSize": 24685604,
+          "totalSize": 87154688,
+          "embedderHeapUsedSize": 14422536,
+          "backingStorageSize": 7758853
+        },
+        {
+          "t": 10,
+          "usedSize": 22004412,
+          "totalSize": 87416832,
+          "embedderHeapUsedSize": 20796864,
+          "backingStorageSize": 7982608
+        },
+        {
+          "t": 15,
+          "usedSize": 44673432,
+          "totalSize": 87678976,
+          "embedderHeapUsedSize": 30520168,
+          "backingStorageSize": 8106570
+        },
+        {
+          "t": 20,
+          "usedSize": 18222212,
+          "totalSize": 88727552,
+          "embedderHeapUsedSize": 16196400,
+          "backingStorageSize": 7240684
+        }
+      ],
+      "cpu": {
+        "scriptDeltaS": 8.231,
+        "layoutDeltaS": 0.179,
+        "taskDeltaS": 13.298,
+        "styleAndLayout": 0.577,
+        "nodes": 6031,
+        "jsEventListeners": 249,
+        "documents": 208
+      },
+      "state": {
+        "phase": "fire",
+        "round": 5,
+        "hp": 3700,
+        "kills": 14,
+        "combo": 17,
+        "coins": 250,
+        "monsters": 2,
+        "objects": 110,
+        "tweens": 9,
+        "steps": 323,
+        "autoErr": null,
+        "coarse": false,
+        "dpr": 1,
+        "cv": [
+          1280,
+          720
+        ],
+        "camAsp": 1.7777777777777777
+      },
+      "shots": [
+        {
+          "scene": "play",
+          "viewport": "desktop-ref",
+          "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p11-r1\\perf-final-desktop-ref.png",
+          "bytes": 318810,
+          "sha": "b06a2dc061f880720c88a11e36838f5d6914d8120e415ff79ab4bbe0733d58ab",
+          "pngW": 1280,
+          "pngH": 720,
+          "expectW": 1280,
+          "expectH": 720,
+          "match": true,
+          "state": {
+            "phase": "fire",
+            "round": 5,
+            "hp": 3700,
+            "kills": 14,
+            "combo": 17,
+            "coins": 250,
+            "monsters": 2,
+            "objects": 110,
+            "tweens": 9,
+            "steps": 323,
+            "autoErr": null,
+            "coarse": false,
+            "dpr": 1,
+            "cv": [
+              1280,
+              720
+            ],
+            "camAsp": 1.7777777777777777
+          }
+        }
+      ],
+      "framePhases": {
+        "frames": 323,
+        "updateMs": 0.32,
+        "tickMs": 1.29,
+        "hudMs": 1.04,
+        "viewMs": 20.06,
+        "worstMs": 1505.7,
+        "worstPhase": "view"
+      }
+    }
+  ],
+  "leakRounds": [],
+  "consoleErrors": []
+}

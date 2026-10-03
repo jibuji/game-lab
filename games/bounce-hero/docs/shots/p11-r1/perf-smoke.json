@@ -1,0 +1,144 @@
+{
+  "t": "2026-09-30T12:29:22.462Z",
+  "tag": "smoke",
+  "sec": 6,
+  "boss": false,
+  "level": 1,
+  "runs": [
+    {
+      "viewport": "phone-portrait",
+      "size": "390x844@2",
+      "cpuThrottle": 4,
+      "round": 1,
+      "frames": {
+        "n": 26,
+        "spanS": 4.85,
+        "meanMs": 186.47,
+        "fpsMean": 5.4,
+        "p50": 150.1,
+        "p95": 399.7,
+        "p99": 466.4,
+        "max": 466.4,
+        "longOver50": 25,
+        "longOver33": 26,
+        "longOver50Pct": 96.15,
+        "longOver33Pct": 100
+      },
+      "buckets": [
+        {
+          "bucket": 1,
+          "fromS": 0,
+          "n": 11,
+          "spanS": 2.4,
+          "meanMs": 218.1,
+          "fpsMean": 4.6,
+          "p50": 166.7,
+          "p95": 466.4,
+          "p99": 466.4,
+          "max": 466.4,
+          "longOver50": 11,
+          "longOver33": 11,
+          "longOver50Pct": 100,
+          "longOver33Pct": 100
+        },
+        {
+          "bucket": 2,
+          "fromS": 2.4,
+          "n": 13,
+          "spanS": 2.08,
+          "meanMs": 160.21,
+          "fpsMean": 6.2,
+          "p50": 116.6,
+          "p95": 366.5,
+          "p99": 366.5,
+          "max": 366.5,
+          "longOver50": 12,
+          "longOver33": 13,
+          "longOver50Pct": 92.31,
+          "longOver33Pct": 100
+        }
+      ],
+      "heap": [
+        {
+          "t": 0,
+          "usedSize": 25751988,
+          "totalSize": 57942016,
+          "embedderHeapUsedSize": 2864376,
+          "backingStorageSize": 6401903
+        },
+        {
+          "t": 5,
+          "usedSize": 42536680,
+          "totalSize": 58466304,
+          "embedderHeapUsedSize": 4315000,
+          "backingStorageSize": 6409977
+        }
+      ],
+      "cpu": {
+        "scriptDeltaS": 4.726,
+        "layoutDeltaS": 0.02,
+        "taskDeltaS": 5.026,
+        "styleAndLayout": 0.032,
+        "nodes": 479,
+        "jsEventListeners": 70,
+        "documents": 16
+      },
+      "state": {
+        "phase": "step",
+        "round": 1,
+        "hp": 3700,
+        "kills": 1,
+        "combo": 1,
+        "coins": 20,
+        "monsters": 7,
+        "objects": 107,
+        "tweens": 9,
+        "steps": 15,
+        "autoErr": null,
+        "coarse": true,
+        "dpr": 2,
+        "cv": [
+          585,
+          1266
+        ],
+        "camAsp": 0.46208530805687204
+      },
+      "shots": [
+        {
+          "scene": "play",
+          "viewport": "phone-portrait",
+          "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p11-r1\\perf-smoke-phone-portrait.png",
+          "bytes": 411891,
+          "sha": "f2ac481596b5bab7a6f10f2ecc1657723bbf7088de89f0e5acb6a7a1ba461e02",
+          "pngW": 780,
+          "pngH": 1688,
+          "expectW": 780,
+          "expectH": 1688,
+          "match": true,
+          "state": {
+            "phase": "step",
+            "round": 1,
+            "hp": 3700,
+            "kills": 1,
+            "combo": 1,
+            "coins": 20,
+            "monsters": 7,
+            "objects": 107,
+            "tweens": 9,
+            "steps": 15,
+            "autoErr": null,
+            "coarse": true,
+            "dpr": 2,
+            "cv": [
+              585,
+              1266
+            ],
+            "camAsp": 0.46208530805687204
+          }
+        }
+      ]
+    }
+  ],
+  "leakRounds": [],
+  "consoleErrors": []
+}

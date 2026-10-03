@@ -1,0 +1,8 @@
+[probe] window bounds BEFORE = {"windowId":204096028,"bounds":{"left":10,"top":10,"width":780,"height":580,"windowState":"normal"}}
+[probe:a-plain] 2208x968 bytes=542919 tiles(LR=0.0072 TB=0.0627) => OK
+[probe:b-beyond] 2208x968 bytes=542919 tiles(LR=0.0072 TB=0.0627) => OK
+[probe:c-clip] 2208x968 bytes=542940 tiles(LR=0.0072 TB=0.0627) => OK
+[probe] setWindowBounds = {}
+[probe] window bounds AFTER = {"left":0,"top":0,"width":2208,"height":968,"windowState":"normal"}
+[probe:d-winb-plain] 2208x968 bytes=542940 tiles(LR=0.0072 TB=0.0627) => OK
+[probe:e-winb-beyond] 2208x968 bytes=542982 tiles(LR=0.0072 TB=0.0627) => OK

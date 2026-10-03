@@ -1,0 +1,61 @@
+{
+  "t": "2026-09-30T15:51:10.321Z",
+  "url": "http://localhost:5176/",
+  "scenes": [
+    "hit"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "hit",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-dist-smoke2\\20260930-235102_hit.png",
+      "bytes": 646163,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 3,
+        "combo": 1,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o211",
+            "kind": "blue",
+            "x": 2,
+            "z": -4.5,
+            "hpText": "264",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.5518463930681611,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659,
+            "aimedAt": {
+              "x": 2,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.5518463930681611,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659
+          }
+        },
+        "hitState": {
+          "combo": 1,
+          "dmg": 264
+        }
+      }
+    },
+    {
+      "consoleErrors": []
+    }
+  ]
+}

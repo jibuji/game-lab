@@ -1,0 +1,29 @@
+# 本文件里的 key 是**逻辑路径**（站点根下的相对路径），不是运行时 URL。
+# 运行期资源已上传 OSS，运行时实际读的是
+#   https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/bounce-hero/public/cdn/...
+# 拼装规则在 scripts/game.js 顶部的 OSS_ASSET_BASE（?assets=local 可切回本地副本）。
+assets:
+  metadata:
+    "/cdn/moodboard-toon-vibrant/sfx-armor-pierce-zing.mp3": {duration: 1.43}
+    "/cdn/moodboard-toon-vibrant/sfx-ball-hit-block-thwack.mp3": {duration: 0.55}
+    "/cdn/moodboard-toon-vibrant/sfx-ball-launch-pop.mp3": {duration: 0.27997732426303856}
+    "/cdn/moodboard-toon-vibrant/sfx-ball-return-clack.mp3": {duration: 0.3227437641723356}
+    "/cdn/moodboard-toon-vibrant/sfx-card-panel-whoosh.mp3": {duration: 1}
+    "/cdn/moodboard-toon-vibrant/sfx-card-pick-powerup.mp3": {duration: 1.48}
+    "/cdn/moodboard-toon-vibrant/sfx-coin-collect-jingle.mp3": {duration: 1.1514965986394559}
+    "/cdn/moodboard-toon-vibrant/sfx-crit-hit-smack.mp3": {duration: 1}
+    "/cdn/moodboard-toon-vibrant/sfx-electric-zap.mp3": {duration: 2.821}
+    "/cdn/moodboard-toon-vibrant/sfx-game-over-sting.mp3": {duration: 1.385}
+    "/cdn/moodboard-toon-vibrant/sfx-heal-sparkle-chime.mp3": {duration: 1.35}
+    "/cdn/moodboard-toon-vibrant/sfx-hero-hurt-oof.mp3": {duration: 1}
+    "/cdn/moodboard-toon-vibrant/sfx-monster-squish-pop.mp3": {duration: 0.635}
+    "/cdn/moodboard-toon-vibrant/sfx-poison-bubble.mp3": {duration: 0.81}
+    "/cdn/moodboard-toon-vibrant/sfx-revive-power-surge-whoosh.mp3": {duration: 2}
+    "/cdn/moodboard-toon-vibrant/sfx-rocket-launch-whoosh.mp3": {duration: 1.55}
+    "/cdn/moodboard-toon-vibrant/sfx-rows-step-thud.mp3": {duration: 0.3839909297052154}
+    "/cdn/moodboard-toon-vibrant/sfx-rubber-ball-tick-off-wall.mp3": {duration: 0.3349886621315193}
+    "/cdn/moodboard-toon-vibrant/sfx-small-explosion-boom.mp3": {duration: 1.56}
+    "/cdn/moodboard-toon-vibrant/sfx-soft-ui-click-tick.mp3": {duration: 0.18841269841269842}
+    "/cdn/value.0cb315f9ebacf5cbec3cddaaefa7608182b680fce150b0340fcd9c5d6b76b5e8.png": {sprite2d: {meta: null, version: 1}}
+    "/cdn/value.d595fba299ad27cae4d0ce7ee3c5be133876b5641b8057b685075400f494b827.png": {sprite2d: {meta: null, version: 1}}
+    "/cdn/value.e612f29bc6f7a7612bb957e1c5e024f530815cce6c3c0900a19f74fe6d2a7959.png": {sprite2d: {meta: null, version: 1}}

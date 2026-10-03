@@ -1,0 +1,26 @@
+argv = ["C:\\nvm4w\\nodejs\\node.exe","C:\\code\\projects\\empty\\game-2\\docs\\shots\\p10-r5\\render-r5.mjs","--tag=fin3","--only=loop,volley10,mixedBurst,bgmUnderFire,short4","--port=9415"]
+tag=fin3 only=["loop","volley10","mixedBurst","bgmUnderFire","short4"] repeat=1 port=9415 0.0s
+audio.js BEFORE = 339c7470dc5df5d28cd215d33cacb874835dd9135f484806b8e97d2b7ea6cb2d 0.0s
+dev server ok 2.2s
+chrome up pid=86276 port=9415 7.7s
+page opened 10.1s
+scenarios = ["volley10","mixedBurst","short4","bgmUnderFire"] 10.8s
+todo = ["loop","volley10","mixedBurst","bgmUnderFire","short4"] 10.9s
+-> render loop start 10.9s
+<- render loop returned ["stats","wav"] 188.8s
+   saved bgmOnly 188.8s
+-> render volley10 start 188.8s
+<- render volley10 returned ["stats","wav"] 189.2s
+   saved volley10 189.2s
+-> render mixedBurst start 189.2s
+<- render mixedBurst returned ["stats","wav"] 190.4s
+   saved mixedBurst 190.4s
+-> render bgmUnderFire start 190.4s
+<- render bgmUnderFire returned ["stats","wav"] 198.9s
+   saved bgmUnderFire 199.0s
+-> render short4 start 199.0s
+<- render short4 returned ["stats","wav"] 200.6s
+   saved short4 200.6s
+audio.js AFTER  = 339c7470dc5df5d28cd215d33cacb874835dd9135f484806b8e97d2b7ea6cb2d 200.6s
+done, rows = 5 200.6s
+cleanup done (chrome pid 86276) 200.7s

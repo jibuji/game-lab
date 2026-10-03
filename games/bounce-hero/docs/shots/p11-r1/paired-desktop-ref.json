@@ -1,0 +1,201 @@
+{
+  "t": "2026-09-30T13:51:59.054Z",
+  "viewport": "desktop-ref",
+  "size": "1280x720@1",
+  "cpuThrottle": 1,
+  "sec": 10,
+  "reps": 2,
+  "pairs": [
+    {
+      "rep": 1,
+      "side": "unmerged",
+      "frames": {
+        "n": 111,
+        "spanS": 10.08,
+        "meanMs": 90.81,
+        "fpsMean": 11,
+        "p50": 83.2,
+        "p95": 183.5,
+        "p99": 184.2,
+        "max": 333.5,
+        "longOver50": 76,
+        "longOver33": 95,
+        "longOver50Pct": 68.47,
+        "longOver33Pct": 85.59
+      },
+      "viewMs": 85.51,
+      "hudMs": 0.96,
+      "calls": 1771,
+      "tris": 27874,
+      "state": {
+        "round": 3,
+        "kills": 4,
+        "steps": 70,
+        "err": null
+      }
+    },
+    {
+      "rep": 1,
+      "side": "merged",
+      "frames": {
+        "n": 196,
+        "spanS": 10.03,
+        "meanMs": 51.17,
+        "fpsMean": 19.5,
+        "p50": 38.5,
+        "p95": 133.4,
+        "p99": 182.1,
+        "max": 184,
+        "longOver50": 66,
+        "longOver33": 109,
+        "longOver50Pct": 33.67,
+        "longOver33Pct": 55.61
+      },
+      "viewMs": 22.29,
+      "hudMs": 0.63,
+      "calls": 231,
+      "tris": 34670,
+      "state": {
+        "round": 4,
+        "kills": 7,
+        "steps": 118,
+        "err": null
+      }
+    },
+    {
+      "rep": 2,
+      "side": "unmerged",
+      "frames": {
+        "n": 130,
+        "spanS": 10,
+        "meanMs": 76.9,
+        "fpsMean": 13,
+        "p50": 50.2,
+        "p95": 167.9,
+        "p99": 216.4,
+        "max": 234.1,
+        "longOver50": 67,
+        "longOver33": 94,
+        "longOver50Pct": 51.54,
+        "longOver33Pct": 72.31
+      },
+      "viewMs": 81.5,
+      "hudMs": 0.32,
+      "calls": 1773,
+      "tris": 28174,
+      "state": {
+        "round": 3,
+        "kills": 3,
+        "steps": 74,
+        "err": null
+      }
+    },
+    {
+      "rep": 2,
+      "side": "merged",
+      "frames": {
+        "n": 197,
+        "spanS": 10.13,
+        "meanMs": 51.42,
+        "fpsMean": 19.4,
+        "p50": 33.3,
+        "p95": 135.2,
+        "p99": 167.1,
+        "max": 184.1,
+        "longOver50": 70,
+        "longOver33": 96,
+        "longOver50Pct": 35.53,
+        "longOver33Pct": 48.73
+      },
+      "viewMs": 21.06,
+      "hudMs": 0.38,
+      "calls": 221,
+      "tris": 33628,
+      "state": {
+        "round": 3,
+        "kills": 6,
+        "steps": 107,
+        "err": null
+      }
+    }
+  ],
+  "summary": {
+    "unmerged": {
+      "meanMs": [
+        90.81,
+        76.9
+      ],
+      "medianMeanMs": 90.81,
+      "fps": [
+        11,
+        13
+      ],
+      "medianFps": 13,
+      "p95": [
+        183.5,
+        167.9
+      ],
+      "medianP95": 183.5,
+      "longOver50Pct": [
+        68.47,
+        51.54
+      ],
+      "medianLongOver50Pct": 68.47,
+      "viewMs": [
+        85.51,
+        81.5
+      ],
+      "medianViewMs": 85.51,
+      "calls": [
+        1771,
+        1773
+      ]
+    },
+    "merged": {
+      "meanMs": [
+        51.17,
+        51.42
+      ],
+      "medianMeanMs": 51.42,
+      "fps": [
+        19.5,
+        19.4
+      ],
+      "medianFps": 19.5,
+      "p95": [
+        133.4,
+        135.2
+      ],
+      "medianP95": 135.2,
+      "longOver50Pct": [
+        33.67,
+        35.53
+      ],
+      "medianLongOver50Pct": 35.53,
+      "viewMs": [
+        22.29,
+        21.06
+      ],
+      "medianViewMs": 22.29,
+      "calls": [
+        231,
+        221
+      ]
+    }
+  },
+  "verdict": {
+    "medianFrameTimeGainPct": 43.4,
+    "medianViewMsGainPct": 73.9,
+    "drawCalls": {
+      "unmerged": [
+        1771,
+        1773
+      ],
+      "merged": [
+        231,
+        221
+      ]
+    }
+  },
+  "consoleErrors": []
+}

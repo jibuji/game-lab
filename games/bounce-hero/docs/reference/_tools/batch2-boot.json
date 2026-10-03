@@ -1,0 +1,7 @@
+[
+ {"a":"bring","t":"9395C7EC70583214D7774BEDB68FD86A"},
+ {"a":"wait","ms":2500},
+ {"a":"eval","t":"3781D211A077454E445EC01546264DFE","js":"(()=>{window.__snd=[];const T0=performance.now();const wrap=(obj,name)=>{if(!obj)return;const orig=obj.prototype[name];if(!orig)return;obj.prototype[name]=function(...a){try{window.__snd.push({t:Math.round(performance.now()-T0),k:name});}catch(e){};return orig.apply(this,a)}};wrap(window.OscillatorNode,'start');wrap(window.AudioBufferSourceNode,'start');wrap(window.HTMLMediaElement,'play');window.__sndMark=(tag)=>window.__snd.push({t:Math.round(performance.now()-T0),k:tag});return JSON.stringify({installed:true,vis:document.visibilityState,ctx:typeof AudioContext,resources:performance.getEntriesByType('resource').map(r=>r.name).filter(n=>/\\.(mp3|wav|ogg|m4a)|audio|sound/i.test(n)).slice(0,20)})})()"},
+ {"a":"shot","t":"9395C7EC70583214D7774BEDB68FD86A","f":"C:\\code\\projects\\empty\\game-2\\docs\\reference\\shots\\02-initial-screen.png"},
+ {"a":"eval","t":"3781D211A077454E445EC01546264DFE","js":"JSON.stringify({text:document.body.innerText.slice(0,300),canvas:[...document.querySelectorAll('canvas')].map(c=>[c.width,c.height])})"}
+]

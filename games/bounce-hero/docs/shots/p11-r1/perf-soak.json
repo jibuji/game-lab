@@ -1,0 +1,733 @@
+{
+  "t": "2026-09-30T14:18:00.901Z",
+  "tag": "soak",
+  "sec": 60,
+  "boss": false,
+  "level": 1,
+  "runs": [
+    {
+      "viewport": "phone-portrait",
+      "size": "390x844@2",
+      "cpuThrottle": 4,
+      "round": 1,
+      "frames": {
+        "n": 612,
+        "spanS": 60.63,
+        "meanMs": 99.07,
+        "fpsMean": 10.1,
+        "p50": 33.3,
+        "p95": 399.8,
+        "p99": 549.9,
+        "max": 778.6,
+        "longOver50": 251,
+        "longOver33": 299,
+        "longOver50Pct": 41.01,
+        "longOver33Pct": 48.86
+      },
+      "buckets": [
+        {
+          "bucket": 1,
+          "fromS": 0,
+          "n": 65,
+          "spanS": 5.01,
+          "meanMs": 77.15,
+          "fpsMean": 13,
+          "p50": 20,
+          "p95": 217.6,
+          "p99": 516.3,
+          "max": 516.3,
+          "longOver50": 22,
+          "longOver33": 25,
+          "longOver50Pct": 33.85,
+          "longOver33Pct": 38.46
+        },
+        {
+          "bucket": 2,
+          "fromS": 5.1,
+          "n": 46,
+          "spanS": 4.88,
+          "meanMs": 106.12,
+          "fpsMean": 9.4,
+          "p50": 32.3,
+          "p95": 400,
+          "p99": 549.9,
+          "max": 549.9,
+          "longOver50": 18,
+          "longOver33": 19,
+          "longOver50Pct": 39.13,
+          "longOver33Pct": 41.3
+        },
+        {
+          "bucket": 3,
+          "fromS": 10.1,
+          "n": 50,
+          "spanS": 4.98,
+          "meanMs": 99.62,
+          "fpsMean": 10,
+          "p50": 33.4,
+          "p95": 467.9,
+          "p99": 568.4,
+          "max": 568.4,
+          "longOver50": 21,
+          "longOver33": 26,
+          "longOver50Pct": 42,
+          "longOver33Pct": 52
+        },
+        {
+          "bucket": 4,
+          "fromS": 15.2,
+          "n": 43,
+          "spanS": 5.05,
+          "meanMs": 117.4,
+          "fpsMean": 8.5,
+          "p50": 49.9,
+          "p95": 499,
+          "p99": 750.1,
+          "max": 750.1,
+          "longOver50": 20,
+          "longOver33": 23,
+          "longOver50Pct": 46.51,
+          "longOver33Pct": 53.49
+        },
+        {
+          "bucket": 5,
+          "fromS": 20.2,
+          "n": 54,
+          "spanS": 4.98,
+          "meanMs": 92.29,
+          "fpsMean": 10.8,
+          "p50": 18.6,
+          "p95": 334.1,
+          "p99": 433.4,
+          "max": 433.4,
+          "longOver50": 21,
+          "longOver33": 23,
+          "longOver50Pct": 38.89,
+          "longOver33Pct": 42.59
+        },
+        {
+          "bucket": 6,
+          "fromS": 25.3,
+          "n": 28,
+          "spanS": 4.88,
+          "meanMs": 174.27,
+          "fpsMean": 5.7,
+          "p50": 84.2,
+          "p95": 533.9,
+          "p99": 666.3,
+          "max": 666.3,
+          "longOver50": 16,
+          "longOver33": 19,
+          "longOver50Pct": 57.14,
+          "longOver33Pct": 67.86
+        },
+        {
+          "bucket": 7,
+          "fromS": 30.3,
+          "n": 61,
+          "spanS": 4.91,
+          "meanMs": 80.57,
+          "fpsMean": 12.4,
+          "p50": 32.5,
+          "p95": 300.7,
+          "p99": 494.4,
+          "max": 494.4,
+          "longOver50": 19,
+          "longOver33": 26,
+          "longOver50Pct": 31.15,
+          "longOver33Pct": 42.62
+        },
+        {
+          "bucket": 8,
+          "fromS": 35.4,
+          "n": 61,
+          "spanS": 4.93,
+          "meanMs": 80.84,
+          "fpsMean": 12.4,
+          "p50": 33,
+          "p95": 266.6,
+          "p99": 416.9,
+          "max": 416.9,
+          "longOver50": 25,
+          "longOver33": 28,
+          "longOver50Pct": 40.98,
+          "longOver33Pct": 45.9
+        },
+        {
+          "bucket": 9,
+          "fromS": 40.4,
+          "n": 33,
+          "spanS": 4.41,
+          "meanMs": 133.76,
+          "fpsMean": 7.5,
+          "p50": 50.2,
+          "p95": 432.8,
+          "p99": 450.4,
+          "max": 450.4,
+          "longOver50": 17,
+          "longOver33": 22,
+          "longOver50Pct": 51.52,
+          "longOver33Pct": 66.67
+        },
+        {
+          "bucket": 10,
+          "fromS": 45.5,
+          "n": 53,
+          "spanS": 4.63,
+          "meanMs": 87.42,
+          "fpsMean": 11.4,
+          "p50": 18.4,
+          "p95": 366.3,
+          "p99": 550.5,
+          "max": 550.5,
+          "longOver50": 21,
+          "longOver33": 24,
+          "longOver50Pct": 39.62,
+          "longOver33Pct": 45.28
+        },
+        {
+          "bucket": 11,
+          "fromS": 50.5,
+          "n": 31,
+          "spanS": 4.73,
+          "meanMs": 152.65,
+          "fpsMean": 6.6,
+          "p50": 66.3,
+          "p95": 512.6,
+          "p99": 666.4,
+          "max": 666.4,
+          "longOver50": 17,
+          "longOver33": 22,
+          "longOver50Pct": 54.84,
+          "longOver33Pct": 70.97
+        },
+        {
+          "bucket": 12,
+          "fromS": 55.6,
+          "n": 75,
+          "spanS": 4.6,
+          "meanMs": 61.34,
+          "fpsMean": 16.3,
+          "p50": 22.9,
+          "p95": 250.1,
+          "p99": 316.8,
+          "max": 316.8,
+          "longOver50": 24,
+          "longOver33": 31,
+          "longOver50Pct": 32,
+          "longOver33Pct": 41.33
+        }
+      ],
+      "heap": [
+        {
+          "t": 0,
+          "usedSize": 15847992,
+          "totalSize": 53059584,
+          "embedderHeapUsedSize": 2336840,
+          "backingStorageSize": 6794358
+        },
+        {
+          "t": 5,
+          "usedSize": 24009192,
+          "totalSize": 53846016,
+          "embedderHeapUsedSize": 4880864,
+          "backingStorageSize": 7005375
+        },
+        {
+          "t": 10,
+          "usedSize": 16206452,
+          "totalSize": 48340992,
+          "embedderHeapUsedSize": 3339792,
+          "backingStorageSize": 6909284
+        },
+        {
+          "t": 15,
+          "usedSize": 15003716,
+          "totalSize": 48340992,
+          "embedderHeapUsedSize": 6125912,
+          "backingStorageSize": 6737978
+        },
+        {
+          "t": 20,
+          "usedSize": 24634672,
+          "totalSize": 48340992,
+          "embedderHeapUsedSize": 10171328,
+          "backingStorageSize": 6738950
+        },
+        {
+          "t": 25,
+          "usedSize": 26577936,
+          "totalSize": 49389568,
+          "embedderHeapUsedSize": 15495120,
+          "backingStorageSize": 6806480
+        },
+        {
+          "t": 30,
+          "usedSize": 23161840,
+          "totalSize": 49651712,
+          "embedderHeapUsedSize": 21585960,
+          "backingStorageSize": 6807909
+        },
+        {
+          "t": 35,
+          "usedSize": 15869480,
+          "totalSize": 22650880,
+          "embedderHeapUsedSize": 3596800,
+          "backingStorageSize": 6646828
+        },
+        {
+          "t": 40,
+          "usedSize": 16442572,
+          "totalSize": 22650880,
+          "embedderHeapUsedSize": 7270096,
+          "backingStorageSize": 6755629
+        },
+        {
+          "t": 45,
+          "usedSize": 16459860,
+          "totalSize": 27107328,
+          "embedderHeapUsedSize": 8422888,
+          "backingStorageSize": 6784639
+        },
+        {
+          "t": 50,
+          "usedSize": 16199488,
+          "totalSize": 27369472,
+          "embedderHeapUsedSize": 10869208,
+          "backingStorageSize": 6928227
+        },
+        {
+          "t": 55,
+          "usedSize": 16763496,
+          "totalSize": 26583040,
+          "embedderHeapUsedSize": 5739016,
+          "backingStorageSize": 6721741
+        },
+        {
+          "t": 60,
+          "usedSize": 18490980,
+          "totalSize": 26845184,
+          "embedderHeapUsedSize": 11697424,
+          "backingStorageSize": 6883421
+        }
+      ],
+      "cpu": {
+        "scriptDeltaS": 34.461,
+        "layoutDeltaS": 1.269,
+        "taskDeltaS": 50.502,
+        "styleAndLayout": 1.838,
+        "nodes": 2226,
+        "jsEventListeners": 311,
+        "documents": 48
+      },
+      "state": {
+        "phase": "fire",
+        "round": 8,
+        "hp": 4810,
+        "kills": 18,
+        "combo": 10,
+        "coins": 380,
+        "monsters": 8,
+        "objects": 135,
+        "tweens": 11,
+        "steps": 283,
+        "autoErr": null,
+        "coarse": true,
+        "dpr": 2,
+        "cv": [
+          585,
+          1266
+        ],
+        "camAsp": 0.46208530805687204
+      },
+      "shots": [],
+      "framePhases": {
+        "frames": 618,
+        "updateMs": 1.63,
+        "tickMs": 2.08,
+        "hudMs": 7.41,
+        "viewMs": 44.69,
+        "worstMs": 794,
+        "worstPhase": "view"
+      }
+    },
+    {
+      "viewport": "phone-portrait",
+      "round": 2,
+      "error": "eval: Uncaught \"ReferenceError: __p11autoStop is not defined\\n    at <anonymous>:1:22\\n    at <anonymous>:1:77\""
+    },
+    {
+      "viewport": "phone-portrait",
+      "size": "390x844@2",
+      "cpuThrottle": 4,
+      "round": 3,
+      "frames": {
+        "n": 586,
+        "spanS": 64.89,
+        "meanMs": 110.74,
+        "fpsMean": 9,
+        "p50": 50,
+        "p95": 366.6,
+        "p99": 732.6,
+        "max": 1531.7,
+        "longOver50": 293,
+        "longOver33": 340,
+        "longOver50Pct": 50,
+        "longOver33Pct": 58.02
+      },
+      "buckets": [
+        {
+          "bucket": 1,
+          "fromS": 0,
+          "n": 62,
+          "spanS": 5.36,
+          "meanMs": 86.53,
+          "fpsMean": 11.6,
+          "p50": 30.7,
+          "p95": 350.4,
+          "p99": 552.6,
+          "max": 552.6,
+          "longOver50": 21,
+          "longOver33": 27,
+          "longOver50Pct": 33.87,
+          "longOver33Pct": 43.55
+        },
+        {
+          "bucket": 2,
+          "fromS": 5.4,
+          "n": 59,
+          "spanS": 4.7,
+          "meanMs": 79.64,
+          "fpsMean": 12.6,
+          "p50": 50.1,
+          "p95": 298,
+          "p99": 366.4,
+          "max": 366.4,
+          "longOver50": 30,
+          "longOver33": 35,
+          "longOver50Pct": 50.85,
+          "longOver33Pct": 59.32
+        },
+        {
+          "bucket": 3,
+          "fromS": 10.8,
+          "n": 61,
+          "spanS": 4.45,
+          "meanMs": 72.91,
+          "fpsMean": 13.7,
+          "p50": 50,
+          "p95": 216.4,
+          "p99": 317,
+          "max": 317,
+          "longOver50": 26,
+          "longOver33": 37,
+          "longOver50Pct": 42.62,
+          "longOver33Pct": 60.66
+        },
+        {
+          "bucket": 4,
+          "fromS": 16.2,
+          "n": 34,
+          "spanS": 5.38,
+          "meanMs": 158.27,
+          "fpsMean": 6.3,
+          "p50": 82.5,
+          "p95": 666.3,
+          "p99": 734.3,
+          "max": 734.3,
+          "longOver50": 18,
+          "longOver33": 21,
+          "longOver50Pct": 52.94,
+          "longOver33Pct": 61.76
+        },
+        {
+          "bucket": 5,
+          "fromS": 21.6,
+          "n": 66,
+          "spanS": 5.36,
+          "meanMs": 81.28,
+          "fpsMean": 12.3,
+          "p50": 20.7,
+          "p95": 283.2,
+          "p99": 732.6,
+          "max": 732.6,
+          "longOver50": 26,
+          "longOver33": 29,
+          "longOver50Pct": 39.39,
+          "longOver33Pct": 43.94
+        },
+        {
+          "bucket": 6,
+          "fromS": 27,
+          "n": 37,
+          "spanS": 5.08,
+          "meanMs": 137.35,
+          "fpsMean": 7.3,
+          "p50": 83.5,
+          "p95": 416,
+          "p99": 566.9,
+          "max": 566.9,
+          "longOver50": 25,
+          "longOver33": 29,
+          "longOver50Pct": 67.57,
+          "longOver33Pct": 78.38
+        },
+        {
+          "bucket": 7,
+          "fromS": 32.4,
+          "n": 50,
+          "spanS": 5.1,
+          "meanMs": 101.99,
+          "fpsMean": 9.8,
+          "p50": 18.3,
+          "p95": 400.2,
+          "p99": 766.5,
+          "max": 766.5,
+          "longOver50": 20,
+          "longOver33": 21,
+          "longOver50Pct": 40,
+          "longOver33Pct": 42
+        },
+        {
+          "bucket": 8,
+          "fromS": 37.9,
+          "n": 62,
+          "spanS": 5.23,
+          "meanMs": 84.36,
+          "fpsMean": 11.9,
+          "p50": 33.1,
+          "p95": 266.7,
+          "p99": 366.5,
+          "max": 366.5,
+          "longOver50": 26,
+          "longOver33": 30,
+          "longOver50Pct": 41.94,
+          "longOver33Pct": 48.39
+        },
+        {
+          "bucket": 9,
+          "fromS": 43.3,
+          "n": 53,
+          "spanS": 5.26,
+          "meanMs": 99.33,
+          "fpsMean": 10.1,
+          "p50": 33.9,
+          "p95": 349.9,
+          "p99": 449.8,
+          "max": 449.8,
+          "longOver50": 25,
+          "longOver33": 28,
+          "longOver50Pct": 47.17,
+          "longOver33Pct": 52.83
+        },
+        {
+          "bucket": 10,
+          "fromS": 48.7,
+          "n": 41,
+          "spanS": 4.63,
+          "meanMs": 113.01,
+          "fpsMean": 8.8,
+          "p50": 83.3,
+          "p95": 333.6,
+          "p99": 549.7,
+          "max": 549.7,
+          "longOver50": 27,
+          "longOver33": 32,
+          "longOver50Pct": 65.85,
+          "longOver33Pct": 78.05
+        },
+        {
+          "bucket": 11,
+          "fromS": 54.1,
+          "n": 33,
+          "spanS": 3.9,
+          "meanMs": 118.12,
+          "fpsMean": 8.5,
+          "p50": 83.4,
+          "p95": 366.7,
+          "p99": 533.1,
+          "max": 533.1,
+          "longOver50": 22,
+          "longOver33": 24,
+          "longOver50Pct": 66.67,
+          "longOver33Pct": 72.73
+        },
+        {
+          "bucket": 12,
+          "fromS": 59.5,
+          "n": 16,
+          "spanS": 5.1,
+          "meanMs": 318.58,
+          "fpsMean": 3.1,
+          "p50": 232.6,
+          "p95": 731.9,
+          "p99": 731.9,
+          "max": 731.9,
+          "longOver50": 16,
+          "longOver33": 16,
+          "longOver50Pct": 100,
+          "longOver33Pct": 100
+        }
+      ],
+      "heap": [
+        {
+          "t": 0,
+          "usedSize": 13726884,
+          "totalSize": 20807680,
+          "embedderHeapUsedSize": 1604616,
+          "backingStorageSize": 7460586
+        },
+        {
+          "t": 5,
+          "usedSize": 16711912,
+          "totalSize": 26050560,
+          "embedderHeapUsedSize": 3672016,
+          "backingStorageSize": 7319658
+        },
+        {
+          "t": 10,
+          "usedSize": 18316376,
+          "totalSize": 26574848,
+          "embedderHeapUsedSize": 4383928,
+          "backingStorageSize": 7345275
+        },
+        {
+          "t": 15,
+          "usedSize": 17774536,
+          "totalSize": 26574848,
+          "embedderHeapUsedSize": 6541776,
+          "backingStorageSize": 7489785
+        },
+        {
+          "t": 20,
+          "usedSize": 15158912,
+          "totalSize": 26050560,
+          "embedderHeapUsedSize": 4286728,
+          "backingStorageSize": 7387926
+        },
+        {
+          "t": 25,
+          "usedSize": 17945524,
+          "totalSize": 28934144,
+          "embedderHeapUsedSize": 6573744,
+          "backingStorageSize": 7293426
+        },
+        {
+          "t": 30,
+          "usedSize": 21401276,
+          "totalSize": 33652736,
+          "embedderHeapUsedSize": 11263240,
+          "backingStorageSize": 7453818
+        },
+        {
+          "t": 35,
+          "usedSize": 20954656,
+          "totalSize": 35487744,
+          "embedderHeapUsedSize": 19423608,
+          "backingStorageSize": 7462123
+        },
+        {
+          "t": 40,
+          "usedSize": 21157720,
+          "totalSize": 35487744,
+          "embedderHeapUsedSize": 24036464,
+          "backingStorageSize": 7623062
+        },
+        {
+          "t": 45,
+          "usedSize": 20578744,
+          "totalSize": 36536320,
+          "embedderHeapUsedSize": 27044208,
+          "backingStorageSize": 7813648
+        },
+        {
+          "t": 50,
+          "usedSize": 25088396,
+          "totalSize": 37322752,
+          "embedderHeapUsedSize": 34910192,
+          "backingStorageSize": 7794611
+        },
+        {
+          "t": 55,
+          "usedSize": 16265992,
+          "totalSize": 37847040,
+          "embedderHeapUsedSize": 13083296,
+          "backingStorageSize": 7518431
+        },
+        {
+          "t": 60,
+          "usedSize": 23642836,
+          "totalSize": 38109184,
+          "embedderHeapUsedSize": 26088040,
+          "backingStorageSize": 7531210
+        }
+      ],
+      "cpu": {
+        "scriptDeltaS": 36.311,
+        "layoutDeltaS": 1.718,
+        "taskDeltaS": 52.993,
+        "styleAndLayout": 2.2,
+        "nodes": 5564,
+        "jsEventListeners": 476,
+        "documents": 194
+      },
+      "state": {
+        "phase": "fire",
+        "round": 8,
+        "hp": 3700,
+        "kills": 20,
+        "combo": 13,
+        "coins": 365,
+        "monsters": 1,
+        "objects": 123,
+        "tweens": 16,
+        "steps": 282,
+        "autoErr": null,
+        "coarse": true,
+        "dpr": 2,
+        "cv": [
+          585,
+          1266
+        ],
+        "camAsp": 0.46208530805687204
+      },
+      "shots": [],
+      "framePhases": {
+        "frames": 590,
+        "updateMs": 1.89,
+        "tickMs": 1.4,
+        "hudMs": 8.55,
+        "viewMs": 49.7,
+        "worstMs": 1513.5,
+        "worstPhase": "view"
+      }
+    }
+  ],
+  "leakRounds": [
+    {
+      "viewport": "phone-portrait",
+      "round": 1,
+      "postGcUsedMB": 14.25,
+      "totalMB": 15.1,
+      "objects": 126,
+      "tweens": 16,
+      "bursts": 0,
+      "shakes": 0,
+      "flashes": 24,
+      "squashes": 0
+    },
+    {
+      "viewport": "phone-portrait",
+      "round": 3,
+      "postGcUsedMB": 13.47,
+      "totalMB": 14.6,
+      "objects": 118,
+      "tweens": 10,
+      "bursts": 0,
+      "shakes": 1,
+      "flashes": 24,
+      "squashes": 1
+    }
+  ],
+  "consoleErrors": []
+}

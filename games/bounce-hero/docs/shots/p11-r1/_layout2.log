@@ -1,0 +1,11 @@
+[layout] browser=existing-chrome scenes=boss,gameover
+[layout] phone-portrait/boss FAILED: eval: Uncaught "ReferenceError: __bh is not defined\n    at <anonymous>:1:16"
+[layout] phone-portrait/gameover FAILED: eval: Uncaught "ReferenceError: __bh is not defined\n    at <anonymous>:1:16"
+[layout] phone-landscape/boss: leaves=20 violations=1 hard=0 overlaps=10 camAsp=2.1641/2.1641 canvas={"attrW":1266,"attrH":585,"cssW":844,"cssH":390,"bufferAspect":2.1641,"cssAspect":2.1641}
+[layout] phone-landscape/gameover: leaves=12 violations=0 hard=0 overlaps=0 camAsp=2.1641/2.1641 canvas={"attrW":1266,"attrH":585,"cssW":844,"cssH":390,"bufferAspect":2.1641,"cssAspect":2.1641}
+[layout] tablet-portrait/boss: leaves=25 violations=0 hard=0 overlaps=3 camAsp=0.75/0.75 canvas={"attrW":1152,"attrH":1536,"cssW":768,"cssH":1024,"bufferAspect":0.75,"cssAspect":0.75}
+[layout] tablet-portrait/gameover: leaves=12 violations=0 hard=0 overlaps=0 camAsp=0.75/0.75 canvas={"attrW":1152,"attrH":1536,"cssW":768,"cssH":1024,"bufferAspect":0.75,"cssAspect":0.75}
+[layout] rotate->portrait: viewport=390x844 leaves=12 violations=0 hard=0 overlaps=0 camAsp=0.4621/0.4621 canvas={"attrW":585,"attrH":1266,"cssW":390,"cssH":844,"bufferAspect":0.4621,"cssAspect":0.4621}
+[layout] rotate->landscape: viewport=844x390 leaves=12 violations=0 hard=0 overlaps=0 camAsp=2.1641/2.1641 canvas={"attrW":1266,"attrH":585,"cssW":844,"cssH":390,"bufferAspect":2.1641,"cssAspect":2.1641}
+[layout] rotate->portrait-again: viewport=390x844 leaves=11 violations=0 hard=0 overlaps=0 camAsp=0.4621/0.4621 canvas={"attrW":585,"attrH":1266,"cssW":390,"cssH":844,"bufferAspect":0.4621,"cssAspect":0.4621}
+[layout] -> C:\code\projects\empty\game-2\docs\shots\p11-r1\layout-final2.json

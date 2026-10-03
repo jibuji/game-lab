@@ -1,0 +1,110 @@
+{
+  "t": "2026-09-30T09:58:49.049Z",
+  "url": "http://localhost:5173/",
+  "scenes": [
+    "start",
+    "aim",
+    "volley"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p7-r2\\before\\20260930-175843_start.png",
+      "bytes": 301017,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "aim",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p7-r2\\before\\20260930-175843_aim.png",
+      "bytes": 314124,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "target": {
+          "id": "o299",
+          "kind": "green",
+          "x": 0,
+          "z": -4.5,
+          "hpText": "330",
+          "visible": true
+        },
+        "aim": {
+          "ok": true,
+          "u": 0.5,
+          "v": 0.2452144741171931,
+          "a": 2.282170542635659,
+          "aimedAt": {
+            "x": 0,
+            "z": -4.5
+          }
+        }
+      }
+    },
+    {
+      "scene": "volley",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p7-r2\\before\\20260930-175843_volley.png",
+      "bytes": 298081,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 3,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o399",
+            "kind": "green",
+            "x": -2,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.45128267990194665,
+            "v": 0.2452144741171931,
+            "a": 2.282170542635659,
+            "aimedAt": {
+              "x": -2,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.45128267990194665,
+            "v": 0.2452144741171931,
+            "a": 2.282170542635659
+          }
+        }
+      }
+    },
+    {
+      "consoleErrors": []
+    }
+  ]
+}

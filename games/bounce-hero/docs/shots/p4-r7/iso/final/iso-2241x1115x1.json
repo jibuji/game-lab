@@ -1,0 +1,3732 @@
+{
+  "tag": "final",
+  "view": "2241x1115x1",
+  "viewport": [
+    2241,
+    1115
+  ],
+  "scen": {
+    "level": 20,
+    "wave": 9
+  },
+  "seed": 12345,
+  "age": {
+    "target": 0.096,
+    "actualBefore": 0,
+    "stepped": 0.096
+  },
+  "hideNum": true,
+  "noflash": true,
+  "clip": {
+    "x": 1028,
+    "y": 76,
+    "width": 320,
+    "height": 240,
+    "scale": 1
+  },
+  "target": {
+    "id": "o257",
+    "kind": "blue",
+    "x": 1,
+    "z": -4.5,
+    "hpText": "954",
+    "visible": true
+  },
+  "contact": {
+    "x": 0.9629232590337771,
+    "y": 0.35,
+    "z": -4.08
+  },
+  "contactCss": [
+    156,
+    163
+  ],
+  "roiScale": 1,
+  "calib": {
+    "frameSource": "1x 真实对局 + 命中即冻 + 冻结后立刻掐 fx.trail（R5 §1.2 坑 A/B）；不用慢放",
+    "peakAge": 0.096,
+    "tophat": {
+      "R": 5,
+      "deScore": 8,
+      "deNewPixels": 10
+    },
+    "sampleWindow": "每颗粒子取「自己的圆心像素」判可辨（ΔE76 局部对比 ≥ 8 且 ΔE76(这一层帧, 基线帧) ≥ 10）；footprint 内的最大值也报出来供复核",
+    "baseline": "**「一层都不画」那一帧**（iso.set(['__nothing__'])），不是命中前的 pre —— 冻结那一刻球就停在接触点上，是一颗大白球，用 pre 当基线会让每一层都记上 ~2700px 的假落屏、粒子圆心全采到纯白",
+    "attribution": "iso=只画L时不可辨 ⇒ 它自己就画不出来（配色/尺寸）；iso 可辨而 all 不可辨 ⇒ 被埋；两者皆可辨 ⇒ 本来就读得出来。coverDE = 同一像素在「只画它」与「全开」两帧之间的 ΔE76，大 = 被别人画掉",
+    "knownBias": [
+      "怪物全白剪影（flash 事件）与街景遮挡**不在 fx.js 的开关范围内**；用「一层都不画」当基线后它们在前后两帧相同、天然抵消，所以它们的遮挡效应被本口径**系统性忽略**（这是本轮最偏的一条，方向是让可辨率偏高）。",
+      "top-hat 的 R=5 方框对**大面积软层**（heat/ring/scorch/trail，屏上直径 15~138px）整块落在粒子内部 ⇒ 它们的中心像素 top-hat 分数天然偏低、可辨率被系统性低估。它们的正确读数是 `iso.paint`（这一层自己落屏的像素数/包围盒），不是 discRate。",
+      "留一法只逐出「关掉哪一层能让目标层恢复可辨」，不区分是哪几层**叠加**造成的 —— 多层协同埋人的情况会漏。",
+      "隔离下这一层的背景是「没有暗池的裸跑道」，与全开时的背景不同；所以 iso/all 两列的 ΔV 不可直接相减，只能各自读。组合探针（T+scorchPool / T+allShockMesh）就是为了补这一条。",
+      "球停在接触点上，它自己是一颗大白球：火花是从球心往外飞的，所以「火花的圆心像素」有一部分可能落在球上而不是火花上（这会让火花**高估**可辨）。基线换成 none 帧只能消掉球的**贡献**，消不掉它**挡在火花前面**这件事。"
+    ]
+  },
+  "defaultPathUnchanged": {
+    "fingerprint": {
+      "before": 2368226673,
+      "afterSweep": 2368226673,
+      "afterDrain": 2368226673
+    },
+    "fingerprintSame": true,
+    "fingerprintNote": "决定渲染结果的 GPU 侧状态（两个 Points 的 drawRange + 全部逐粒子属性 + 每枚冲击波 7 个 mesh 的 visible/scale/opacity）的校验和。**与 DOM HUD 无关**，是这条要求的无噪声证据。",
+    "pixelDiff": 0,
+    "pixelDiff2": 0,
+    "pixelDiffMaxCh": 0,
+    "aaNoiseFloor": 0,
+    "aaNoiseMaxCh": 0,
+    "afterDrainDiff": 0,
+    "afterDrainMaxCh": 0,
+    "identical": true,
+    "isoOffAtStart": null,
+    "isoAfterSweep": null,
+    "drawNone": {
+      "add": 0,
+      "alpha": 0,
+      "liveAdd": 7,
+      "liveAlpha": 50,
+      "rings": 1,
+      "ringVisible": [
+        {
+          "scorch": false,
+          "shade": false,
+          "mesh": false,
+          "echo": false,
+          "inner": false,
+          "star": false,
+          "corona": false
+        }
+      ]
+    },
+    "zeroDrawnOk": true,
+    "drawAfter": {
+      "add": 7,
+      "alpha": 50,
+      "liveAdd": 7,
+      "liveAlpha": 50,
+      "rings": 1,
+      "ringVisible": [
+        {
+          "scorch": true,
+          "shade": true,
+          "mesh": true,
+          "echo": true,
+          "inner": true,
+          "star": false,
+          "corona": true
+        }
+      ]
+    }
+  },
+  "fxDump": {
+    "popTotal": 57,
+    "pops": {
+      "core": {
+        "n": 6,
+        "sizeMin": 0.052,
+        "sizeMax": 0.084,
+        "ageMin": 0.096,
+        "ageMax": 0.096,
+        "tex": 1,
+        "add": true,
+        "stretch": 0.18
+      },
+      "glint": {
+        "n": 1,
+        "sizeMin": 0.063,
+        "sizeMax": 0.063,
+        "ageMin": 0.096,
+        "ageMax": 0.096,
+        "tex": 1,
+        "add": true,
+        "stretch": 0.18
+      },
+      "trail": {
+        "n": 7,
+        "sizeMin": 0.207,
+        "sizeMax": 0.278,
+        "ageMin": 0.096,
+        "ageMax": 0.179,
+        "tex": 0,
+        "add": false,
+        "stretch": 1
+      },
+      "scorch": {
+        "n": 1,
+        "sizeMin": 2.4,
+        "sizeMax": 2.4,
+        "ageMin": 0.096,
+        "ageMax": 0.096,
+        "tex": 9,
+        "add": false,
+        "stretch": 1
+      },
+      "shard": {
+        "n": 10,
+        "sizeMin": 0.054,
+        "sizeMax": 0.074,
+        "ageMin": 0.096,
+        "ageMax": 0.096,
+        "tex": 4,
+        "add": false,
+        "stretch": 1
+      },
+      "emberd": {
+        "n": 5,
+        "sizeMin": 0.067,
+        "sizeMax": 0.08,
+        "ageMin": 0.096,
+        "ageMax": 0.096,
+        "tex": 5,
+        "add": false,
+        "stretch": 1
+      },
+      "dust": {
+        "n": 4,
+        "sizeMin": 0.163,
+        "sizeMax": 0.232,
+        "ageMin": 0.096,
+        "ageMax": 0.096,
+        "tex": 3,
+        "add": false,
+        "stretch": 1
+      },
+      "heat": {
+        "n": 1,
+        "sizeMin": 0.5,
+        "sizeMax": 0.5,
+        "ageMin": 0.096,
+        "ageMax": 0.096,
+        "tex": 8,
+        "add": false,
+        "stretch": 1
+      },
+      "ring": {
+        "n": 1,
+        "sizeMin": 1.5,
+        "sizeMax": 1.5,
+        "ageMin": 0.096,
+        "ageMax": 0.096,
+        "tex": 7,
+        "add": false,
+        "stretch": 1
+      },
+      "ring2": {
+        "n": 1,
+        "sizeMin": 1.05,
+        "sizeMax": 1.05,
+        "ageMin": 0.096,
+        "ageMax": 0.096,
+        "tex": 7,
+        "add": false,
+        "stretch": 1
+      },
+      "fire": {
+        "n": 13,
+        "sizeMin": 0.052,
+        "sizeMax": 0.073,
+        "ageMin": 0.096,
+        "ageMax": 0.096,
+        "tex": 1,
+        "add": false,
+        "stretch": 0.18
+      },
+      "fire2": {
+        "n": 7,
+        "sizeMin": 0.043,
+        "sizeMax": 0.055,
+        "ageMin": 0.096,
+        "ageMax": 0.096,
+        "tex": 1,
+        "add": false,
+        "stretch": 0.18
+      }
+    },
+    "rings": 1
+  },
+  "layersSwept": [
+    "core",
+    "dust",
+    "emberd",
+    "fire",
+    "fire2",
+    "glint",
+    "heat",
+    "ring",
+    "ring2",
+    "scorch",
+    "shard",
+    "shock:corona",
+    "shock:echo",
+    "shock:inner",
+    "shock:mesh",
+    "shock:scorch",
+    "shock:shade",
+    "shock:star",
+    "trail"
+  ],
+  "layers": {
+    "core": {
+      "rel": "docs/shots/p4-r7/iso/final/only-core.png",
+      "live": 6,
+      "inRoi": 6,
+      "outside": 0,
+      "iso": {
+        "disc": 2,
+        "discRate": 0.333,
+        "medScore": 39.06,
+        "medDiaPx": 5.37,
+        "medDV": 0.05,
+        "medHue": 225,
+        "medSat": 0.55,
+        "medV": 1,
+        "medRGB": [
+          255,
+          255,
+          203
+        ],
+        "paint": {
+          "paintPx": 197,
+          "bbox": [
+            130,
+            135,
+            43,
+            42
+          ],
+          "medDnew": 11.88,
+          "medScore": 29.54
+        },
+        "medCoverDE": 0
+      },
+      "all": {
+        "disc": 1,
+        "discRate": 0.167,
+        "medScore": 29.75,
+        "medDiaPx": 5.37,
+        "medDV": 0.05,
+        "medHue": 225,
+        "medSat": 0.01,
+        "medV": 1,
+        "medRGB": [
+          255,
+          255,
+          255
+        ]
+      },
+      "attribution": {
+        "both": 1,
+        "buried": 1,
+        "selfUnreadable": 4,
+        "buriedPts": [
+          [
+            169,
+            142
+          ]
+        ]
+      },
+      "perParticleIso": [
+        {
+          "x": 135,
+          "y": 172,
+          "dPx": 5.37,
+          "score": 55.14,
+          "scoreNew": 0,
+          "mScore": 67.59,
+          "disc": false,
+          "coverDE": 0,
+          "dV": -0.05,
+          "hue": 237,
+          "sat": 0.65,
+          "V": 0.42,
+          "rgb": [
+            38,
+            41,
+            108
+          ],
+          "bgRGB": [
+            119,
+            121,
+            108
+          ]
+        },
+        {
+          "x": 166,
+          "y": 170,
+          "dPx": 5.61,
+          "score": 39.06,
+          "scoreNew": 0,
+          "mScore": 47.07,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0.05,
+          "hue": 225,
+          "sat": 0.66,
+          "V": 0.76,
+          "rgb": [
+            66,
+            98,
+            193
+          ],
+          "bgRGB": [
+            134,
+            146,
+            181
+          ]
+        },
+        {
+          "x": 170,
+          "y": 149,
+          "dPx": 3.47,
+          "score": 78.76,
+          "scoreNew": 123.83,
+          "mScore": 87.12,
+          "disc": true,
+          "coverDE": 67.5,
+          "dV": 0.4,
+          "hue": 60,
+          "sat": 0.55,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            116
+          ],
+          "bgRGB": [
+            136,
+            154,
+            151
+          ]
+        },
+        {
+          "x": 169,
+          "y": 142,
+          "dPx": 4.96,
+          "score": 8.12,
+          "scoreNew": 11.88,
+          "mScore": 36.12,
+          "disc": true,
+          "coverDE": 0,
+          "dV": 0.06,
+          "hue": 0,
+          "sat": 0,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "bgRGB": [
+            227,
+            237,
+            239
+          ]
+        },
+        {
+          "x": 147,
+          "y": 141,
+          "dPx": 5.47,
+          "score": 5.81,
+          "scoreNew": 11.88,
+          "mScore": 37.98,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0.05,
+          "hue": 0,
+          "sat": 0,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "bgRGB": [
+            236,
+            243,
+            239
+          ]
+        },
+        {
+          "x": 152,
+          "y": 171,
+          "dPx": 4.81,
+          "score": 12.74,
+          "scoreNew": 0,
+          "mScore": 55.52,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0,
+          "hue": 330,
+          "sat": 0.01,
+          "V": 0.8,
+          "rgb": [
+            204,
+            202,
+            203
+          ],
+          "bgRGB": [
+            179,
+            185,
+            203
+          ]
+        }
+      ]
+    },
+    "dust": {
+      "rel": "docs/shots/p4-r7/iso/final/only-dust.png",
+      "live": 4,
+      "inRoi": 4,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 32.88,
+        "medDiaPx": 14.38,
+        "medDV": 0,
+        "medHue": 226,
+        "medSat": 0.34,
+        "medV": 1,
+        "medRGB": [
+          255,
+          255,
+          255
+        ],
+        "paint": {
+          "paintPx": 139,
+          "bbox": [
+            140,
+            144,
+            25,
+            22
+          ],
+          "medDnew": 74.25,
+          "medScore": 15.22
+        },
+        "medCoverDE": 61.3
+      },
+      "all": {
+        "disc": 1,
+        "discRate": 0.25,
+        "medScore": 34.54,
+        "medDiaPx": 14.38,
+        "medDV": 0,
+        "medHue": 226,
+        "medSat": 0.6,
+        "medV": 1,
+        "medRGB": [
+          255,
+          216,
+          149
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 4,
+        "buriedPts": []
+      },
+      "perParticleIso": [
+        {
+          "x": 154,
+          "y": 169,
+          "dPx": 13.15,
+          "score": 56.03,
+          "scoreNew": 0,
+          "mScore": 75.21,
+          "disc": false,
+          "coverDE": 0,
+          "dV": -0.13,
+          "hue": 226,
+          "sat": 0.65,
+          "V": 0.62,
+          "rgb": [
+            56,
+            80,
+            159
+          ],
+          "bgRGB": [
+            182,
+            182,
+            193
+          ]
+        },
+        {
+          "x": 149,
+          "y": 152,
+          "dPx": 15.47,
+          "score": 0.18,
+          "scoreNew": 46.1,
+          "mScore": 41.02,
+          "disc": false,
+          "coverDE": 61.3,
+          "dV": 0,
+          "hue": 0,
+          "sat": 0,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "bgRGB": [
+            255,
+            255,
+            254
+          ]
+        },
+        {
+          "x": 148,
+          "y": 156,
+          "dPx": 10.84,
+          "score": 5.08,
+          "scoreNew": 94.43,
+          "mScore": 42.67,
+          "disc": false,
+          "coverDE": 64.77,
+          "dV": 0.03,
+          "hue": 0,
+          "sat": 0,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "bgRGB": [
+            237,
+            244,
+            248
+          ]
+        },
+        {
+          "x": 159,
+          "y": 169,
+          "dPx": 14.38,
+          "score": 32.88,
+          "scoreNew": 0,
+          "mScore": 75.21,
+          "disc": false,
+          "coverDE": 0,
+          "dV": -0.16,
+          "hue": 232,
+          "sat": 0.34,
+          "V": 0.58,
+          "rgb": [
+            99,
+            106,
+            149
+          ],
+          "bgRGB": [
+            180,
+            180,
+            190
+          ]
+        }
+      ]
+    },
+    "emberd": {
+      "rel": "docs/shots/p4-r7/iso/final/only-emberd.png",
+      "live": 5,
+      "inRoi": 5,
+      "outside": 0,
+      "iso": {
+        "disc": 4,
+        "discRate": 0.8,
+        "medScore": 51.32,
+        "medDiaPx": 5.26,
+        "medDV": 0.21,
+        "medHue": 18,
+        "medSat": 0.54,
+        "medV": 0.95,
+        "medRGB": [
+          243,
+          161,
+          118
+        ],
+        "paint": {
+          "paintPx": 67,
+          "bbox": [
+            142,
+            149,
+            32,
+            28
+          ],
+          "medDnew": 57.3,
+          "medScore": 43.42
+        },
+        "medCoverDE": 36.69
+      },
+      "all": {
+        "disc": 4,
+        "discRate": 0.8,
+        "medScore": 30.78,
+        "medDiaPx": 5.26,
+        "medDV": 0.07,
+        "medHue": 52,
+        "medSat": 0.29,
+        "medV": 1,
+        "medRGB": [
+          255,
+          243,
+          180
+        ]
+      },
+      "attribution": {
+        "both": 4,
+        "buried": 0,
+        "selfUnreadable": 1,
+        "buriedPts": []
+      },
+      "perParticleIso": [
+        {
+          "x": 150,
+          "y": 174,
+          "dPx": 5.32,
+          "score": 43.12,
+          "scoreNew": 37.88,
+          "mScore": 58.56,
+          "disc": true,
+          "coverDE": 36.69,
+          "dV": 0.18,
+          "hue": 18,
+          "sat": 0.42,
+          "V": 0.95,
+          "rgb": [
+            243,
+            171,
+            140
+          ],
+          "bgRGB": [
+            164,
+            171,
+            196
+          ]
+        },
+        {
+          "x": 151,
+          "y": 174,
+          "dPx": 4.48,
+          "score": 51.32,
+          "scoreNew": 49.97,
+          "mScore": 54.06,
+          "disc": true,
+          "coverDE": 48.03,
+          "dV": 0.21,
+          "hue": 19,
+          "sat": 0.54,
+          "V": 1,
+          "rgb": [
+            255,
+            161,
+            118
+          ],
+          "bgRGB": [
+            184,
+            186,
+            202
+          ]
+        },
+        {
+          "x": 146,
+          "y": 152,
+          "dPx": 5.26,
+          "score": 62.6,
+          "scoreNew": 88.04,
+          "mScore": 69.25,
+          "disc": true,
+          "coverDE": 48.36,
+          "dV": 0.27,
+          "hue": 12,
+          "sat": 0.79,
+          "V": 0.78,
+          "rgb": [
+            198,
+            72,
+            41
+          ],
+          "bgRGB": [
+            124,
+            120,
+            128
+          ]
+        },
+        {
+          "x": 154,
+          "y": 178,
+          "dPx": 5.14,
+          "score": 3.75,
+          "scoreNew": 0,
+          "mScore": 43.42,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0.02,
+          "hue": 52,
+          "sat": 0.06,
+          "V": 0.99,
+          "rgb": [
+            253,
+            251,
+            237
+          ],
+          "bgRGB": [
+            249,
+            242,
+            228
+          ]
+        },
+        {
+          "x": 171,
+          "y": 160,
+          "dPx": 5.28,
+          "score": 67.94,
+          "scoreNew": 86.27,
+          "mScore": 67.94,
+          "disc": true,
+          "coverDE": 32.84,
+          "dV": 0.34,
+          "hue": 11,
+          "sat": 0.62,
+          "V": 0.85,
+          "rgb": [
+            216,
+            106,
+            82
+          ],
+          "bgRGB": [
+            63,
+            97,
+            130
+          ]
+        }
+      ]
+    },
+    "fire": {
+      "rel": "docs/shots/p4-r7/iso/final/only-fire.png",
+      "live": 13,
+      "inRoi": 13,
+      "outside": 0,
+      "iso": {
+        "disc": 13,
+        "discRate": 1,
+        "medScore": 25.04,
+        "medDiaPx": 3.87,
+        "medDV": 0.04,
+        "medHue": 60,
+        "medSat": 0.27,
+        "medV": 1,
+        "medRGB": [
+          255,
+          255,
+          187
+        ],
+        "paint": {
+          "paintPx": 430,
+          "bbox": [
+            143,
+            182,
+            28,
+            47
+          ],
+          "medDnew": 25.58,
+          "medScore": 14.07
+        },
+        "medCoverDE": 29.2
+      },
+      "all": {
+        "disc": 11,
+        "discRate": 0.846,
+        "medScore": 18.85,
+        "medDiaPx": 3.87,
+        "medDV": 0.04,
+        "medHue": 59,
+        "medSat": 0.52,
+        "medV": 1,
+        "medRGB": [
+          255,
+          253,
+          123
+        ]
+      },
+      "attribution": {
+        "both": 11,
+        "buried": 2,
+        "selfUnreadable": 0,
+        "buriedPts": [
+          [
+            160,
+            207
+          ],
+          [
+            146,
+            213
+          ]
+        ]
+      },
+      "perParticleIso": [
+        {
+          "x": 149,
+          "y": 208,
+          "dPx": 4.19,
+          "score": 19.95,
+          "scoreNew": 32.66,
+          "mScore": 28.08,
+          "disc": true,
+          "coverDE": 37.38,
+          "dV": 0.05,
+          "hue": 60,
+          "sat": 0.23,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            196
+          ],
+          "bgRGB": [
+            237,
+            243,
+            222
+          ]
+        },
+        {
+          "x": 156,
+          "y": 200,
+          "dPx": 3.78,
+          "score": 22.7,
+          "scoreNew": 35.21,
+          "mScore": 28.64,
+          "disc": true,
+          "coverDE": 32.28,
+          "dV": 0.07,
+          "hue": 60,
+          "sat": 0.25,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            191
+          ],
+          "bgRGB": [
+            233,
+            237,
+            217
+          ]
+        },
+        {
+          "x": 149,
+          "y": 216,
+          "dPx": 4.24,
+          "score": 19.22,
+          "scoreNew": 29.33,
+          "mScore": 32.65,
+          "disc": true,
+          "coverDE": 29.2,
+          "dV": 0.04,
+          "hue": 60,
+          "sat": 0.2,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            203
+          ],
+          "bgRGB": [
+            236,
+            244,
+            229
+          ]
+        },
+        {
+          "x": 147,
+          "y": 189,
+          "dPx": 3.85,
+          "score": 36.45,
+          "scoreNew": 54.13,
+          "mScore": 38.99,
+          "disc": true,
+          "coverDE": 10.39,
+          "dV": 0.27,
+          "hue": 37,
+          "sat": 0.42,
+          "V": 1,
+          "rgb": [
+            255,
+            214,
+            147
+          ],
+          "bgRGB": [
+            182,
+            186,
+            174
+          ]
+        },
+        {
+          "x": 157,
+          "y": 185,
+          "dPx": 4.41,
+          "score": 30.99,
+          "scoreNew": 34,
+          "mScore": 32.01,
+          "disc": true,
+          "coverDE": 0,
+          "dV": 0.03,
+          "hue": 59,
+          "sat": 0.33,
+          "V": 1,
+          "rgb": [
+            255,
+            253,
+            170
+          ],
+          "bgRGB": [
+            246,
+            248,
+            226
+          ]
+        },
+        {
+          "x": 162,
+          "y": 219,
+          "dPx": 3.77,
+          "score": 27.3,
+          "scoreNew": 38.42,
+          "mScore": 29.05,
+          "disc": true,
+          "coverDE": 23.77,
+          "dV": 0.04,
+          "hue": 60,
+          "sat": 0.28,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            184
+          ],
+          "bgRGB": [
+            238,
+            244,
+            227
+          ]
+        },
+        {
+          "x": 163,
+          "y": 193,
+          "dPx": 3.83,
+          "score": 29.68,
+          "scoreNew": 36.98,
+          "mScore": 39.28,
+          "disc": true,
+          "coverDE": 22.94,
+          "dV": 0.05,
+          "hue": 60,
+          "sat": 0.27,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            187
+          ],
+          "bgRGB": [
+            232,
+            242,
+            232
+          ]
+        },
+        {
+          "x": 164,
+          "y": 227,
+          "dPx": 3.71,
+          "score": 32.93,
+          "scoreNew": 40.34,
+          "mScore": 34.08,
+          "disc": true,
+          "coverDE": 38.55,
+          "dV": 0.05,
+          "hue": 60,
+          "sat": 0.29,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            180
+          ],
+          "bgRGB": [
+            231,
+            241,
+            230
+          ]
+        },
+        {
+          "x": 167,
+          "y": 221,
+          "dPx": 4.9,
+          "score": 27.43,
+          "scoreNew": 40.78,
+          "mScore": 28.98,
+          "disc": true,
+          "coverDE": 40.27,
+          "dV": 0.03,
+          "hue": 51,
+          "sat": 0.34,
+          "V": 1,
+          "rgb": [
+            255,
+            242,
+            168
+          ],
+          "bgRGB": [
+            243,
+            247,
+            225
+          ]
+        },
+        {
+          "x": 152,
+          "y": 202,
+          "dPx": 4.26,
+          "score": 21.26,
+          "scoreNew": 40.39,
+          "mScore": 30.62,
+          "disc": true,
+          "coverDE": 32.05,
+          "dV": 0.08,
+          "hue": 60,
+          "sat": 0.27,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            187
+          ],
+          "bgRGB": [
+            233,
+            234,
+            206
+          ]
+        },
+        {
+          "x": 160,
+          "y": 207,
+          "dPx": 4.86,
+          "score": 24.97,
+          "scoreNew": 34.58,
+          "mScore": 31.74,
+          "disc": true,
+          "coverDE": 37.52,
+          "dV": 0.04,
+          "hue": 60,
+          "sat": 0.25,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            192
+          ],
+          "bgRGB": [
+            236,
+            244,
+            229
+          ]
+        },
+        {
+          "x": 163,
+          "y": 189,
+          "dPx": 3.51,
+          "score": 25.04,
+          "scoreNew": 34.58,
+          "mScore": 39.28,
+          "disc": true,
+          "coverDE": 21.43,
+          "dV": 0.04,
+          "hue": 60,
+          "sat": 0.25,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            192
+          ],
+          "bgRGB": [
+            239,
+            245,
+            232
+          ]
+        },
+        {
+          "x": 146,
+          "y": 213,
+          "dPx": 3.87,
+          "score": 19.35,
+          "scoreNew": 32.66,
+          "mScore": 25.71,
+          "disc": true,
+          "coverDE": 25.7,
+          "dV": 0.02,
+          "hue": 60,
+          "sat": 0.23,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            196
+          ],
+          "bgRGB": [
+            244,
+            249,
+            228
+          ]
+        }
+      ]
+    },
+    "fire2": {
+      "rel": "docs/shots/p4-r7/iso/final/only-fire2.png",
+      "live": 7,
+      "inRoi": 7,
+      "outside": 0,
+      "iso": {
+        "disc": 4,
+        "discRate": 0.571,
+        "medScore": 27.22,
+        "medDiaPx": 3.15,
+        "medDV": 0.08,
+        "medHue": 60,
+        "medSat": 0.16,
+        "medV": 1,
+        "medRGB": [
+          255,
+          227,
+          215
+        ],
+        "paint": {
+          "paintPx": 123,
+          "bbox": [
+            108,
+            93,
+            107,
+            145
+          ],
+          "medDnew": 30.53,
+          "medScore": 26.31
+        },
+        "medCoverDE": 34.49
+      },
+      "all": {
+        "disc": 5,
+        "discRate": 0.714,
+        "medScore": 26.73,
+        "medDiaPx": 3.15,
+        "medDV": 0.2,
+        "medHue": 60,
+        "medSat": 0.46,
+        "medV": 1,
+        "medRGB": [
+          255,
+          230,
+          137
+        ]
+      },
+      "attribution": {
+        "both": 4,
+        "buried": 0,
+        "selfUnreadable": 3,
+        "buriedPts": []
+      },
+      "perParticleIso": [
+        {
+          "x": 209,
+          "y": 97,
+          "dPx": 3.74,
+          "score": 37.2,
+          "scoreNew": 66.68,
+          "mScore": 49.25,
+          "disc": true,
+          "coverDE": 5.5,
+          "dV": 0.36,
+          "hue": 26,
+          "sat": 0.61,
+          "V": 1,
+          "rgb": [
+            255,
+            167,
+            100
+          ],
+          "bgRGB": [
+            162,
+            147,
+            105
+          ]
+        },
+        {
+          "x": 111,
+          "y": 185,
+          "dPx": 2.93,
+          "score": 27.22,
+          "scoreNew": 33.7,
+          "mScore": 33.64,
+          "disc": true,
+          "coverDE": 34.49,
+          "dV": 0.08,
+          "hue": 60,
+          "sat": 0.13,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            221
+          ],
+          "bgRGB": [
+            193,
+            225,
+            235
+          ]
+        },
+        {
+          "x": 180,
+          "y": 133,
+          "dPx": 3.16,
+          "score": 75.73,
+          "scoreNew": 97.22,
+          "mScore": 75.89,
+          "disc": true,
+          "coverDE": 41.32,
+          "dV": 0.51,
+          "hue": 29,
+          "sat": 0.56,
+          "V": 1,
+          "rgb": [
+            255,
+            182,
+            112
+          ],
+          "bgRGB": [
+            65,
+            102,
+            126
+          ]
+        },
+        {
+          "x": 171,
+          "y": 171,
+          "dPx": 2.88,
+          "score": 23.21,
+          "scoreNew": 0,
+          "mScore": 26.85,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0.07,
+          "hue": 217,
+          "sat": 0.93,
+          "V": 0.84,
+          "rgb": [
+            14,
+            90,
+            214
+          ],
+          "bgRGB": [
+            65,
+            110,
+            197
+          ]
+        },
+        {
+          "x": 160,
+          "y": 238,
+          "dPx": 3.15,
+          "score": 3.45,
+          "scoreNew": 0,
+          "mScore": 19.82,
+          "disc": false,
+          "coverDE": 39.73,
+          "dV": -0.01,
+          "hue": 194,
+          "sat": 0.13,
+          "V": 0.92,
+          "rgb": [
+            203,
+            227,
+            234
+          ],
+          "bgRGB": [
+            214,
+            233,
+            237
+          ]
+        },
+        {
+          "x": 167,
+          "y": 167,
+          "dPx": 3.05,
+          "score": 47.98,
+          "scoreNew": 0,
+          "mScore": 47.98,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0.22,
+          "hue": 0,
+          "sat": 0,
+          "V": 0.9,
+          "rgb": [
+            230,
+            230,
+            230
+          ],
+          "bgRGB": [
+            93,
+            127,
+            173
+          ]
+        },
+        {
+          "x": 212,
+          "y": 174,
+          "dPx": 3.38,
+          "score": 21.8,
+          "scoreNew": 23.71,
+          "mScore": 21.8,
+          "disc": true,
+          "coverDE": 37.99,
+          "dV": 0.07,
+          "hue": 60,
+          "sat": 0.16,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            215
+          ],
+          "bgRGB": [
+            222,
+            237,
+            237
+          ]
+        }
+      ]
+    },
+    "glint": {
+      "rel": "docs/shots/p4-r7/iso/final/only-glint.png",
+      "live": 1,
+      "inRoi": 1,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 0.19,
+        "medDiaPx": 4.2,
+        "medDV": 0,
+        "medHue": 52,
+        "medSat": 0.06,
+        "medV": 0.99,
+        "medRGB": [
+          253,
+          251,
+          237
+        ],
+        "paint": {
+          "paintPx": 0,
+          "bbox": null,
+          "medDnew": null,
+          "medScore": null
+        },
+        "medCoverDE": 0
+      },
+      "all": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 2.72,
+        "medDiaPx": 4.2,
+        "medDV": 0,
+        "medHue": 52,
+        "medSat": 0.06,
+        "medV": 0.99,
+        "medRGB": [
+          253,
+          251,
+          237
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 1,
+        "buriedPts": []
+      },
+      "perParticleIso": [
+        {
+          "x": 156,
+          "y": 181,
+          "dPx": 4.2,
+          "score": 0.19,
+          "scoreNew": 0,
+          "mScore": 2.73,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0,
+          "hue": 52,
+          "sat": 0.06,
+          "V": 0.99,
+          "rgb": [
+            253,
+            251,
+            237
+          ],
+          "bgRGB": [
+            253,
+            251,
+            237
+          ]
+        }
+      ]
+    },
+    "heat": {
+      "rel": "docs/shots/p4-r7/iso/final/only-heat.png",
+      "live": 1,
+      "inRoi": 1,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 19.91,
+        "medDiaPx": 33.15,
+        "medDV": 0.19,
+        "medHue": 60,
+        "medSat": 0.05,
+        "medV": 1,
+        "medRGB": [
+          255,
+          255,
+          243
+        ],
+        "paint": {
+          "paintPx": 1028,
+          "bbox": [
+            133,
+            139,
+            47,
+            47
+          ],
+          "medDnew": 68.4,
+          "medScore": 22.51
+        },
+        "medCoverDE": 1.52
+      },
+      "all": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 20.15,
+        "medDiaPx": 33.15,
+        "medDV": 0.19,
+        "medHue": 60,
+        "medSat": 0.04,
+        "medV": 1,
+        "medRGB": [
+          255,
+          255,
+          246
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 1,
+        "buriedPts": []
+      },
+      "perParticleIso": [
+        {
+          "x": 156,
+          "y": 163,
+          "dPx": 33.15,
+          "score": 19.91,
+          "scoreNew": 8.37,
+          "mScore": 80.06,
+          "disc": false,
+          "coverDE": 1.52,
+          "dV": 0.19,
+          "hue": 60,
+          "sat": 0.05,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            243
+          ],
+          "bgRGB": [
+            206,
+            205,
+            179
+          ]
+        }
+      ]
+    },
+    "ring": {
+      "rel": "docs/shots/p4-r7/iso/final/only-ring.png",
+      "live": 1,
+      "inRoi": 1,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 17.81,
+        "medDiaPx": 99.46,
+        "medDV": 0.17,
+        "medHue": 210,
+        "medSat": 0.02,
+        "medV": 0.97,
+        "medRGB": [
+          242,
+          245,
+          248
+        ],
+        "paint": {
+          "paintPx": 5882,
+          "bbox": [
+            101,
+            108,
+            110,
+            110
+          ],
+          "medDnew": 39.86,
+          "medScore": 4.81
+        },
+        "medCoverDE": 7.05
+      },
+      "all": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 20.15,
+        "medDiaPx": 99.46,
+        "medDV": 0.19,
+        "medHue": 60,
+        "medSat": 0.04,
+        "medV": 1,
+        "medRGB": [
+          255,
+          255,
+          246
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 1,
+        "buriedPts": []
+      },
+      "perParticleIso": [
+        {
+          "x": 156,
+          "y": 163,
+          "dPx": 99.46,
+          "score": 17.81,
+          "scoreNew": 0,
+          "mScore": 80.61,
+          "disc": false,
+          "coverDE": 7.05,
+          "dV": 0.17,
+          "hue": 210,
+          "sat": 0.02,
+          "V": 0.97,
+          "rgb": [
+            242,
+            245,
+            248
+          ],
+          "bgRGB": [
+            197,
+            197,
+            205
+          ]
+        }
+      ]
+    },
+    "ring2": {
+      "rel": "docs/shots/p4-r7/iso/final/only-ring2.png",
+      "live": 1,
+      "inRoi": 1,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 17.81,
+        "medDiaPx": 69.62,
+        "medDV": 0.17,
+        "medHue": 210,
+        "medSat": 0.02,
+        "medV": 0.97,
+        "medRGB": [
+          242,
+          245,
+          248
+        ],
+        "paint": {
+          "paintPx": 6603,
+          "bbox": [
+            97,
+            107,
+            118,
+            115
+          ],
+          "medDnew": 20.11,
+          "medScore": 2.44
+        },
+        "medCoverDE": 7.05
+      },
+      "all": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 20.15,
+        "medDiaPx": 69.62,
+        "medDV": 0.19,
+        "medHue": 60,
+        "medSat": 0.04,
+        "medV": 1,
+        "medRGB": [
+          255,
+          255,
+          246
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 1,
+        "buriedPts": []
+      },
+      "perParticleIso": [
+        {
+          "x": 156,
+          "y": 163,
+          "dPx": 69.62,
+          "score": 17.81,
+          "scoreNew": 0,
+          "mScore": 80.61,
+          "disc": false,
+          "coverDE": 7.05,
+          "dV": 0.17,
+          "hue": 210,
+          "sat": 0.02,
+          "V": 0.97,
+          "rgb": [
+            242,
+            245,
+            248
+          ],
+          "bgRGB": [
+            197,
+            197,
+            205
+          ]
+        }
+      ]
+    },
+    "scorch": {
+      "rel": "docs/shots/p4-r7/iso/final/only-scorch.png",
+      "live": 1,
+      "inRoi": 1,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 17.81,
+        "medDiaPx": 159.14,
+        "medDV": 0.17,
+        "medHue": 210,
+        "medSat": 0.02,
+        "medV": 0.97,
+        "medRGB": [
+          242,
+          245,
+          248
+        ],
+        "paint": {
+          "paintPx": 24013,
+          "bbox": [
+            55,
+            55,
+            216,
+            178
+          ],
+          "medDnew": 26.65,
+          "medScore": 1.06
+        },
+        "medCoverDE": 7.05
+      },
+      "all": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 20.15,
+        "medDiaPx": 159.14,
+        "medDV": 0.19,
+        "medHue": 60,
+        "medSat": 0.04,
+        "medV": 1,
+        "medRGB": [
+          255,
+          255,
+          246
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 1,
+        "buriedPts": []
+      },
+      "perParticleIso": [
+        {
+          "x": 156,
+          "y": 163,
+          "dPx": 159.14,
+          "score": 17.81,
+          "scoreNew": 0,
+          "mScore": 80.61,
+          "disc": false,
+          "coverDE": 7.05,
+          "dV": 0.17,
+          "hue": 210,
+          "sat": 0.02,
+          "V": 0.97,
+          "rgb": [
+            242,
+            245,
+            248
+          ],
+          "bgRGB": [
+            197,
+            197,
+            205
+          ]
+        }
+      ]
+    },
+    "shard": {
+      "rel": "docs/shots/p4-r7/iso/final/only-shard.png",
+      "live": 10,
+      "inRoi": 10,
+      "outside": 0,
+      "iso": {
+        "disc": 6,
+        "discRate": 0.6,
+        "medScore": 42.46,
+        "medDiaPx": 4.49,
+        "medDV": 0.18,
+        "medHue": 60,
+        "medSat": 0.36,
+        "medV": 0.96,
+        "medRGB": [
+          243,
+          244,
+          163
+        ],
+        "paint": {
+          "paintPx": 108,
+          "bbox": [
+            130,
+            151,
+            59,
+            41
+          ],
+          "medDnew": 43.37,
+          "medScore": 32.1
+        },
+        "medCoverDE": 8.88
+      },
+      "all": {
+        "disc": 8,
+        "discRate": 0.8,
+        "medScore": 21.57,
+        "medDiaPx": 4.49,
+        "medDV": 0.07,
+        "medHue": 60,
+        "medSat": 0.35,
+        "medV": 1,
+        "medRGB": [
+          255,
+          251,
+          158
+        ]
+      },
+      "attribution": {
+        "both": 6,
+        "buried": 0,
+        "selfUnreadable": 4,
+        "buriedPts": []
+      },
+      "perParticleIso": [
+        {
+          "x": 152,
+          "y": 189,
+          "dPx": 4.53,
+          "score": 42.27,
+          "scoreNew": 58.05,
+          "mScore": 47.95,
+          "disc": true,
+          "coverDE": 3.39,
+          "dV": 0.17,
+          "hue": 60,
+          "sat": 0.36,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            163
+          ],
+          "bgRGB": [
+            205,
+            211,
+            198
+          ]
+        },
+        {
+          "x": 141,
+          "y": 154,
+          "dPx": 4.73,
+          "score": 10.09,
+          "scoreNew": 0,
+          "mScore": 21.34,
+          "disc": false,
+          "coverDE": 95.97,
+          "dV": -0.11,
+          "hue": 211,
+          "sat": 0.95,
+          "V": 0.23,
+          "rgb": [
+            3,
+            30,
+            58
+          ],
+          "bgRGB": [
+            11,
+            52,
+            87
+          ]
+        },
+        {
+          "x": 133,
+          "y": 154,
+          "dPx": 4.43,
+          "score": 64.54,
+          "scoreNew": 71.13,
+          "mScore": 76.18,
+          "disc": true,
+          "coverDE": 10.04,
+          "dV": 0.35,
+          "hue": 52,
+          "sat": 0.25,
+          "V": 0.89,
+          "rgb": [
+            227,
+            219,
+            170
+          ],
+          "bgRGB": [
+            56,
+            108,
+            139
+          ]
+        },
+        {
+          "x": 155,
+          "y": 168,
+          "dPx": 4.8,
+          "score": 14.17,
+          "scoreNew": 0,
+          "mScore": 74.45,
+          "disc": false,
+          "coverDE": 0,
+          "dV": -0.14,
+          "hue": 240,
+          "sat": 0.09,
+          "V": 0.62,
+          "rgb": [
+            143,
+            143,
+            158
+          ],
+          "bgRGB": [
+            183,
+            183,
+            194
+          ]
+        },
+        {
+          "x": 183,
+          "y": 167,
+          "dPx": 4.96,
+          "score": 42.46,
+          "scoreNew": 46.31,
+          "mScore": 61.47,
+          "disc": true,
+          "coverDE": 3.37,
+          "dV": -0.15,
+          "hue": 31,
+          "sat": 0.41,
+          "V": 0.5,
+          "rgb": [
+            128,
+            102,
+            75
+          ],
+          "bgRGB": [
+            97,
+            131,
+            167
+          ]
+        },
+        {
+          "x": 187,
+          "y": 160,
+          "dPx": 4.42,
+          "score": 43.41,
+          "scoreNew": 41.89,
+          "mScore": 55.83,
+          "disc": true,
+          "coverDE": 22.95,
+          "dV": 0.18,
+          "hue": 60,
+          "sat": 0.22,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            198
+          ],
+          "bgRGB": [
+            158,
+            197,
+            209
+          ]
+        },
+        {
+          "x": 161,
+          "y": 161,
+          "dPx": 3.55,
+          "score": 33.25,
+          "scoreNew": 0,
+          "mScore": 33.25,
+          "disc": false,
+          "coverDE": 40.2,
+          "dV": 0.24,
+          "hue": 210,
+          "sat": 0.01,
+          "V": 0.96,
+          "rgb": [
+            243,
+            244,
+            245
+          ],
+          "bgRGB": [
+            139,
+            164,
+            183
+          ]
+        },
+        {
+          "x": 151,
+          "y": 180,
+          "dPx": 4.32,
+          "score": 13.56,
+          "scoreNew": 0,
+          "mScore": 27.89,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0.13,
+          "hue": 56,
+          "sat": 0.06,
+          "V": 0.99,
+          "rgb": [
+            252,
+            251,
+            236
+          ],
+          "bgRGB": [
+            215,
+            218,
+            215
+          ]
+        },
+        {
+          "x": 149,
+          "y": 189,
+          "dPx": 3.61,
+          "score": 48.98,
+          "scoreNew": 65.18,
+          "mScore": 48.98,
+          "disc": true,
+          "coverDE": 4.35,
+          "dV": 0.26,
+          "hue": 60,
+          "sat": 0.37,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            160
+          ],
+          "bgRGB": [
+            180,
+            189,
+            180
+          ]
+        },
+        {
+          "x": 181,
+          "y": 164,
+          "dPx": 4.49,
+          "score": 69.78,
+          "scoreNew": 81.66,
+          "mScore": 73.83,
+          "disc": true,
+          "coverDE": 8.88,
+          "dV": 0.31,
+          "hue": 48,
+          "sat": 0.36,
+          "V": 0.95,
+          "rgb": [
+            242,
+            225,
+            156
+          ],
+          "bgRGB": [
+            83,
+            128,
+            163
+          ]
+        }
+      ]
+    },
+    "shock:corona": {
+      "rel": "docs/shots/p4-r7/iso/final/only-shock_corona.png",
+      "live": 1,
+      "inRoi": 0,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ],
+        "paint": {
+          "paintPx": 15,
+          "bbox": [
+            148,
+            148,
+            18,
+            5
+          ],
+          "medDnew": 14.18,
+          "medScore": 25
+        },
+        "medCoverDE": null
+      },
+      "all": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 0,
+        "buriedPts": []
+      },
+      "perParticleIso": []
+    },
+    "shock:echo": {
+      "rel": "docs/shots/p4-r7/iso/final/only-shock_echo.png",
+      "live": 1,
+      "inRoi": 0,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ],
+        "paint": {
+          "paintPx": 891,
+          "bbox": [
+            80,
+            102,
+            153,
+            124
+          ],
+          "medDnew": 11.59,
+          "medScore": 8.04
+        },
+        "medCoverDE": null
+      },
+      "all": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 0,
+        "buriedPts": []
+      },
+      "perParticleIso": []
+    },
+    "shock:inner": {
+      "rel": "docs/shots/p4-r7/iso/final/only-shock_inner.png",
+      "live": 1,
+      "inRoi": 0,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ],
+        "paint": {
+          "paintPx": 1046,
+          "bbox": [
+            72,
+            98,
+            169,
+            133
+          ],
+          "medDnew": 11.4,
+          "medScore": 8.28
+        },
+        "medCoverDE": null
+      },
+      "all": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 0,
+        "buriedPts": []
+      },
+      "perParticleIso": []
+    },
+    "shock:mesh": {
+      "rel": "docs/shots/p4-r7/iso/final/only-shock_mesh.png",
+      "live": 1,
+      "inRoi": 0,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ],
+        "paint": {
+          "paintPx": 6417,
+          "bbox": [
+            38,
+            60,
+            237,
+            180
+          ],
+          "medDnew": 21.68,
+          "medScore": 5.29
+        },
+        "medCoverDE": null
+      },
+      "all": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 0,
+        "buriedPts": []
+      },
+      "perParticleIso": []
+    },
+    "shock:scorch": {
+      "rel": "docs/shots/p4-r7/iso/final/only-shock_scorch.png",
+      "live": 1,
+      "inRoi": 0,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ],
+        "paint": {
+          "paintPx": 27153,
+          "bbox": [
+            34,
+            60,
+            244,
+            180
+          ],
+          "medDnew": 34.62,
+          "medScore": 0.71
+        },
+        "medCoverDE": null
+      },
+      "all": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 0,
+        "buriedPts": []
+      },
+      "perParticleIso": []
+    },
+    "shock:shade": {
+      "rel": "docs/shots/p4-r7/iso/final/only-shock_shade.png",
+      "live": 1,
+      "inRoi": 0,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ],
+        "paint": {
+          "paintPx": 2390,
+          "bbox": [
+            50,
+            70,
+            213,
+            170
+          ],
+          "medDnew": 17.27,
+          "medScore": 6.81
+        },
+        "medCoverDE": null
+      },
+      "all": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 0,
+        "buriedPts": []
+      },
+      "perParticleIso": []
+    },
+    "shock:star": {
+      "rel": "docs/shots/p4-r7/iso/final/only-shock_star.png",
+      "live": 1,
+      "inRoi": 0,
+      "outside": 0,
+      "iso": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ],
+        "paint": {
+          "paintPx": 0,
+          "bbox": null,
+          "medDnew": null,
+          "medScore": null
+        },
+        "medCoverDE": null
+      },
+      "all": {
+        "disc": 0,
+        "discRate": null,
+        "medScore": null,
+        "medDiaPx": null,
+        "medDV": null,
+        "medHue": null,
+        "medSat": null,
+        "medV": null,
+        "medRGB": [
+          null,
+          null,
+          null
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 0,
+        "buriedPts": []
+      },
+      "perParticleIso": []
+    },
+    "trail": {
+      "rel": "docs/shots/p4-r7/iso/final/only-trail.png",
+      "live": 7,
+      "inRoi": 6,
+      "outside": 1,
+      "iso": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 1.75,
+        "medDiaPx": 16.24,
+        "medDV": 0.02,
+        "medHue": 52,
+        "medSat": 0.06,
+        "medV": 0.99,
+        "medRGB": [
+          253,
+          251,
+          237
+        ],
+        "paint": {
+          "paintPx": 209,
+          "bbox": [
+            149,
+            188,
+            13,
+            29
+          ],
+          "medDnew": 10.15,
+          "medScore": 5.39
+        },
+        "medCoverDE": 0
+      },
+      "all": {
+        "disc": 0,
+        "discRate": 0,
+        "medScore": 2.17,
+        "medDiaPx": 16.24,
+        "medDV": 0,
+        "medHue": 52,
+        "medSat": 0.06,
+        "medV": 0.99,
+        "medRGB": [
+          253,
+          251,
+          237
+        ]
+      },
+      "attribution": {
+        "both": 0,
+        "buried": 0,
+        "selfUnreadable": 6,
+        "buriedPts": []
+      },
+      "perParticleIso": [
+        {
+          "x": 154,
+          "y": 211,
+          "dPx": 18.23,
+          "score": 2.44,
+          "scoreNew": 10.15,
+          "mScore": 11.66,
+          "disc": false,
+          "coverDE": 52.63,
+          "dV": 0.02,
+          "hue": 0,
+          "sat": 0,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "bgRGB": [
+            246,
+            250,
+            251
+          ]
+        },
+        {
+          "x": 155,
+          "y": 194,
+          "dPx": 16.18,
+          "score": 1.75,
+          "scoreNew": 19.12,
+          "mScore": 22.19,
+          "disc": false,
+          "coverDE": 30.26,
+          "dV": 0.02,
+          "hue": 0,
+          "sat": 0,
+          "V": 1,
+          "rgb": [
+            255,
+            255,
+            255
+          ],
+          "bgRGB": [
+            249,
+            251,
+            251
+          ]
+        },
+        {
+          "x": 156,
+          "y": 176,
+          "dPx": 13.76,
+          "score": 2.18,
+          "scoreNew": 0,
+          "mScore": 55.58,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0.02,
+          "hue": 52,
+          "sat": 0.06,
+          "V": 0.99,
+          "rgb": [
+            253,
+            251,
+            237
+          ],
+          "bgRGB": [
+            249,
+            247,
+            237
+          ]
+        },
+        {
+          "x": 157,
+          "y": 180,
+          "dPx": 18.47,
+          "score": 0.11,
+          "scoreNew": 0,
+          "mScore": 71.42,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0,
+          "hue": 52,
+          "sat": 0.06,
+          "V": 0.99,
+          "rgb": [
+            253,
+            251,
+            237
+          ],
+          "bgRGB": [
+            253,
+            251,
+            237
+          ]
+        },
+        {
+          "x": 157,
+          "y": 180,
+          "dPx": 16.24,
+          "score": 0.11,
+          "scoreNew": 0,
+          "mScore": 38.79,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0,
+          "hue": 52,
+          "sat": 0.06,
+          "V": 0.99,
+          "rgb": [
+            253,
+            251,
+            237
+          ],
+          "bgRGB": [
+            253,
+            251,
+            237
+          ]
+        },
+        {
+          "x": 157,
+          "y": 180,
+          "dPx": 15.62,
+          "score": 0.11,
+          "scoreNew": 0,
+          "mScore": 38.79,
+          "disc": false,
+          "coverDE": 0,
+          "dV": 0,
+          "hue": 52,
+          "sat": 0.06,
+          "V": 0.99,
+          "rgb": [
+            253,
+            251,
+            237
+          ],
+          "bgRGB": [
+            253,
+            251,
+            237
+          ]
+        }
+      ]
+    }
+  },
+  "burial": {
+    "fire": {
+      "baseline": {
+        "allOpen": 0.846,
+        "isolated": 1,
+        "inRoi": 13,
+        "discAll": 11,
+        "discIso": 13
+      },
+      "ranked": [
+        {
+          "off": "ring",
+          "disc": 13,
+          "inRoi": 13,
+          "rate": 1,
+          "medScore": 23.17
+        },
+        {
+          "off": "ring2",
+          "disc": 12,
+          "inRoi": 13,
+          "rate": 0.923,
+          "medScore": 23.56
+        },
+        {
+          "off": "scorch",
+          "disc": 12,
+          "inRoi": 13,
+          "rate": 0.923,
+          "medScore": 22.62
+        },
+        {
+          "off": "core",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "dust",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "emberd",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "fire2",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "glint",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "heat",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "shard",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "shock:corona",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "shock:echo",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.97
+        },
+        {
+          "off": "shock:inner",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "shock:mesh",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "shock:shade",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "shock:star",
+          "disc": 11,
+          "inRoi": 13,
+          "rate": 0.846,
+          "medScore": 18.85
+        },
+        {
+          "off": "shock:scorch",
+          "disc": 9,
+          "inRoi": 13,
+          "rate": 0.692,
+          "medScore": 19.78
+        },
+        {
+          "off": "trail",
+          "disc": 8,
+          "inRoi": 13,
+          "rate": 0.615,
+          "medScore": 17.13
+        }
+      ],
+      "combos": [
+        {
+          "name": "T+scorchPool",
+          "set": [
+            "fire",
+            "shock:scorch"
+          ],
+          "rel": "docs/shots/p4-r7/iso/final/combo-fire-T+scorchPool.png",
+          "disc": 13,
+          "inRoi": 13,
+          "rate": 1,
+          "medDV": 0.24,
+          "medScore": 33.34,
+          "paintPx": 27168
+        },
+        {
+          "name": "T+allShockMesh",
+          "set": [
+            "fire",
+            "shock:corona",
+            "shock:echo",
+            "shock:inner",
+            "shock:mesh",
+            "shock:scorch",
+            "shock:shade",
+            "shock:star"
+          ],
+          "rel": "docs/shots/p4-r7/iso/final/combo-fire-T+allShockMesh.png",
+          "disc": 13,
+          "inRoi": 13,
+          "rate": 1,
+          "medDV": 0.24,
+          "medScore": 33.05,
+          "paintPx": 27297
+        },
+        {
+          "name": "T+shockMeshNoPool",
+          "set": [
+            "fire",
+            "shock:corona",
+            "shock:echo",
+            "shock:inner",
+            "shock:mesh",
+            "shock:shade",
+            "shock:star"
+          ],
+          "rel": "docs/shots/p4-r7/iso/final/combo-fire-T+shockMeshNoPool.png",
+          "disc": 13,
+          "inRoi": 13,
+          "rate": 1,
+          "medDV": 0.04,
+          "medScore": 25.04,
+          "paintPx": 9136
+        }
+      ],
+      "culprits": [
+        {
+          "off": "ring",
+          "disc": 13,
+          "inRoi": 13,
+          "rate": 1,
+          "medScore": 23.17
+        },
+        {
+          "off": "ring2",
+          "disc": 12,
+          "inRoi": 13,
+          "rate": 0.923,
+          "medScore": 23.56
+        },
+        {
+          "off": "scorch",
+          "disc": 12,
+          "inRoi": 13,
+          "rate": 0.923,
+          "medScore": 22.62
+        }
+      ]
+    },
+    "trail": {
+      "baseline": {
+        "allOpen": 0,
+        "isolated": 0,
+        "inRoi": 6,
+        "discAll": 0,
+        "discIso": 0
+      },
+      "ranked": [
+        {
+          "off": "ring",
+          "disc": 1,
+          "inRoi": 6,
+          "rate": 0.167,
+          "medScore": 2.17
+        },
+        {
+          "off": "core",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "dust",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "emberd",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.08
+        },
+        {
+          "off": "fire",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 1.51
+        },
+        {
+          "off": "fire2",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "glint",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "heat",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "ring2",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "scorch",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "shard",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "shock:corona",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "shock:echo",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "shock:inner",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "shock:mesh",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "shock:scorch",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "shock:shade",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        },
+        {
+          "off": "shock:star",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medScore": 2.17
+        }
+      ],
+      "combos": [
+        {
+          "name": "T+scorchPool",
+          "set": [
+            "trail",
+            "shock:scorch"
+          ],
+          "rel": "docs/shots/p4-r7/iso/final/combo-trail-T+scorchPool.png",
+          "disc": 1,
+          "inRoi": 6,
+          "rate": 0.167,
+          "medDV": 0.02,
+          "medScore": 2.18,
+          "paintPx": 27142
+        },
+        {
+          "name": "T+allShockMesh",
+          "set": [
+            "trail",
+            "shock:corona",
+            "shock:echo",
+            "shock:inner",
+            "shock:mesh",
+            "shock:scorch",
+            "shock:shade",
+            "shock:star"
+          ],
+          "rel": "docs/shots/p4-r7/iso/final/combo-trail-T+allShockMesh.png",
+          "disc": 1,
+          "inRoi": 6,
+          "rate": 0.167,
+          "medDV": 0.02,
+          "medScore": 2.18,
+          "paintPx": 27271
+        },
+        {
+          "name": "T+shockMeshNoPool",
+          "set": [
+            "trail",
+            "shock:corona",
+            "shock:echo",
+            "shock:inner",
+            "shock:mesh",
+            "shock:shade",
+            "shock:star"
+          ],
+          "rel": "docs/shots/p4-r7/iso/final/combo-trail-T+shockMeshNoPool.png",
+          "disc": 0,
+          "inRoi": 6,
+          "rate": 0,
+          "medDV": 0.02,
+          "medScore": 1.75,
+          "paintPx": 8937
+        }
+      ],
+      "culprits": [
+        {
+          "off": "ring",
+          "disc": 1,
+          "inRoi": 6,
+          "rate": 0.167,
+          "medScore": 2.17
+        }
+      ]
+    }
+  },
+  "allLayersByPop": {
+    "core": {
+      "n": 6,
+      "inRoi": 6,
+      "outside": 0,
+      "disc": 1,
+      "scores": [
+        56.72,
+        40.6,
+        29.75,
+        7.75,
+        5.89,
+        11.72
+      ],
+      "dPx": [
+        5.37,
+        5.61,
+        3.47,
+        4.96,
+        5.47,
+        4.81
+      ],
+      "dV": [
+        -0.04,
+        0.05,
+        0.06,
+        0.08,
+        0.05,
+        0.03
+      ],
+      "hue": [
+        237,
+        225,
+        0,
+        0,
+        0,
+        330
+      ],
+      "sat": [
+        0.65,
+        0.66,
+        0,
+        0,
+        0,
+        0.01
+      ],
+      "V": [
+        0.42,
+        0.76,
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "discRate": 0.167,
+      "medScore": 29.75,
+      "medDiaPx": 5.37,
+      "medDV": 0.05,
+      "medHue": 225,
+      "medSat": 0.01,
+      "medV": 1
+    },
+    "glint": {
+      "n": 1,
+      "inRoi": 1,
+      "outside": 0,
+      "disc": 0,
+      "scores": [
+        2.72
+      ],
+      "dPx": [
+        4.2
+      ],
+      "dV": [
+        0
+      ],
+      "hue": [
+        52
+      ],
+      "sat": [
+        0.06
+      ],
+      "V": [
+        0.99
+      ],
+      "discRate": 0,
+      "medScore": 2.72,
+      "medDiaPx": 4.2,
+      "medDV": 0,
+      "medHue": 52,
+      "medSat": 0.06,
+      "medV": 0.99
+    },
+    "trail": {
+      "n": 7,
+      "inRoi": 6,
+      "outside": 1,
+      "disc": 0,
+      "scores": [
+        1.6,
+        4.45,
+        1.91,
+        2.17,
+        2.17,
+        2.17
+      ],
+      "dPx": [
+        18.23,
+        16.18,
+        13.76,
+        18.47,
+        16.24,
+        15.62
+      ],
+      "dV": [
+        0,
+        0.03,
+        0.02,
+        0,
+        0,
+        0
+      ],
+      "hue": [
+        60,
+        60,
+        52,
+        52,
+        52,
+        52
+      ],
+      "sat": [
+        0.42,
+        0.24,
+        0.06,
+        0.06,
+        0.06,
+        0.06
+      ],
+      "V": [
+        1,
+        1,
+        0.99,
+        0.99,
+        0.99,
+        0.99
+      ],
+      "discRate": 0,
+      "medScore": 2.17,
+      "medDiaPx": 16.24,
+      "medDV": 0,
+      "medHue": 52,
+      "medSat": 0.06,
+      "medV": 0.99
+    },
+    "scorch": {
+      "n": 1,
+      "inRoi": 1,
+      "outside": 0,
+      "disc": 0,
+      "scores": [
+        20.15
+      ],
+      "dPx": [
+        159.14
+      ],
+      "dV": [
+        0.19
+      ],
+      "hue": [
+        60
+      ],
+      "sat": [
+        0.04
+      ],
+      "V": [
+        1
+      ],
+      "discRate": 0,
+      "medScore": 20.15,
+      "medDiaPx": 159.14,
+      "medDV": 0.19,
+      "medHue": 60,
+      "medSat": 0.04,
+      "medV": 1
+    },
+    "shard": {
+      "n": 10,
+      "inRoi": 10,
+      "outside": 0,
+      "disc": 8,
+      "scores": [
+        19.77,
+        15.7,
+        23.98,
+        15.87,
+        25.7,
+        22.11,
+        21.57,
+        8.64,
+        19.08,
+        46.47
+      ],
+      "dPx": [
+        4.53,
+        4.73,
+        4.43,
+        4.8,
+        4.96,
+        4.42,
+        3.55,
+        4.32,
+        3.61,
+        4.49
+      ],
+      "dV": [
+        0.04,
+        0.01,
+        0.18,
+        -0.12,
+        -0.11,
+        0.13,
+        0.13,
+        0.07,
+        0.06,
+        0.34
+      ],
+      "hue": [
+        60,
+        26,
+        41,
+        240,
+        29,
+        60,
+        60,
+        56,
+        60,
+        41
+      ],
+      "sat": [
+        0.33,
+        0.58,
+        0.35,
+        0.09,
+        0.47,
+        0.41,
+        0.31,
+        0.06,
+        0.34,
+        0.44
+      ],
+      "V": [
+        1,
+        1,
+        0.87,
+        0.62,
+        0.5,
+        1,
+        1,
+        0.99,
+        1,
+        0.95
+      ],
+      "discRate": 0.8,
+      "medScore": 21.57,
+      "medDiaPx": 4.49,
+      "medDV": 0.07,
+      "medHue": 60,
+      "medSat": 0.35,
+      "medV": 1
+    },
+    "emberd": {
+      "n": 5,
+      "inRoi": 5,
+      "outside": 0,
+      "disc": 4,
+      "scores": [
+        49.22,
+        51.49,
+        10.41,
+        2.65,
+        30.78
+      ],
+      "dPx": [
+        5.32,
+        4.48,
+        5.26,
+        5.14,
+        5.28
+      ],
+      "dV": [
+        0.17,
+        0.2,
+        0,
+        0.01,
+        0.07
+      ],
+      "hue": [
+        60,
+        60,
+        34,
+        52,
+        23
+      ],
+      "sat": [
+        0.23,
+        0.29,
+        0.61,
+        0.06,
+        0.85
+      ],
+      "V": [
+        0.95,
+        1,
+        1,
+        0.99,
+        1
+      ],
+      "discRate": 0.8,
+      "medScore": 30.78,
+      "medDiaPx": 5.26,
+      "medDV": 0.07,
+      "medHue": 52,
+      "medSat": 0.29,
+      "medV": 1
+    },
+    "dust": {
+      "n": 4,
+      "inRoi": 4,
+      "outside": 0,
+      "disc": 1,
+      "scores": [
+        58.51,
+        5.1,
+        9.64,
+        34.54
+      ],
+      "dPx": [
+        13.15,
+        15.47,
+        10.84,
+        14.38
+      ],
+      "dV": [
+        -0.11,
+        0,
+        0,
+        -0.14
+      ],
+      "hue": [
+        226,
+        45,
+        52,
+        232
+      ],
+      "sat": [
+        0.65,
+        0.6,
+        0.59,
+        0.34
+      ],
+      "V": [
+        0.62,
+        1,
+        1,
+        0.58
+      ],
+      "discRate": 0.25,
+      "medScore": 34.54,
+      "medDiaPx": 14.38,
+      "medDV": 0,
+      "medHue": 226,
+      "medSat": 0.6,
+      "medV": 1
+    },
+    "heat": {
+      "n": 1,
+      "inRoi": 1,
+      "outside": 0,
+      "disc": 0,
+      "scores": [
+        20.15
+      ],
+      "dPx": [
+        33.15
+      ],
+      "dV": [
+        0.19
+      ],
+      "hue": [
+        60
+      ],
+      "sat": [
+        0.04
+      ],
+      "V": [
+        1
+      ],
+      "discRate": 0,
+      "medScore": 20.15,
+      "medDiaPx": 33.15,
+      "medDV": 0.19,
+      "medHue": 60,
+      "medSat": 0.04,
+      "medV": 1
+    },
+    "ring": {
+      "n": 1,
+      "inRoi": 1,
+      "outside": 0,
+      "disc": 0,
+      "scores": [
+        20.15
+      ],
+      "dPx": [
+        99.46
+      ],
+      "dV": [
+        0.19
+      ],
+      "hue": [
+        60
+      ],
+      "sat": [
+        0.04
+      ],
+      "V": [
+        1
+      ],
+      "discRate": 0,
+      "medScore": 20.15,
+      "medDiaPx": 99.46,
+      "medDV": 0.19,
+      "medHue": 60,
+      "medSat": 0.04,
+      "medV": 1
+    },
+    "ring2": {
+      "n": 1,
+      "inRoi": 1,
+      "outside": 0,
+      "disc": 0,
+      "scores": [
+        20.15
+      ],
+      "dPx": [
+        69.62
+      ],
+      "dV": [
+        0.19
+      ],
+      "hue": [
+        60
+      ],
+      "sat": [
+        0.04
+      ],
+      "V": [
+        1
+      ],
+      "discRate": 0,
+      "medScore": 20.15,
+      "medDiaPx": 69.62,
+      "medDV": 0.19,
+      "medHue": 60,
+      "medSat": 0.04,
+      "medV": 1
+    },
+    "fire": {
+      "n": 13,
+      "inRoi": 13,
+      "outside": 0,
+      "disc": 11,
+      "scores": [
+        8.26,
+        13.73,
+        15.5,
+        20.09,
+        29.23,
+        18.85,
+        20.85,
+        49.97,
+        28.2,
+        8.46,
+        6.24,
+        23.94,
+        4.43
+      ],
+      "dPx": [
+        4.19,
+        3.78,
+        4.24,
+        3.85,
+        4.41,
+        3.77,
+        3.83,
+        3.71,
+        4.9,
+        4.26,
+        4.86,
+        3.51,
+        3.87
+      ],
+      "dV": [
+        0,
+        0,
+        0.02,
+        0.1,
+        0.04,
+        0.11,
+        0.04,
+        0.46,
+        0.15,
+        0,
+        0,
+        0.11,
+        0
+      ],
+      "hue": [
+        60,
+        60,
+        60,
+        40,
+        59,
+        50,
+        58,
+        28,
+        25,
+        60,
+        60,
+        39,
+        60
+      ],
+      "sat": [
+        0.54,
+        0.52,
+        0.44,
+        0.52,
+        0.33,
+        0.53,
+        0.47,
+        0.56,
+        0.6,
+        0.53,
+        0.56,
+        0.45,
+        0.44
+      ],
+      "V": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "discRate": 0.846,
+      "medScore": 18.85,
+      "medDiaPx": 3.87,
+      "medDV": 0.04,
+      "medHue": 59,
+      "medSat": 0.52,
+      "medV": 1
+    },
+    "fire2": {
+      "n": 7,
+      "inRoi": 7,
+      "outside": 0,
+      "disc": 5,
+      "scores": [
+        53.05,
+        8.43,
+        26.73,
+        23.44,
+        9.19,
+        33.8,
+        39.8
+      ],
+      "dPx": [
+        3.74,
+        2.93,
+        3.16,
+        2.88,
+        3.15,
+        3.05,
+        3.38
+      ],
+      "dV": [
+        0.55,
+        0,
+        0.2,
+        0.07,
+        -0.02,
+        0.31,
+        0.25
+      ],
+      "hue": [
+        26,
+        60,
+        60,
+        217,
+        204,
+        0,
+        60
+      ],
+      "sat": [
+        0.56,
+        0.41,
+        0.47,
+        0.93,
+        0.26,
+        0,
+        0.46
+      ],
+      "V": [
+        1,
+        1,
+        1,
+        0.84,
+        0.53,
+        0.9,
+        1
+      ],
+      "discRate": 0.714,
+      "medScore": 26.73,
+      "medDiaPx": 3.15,
+      "medDV": 0.2,
+      "medHue": 60,
+      "medSat": 0.46,
+      "medV": 1
+    }
+  },
+  "consoleErrors": 0,
+  "errorList": []
+}

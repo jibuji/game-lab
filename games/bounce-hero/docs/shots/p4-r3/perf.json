@@ -1,0 +1,4820 @@
+{
+  "note": "手机视口(390x844, mobile+touch, dpr2) 整页 reload 后逐帧统计，含命中反馈全链路。共享 Chrome + 并行 agent，只证明「没崩、没长尾尖峰」，不是性能基线。",
+  "viewport": {
+    "w": 390,
+    "h": 844,
+    "coarse": true
+  },
+  "summary": {
+    "frames": 193,
+    "avgFrameMs": 51.15,
+    "p95": 185.3,
+    "max": 294.2,
+    "estFps": 19.6,
+    "hitstopFrames": 5,
+    "maxHitstopRunMs": 109,
+    "slowmoFrames": 0,
+    "maxSlowmoRunMs": 0
+  },
+  "freezeCheck": {
+    "note": "靶子④判定。逐帧比 fx.step 真正吃到的 lastDt 与活体粒子年龄变化量 dAge：lastDt===0 ⟺ dAge===0 必须逐帧成立（agree）。空场帧（前后两帧都没粒子）直接跳过 —— ageSum 恒为 0，拿它算「冻结」没有意义。ts 是页面侧另读的 ctx.timeScale()，与 lastDt 存在一帧错位，只作佐证。effDtSample 是非冻结帧上 dAge/粒子数 推出的「每颗粒子这一帧涨了多少 age」，应当 ≈ lastDt。",
+    "framesCompared": 151,
+    "framesWithParticles": 148,
+    "zeroLastDtFrames": 13,
+    "frozenAgeFrames": 9,
+    "mismatches": 4,
+    "ts0Frames": 5,
+    "ts0WithZeroDt": 5,
+    "maxLastDtSeenOnTs0Frame": 0,
+    "effDtSampleTop": [
+      0.04812,
+      0.02603,
+      0.02371,
+      0.0173,
+      0.017,
+      0.0169
+    ],
+    "effDtSampleMedian": 0.0151,
+    "agreeRate": 0.9735,
+    "rows": [
+      {
+        "t": 5748.5,
+        "ts": 0,
+        "frameMs": 46.7,
+        "lastDt": 0,
+        "dAge": 0,
+        "n": 58,
+        "age0": true,
+        "dt0": true,
+        "agree": true
+      },
+      {
+        "t": 5757.2,
+        "ts": 1,
+        "frameMs": 8.7,
+        "lastDt": 0,
+        "dAge": 0,
+        "n": 59,
+        "age0": true,
+        "dt0": true,
+        "agree": true
+      },
+      {
+        "t": 8545.2,
+        "ts": 0,
+        "frameMs": 34.7,
+        "lastDt": 0,
+        "dAge": 0,
+        "n": 105,
+        "age0": true,
+        "dt0": true,
+        "agree": true
+      },
+      {
+        "t": 8550.5,
+        "ts": 0,
+        "frameMs": 5.3,
+        "lastDt": 0,
+        "dAge": 0,
+        "n": 109,
+        "age0": true,
+        "dt0": true,
+        "agree": true
+      },
+      {
+        "t": 10416.9,
+        "ts": 1,
+        "frameMs": 179.8,
+        "lastDt": 0,
+        "dAge": 0,
+        "n": 100,
+        "age0": true,
+        "dt0": true,
+        "agree": true
+      },
+      {
+        "t": 10895.5,
+        "ts": 0,
+        "frameMs": 109.1,
+        "lastDt": 0,
+        "dAge": 0,
+        "n": 250,
+        "age0": true,
+        "dt0": true,
+        "agree": true
+      },
+      {
+        "t": 13136.6,
+        "ts": 1,
+        "frameMs": 183.2,
+        "lastDt": 0,
+        "dAge": 0,
+        "n": 87,
+        "age0": true,
+        "dt0": true,
+        "agree": true
+      },
+      {
+        "t": 13209.1,
+        "ts": 0,
+        "frameMs": 64.8,
+        "lastDt": 0,
+        "dAge": 0,
+        "n": 144,
+        "age0": true,
+        "dt0": true,
+        "agree": true
+      },
+      {
+        "t": 13372,
+        "ts": 1,
+        "frameMs": 124.4,
+        "lastDt": 0,
+        "dAge": 0,
+        "n": 217,
+        "age0": true,
+        "dt0": true,
+        "agree": true
+      },
+      {
+        "t": 13559.3,
+        "ts": 1,
+        "frameMs": 42.8,
+        "lastDt": 0,
+        "dAge": -3.2975,
+        "n": 289,
+        "age0": false,
+        "dt0": true,
+        "agree": false
+      },
+      {
+        "t": 13763.4,
+        "ts": 1,
+        "frameMs": 204.1,
+        "lastDt": 0,
+        "dAge": -4.5413,
+        "n": 299,
+        "age0": false,
+        "dt0": true,
+        "agree": false
+      },
+      {
+        "t": 13996.8,
+        "ts": 1,
+        "frameMs": 233.4,
+        "lastDt": 0,
+        "dAge": -4.6933,
+        "n": 331,
+        "age0": false,
+        "dt0": true,
+        "agree": false
+      },
+      {
+        "t": 14177,
+        "ts": 1,
+        "frameMs": 180.2,
+        "lastDt": 0,
+        "dAge": -1.65,
+        "n": 357,
+        "age0": false,
+        "dt0": true,
+        "agree": false
+      }
+    ]
+  },
+  "emitCount": 83,
+  "probe": [
+    {
+      "t": 5222.8,
+      "dt": 15.8,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0167
+      },
+      "combo": 0,
+      "dmg": 0,
+      "kills": 0,
+      "fly": 0
+    },
+    {
+      "t": 5374,
+      "dt": 151.2,
+      "ts": 1,
+      "fx": {
+        "add": 8,
+        "alpha": 1,
+        "rings": 0,
+        "drawAdd": 8,
+        "drawAlpha": 1
+      },
+      "p": {
+        "n": 9,
+        "ageSum": 0.1521,
+        "maxAge": 0.0169,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0169
+      },
+      "combo": 0,
+      "dmg": 0,
+      "kills": 0,
+      "fly": 1
+    },
+    {
+      "t": 5381.4,
+      "dt": 7.4,
+      "ts": 1,
+      "fx": {
+        "add": 7,
+        "alpha": 2,
+        "rings": 0,
+        "drawAdd": 7,
+        "drawAlpha": 2
+      },
+      "p": {
+        "n": 9,
+        "ageSum": 0.5852,
+        "maxAge": 0.0669,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 0,
+      "dmg": 0,
+      "kills": 0,
+      "fly": 1
+    },
+    {
+      "t": 5410.2,
+      "dt": 28.8,
+      "ts": 1,
+      "fx": {
+        "add": 5,
+        "alpha": 3,
+        "rings": 0,
+        "drawAdd": 5,
+        "drawAlpha": 3
+      },
+      "p": {
+        "n": 8,
+        "ageSum": 0.6218,
+        "maxAge": 0.0882,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0213
+      },
+      "combo": 0,
+      "dmg": 0,
+      "kills": 0,
+      "fly": 1
+    },
+    {
+      "t": 5431.2,
+      "dt": 21,
+      "ts": 1,
+      "fx": {
+        "add": 5,
+        "alpha": 3,
+        "rings": 0,
+        "drawAdd": 5,
+        "drawAlpha": 3
+      },
+      "p": {
+        "n": 8,
+        "ageSum": 0.7154,
+        "maxAge": 0.0999,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0117
+      },
+      "combo": 0,
+      "dmg": 0,
+      "kills": 0,
+      "fly": 1
+    },
+    {
+      "t": 5452.3,
+      "dt": 21.1,
+      "ts": 1,
+      "fx": {
+        "add": 4,
+        "alpha": 4,
+        "rings": 0,
+        "drawAdd": 4,
+        "drawAlpha": 4
+      },
+      "p": {
+        "n": 8,
+        "ageSum": 0.9051,
+        "maxAge": 0.1361,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0362
+      },
+      "combo": 0,
+      "dmg": 0,
+      "kills": 0,
+      "fly": 1
+    },
+    {
+      "t": 5458.9,
+      "dt": 6.6,
+      "ts": 1,
+      "fx": {
+        "add": 3,
+        "alpha": 4,
+        "rings": 0,
+        "drawAdd": 3,
+        "drawAlpha": 4
+      },
+      "p": {
+        "n": 7,
+        "ageSum": 0.8649,
+        "maxAge": 0.1498,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0137
+      },
+      "combo": 0,
+      "dmg": 0,
+      "kills": 0,
+      "fly": 1
+    },
+    {
+      "t": 5477.2,
+      "dt": 18.3,
+      "ts": 1,
+      "fx": {
+        "add": 3,
+        "alpha": 4,
+        "rings": 0,
+        "drawAdd": 3,
+        "drawAlpha": 4
+      },
+      "p": {
+        "n": 7,
+        "ageSum": 0.9839,
+        "maxAge": 0.1668,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.017
+      },
+      "combo": 0,
+      "dmg": 0,
+      "kills": 0,
+      "fly": 1
+    },
+    {
+      "t": 5487.4,
+      "dt": 10.2,
+      "ts": 1,
+      "fx": {
+        "add": 2,
+        "alpha": 4,
+        "rings": 0,
+        "drawAdd": 2,
+        "drawAlpha": 4
+      },
+      "p": {
+        "n": 6,
+        "ageSum": 0.7565,
+        "maxAge": 0.1845,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0177
+      },
+      "combo": 0,
+      "dmg": 0,
+      "kills": 0,
+      "fly": 1
+    },
+    {
+      "t": 5701.8,
+      "dt": 214.4,
+      "ts": 1,
+      "fx": {
+        "add": 2,
+        "alpha": 4,
+        "rings": 0,
+        "drawAdd": 2,
+        "drawAlpha": 4
+      },
+      "p": {
+        "n": 6,
+        "ageSum": 0.8471,
+        "maxAge": 0.1996,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0151
+      },
+      "combo": 0,
+      "dmg": 0,
+      "kills": 0,
+      "fly": 1
+    },
+    {
+      "t": 5748.5,
+      "dt": 46.7,
+      "ts": 0,
+      "fx": {
+        "add": 13,
+        "alpha": 45,
+        "rings": 1,
+        "drawAdd": 13,
+        "drawAlpha": 45
+      },
+      "p": {
+        "n": 58,
+        "ageSum": 0.8471,
+        "maxAge": 0.1996,
+        "ringAge": 0,
+        "rings": 1,
+        "lastDt": 0
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 5757.2,
+      "dt": 8.7,
+      "ts": 1,
+      "fx": {
+        "add": 13,
+        "alpha": 46,
+        "rings": 1,
+        "drawAdd": 13,
+        "drawAlpha": 46
+      },
+      "p": {
+        "n": 59,
+        "ageSum": 0.8471,
+        "maxAge": 0.1996,
+        "ringAge": 0,
+        "rings": 1,
+        "lastDt": 0
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 5768.4,
+      "dt": 11.2,
+      "ts": 1,
+      "fx": {
+        "add": 13,
+        "alpha": 44,
+        "rings": 1,
+        "drawAdd": 13,
+        "drawAlpha": 44
+      },
+      "p": {
+        "n": 57,
+        "ageSum": 1.1415,
+        "maxAge": 0.2138,
+        "ringAge": 0.0142,
+        "rings": 1,
+        "lastDt": 0.0142
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 5799.7,
+      "dt": 31.3,
+      "ts": 1,
+      "fx": {
+        "add": 27,
+        "alpha": 45,
+        "rings": 1,
+        "drawAdd": 27,
+        "drawAlpha": 45
+      },
+      "p": {
+        "n": 72,
+        "ageSum": 3.5391,
+        "maxAge": 0.2471,
+        "ringAge": 0.0475,
+        "rings": 1,
+        "lastDt": 0.0333
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 5910.3,
+      "dt": 110.6,
+      "ts": 1,
+      "fx": {
+        "add": 27,
+        "alpha": 45,
+        "rings": 1,
+        "drawAdd": 27,
+        "drawAlpha": 45
+      },
+      "p": {
+        "n": 72,
+        "ageSum": 4.5727,
+        "maxAge": 0.2635,
+        "ringAge": 0.0639,
+        "rings": 1,
+        "lastDt": 0.0164
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 5920.4,
+      "dt": 10.1,
+      "ts": 1,
+      "fx": {
+        "add": 25,
+        "alpha": 46,
+        "rings": 1,
+        "drawAdd": 25,
+        "drawAlpha": 46
+      },
+      "p": {
+        "n": 71,
+        "ageSum": 7.9949,
+        "maxAge": 0.3135,
+        "ringAge": 0.1139,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 5940.9,
+      "dt": 20.5,
+      "ts": 1,
+      "fx": {
+        "add": 24,
+        "alpha": 42,
+        "rings": 1,
+        "drawAdd": 24,
+        "drawAlpha": 42
+      },
+      "p": {
+        "n": 66,
+        "ageSum": 9.6364,
+        "maxAge": 0.347,
+        "ringAge": 0.1474,
+        "rings": 1,
+        "lastDt": 0.0335
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 5957.4,
+      "dt": 16.5,
+      "ts": 1,
+      "fx": {
+        "add": 23,
+        "alpha": 42,
+        "rings": 1,
+        "drawAdd": 23,
+        "drawAlpha": 42
+      },
+      "p": {
+        "n": 65,
+        "ageSum": 10.4215,
+        "maxAge": 0.3639,
+        "ringAge": 0.1643,
+        "rings": 1,
+        "lastDt": 0.0169
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 5969.7,
+      "dt": 12.3,
+      "ts": 1,
+      "fx": {
+        "add": 21,
+        "alpha": 43,
+        "rings": 1,
+        "drawAdd": 21,
+        "drawAlpha": 43
+      },
+      "p": {
+        "n": 64,
+        "ageSum": 11.1361,
+        "maxAge": 0.3802,
+        "ringAge": 0.1806,
+        "rings": 1,
+        "lastDt": 0.0163
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 6089.2,
+      "dt": 119.5,
+      "ts": 1,
+      "fx": {
+        "add": 16,
+        "alpha": 38,
+        "rings": 1,
+        "drawAdd": 16,
+        "drawAlpha": 38
+      },
+      "p": {
+        "n": 54,
+        "ageSum": 11.9609,
+        "maxAge": 0.4302,
+        "ringAge": 0.2306,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 6095.6,
+      "dt": 6.4,
+      "ts": 1,
+      "fx": {
+        "add": 16,
+        "alpha": 37,
+        "rings": 1,
+        "drawAdd": 16,
+        "drawAlpha": 37
+      },
+      "p": {
+        "n": 53,
+        "ageSum": 12.6251,
+        "maxAge": 0.2556,
+        "ringAge": 0.2556,
+        "rings": 1,
+        "lastDt": 0.025
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 6122.3,
+      "dt": 26.7,
+      "ts": 1,
+      "fx": {
+        "add": 16,
+        "alpha": 37,
+        "rings": 1,
+        "drawAdd": 16,
+        "drawAlpha": 37
+      },
+      "p": {
+        "n": 53,
+        "ageSum": 13.5102,
+        "maxAge": 0.2723,
+        "ringAge": 0.2723,
+        "rings": 1,
+        "lastDt": 0.0167
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6129.5,
+      "dt": 7.2,
+      "ts": 1,
+      "fx": {
+        "add": 15,
+        "alpha": 34,
+        "rings": 1,
+        "drawAdd": 15,
+        "drawAlpha": 34
+      },
+      "p": {
+        "n": 49,
+        "ageSum": 13.5314,
+        "maxAge": 0.2886,
+        "ringAge": 0.2886,
+        "rings": 1,
+        "lastDt": 0.0163
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6232.7,
+      "dt": 103.2,
+      "ts": 1,
+      "fx": {
+        "add": 14,
+        "alpha": 31,
+        "rings": 1,
+        "drawAdd": 14,
+        "drawAlpha": 31
+      },
+      "p": {
+        "n": 45,
+        "ageSum": 13.1375,
+        "maxAge": 0.3055,
+        "ringAge": 0.3055,
+        "rings": 1,
+        "lastDt": 0.0169
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6267.9,
+      "dt": 35.2,
+      "ts": 1,
+      "fx": {
+        "add": 14,
+        "alpha": 27,
+        "rings": 1,
+        "drawAdd": 14,
+        "drawAlpha": 27
+      },
+      "p": {
+        "n": 41,
+        "ageSum": 12.8956,
+        "maxAge": 0.325,
+        "ringAge": 0.325,
+        "rings": 1,
+        "lastDt": 0.0195
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6297.3,
+      "dt": 29.4,
+      "ts": 1,
+      "fx": {
+        "add": 12,
+        "alpha": 25,
+        "rings": 1,
+        "drawAdd": 12,
+        "drawAlpha": 25
+      },
+      "p": {
+        "n": 37,
+        "ageSum": 13.474,
+        "maxAge": 0.375,
+        "ringAge": 0.375,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6308.5,
+      "dt": 11.2,
+      "ts": 1,
+      "fx": {
+        "add": 11,
+        "alpha": 21,
+        "rings": 0,
+        "drawAdd": 11,
+        "drawAlpha": 21
+      },
+      "p": {
+        "n": 32,
+        "ageSum": 12.6628,
+        "maxAge": 0.4078,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0328
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6331.5,
+      "dt": 23,
+      "ts": 1,
+      "fx": {
+        "add": 11,
+        "alpha": 20,
+        "rings": 0,
+        "drawAdd": 11,
+        "drawAlpha": 20
+      },
+      "p": {
+        "n": 31,
+        "ageSum": 13.0188,
+        "maxAge": 0.425,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0172
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6343.5,
+      "dt": 12,
+      "ts": 1,
+      "fx": {
+        "add": 11,
+        "alpha": 20,
+        "rings": 0,
+        "drawAdd": 11,
+        "drawAlpha": 20
+      },
+      "p": {
+        "n": 31,
+        "ageSum": 13.5427,
+        "maxAge": 0.4419,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0169
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6358.3,
+      "dt": 14.8,
+      "ts": 1,
+      "fx": {
+        "add": 10,
+        "alpha": 20,
+        "rings": 0,
+        "drawAdd": 10,
+        "drawAlpha": 20
+      },
+      "p": {
+        "n": 30,
+        "ageSum": 13.592,
+        "maxAge": 0.4578,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0159
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6508.8,
+      "dt": 150.5,
+      "ts": 1,
+      "fx": {
+        "add": 10,
+        "alpha": 20,
+        "rings": 0,
+        "drawAdd": 10,
+        "drawAlpha": 20
+      },
+      "p": {
+        "n": 30,
+        "ageSum": 14.111,
+        "maxAge": 0.4751,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0173
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6523.8,
+      "dt": 15,
+      "ts": 1,
+      "fx": {
+        "add": 10,
+        "alpha": 18,
+        "rings": 0,
+        "drawAdd": 10,
+        "drawAlpha": 18
+      },
+      "p": {
+        "n": 28,
+        "ageSum": 14.5608,
+        "maxAge": 0.5251,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6610.7,
+      "dt": 86.9,
+      "ts": 1,
+      "fx": {
+        "add": 10,
+        "alpha": 15,
+        "rings": 0,
+        "drawAdd": 10,
+        "drawAlpha": 15
+      },
+      "p": {
+        "n": 25,
+        "ageSum": 13.8605,
+        "maxAge": 0.5601,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.035
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6629,
+      "dt": 18.3,
+      "ts": 1,
+      "fx": {
+        "add": 10,
+        "alpha": 14,
+        "rings": 0,
+        "drawAdd": 10,
+        "drawAlpha": 14
+      },
+      "p": {
+        "n": 24,
+        "ageSum": 14.5004,
+        "maxAge": 0.6101,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6633.1,
+      "dt": 4.1,
+      "ts": 1,
+      "fx": {
+        "add": 9,
+        "alpha": 14,
+        "rings": 0,
+        "drawAdd": 9,
+        "drawAlpha": 14
+      },
+      "p": {
+        "n": 23,
+        "ageSum": 14.3093,
+        "maxAge": 0.6277,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0176
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6796.2,
+      "dt": 163.1,
+      "ts": 1,
+      "fx": {
+        "add": 6,
+        "alpha": 12,
+        "rings": 0,
+        "drawAdd": 6,
+        "drawAlpha": 12
+      },
+      "p": {
+        "n": 18,
+        "ageSum": 11.8488,
+        "maxAge": 0.663,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0353
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 6906.6,
+      "dt": 110.4,
+      "ts": 1,
+      "fx": {
+        "add": 6,
+        "alpha": 9,
+        "rings": 0,
+        "drawAdd": 6,
+        "drawAlpha": 9
+      },
+      "p": {
+        "n": 15,
+        "ageSum": 10.6098,
+        "maxAge": 0.713,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7036.2,
+      "dt": 129.6,
+      "ts": 1,
+      "fx": {
+        "add": 6,
+        "alpha": 6,
+        "rings": 0,
+        "drawAdd": 6,
+        "drawAlpha": 6
+      },
+      "p": {
+        "n": 12,
+        "ageSum": 9.0708,
+        "maxAge": 0.763,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7058.1,
+      "dt": 21.9,
+      "ts": 1,
+      "fx": {
+        "add": 4,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 4,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 4,
+        "ageSum": 3.1952,
+        "maxAge": 0.7988,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7186.1,
+      "dt": 128,
+      "ts": 1,
+      "fx": {
+        "add": 3,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 3,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 3,
+        "ageSum": 2.4555,
+        "maxAge": 0.8185,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0197
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7230,
+      "dt": 43.9,
+      "ts": 1,
+      "fx": {
+        "add": 1,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 1,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 1,
+        "ageSum": 0.8685,
+        "maxAge": 0.8685,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7253.9,
+      "dt": 23.9,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0326
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7548.1,
+      "dt": 294.2,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7556,
+      "dt": 7.9,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7597.4,
+      "dt": 41.4,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0173
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7628.3,
+      "dt": 30.9,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.016
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7632.8,
+      "dt": 4.5,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0343
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7644,
+      "dt": 11.2,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0158
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7665.6,
+      "dt": 21.6,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0173
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7674.2,
+      "dt": 8.6,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0169
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7707,
+      "dt": 32.8,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0172
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7716.4,
+      "dt": 9.4,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0156
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7862.9,
+      "dt": 146.5,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0164
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7870,
+      "dt": 7.1,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7914.3,
+      "dt": 44.3,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0194
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7924.7,
+      "dt": 10.4,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0305
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7964.9,
+      "dt": 40.2,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0362
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 7975.1,
+      "dt": 10.2,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0146
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 8000.8,
+      "dt": 25.7,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0335
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 8005.4,
+      "dt": 4.6,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0163
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 8022.9,
+      "dt": 17.5,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0158
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 8039.1,
+      "dt": 16.2,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0177
+      },
+      "combo": 1,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 0
+    },
+    {
+      "t": 8224.4,
+      "dt": 185.3,
+      "ts": 1,
+      "fx": {
+        "add": 7,
+        "alpha": 2,
+        "rings": 0,
+        "drawAdd": 7,
+        "drawAlpha": 2
+      },
+      "p": {
+        "n": 9,
+        "ageSum": 0.1422,
+        "maxAge": 0.0158,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0158
+      },
+      "combo": 0,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 1
+    },
+    {
+      "t": 8237,
+      "dt": 12.6,
+      "ts": 1,
+      "fx": {
+        "add": 14,
+        "alpha": 4,
+        "rings": 0,
+        "drawAdd": 14,
+        "drawAlpha": 4
+      },
+      "p": {
+        "n": 18,
+        "ageSum": 1.0264,
+        "maxAge": 0.0658,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 0,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 2
+    },
+    {
+      "t": 8258.8,
+      "dt": 21.8,
+      "ts": 1,
+      "fx": {
+        "add": 18,
+        "alpha": 6,
+        "rings": 0,
+        "drawAdd": 18,
+        "drawAlpha": 6
+      },
+      "p": {
+        "n": 24,
+        "ageSum": 1.2456,
+        "maxAge": 0.0825,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0167
+      },
+      "combo": 0,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 3
+    },
+    {
+      "t": 8276.2,
+      "dt": 17.4,
+      "ts": 1,
+      "fx": {
+        "add": 26,
+        "alpha": 10,
+        "rings": 0,
+        "drawAdd": 26,
+        "drawAlpha": 10
+      },
+      "p": {
+        "n": 36,
+        "ageSum": 2.311,
+        "maxAge": 0.1158,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0333
+      },
+      "combo": 0,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 4
+    },
+    {
+      "t": 8290.4,
+      "dt": 14.2,
+      "ts": 1,
+      "fx": {
+        "add": 24,
+        "alpha": 11,
+        "rings": 0,
+        "drawAdd": 24,
+        "drawAlpha": 11
+      },
+      "p": {
+        "n": 35,
+        "ageSum": 2.7192,
+        "maxAge": 0.1322,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0164
+      },
+      "combo": 0,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 4
+    },
+    {
+      "t": 8304,
+      "dt": 13.6,
+      "ts": 1,
+      "fx": {
+        "add": 19,
+        "alpha": 11,
+        "rings": 0,
+        "drawAdd": 19,
+        "drawAlpha": 11
+      },
+      "p": {
+        "n": 30,
+        "ageSum": 2.6975,
+        "maxAge": 0.1492,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.017
+      },
+      "combo": 0,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 4
+    },
+    {
+      "t": 8510.5,
+      "dt": 206.5,
+      "ts": 1,
+      "fx": {
+        "add": 25,
+        "alpha": 13,
+        "rings": 0,
+        "drawAdd": 25,
+        "drawAlpha": 13
+      },
+      "p": {
+        "n": 38,
+        "ageSum": 3.1911,
+        "maxAge": 0.1657,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0165
+      },
+      "combo": 0,
+      "dmg": 330,
+      "kills": 1,
+      "fly": 5
+    },
+    {
+      "t": 8545.2,
+      "dt": 34.7,
+      "ts": 0,
+      "fx": {
+        "add": 44,
+        "alpha": 61,
+        "rings": 1,
+        "drawAdd": 44,
+        "drawAlpha": 61
+      },
+      "p": {
+        "n": 105,
+        "ageSum": 3.1911,
+        "maxAge": 0.1657,
+        "ringAge": 0,
+        "rings": 1,
+        "lastDt": 0
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 8550.5,
+      "dt": 5.3,
+      "ts": 0,
+      "fx": {
+        "add": 45,
+        "alpha": 64,
+        "rings": 1,
+        "drawAdd": 45,
+        "drawAlpha": 64
+      },
+      "p": {
+        "n": 109,
+        "ageSum": 3.1911,
+        "maxAge": 0.1657,
+        "ringAge": 0,
+        "rings": 1,
+        "lastDt": 0
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 8695.4,
+      "dt": 144.9,
+      "ts": 1,
+      "fx": {
+        "add": 55,
+        "alpha": 68,
+        "rings": 1,
+        "drawAdd": 55,
+        "drawAlpha": 68
+      },
+      "p": {
+        "n": 123,
+        "ageSum": 7.5629,
+        "maxAge": 0.2157,
+        "ringAge": 0.05,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 7
+    },
+    {
+      "t": 8705.6,
+      "dt": 10.2,
+      "ts": 1,
+      "fx": {
+        "add": 44,
+        "alpha": 74,
+        "rings": 1,
+        "drawAdd": 44,
+        "drawAlpha": 74
+      },
+      "p": {
+        "n": 118,
+        "ageSum": 12.2969,
+        "maxAge": 0.2657,
+        "ringAge": 0.1,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 7
+    },
+    {
+      "t": 8711.2,
+      "dt": 5.6,
+      "ts": 1,
+      "fx": {
+        "add": 46,
+        "alpha": 73,
+        "rings": 1,
+        "drawAdd": 46,
+        "drawAlpha": 73
+      },
+      "p": {
+        "n": 119,
+        "ageSum": 13.9939,
+        "maxAge": 0.2815,
+        "ringAge": 0.1158,
+        "rings": 1,
+        "lastDt": 0.0158
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 7
+    },
+    {
+      "t": 8728,
+      "dt": 16.8,
+      "ts": 1,
+      "fx": {
+        "add": 46,
+        "alpha": 71,
+        "rings": 1,
+        "drawAdd": 46,
+        "drawAlpha": 71
+      },
+      "p": {
+        "n": 117,
+        "ageSum": 14.8076,
+        "maxAge": 0.2985,
+        "ringAge": 0.1328,
+        "rings": 1,
+        "lastDt": 0.017
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 7
+    },
+    {
+      "t": 8738.4,
+      "dt": 10.4,
+      "ts": 1,
+      "fx": {
+        "add": 42,
+        "alpha": 69,
+        "rings": 1,
+        "drawAdd": 42,
+        "drawAlpha": 69
+      },
+      "p": {
+        "n": 111,
+        "ageSum": 15.5879,
+        "maxAge": 0.3154,
+        "ringAge": 0.1497,
+        "rings": 1,
+        "lastDt": 0.0169
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 7
+    },
+    {
+      "t": 8759.5,
+      "dt": 21.1,
+      "ts": 1,
+      "fx": {
+        "add": 36,
+        "alpha": 67,
+        "rings": 1,
+        "drawAdd": 36,
+        "drawAlpha": 67
+      },
+      "p": {
+        "n": 103,
+        "ageSum": 15.5953,
+        "maxAge": 0.3321,
+        "ringAge": 0.1664,
+        "rings": 1,
+        "lastDt": 0.0167
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 7
+    },
+    {
+      "t": 8777.3,
+      "dt": 17.8,
+      "ts": 1,
+      "fx": {
+        "add": 29,
+        "alpha": 65,
+        "rings": 1,
+        "drawAdd": 29,
+        "drawAlpha": 65
+      },
+      "p": {
+        "n": 94,
+        "ageSum": 14.919,
+        "maxAge": 0.3488,
+        "ringAge": 0.1831,
+        "rings": 1,
+        "lastDt": 0.0167
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 7
+    },
+    {
+      "t": 8786.7,
+      "dt": 9.4,
+      "ts": 1,
+      "fx": {
+        "add": 30,
+        "alpha": 59,
+        "rings": 1,
+        "drawAdd": 30,
+        "drawAlpha": 59
+      },
+      "p": {
+        "n": 89,
+        "ageSum": 15.0464,
+        "maxAge": 0.365,
+        "ringAge": 0.1993,
+        "rings": 1,
+        "lastDt": 0.0162
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 7
+    },
+    {
+      "t": 8814.1,
+      "dt": 27.4,
+      "ts": 1,
+      "fx": {
+        "add": 25,
+        "alpha": 59,
+        "rings": 1,
+        "drawAdd": 25,
+        "drawAlpha": 59
+      },
+      "p": {
+        "n": 84,
+        "ageSum": 15.1618,
+        "maxAge": 0.3816,
+        "ringAge": 0.2159,
+        "rings": 1,
+        "lastDt": 0.0166
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 7
+    },
+    {
+      "t": 8818.5,
+      "dt": 4.4,
+      "ts": 1,
+      "fx": {
+        "add": 23,
+        "alpha": 57,
+        "rings": 1,
+        "drawAdd": 23,
+        "drawAlpha": 57
+      },
+      "p": {
+        "n": 80,
+        "ageSum": 15.6501,
+        "maxAge": 0.3985,
+        "ringAge": 0.2328,
+        "rings": 1,
+        "lastDt": 0.0169
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 7
+    },
+    {
+      "t": 8985.3,
+      "dt": 166.8,
+      "ts": 1,
+      "fx": {
+        "add": 24,
+        "alpha": 56,
+        "rings": 1,
+        "drawAdd": 24,
+        "drawAlpha": 56
+      },
+      "p": {
+        "n": 80,
+        "ageSum": 15.9618,
+        "maxAge": 0.4153,
+        "ringAge": 0.2496,
+        "rings": 1,
+        "lastDt": 0.0168
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 7
+    },
+    {
+      "t": 9012.5,
+      "dt": 27.2,
+      "ts": 1,
+      "fx": {
+        "add": 25,
+        "alpha": 48,
+        "rings": 1,
+        "drawAdd": 25,
+        "drawAlpha": 48
+      },
+      "p": {
+        "n": 73,
+        "ageSum": 16.7152,
+        "maxAge": 0.3995,
+        "ringAge": 0.2996,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9123.3,
+      "dt": 110.8,
+      "ts": 1,
+      "fx": {
+        "add": 19,
+        "alpha": 45,
+        "rings": 1,
+        "drawAdd": 19,
+        "drawAlpha": 45
+      },
+      "p": {
+        "n": 64,
+        "ageSum": 15.4959,
+        "maxAge": 0.4161,
+        "ringAge": 0.3162,
+        "rings": 1,
+        "lastDt": 0.0166
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9137.6,
+      "dt": 14.3,
+      "ts": 1,
+      "fx": {
+        "add": 16,
+        "alpha": 42,
+        "rings": 1,
+        "drawAdd": 16,
+        "drawAlpha": 42
+      },
+      "p": {
+        "n": 58,
+        "ageSum": 15.3332,
+        "maxAge": 0.4661,
+        "ringAge": 0.3662,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9155.1,
+      "dt": 17.5,
+      "ts": 1,
+      "fx": {
+        "add": 16,
+        "alpha": 39,
+        "rings": 1,
+        "drawAdd": 16,
+        "drawAlpha": 39
+      },
+      "p": {
+        "n": 55,
+        "ageSum": 15.8509,
+        "maxAge": 0.4834,
+        "ringAge": 0.3835,
+        "rings": 1,
+        "lastDt": 0.0173
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9180.7,
+      "dt": 25.6,
+      "ts": 1,
+      "fx": {
+        "add": 16,
+        "alpha": 41,
+        "rings": 0,
+        "drawAdd": 16,
+        "drawAlpha": 41
+      },
+      "p": {
+        "n": 57,
+        "ageSum": 16.1513,
+        "maxAge": 0.4161,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0161
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9193.2,
+      "dt": 12.5,
+      "ts": 1,
+      "fx": {
+        "add": 14,
+        "alpha": 42,
+        "rings": 0,
+        "drawAdd": 14,
+        "drawAlpha": 42
+      },
+      "p": {
+        "n": 56,
+        "ageSum": 16.6751,
+        "maxAge": 0.4326,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0165
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9207.1,
+      "dt": 13.9,
+      "ts": 1,
+      "fx": {
+        "add": 14,
+        "alpha": 37,
+        "rings": 0,
+        "drawAdd": 14,
+        "drawAlpha": 37
+      },
+      "p": {
+        "n": 51,
+        "ageSum": 16.0103,
+        "maxAge": 0.4496,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.017
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9221,
+      "dt": 13.9,
+      "ts": 1,
+      "fx": {
+        "add": 13,
+        "alpha": 37,
+        "rings": 0,
+        "drawAdd": 13,
+        "drawAlpha": 37
+      },
+      "p": {
+        "n": 50,
+        "ageSum": 16.1692,
+        "maxAge": 0.4658,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0162
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9267.1,
+      "dt": 46.1,
+      "ts": 1,
+      "fx": {
+        "add": 13,
+        "alpha": 35,
+        "rings": 0,
+        "drawAdd": 13,
+        "drawAlpha": 35
+      },
+      "p": {
+        "n": 48,
+        "ageSum": 15.9391,
+        "maxAge": 0.4825,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0167
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9278.8,
+      "dt": 11.7,
+      "ts": 1,
+      "fx": {
+        "add": 12,
+        "alpha": 31,
+        "rings": 0,
+        "drawAdd": 12,
+        "drawAlpha": 31
+      },
+      "p": {
+        "n": 43,
+        "ageSum": 14.7045,
+        "maxAge": 0.4996,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0336
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9355.8,
+      "dt": 77,
+      "ts": 1,
+      "fx": {
+        "add": 13,
+        "alpha": 32,
+        "rings": 0,
+        "drawAdd": 13,
+        "drawAlpha": 32
+      },
+      "p": {
+        "n": 45,
+        "ageSum": 15.3396,
+        "maxAge": 0.5496,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9369.7,
+      "dt": 13.9,
+      "ts": 1,
+      "fx": {
+        "add": 14,
+        "alpha": 27,
+        "rings": 0,
+        "drawAdd": 14,
+        "drawAlpha": 27
+      },
+      "p": {
+        "n": 41,
+        "ageSum": 13.7082,
+        "maxAge": 0.5829,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0333
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9400.3,
+      "dt": 30.6,
+      "ts": 1,
+      "fx": {
+        "add": 13,
+        "alpha": 29,
+        "rings": 0,
+        "drawAdd": 13,
+        "drawAlpha": 29
+      },
+      "p": {
+        "n": 42,
+        "ageSum": 13.6456,
+        "maxAge": 0.6163,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0334
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 6
+    },
+    {
+      "t": 9438.6,
+      "dt": 38.3,
+      "ts": 1,
+      "fx": {
+        "add": 11,
+        "alpha": 25,
+        "rings": 0,
+        "drawAdd": 11,
+        "drawAlpha": 25
+      },
+      "p": {
+        "n": 36,
+        "ageSum": 12.6444,
+        "maxAge": 0.6496,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0333
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 5
+    },
+    {
+      "t": 9452.5,
+      "dt": 13.9,
+      "ts": 1,
+      "fx": {
+        "add": 10,
+        "alpha": 22,
+        "rings": 0,
+        "drawAdd": 10,
+        "drawAlpha": 22
+      },
+      "p": {
+        "n": 32,
+        "ageSum": 11.9557,
+        "maxAge": 0.6661,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0165
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 5
+    },
+    {
+      "t": 9463.7,
+      "dt": 11.2,
+      "ts": 1,
+      "fx": {
+        "add": 11,
+        "alpha": 20,
+        "rings": 0,
+        "drawAdd": 11,
+        "drawAlpha": 20
+      },
+      "p": {
+        "n": 31,
+        "ageSum": 11.6408,
+        "maxAge": 0.6828,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0167
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 3
+    },
+    {
+      "t": 9501.5,
+      "dt": 37.8,
+      "ts": 1,
+      "fx": {
+        "add": 9,
+        "alpha": 13,
+        "rings": 0,
+        "drawAdd": 9,
+        "drawAlpha": 13
+      },
+      "p": {
+        "n": 22,
+        "ageSum": 9.2423,
+        "maxAge": 0.7161,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0333
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 3
+    },
+    {
+      "t": 9554.4,
+      "dt": 52.9,
+      "ts": 1,
+      "fx": {
+        "add": 9,
+        "alpha": 7,
+        "rings": 0,
+        "drawAdd": 9,
+        "drawAlpha": 7
+      },
+      "p": {
+        "n": 16,
+        "ageSum": 7.7595,
+        "maxAge": 0.766,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0499
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 1
+    },
+    {
+      "t": 9579.9,
+      "dt": 25.5,
+      "ts": 1,
+      "fx": {
+        "add": 6,
+        "alpha": 2,
+        "rings": 0,
+        "drawAdd": 6,
+        "drawAlpha": 2
+      },
+      "p": {
+        "n": 8,
+        "ageSum": 3.0637,
+        "maxAge": 0.7993,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0333
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 1
+    },
+    {
+      "t": 9620,
+      "dt": 40.1,
+      "ts": 1,
+      "fx": {
+        "add": 6,
+        "alpha": 1,
+        "rings": 0,
+        "drawAdd": 6,
+        "drawAlpha": 1
+      },
+      "p": {
+        "n": 7,
+        "ageSum": 2.4982,
+        "maxAge": 0.8327,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0334
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9640.9,
+      "dt": 20.9,
+      "ts": 1,
+      "fx": {
+        "add": 5,
+        "alpha": 1,
+        "rings": 0,
+        "drawAdd": 5,
+        "drawAlpha": 1
+      },
+      "p": {
+        "n": 6,
+        "ageSum": 2.3153,
+        "maxAge": 0.8494,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0167
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9662.1,
+      "dt": 21.2,
+      "ts": 1,
+      "fx": {
+        "add": 3,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 3,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 3,
+        "ageSum": 1.2659,
+        "maxAge": 0.8827,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0333
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9712.4,
+      "dt": 50.3,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9738.7,
+      "dt": 26.3,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0165
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9770.1,
+      "dt": 31.4,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0333
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9787.1,
+      "dt": 17,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0167
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9811.5,
+      "dt": 24.4,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0168
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9888.4,
+      "dt": 76.9,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9900.2,
+      "dt": 11.8,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0167
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9910.7,
+      "dt": 10.5,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0163
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9931.4,
+      "dt": 20.7,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0169
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9944.4,
+      "dt": 13,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0166
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9954.5,
+      "dt": 10.1,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0166
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 9988.8,
+      "dt": 34.3,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0332
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 10007.3,
+      "dt": 18.5,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0167
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 10044.7,
+      "dt": 37.4,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.017
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 10055.4,
+      "dt": 10.7,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0165
+      },
+      "combo": 1,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 0
+    },
+    {
+      "t": 10084.5,
+      "dt": 29.1,
+      "ts": 1,
+      "fx": {
+        "add": 7,
+        "alpha": 2,
+        "rings": 0,
+        "drawAdd": 7,
+        "drawAlpha": 2
+      },
+      "p": {
+        "n": 9,
+        "ageSum": 0.2988,
+        "maxAge": 0.0332,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0332
+      },
+      "combo": 0,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 1
+    },
+    {
+      "t": 10126.2,
+      "dt": 41.7,
+      "ts": 1,
+      "fx": {
+        "add": 13,
+        "alpha": 5,
+        "rings": 0,
+        "drawAdd": 13,
+        "drawAlpha": 5
+      },
+      "p": {
+        "n": 18,
+        "ageSum": 0.8704,
+        "maxAge": 0.0668,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0336
+      },
+      "combo": 0,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 2
+    },
+    {
+      "t": 10153.4,
+      "dt": 27.2,
+      "ts": 1,
+      "fx": {
+        "add": 18,
+        "alpha": 7,
+        "rings": 0,
+        "drawAdd": 18,
+        "drawAlpha": 7
+      },
+      "p": {
+        "n": 25,
+        "ageSum": 1.1543,
+        "maxAge": 0.0835,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0167
+      },
+      "combo": 0,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 3
+    },
+    {
+      "t": 10189.4,
+      "dt": 36,
+      "ts": 1,
+      "fx": {
+        "add": 24,
+        "alpha": 11,
+        "rings": 0,
+        "drawAdd": 24,
+        "drawAlpha": 11
+      },
+      "p": {
+        "n": 35,
+        "ageSum": 2.1619,
+        "maxAge": 0.1166,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0331
+      },
+      "combo": 0,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 4
+    },
+    {
+      "t": 10237.1,
+      "dt": 47.7,
+      "ts": 1,
+      "fx": {
+        "add": 24,
+        "alpha": 16,
+        "rings": 0,
+        "drawAdd": 24,
+        "drawAlpha": 16
+      },
+      "p": {
+        "n": 40,
+        "ageSum": 3.7966,
+        "maxAge": 0.1666,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 0,
+      "dmg": 660,
+      "kills": 2,
+      "fly": 5
+    },
+    {
+      "t": 10416.9,
+      "dt": 179.8,
+      "ts": 1,
+      "fx": {
+        "add": 42,
+        "alpha": 58,
+        "rings": 1,
+        "drawAdd": 42,
+        "drawAlpha": 58
+      },
+      "p": {
+        "n": 100,
+        "ageSum": 3.7966,
+        "maxAge": 0.1666,
+        "ringAge": 0,
+        "rings": 1,
+        "lastDt": 0
+      },
+      "combo": 1,
+      "dmg": 990,
+      "kills": 3,
+      "fly": 6
+    },
+    {
+      "t": 10496.6,
+      "dt": 79.7,
+      "ts": 1,
+      "fx": {
+        "add": 73,
+        "alpha": 83,
+        "rings": 1,
+        "drawAdd": 73,
+        "drawAlpha": 83
+      },
+      "p": {
+        "n": 156,
+        "ageSum": 10.4472,
+        "maxAge": 0.2166,
+        "ringAge": 0.05,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 2,
+      "dmg": 1700,
+      "kills": 3,
+      "fly": 8
+    },
+    {
+      "t": 10786.4,
+      "dt": 289.8,
+      "ts": 1,
+      "fx": {
+        "add": 68,
+        "alpha": 123,
+        "rings": 1,
+        "drawAdd": 68,
+        "drawAlpha": 123
+      },
+      "p": {
+        "n": 191,
+        "ageSum": 17.2153,
+        "maxAge": 0.2666,
+        "ringAge": 0.05,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 4,
+      "dmg": 3066,
+      "kills": 3,
+      "fly": 8
+    },
+    {
+      "t": 10895.5,
+      "dt": 109.1,
+      "ts": 0,
+      "fx": {
+        "add": 83,
+        "alpha": 167,
+        "rings": 1,
+        "drawAdd": 83,
+        "drawAlpha": 167
+      },
+      "p": {
+        "n": 250,
+        "ageSum": 17.2153,
+        "maxAge": 0.2666,
+        "ringAge": 0,
+        "rings": 1,
+        "lastDt": 0
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 8
+    },
+    {
+      "t": 11090,
+      "dt": 194.5,
+      "ts": 1,
+      "fx": {
+        "add": 84,
+        "alpha": 162,
+        "rings": 1,
+        "drawAdd": 84,
+        "drawAlpha": 162
+      },
+      "p": {
+        "n": 246,
+        "ageSum": 26.3829,
+        "maxAge": 0.3166,
+        "ringAge": 0.05,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 8
+    },
+    {
+      "t": 11122.7,
+      "dt": 32.7,
+      "ts": 1,
+      "fx": {
+        "add": 59,
+        "alpha": 158,
+        "rings": 1,
+        "drawAdd": 59,
+        "drawAlpha": 158
+      },
+      "p": {
+        "n": 217,
+        "ageSum": 31.9829,
+        "maxAge": 0.3666,
+        "ringAge": 0.1,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 8
+    },
+    {
+      "t": 11131.8,
+      "dt": 9.1,
+      "ts": 1,
+      "fx": {
+        "add": 52,
+        "alpha": 149,
+        "rings": 1,
+        "drawAdd": 52,
+        "drawAlpha": 149
+      },
+      "p": {
+        "n": 201,
+        "ageSum": 34.9262,
+        "maxAge": 0.3999,
+        "ringAge": 0.1333,
+        "rings": 1,
+        "lastDt": 0.0333
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 7
+    },
+    {
+      "t": 11139,
+      "dt": 7.2,
+      "ts": 1,
+      "fx": {
+        "add": 52,
+        "alpha": 143,
+        "rings": 1,
+        "drawAdd": 52,
+        "drawAlpha": 143
+      },
+      "p": {
+        "n": 195,
+        "ageSum": 36.9248,
+        "maxAge": 0.4169,
+        "ringAge": 0.1503,
+        "rings": 1,
+        "lastDt": 0.017
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 7
+    },
+    {
+      "t": 11176.7,
+      "dt": 37.7,
+      "ts": 1,
+      "fx": {
+        "add": 43,
+        "alpha": 124,
+        "rings": 1,
+        "drawAdd": 43,
+        "drawAlpha": 124
+      },
+      "p": {
+        "n": 167,
+        "ageSum": 36.1088,
+        "maxAge": 0.4498,
+        "ringAge": 0.1832,
+        "rings": 1,
+        "lastDt": 0.0329
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 7
+    },
+    {
+      "t": 11190.5,
+      "dt": 13.8,
+      "ts": 1,
+      "fx": {
+        "add": 37,
+        "alpha": 113,
+        "rings": 1,
+        "drawAdd": 37,
+        "drawAlpha": 113
+      },
+      "p": {
+        "n": 150,
+        "ageSum": 34.9244,
+        "maxAge": 0.467,
+        "ringAge": 0.2004,
+        "rings": 1,
+        "lastDt": 0.0172
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 6
+    },
+    {
+      "t": 11317.4,
+      "dt": 126.9,
+      "ts": 1,
+      "fx": {
+        "add": 36,
+        "alpha": 102,
+        "rings": 1,
+        "drawAdd": 36,
+        "drawAlpha": 102
+      },
+      "p": {
+        "n": 138,
+        "ageSum": 34.0548,
+        "maxAge": 0.4832,
+        "ringAge": 0.2166,
+        "rings": 1,
+        "lastDt": 0.0162
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 6
+    },
+    {
+      "t": 11326.6,
+      "dt": 9.2,
+      "ts": 1,
+      "fx": {
+        "add": 31,
+        "alpha": 72,
+        "rings": 1,
+        "drawAdd": 31,
+        "drawAlpha": 72
+      },
+      "p": {
+        "n": 103,
+        "ageSum": 28.9745,
+        "maxAge": 0.4497,
+        "ringAge": 0.2666,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 5
+    },
+    {
+      "t": 11341.9,
+      "dt": 15.3,
+      "ts": 1,
+      "fx": {
+        "add": 30,
+        "alpha": 68,
+        "rings": 1,
+        "drawAdd": 30,
+        "drawAlpha": 68
+      },
+      "p": {
+        "n": 98,
+        "ageSum": 28.8693,
+        "maxAge": 0.4658,
+        "ringAge": 0.2827,
+        "rings": 1,
+        "lastDt": 0.0161
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 3
+    },
+    {
+      "t": 11358,
+      "dt": 16.1,
+      "ts": 1,
+      "fx": {
+        "add": 27,
+        "alpha": 58,
+        "rings": 1,
+        "drawAdd": 27,
+        "drawAlpha": 58
+      },
+      "p": {
+        "n": 85,
+        "ageSum": 26.6855,
+        "maxAge": 0.4018,
+        "ringAge": 0.3018,
+        "rings": 1,
+        "lastDt": 0.0191
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 3
+    },
+    {
+      "t": 11374.2,
+      "dt": 16.2,
+      "ts": 1,
+      "fx": {
+        "add": 24,
+        "alpha": 57,
+        "rings": 1,
+        "drawAdd": 24,
+        "drawAlpha": 57
+      },
+      "p": {
+        "n": 81,
+        "ageSum": 26.2946,
+        "maxAge": 0.4156,
+        "ringAge": 0.3156,
+        "rings": 1,
+        "lastDt": 0.0138
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 3
+    },
+    {
+      "t": 11407.4,
+      "dt": 33.2,
+      "ts": 1,
+      "fx": {
+        "add": 23,
+        "alpha": 51,
+        "rings": 1,
+        "drawAdd": 23,
+        "drawAlpha": 51
+      },
+      "p": {
+        "n": 74,
+        "ageSum": 24.9318,
+        "maxAge": 0.4322,
+        "ringAge": 0.3322,
+        "rings": 1,
+        "lastDt": 0.0166
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 3
+    },
+    {
+      "t": 11594.2,
+      "dt": 186.8,
+      "ts": 1,
+      "fx": {
+        "add": 22,
+        "alpha": 47,
+        "rings": 1,
+        "drawAdd": 22,
+        "drawAlpha": 47
+      },
+      "p": {
+        "n": 69,
+        "ageSum": 25.7316,
+        "maxAge": 0.4729,
+        "ringAge": 0.3729,
+        "rings": 1,
+        "lastDt": 0.0407
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 3
+    },
+    {
+      "t": 11608.7,
+      "dt": 14.5,
+      "ts": 1,
+      "fx": {
+        "add": 18,
+        "alpha": 40,
+        "rings": 0,
+        "drawAdd": 18,
+        "drawAlpha": 40
+      },
+      "p": {
+        "n": 58,
+        "ageSum": 24.4277,
+        "maxAge": 0.5229,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 3
+    },
+    {
+      "t": 11624.6,
+      "dt": 15.9,
+      "ts": 1,
+      "fx": {
+        "add": 17,
+        "alpha": 41,
+        "rings": 0,
+        "drawAdd": 17,
+        "drawAlpha": 41
+      },
+      "p": {
+        "n": 58,
+        "ageSum": 24.4505,
+        "maxAge": 0.5396,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0167
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 3
+    },
+    {
+      "t": 11641.3,
+      "dt": 16.7,
+      "ts": 1,
+      "fx": {
+        "add": 18,
+        "alpha": 40,
+        "rings": 0,
+        "drawAdd": 18,
+        "drawAlpha": 40
+      },
+      "p": {
+        "n": 58,
+        "ageSum": 25.9605,
+        "maxAge": 0.572,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0324
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 3
+    },
+    {
+      "t": 11772.7,
+      "dt": 131.4,
+      "ts": 1,
+      "fx": {
+        "add": 18,
+        "alpha": 40,
+        "rings": 0,
+        "drawAdd": 18,
+        "drawAlpha": 40
+      },
+      "p": {
+        "n": 58,
+        "ageSum": 26.4919,
+        "maxAge": 0.5893,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0173
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 3
+    },
+    {
+      "t": 11776.5,
+      "dt": 3.8,
+      "ts": 1,
+      "fx": {
+        "add": 18,
+        "alpha": 35,
+        "rings": 0,
+        "drawAdd": 18,
+        "drawAlpha": 35
+      },
+      "p": {
+        "n": 53,
+        "ageSum": 25.9055,
+        "maxAge": 0.6393,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 2
+    },
+    {
+      "t": 11797.8,
+      "dt": 21.3,
+      "ts": 1,
+      "fx": {
+        "add": 18,
+        "alpha": 35,
+        "rings": 0,
+        "drawAdd": 18,
+        "drawAlpha": 35
+      },
+      "p": {
+        "n": 53,
+        "ageSum": 26.0241,
+        "maxAge": 0.6536,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0143
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 2
+    },
+    {
+      "t": 11830.4,
+      "dt": 32.6,
+      "ts": 1,
+      "fx": {
+        "add": 18,
+        "alpha": 24,
+        "rings": 0,
+        "drawAdd": 18,
+        "drawAlpha": 24
+      },
+      "p": {
+        "n": 42,
+        "ageSum": 22.788,
+        "maxAge": 0.6892,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0356
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 11843.8,
+      "dt": 13.4,
+      "ts": 1,
+      "fx": {
+        "add": 16,
+        "alpha": 21,
+        "rings": 0,
+        "drawAdd": 16,
+        "drawAlpha": 21
+      },
+      "p": {
+        "n": 37,
+        "ageSum": 20.1822,
+        "maxAge": 0.7038,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0146
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 11871.1,
+      "dt": 27.3,
+      "ts": 1,
+      "fx": {
+        "add": 16,
+        "alpha": 17,
+        "rings": 0,
+        "drawAdd": 16,
+        "drawAlpha": 17
+      },
+      "p": {
+        "n": 33,
+        "ageSum": 19.1231,
+        "maxAge": 0.7203,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0165
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 11893.5,
+      "dt": 22.4,
+      "ts": 1,
+      "fx": {
+        "add": 15,
+        "alpha": 11,
+        "rings": 0,
+        "drawAdd": 15,
+        "drawAlpha": 11
+      },
+      "p": {
+        "n": 26,
+        "ageSum": 16.3173,
+        "maxAge": 0.7552,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0349
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 11906.4,
+      "dt": 12.9,
+      "ts": 1,
+      "fx": {
+        "add": 14,
+        "alpha": 9,
+        "rings": 0,
+        "drawAdd": 14,
+        "drawAlpha": 9
+      },
+      "p": {
+        "n": 23,
+        "ageSum": 15.0952,
+        "maxAge": 0.7706,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0154
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 11934.8,
+      "dt": 28.4,
+      "ts": 1,
+      "fx": {
+        "add": 13,
+        "alpha": 7,
+        "rings": 0,
+        "drawAdd": 13,
+        "drawAlpha": 7
+      },
+      "p": {
+        "n": 20,
+        "ageSum": 13.8547,
+        "maxAge": 0.7872,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0166
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 11971.2,
+      "dt": 36.4,
+      "ts": 1,
+      "fx": {
+        "add": 13,
+        "alpha": 5,
+        "rings": 0,
+        "drawAdd": 13,
+        "drawAlpha": 5
+      },
+      "p": {
+        "n": 18,
+        "ageSum": 12.6737,
+        "maxAge": 0.8035,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0163
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12113.5,
+      "dt": 142.3,
+      "ts": 1,
+      "fx": {
+        "add": 8,
+        "alpha": 3,
+        "rings": 0,
+        "drawAdd": 8,
+        "drawAlpha": 3
+      },
+      "p": {
+        "n": 11,
+        "ageSum": 8.4885,
+        "maxAge": 0.8535,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12147.7,
+      "dt": 34.2,
+      "ts": 1,
+      "fx": {
+        "add": 4,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 4,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 4,
+        "ageSum": 3.214,
+        "maxAge": 0.8035,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12155.7,
+      "dt": 8,
+      "ts": 1,
+      "fx": {
+        "add": 4,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 4,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 4,
+        "ageSum": 3.2756,
+        "maxAge": 0.8189,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0154
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12189.4,
+      "dt": 33.7,
+      "ts": 1,
+      "fx": {
+        "add": 2,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 2,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 2,
+        "ageSum": 1.7044,
+        "maxAge": 0.8522,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0333
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12327.7,
+      "dt": 138.3,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12426.4,
+      "dt": 98.7,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12476.3,
+      "dt": 49.9,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12482.1,
+      "dt": 5.8,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0334
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12491.5,
+      "dt": 9.4,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0169
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12505.4,
+      "dt": 13.9,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0163
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12657.9,
+      "dt": 152.5,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0169
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12679.5,
+      "dt": 21.6,
+      "ts": 1,
+      "fx": {
+        "add": 0,
+        "alpha": 0,
+        "rings": 0,
+        "drawAdd": 0,
+        "drawAlpha": 0
+      },
+      "p": {
+        "n": 0,
+        "ageSum": 0,
+        "maxAge": 0,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 0
+    },
+    {
+      "t": 12698.4,
+      "dt": 18.9,
+      "ts": 1,
+      "fx": {
+        "add": 6,
+        "alpha": 1,
+        "rings": 0,
+        "drawAdd": 6,
+        "drawAlpha": 1
+      },
+      "p": {
+        "n": 7,
+        "ageSum": 0.1218,
+        "maxAge": 0.0174,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0174
+      },
+      "combo": 0,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 1
+    },
+    {
+      "t": 12713.2,
+      "dt": 14.8,
+      "ts": 1,
+      "fx": {
+        "add": 12,
+        "alpha": 4,
+        "rings": 0,
+        "drawAdd": 12,
+        "drawAlpha": 4
+      },
+      "p": {
+        "n": 16,
+        "ageSum": 0.6402,
+        "maxAge": 0.0498,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0324
+      },
+      "combo": 0,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 2
+    },
+    {
+      "t": 12727.3,
+      "dt": 14.1,
+      "ts": 1,
+      "fx": {
+        "add": 11,
+        "alpha": 5,
+        "rings": 0,
+        "drawAdd": 11,
+        "drawAlpha": 5
+      },
+      "p": {
+        "n": 16,
+        "ageSum": 0.8608,
+        "maxAge": 0.0667,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0169
+      },
+      "combo": 0,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 2
+    },
+    {
+      "t": 12914.3,
+      "dt": 187,
+      "ts": 1,
+      "fx": {
+        "add": 15,
+        "alpha": 7,
+        "rings": 0,
+        "drawAdd": 15,
+        "drawAlpha": 7
+      },
+      "p": {
+        "n": 22,
+        "ageSum": 1.0345,
+        "maxAge": 0.0829,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0162
+      },
+      "combo": 0,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 3
+    },
+    {
+      "t": 12953.4,
+      "dt": 39.1,
+      "ts": 1,
+      "fx": {
+        "add": 19,
+        "alpha": 12,
+        "rings": 0,
+        "drawAdd": 19,
+        "drawAlpha": 12
+      },
+      "p": {
+        "n": 31,
+        "ageSum": 2.3544,
+        "maxAge": 0.1329,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 0,
+      "dmg": 3120,
+      "kills": 4,
+      "fly": 4
+    },
+    {
+      "t": 13136.6,
+      "dt": 183.2,
+      "ts": 1,
+      "fx": {
+        "add": 37,
+        "alpha": 50,
+        "rings": 1,
+        "drawAdd": 37,
+        "drawAlpha": 50
+      },
+      "p": {
+        "n": 87,
+        "ageSum": 2.3544,
+        "maxAge": 0.1329,
+        "ringAge": 0,
+        "rings": 1,
+        "lastDt": 0
+      },
+      "combo": 1,
+      "dmg": 3450,
+      "kills": 5,
+      "fly": 5
+    },
+    {
+      "t": 13144.3,
+      "dt": 7.7,
+      "ts": 1,
+      "fx": {
+        "add": 51,
+        "alpha": 55,
+        "rings": 1,
+        "drawAdd": 51,
+        "drawAlpha": 55
+      },
+      "p": {
+        "n": 106,
+        "ageSum": 6.8926,
+        "maxAge": 0.1829,
+        "ringAge": 0.05,
+        "rings": 1,
+        "lastDt": 0.05
+      },
+      "combo": 1,
+      "dmg": 3450,
+      "kills": 5,
+      "fly": 6
+    },
+    {
+      "t": 13209.1,
+      "dt": 64.8,
+      "ts": 0,
+      "fx": {
+        "add": 68,
+        "alpha": 76,
+        "rings": 2,
+        "drawAdd": 68,
+        "drawAlpha": 76
+      },
+      "p": {
+        "n": 144,
+        "ageSum": 6.8926,
+        "maxAge": 0.1829,
+        "ringAge": 0.05,
+        "rings": 2,
+        "lastDt": 0
+      },
+      "combo": 2,
+      "dmg": 4117,
+      "kills": 5,
+      "fly": 7
+    },
+    {
+      "t": 13247.6,
+      "dt": 38.5,
+      "ts": 1,
+      "fx": {
+        "add": 63,
+        "alpha": 80,
+        "rings": 2,
+        "drawAdd": 63,
+        "drawAlpha": 80
+      },
+      "p": {
+        "n": 143,
+        "ageSum": 10.687,
+        "maxAge": 0.2178,
+        "ringAge": 0.1198,
+        "rings": 2,
+        "lastDt": 0.0349
+      },
+      "combo": 2,
+      "dmg": 4117,
+      "kills": 5,
+      "fly": 8
+    },
+    {
+      "t": 13372,
+      "dt": 124.4,
+      "ts": 1,
+      "fx": {
+        "add": 87,
+        "alpha": 130,
+        "rings": 2,
+        "drawAdd": 87,
+        "drawAlpha": 130
+      },
+      "p": {
+        "n": 217,
+        "ageSum": 10.687,
+        "maxAge": 0.2178,
+        "ringAge": 0.0849,
+        "rings": 2,
+        "lastDt": 0
+      },
+      "combo": 4,
+      "dmg": 5613,
+      "kills": 5,
+      "fly": 9
+    },
+    {
+      "t": 13516.5,
+      "dt": 144.5,
+      "ts": 1,
+      "fx": {
+        "add": 86,
+        "alpha": 173,
+        "rings": 2,
+        "drawAdd": 86,
+        "drawAlpha": 173
+      },
+      "p": {
+        "n": 259,
+        "ageSum": 21.8584,
+        "maxAge": 0.2678,
+        "ringAge": 0.1849,
+        "rings": 2,
+        "lastDt": 0.05
+      },
+      "combo": 5,
+      "dmg": 5880,
+      "kills": 6,
+      "fly": 9
+    },
+    {
+      "t": 13559.3,
+      "dt": 42.8,
+      "ts": 1,
+      "fx": {
+        "add": 109,
+        "alpha": 180,
+        "rings": 2,
+        "drawAdd": 109,
+        "drawAlpha": 180
+      },
+      "p": {
+        "n": 289,
+        "ageSum": 18.5609,
+        "maxAge": 0.2011,
+        "ringAge": 0.1349,
+        "rings": 2,
+        "lastDt": 0
+      },
+      "combo": 6,
+      "dmg": 6544,
+      "kills": 6,
+      "fly": 8
+    },
+    {
+      "t": 13763.4,
+      "dt": 204.1,
+      "ts": 1,
+      "fx": {
+        "add": 119,
+        "alpha": 180,
+        "rings": 3,
+        "drawAdd": 119,
+        "drawAlpha": 180
+      },
+      "p": {
+        "n": 299,
+        "ageSum": 14.0196,
+        "maxAge": 0.2011,
+        "ringAge": 0.1349,
+        "rings": 3,
+        "lastDt": 0
+      },
+      "combo": 7,
+      "dmg": 8242,
+      "kills": 6,
+      "fly": 8
+    },
+    {
+      "t": 13996.8,
+      "dt": 233.4,
+      "ts": 1,
+      "fx": {
+        "add": 151,
+        "alpha": 180,
+        "rings": 3,
+        "drawAdd": 151,
+        "drawAlpha": 180
+      },
+      "p": {
+        "n": 331,
+        "ageSum": 9.3263,
+        "maxAge": 0.2011,
+        "ringAge": 0.1349,
+        "rings": 3,
+        "lastDt": 0
+      },
+      "combo": 10,
+      "dmg": 10059,
+      "kills": 7,
+      "fly": 8
+    },
+    {
+      "t": 14177,
+      "dt": 180.2,
+      "ts": 1,
+      "fx": {
+        "add": 177,
+        "alpha": 180,
+        "rings": 3,
+        "drawAdd": 177,
+        "drawAlpha": 180
+      },
+      "p": {
+        "n": 357,
+        "ageSum": 7.6763,
+        "maxAge": 0.2011,
+        "ringAge": 0.1349,
+        "rings": 3,
+        "lastDt": 0
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 8
+    },
+    {
+      "t": 14344.5,
+      "dt": 167.5,
+      "ts": 1,
+      "fx": {
+        "add": 169,
+        "alpha": 180,
+        "rings": 3,
+        "drawAdd": 169,
+        "drawAlpha": 180
+      },
+      "p": {
+        "n": 349,
+        "ageSum": 22.7866,
+        "maxAge": 0.1849,
+        "ringAge": 0.2849,
+        "rings": 3,
+        "lastDt": 0.05
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 7
+    },
+    {
+      "t": 14474.7,
+      "dt": 130.2,
+      "ts": 1,
+      "fx": {
+        "add": 143,
+        "alpha": 180,
+        "rings": 3,
+        "drawAdd": 143,
+        "drawAlpha": 180
+      },
+      "p": {
+        "n": 323,
+        "ageSum": 36.0027,
+        "maxAge": 0.2349,
+        "ringAge": 0.4349,
+        "rings": 3,
+        "lastDt": 0.05
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 5
+    },
+    {
+      "t": 14549.6,
+      "dt": 74.9,
+      "ts": 1,
+      "fx": {
+        "add": 108,
+        "alpha": 161,
+        "rings": 3,
+        "drawAdd": 108,
+        "drawAlpha": 161
+      },
+      "p": {
+        "n": 269,
+        "ageSum": 42.0084,
+        "maxAge": 0.2849,
+        "ringAge": 0.5849,
+        "rings": 3,
+        "lastDt": 0.05
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 4
+    },
+    {
+      "t": 14571.3,
+      "dt": 21.7,
+      "ts": 1,
+      "fx": {
+        "add": 81,
+        "alpha": 136,
+        "rings": 3,
+        "drawAdd": 81,
+        "drawAlpha": 136
+      },
+      "p": {
+        "n": 217,
+        "ageSum": 43.6037,
+        "maxAge": 0.3349,
+        "ringAge": 0.7349,
+        "rings": 3,
+        "lastDt": 0.05
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 4
+    },
+    {
+      "t": 14703.9,
+      "dt": 132.6,
+      "ts": 1,
+      "fx": {
+        "add": 77,
+        "alpha": 131,
+        "rings": 3,
+        "drawAdd": 77,
+        "drawAlpha": 131
+      },
+      "p": {
+        "n": 208,
+        "ageSum": 44.7565,
+        "maxAge": 0.3515,
+        "ringAge": 0.7847,
+        "rings": 3,
+        "lastDt": 0.0166
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 4
+    },
+    {
+      "t": 14723.5,
+      "dt": 19.6,
+      "ts": 1,
+      "fx": {
+        "add": 58,
+        "alpha": 110,
+        "rings": 2,
+        "drawAdd": 58,
+        "drawAlpha": 110
+      },
+      "p": {
+        "n": 168,
+        "ageSum": 44.0046,
+        "maxAge": 0.4015,
+        "ringAge": 0.5332,
+        "rings": 2,
+        "lastDt": 0.05
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 3
+    },
+    {
+      "t": 14750.6,
+      "dt": 27.1,
+      "ts": 1,
+      "fx": {
+        "add": 52,
+        "alpha": 88,
+        "rings": 2,
+        "drawAdd": 52,
+        "drawAlpha": 88
+      },
+      "p": {
+        "n": 140,
+        "ageSum": 41.5272,
+        "maxAge": 0.4351,
+        "ringAge": 0.6004,
+        "rings": 2,
+        "lastDt": 0.0336
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 1
+    },
+    {
+      "t": 14760.3,
+      "dt": 9.7,
+      "ts": 1,
+      "fx": {
+        "add": 86,
+        "alpha": 77,
+        "rings": 2,
+        "drawAdd": 86,
+        "drawAlpha": 77
+      },
+      "p": {
+        "n": 163,
+        "ageSum": 40.9436,
+        "maxAge": 0.4527,
+        "ringAge": 0.6356,
+        "rings": 2,
+        "lastDt": 0.0176
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 0
+    },
+    {
+      "t": 14770,
+      "dt": 9.7,
+      "ts": 1,
+      "fx": {
+        "add": 83,
+        "alpha": 69,
+        "rings": 2,
+        "drawAdd": 83,
+        "drawAlpha": 69
+      },
+      "p": {
+        "n": 152,
+        "ageSum": 40.2146,
+        "maxAge": 0.4686,
+        "ringAge": 0.6674,
+        "rings": 2,
+        "lastDt": 0.0159
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 0
+    },
+    {
+      "t": 14890.3,
+      "dt": 120.3,
+      "ts": 1,
+      "fx": {
+        "add": 79,
+        "alpha": 61,
+        "rings": 2,
+        "drawAdd": 79,
+        "drawAlpha": 61
+      },
+      "p": {
+        "n": 140,
+        "ageSum": 39.8262,
+        "maxAge": 0.493,
+        "ringAge": 0.7162,
+        "rings": 2,
+        "lastDt": 0.0244
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 0
+    },
+    {
+      "t": 14914.8,
+      "dt": 24.5,
+      "ts": 1,
+      "fx": {
+        "add": 77,
+        "alpha": 46,
+        "rings": 0,
+        "drawAdd": 77,
+        "drawAlpha": 46
+      },
+      "p": {
+        "n": 123,
+        "ageSum": 40.4051,
+        "maxAge": 0.543,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.05
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 0
+    },
+    {
+      "t": 15078.4,
+      "dt": 163.6,
+      "ts": 1,
+      "fx": {
+        "add": 71,
+        "alpha": 38,
+        "rings": 0,
+        "drawAdd": 71,
+        "drawAlpha": 38
+      },
+      "p": {
+        "n": 109,
+        "ageSum": 40.7422,
+        "maxAge": 0.5927,
+        "ringAge": 0,
+        "rings": 0,
+        "lastDt": 0.0497
+      },
+      "combo": 11,
+      "dmg": 10740,
+      "kills": 8,
+      "fly": 0
+    }
+  ]
+}

@@ -1,0 +1,495 @@
+{
+  "note": "P4-R4 靶子③死亡序列 + R3 遗留④金币扇形。冻结：shockwave 落地那一帧把 ctx.hitUntil 顶到未来\n并每 10ms 重挂（hitstop 处理器会把一次性设置夹回 120ms），主循环 update(dt=0)、fx.step(0)。\n之后手动步进：ctx.tick(0.03)×N 走 kill() 的 scale/rotation.roll/feetPosition.y 溶解 tween，\n__fx.step(0.03) 走碎片/尘土/金币粒子。两趟读数都来自同一帧的同一份 tween。",
+  "steps": [
+    {
+      "kind": "death",
+      "i": 0,
+      "tGame": 0,
+      "file": "kill/r4-death-00.png",
+      "read": {
+        "id": "o215",
+        "scale": 0.968,
+        "roll": 5.8,
+        "y": 0.118
+      },
+      "tweens": [
+        {
+          "id": "o221",
+          "paths": [
+            "scale"
+          ],
+          "t": 0.1,
+          "dur": 0.8
+        },
+        {
+          "id": "o221",
+          "paths": [
+            "feetPosition.y"
+          ],
+          "t": 0.1,
+          "dur": 0.8
+        },
+        {
+          "id": "o215",
+          "paths": [
+            "scale",
+            "rotation.roll",
+            "feetPosition.y"
+          ],
+          "t": 0.1,
+          "dur": 0.17
+        }
+      ],
+      "fx": {
+        "add": 41,
+        "alpha": 147,
+        "rings": 1,
+        "drawAdd": 41,
+        "drawAlpha": 147
+      },
+      "state": {
+        "dmg": 330,
+        "kills": 1,
+        "combo": 1,
+        "coins": 20,
+        "phase": "fire"
+      },
+      "image": [
+        200,
+        150
+      ]
+    },
+    {
+      "kind": "death",
+      "i": 1,
+      "tGame": 0.03,
+      "file": "kill/r4-death-01.png",
+      "read": {
+        "id": "o215",
+        "scale": 0.754,
+        "roll": 9.7,
+        "y": 0.199
+      },
+      "tweens": [
+        {
+          "id": "o221",
+          "paths": [
+            "scale"
+          ],
+          "t": 0.13,
+          "dur": 0.8
+        },
+        {
+          "id": "o221",
+          "paths": [
+            "feetPosition.y"
+          ],
+          "t": 0.13,
+          "dur": 0.8
+        },
+        {
+          "id": "o215",
+          "paths": [
+            "scale",
+            "rotation.roll",
+            "feetPosition.y"
+          ],
+          "t": 0.13,
+          "dur": 0.17
+        }
+      ],
+      "fx": {
+        "add": 49,
+        "alpha": 200,
+        "rings": 1,
+        "drawAdd": 49,
+        "drawAlpha": 200
+      },
+      "state": {
+        "dmg": 330,
+        "kills": 1,
+        "combo": 1,
+        "coins": 20,
+        "phase": "fire"
+      },
+      "image": [
+        200,
+        150
+      ]
+    },
+    {
+      "kind": "death",
+      "i": 2,
+      "tGame": 0.06,
+      "file": "kill/r4-death-02.png",
+      "read": {
+        "id": "o215",
+        "scale": 0.236,
+        "roll": 14.8,
+        "y": 0.301
+      },
+      "tweens": [
+        {
+          "id": "o221",
+          "paths": [
+            "scale"
+          ],
+          "t": 0.16,
+          "dur": 0.8
+        },
+        {
+          "id": "o221",
+          "paths": [
+            "feetPosition.y"
+          ],
+          "t": 0.16,
+          "dur": 0.8
+        },
+        {
+          "id": "o215",
+          "paths": [
+            "scale",
+            "rotation.roll",
+            "feetPosition.y"
+          ],
+          "t": 0.16,
+          "dur": 0.17
+        }
+      ],
+      "fx": {
+        "add": 54,
+        "alpha": 231,
+        "rings": 1,
+        "drawAdd": 54,
+        "drawAlpha": 231
+      },
+      "state": {
+        "dmg": 330,
+        "kills": 1,
+        "combo": 1,
+        "coins": 20,
+        "phase": "fire"
+      },
+      "image": [
+        200,
+        150
+      ]
+    },
+    {
+      "kind": "death",
+      "i": 3,
+      "tGame": 0.09,
+      "file": "kill/r4-death-03.png",
+      "read": {
+        "id": "o215",
+        "scale": 0.04,
+        "roll": 16.7,
+        "y": 0.34
+      },
+      "tweens": [
+        {
+          "id": "o221",
+          "paths": [
+            "scale"
+          ],
+          "t": 0.19,
+          "dur": 0.8
+        },
+        {
+          "id": "o221",
+          "paths": [
+            "feetPosition.y"
+          ],
+          "t": 0.19,
+          "dur": 0.8
+        }
+      ],
+      "fx": {
+        "add": 58,
+        "alpha": 248,
+        "rings": 1,
+        "drawAdd": 58,
+        "drawAlpha": 248
+      },
+      "state": {
+        "dmg": 330,
+        "kills": 1,
+        "combo": 1,
+        "coins": 20,
+        "phase": "fire"
+      },
+      "image": [
+        200,
+        150
+      ]
+    },
+    {
+      "kind": "death",
+      "i": 4,
+      "tGame": 0.12,
+      "file": "kill/r4-death-04.png",
+      "read": {
+        "id": "o215",
+        "scale": 0.04,
+        "roll": 16.7,
+        "y": 0.34
+      },
+      "tweens": [
+        {
+          "id": "o221",
+          "paths": [
+            "scale"
+          ],
+          "t": 0.22,
+          "dur": 0.8
+        },
+        {
+          "id": "o221",
+          "paths": [
+            "feetPosition.y"
+          ],
+          "t": 0.22,
+          "dur": 0.8
+        }
+      ],
+      "fx": {
+        "add": 71,
+        "alpha": 320,
+        "rings": 1,
+        "drawAdd": 71,
+        "drawAlpha": 320
+      },
+      "state": {
+        "dmg": 330,
+        "kills": 1,
+        "combo": 1,
+        "coins": 20,
+        "phase": "fire"
+      },
+      "image": [
+        200,
+        150
+      ]
+    },
+    {
+      "kind": "death",
+      "i": 5,
+      "tGame": 0.15,
+      "file": "kill/r4-death-05.png",
+      "read": {
+        "id": "o215",
+        "scale": 0.04,
+        "roll": 16.7,
+        "y": 0.34
+      },
+      "tweens": [
+        {
+          "id": "o221",
+          "paths": [
+            "scale"
+          ],
+          "t": 0.25,
+          "dur": 0.8
+        },
+        {
+          "id": "o221",
+          "paths": [
+            "feetPosition.y"
+          ],
+          "t": 0.25,
+          "dur": 0.8
+        }
+      ],
+      "fx": {
+        "add": 79,
+        "alpha": 376,
+        "rings": 1,
+        "drawAdd": 79,
+        "drawAlpha": 376
+      },
+      "state": {
+        "dmg": 330,
+        "kills": 1,
+        "combo": 1,
+        "coins": 20,
+        "phase": "fire"
+      },
+      "image": [
+        200,
+        150
+      ]
+    },
+    {
+      "kind": "coin",
+      "i": 0,
+      "tGame": 0,
+      "file": "kill/r4-coin-00.png",
+      "fx": {
+        "add": 91,
+        "alpha": 412,
+        "rings": 1,
+        "drawAdd": 91,
+        "drawAlpha": 412
+      },
+      "gold": {
+        "total": 6,
+        "ge3": 5,
+        "ge6": 5,
+        "px": 381,
+        "top": [
+          206,
+          95,
+          34,
+          28,
+          16,
+          2
+        ]
+      },
+      "image": [
+        200,
+        150
+      ]
+    },
+    {
+      "kind": "coin",
+      "i": 1,
+      "tGame": 0.06,
+      "file": "kill/r4-coin-01.png",
+      "fx": {
+        "add": 86,
+        "alpha": 344,
+        "rings": 1,
+        "drawAdd": 86,
+        "drawAlpha": 344
+      },
+      "gold": {
+        "total": 10,
+        "ge3": 7,
+        "ge6": 7,
+        "px": 514,
+        "top": [
+          300,
+          74,
+          71,
+          34,
+          13,
+          10,
+          8,
+          2,
+          1,
+          1
+        ]
+      },
+      "image": [
+        200,
+        150
+      ]
+    },
+    {
+      "kind": "coin",
+      "i": 2,
+      "tGame": 0.12,
+      "file": "kill/r4-coin-02.png",
+      "fx": {
+        "add": 75,
+        "alpha": 241,
+        "rings": 1,
+        "drawAdd": 75,
+        "drawAlpha": 241
+      },
+      "gold": {
+        "total": 7,
+        "ge3": 6,
+        "ge6": 5,
+        "px": 643,
+        "top": [
+          373,
+          129,
+          63,
+          38,
+          34,
+          5,
+          1
+        ]
+      },
+      "image": [
+        200,
+        150
+      ]
+    },
+    {
+      "kind": "coin",
+      "i": 3,
+      "tGame": 0.18,
+      "file": "kill/r4-coin-03.png",
+      "fx": {
+        "add": 58,
+        "alpha": 175,
+        "rings": 1,
+        "drawAdd": 58,
+        "drawAlpha": 175
+      },
+      "gold": {
+        "total": 8,
+        "ge3": 8,
+        "ge6": 7,
+        "px": 732,
+        "top": [
+          312,
+          130,
+          110,
+          101,
+          34,
+          31,
+          9,
+          5
+        ]
+      },
+      "image": [
+        200,
+        150
+      ]
+    },
+    {
+      "kind": "coin",
+      "i": 4,
+      "tGame": 0.24,
+      "file": "kill/r4-coin-04.png",
+      "fx": {
+        "add": 46,
+        "alpha": 175,
+        "rings": 0,
+        "drawAdd": 46,
+        "drawAlpha": 175
+      },
+      "gold": {
+        "total": 11,
+        "ge3": 9,
+        "ge6": 7,
+        "px": 526,
+        "top": [
+          200,
+          91,
+          76,
+          64,
+          43,
+          34,
+          9,
+          4,
+          3,
+          1
+        ]
+      },
+      "image": [
+        200,
+        150
+      ]
+    }
+  ],
+  "contact": {
+    "x": 0.96194049286505,
+    "y": 0.35,
+    "z": -4.08
+  },
+  "errs": []
+}

@@ -1,0 +1,722 @@
+{
+  "note": "P4-R5 靶子④。L1=对象存在 / L2=贴图画布非零 alpha 像素数（world.js svgTexture 走 Image.onload 异步上墨） / L3=投影外接框是否在视口内 / L4=按外接框裁剪后画面上真的有多少角标颜色的像素。验收口径是 L4。",
+  "results": [
+    {
+      "view": "desktop",
+      "viewport": [
+        2208,
+        968
+      ],
+      "dsf": 1,
+      "mobile": false,
+      "fired": 2,
+      "stateAtProbe": {
+        "phase": "fire",
+        "combo": 3,
+        "kills": 3,
+        "dmg": 9414,
+        "cards": false
+      },
+      "trace": [
+        {
+          "objFound": true,
+          "id": "o299",
+          "viewFound": true,
+          "t": "3",
+          "tex": {
+            "has": true,
+            "w": 512,
+            "h": 256,
+            "nonzeroAlpha": 110268,
+            "totalAlpha": 0,
+            "opaquePx": 108944,
+            "meanRGB": [
+              241.6,
+              195.4,
+              192.2
+            ],
+            "hist": {}
+          },
+          "node": {
+            "isSprite": true,
+            "visible": true,
+            "scale": [
+              3.058,
+              1.529
+            ],
+            "center": [
+              0.5,
+              0
+            ],
+            "renderOrder": 5,
+            "depthTest": true,
+            "depthWrite": false,
+            "opacity": 1,
+            "matType": "SpriteMaterial",
+            "mapUuid": "4b4d85a7-7ac2-4597-a1ed-039a18ab4a41",
+            "hasLabel": true,
+            "labelAspect": 0.5
+          },
+          "group": {
+            "visible": true,
+            "pos": [
+              7.915,
+              2.2,
+              -4.174
+            ],
+            "scale": [
+              1,
+              1
+            ],
+            "parent": "Group",
+            "parentName": null
+          },
+          "feet": [
+            7.914549989448815,
+            2.2,
+            -4.173645826099037
+          ],
+          "objScale": 1
+        }
+      ],
+      "L1_object": {
+        "found": true,
+        "id": "o299",
+        "t": "3",
+        "viewFound": true
+      },
+      "L2_texture": {
+        "has": true,
+        "w": 512,
+        "h": 256,
+        "nonzeroAlpha": 110268,
+        "totalAlpha": 0,
+        "opaquePx": 108944,
+        "meanRGB": [
+          241.6,
+          195.4,
+          192.2
+        ],
+        "hist": {}
+      },
+      "L3_node": {
+        "node": {
+          "isSprite": true,
+          "visible": true,
+          "scale": [
+            3.058,
+            1.529
+          ],
+          "center": [
+            0.5,
+            0
+          ],
+          "renderOrder": 5,
+          "depthTest": true,
+          "depthWrite": false,
+          "opacity": 1,
+          "matType": "SpriteMaterial",
+          "mapUuid": "4b4d85a7-7ac2-4597-a1ed-039a18ab4a41",
+          "hasLabel": true,
+          "labelAspect": 0.5
+        },
+        "group": {
+          "visible": true,
+          "pos": [
+            7.915,
+            2.2,
+            -4.174
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "parent": "Group",
+          "parentName": null
+        },
+        "feet": [
+          7.914549989448815,
+          2.2,
+          -4.173645826099037
+        ],
+        "objScale": 1
+      },
+      "L2_inkedFrames": 0,
+      "L3_box": {
+        "W": 2208,
+        "H": 968,
+        "dpr": 1.0000000298023224,
+        "pts": [
+          {
+            "wx": 6.386,
+            "wy": 1.436,
+            "wz": -4.174,
+            "u": 0.6726888445588398,
+            "v": 0.17561339157704392,
+            "px": 1485.2969687859184,
+            "py": 169.99376304657852
+          },
+          {
+            "wx": 9.444,
+            "wy": 1.436,
+            "wz": -4.174,
+            "u": 0.7553884534466428,
+            "v": 0.17561339157704392,
+            "px": 1667.8977052101875,
+            "py": 169.99376304657852
+          },
+          {
+            "wx": 9.444,
+            "wy": 2.965,
+            "wz": -4.174,
+            "u": 0.7700220557303705,
+            "v": 0.12291897674103225,
+            "px": 1700.2086990526582,
+            "py": 118.98556948531922
+          },
+          {
+            "wx": 6.386,
+            "wy": 2.965,
+            "wz": -4.174,
+            "u": 0.6825838098010273,
+            "v": 0.12291897674103225,
+            "px": 1507.1450520406684,
+            "py": 118.98556948531922
+          }
+        ],
+        "u0": 0.6726888445588398,
+        "u1": 0.7700220557303705,
+        "v0": 0.12291897674103225,
+        "v1": 0.17561339157704392,
+        "center": [
+          0.5,
+          0
+        ],
+        "scaleW": 3.058,
+        "scaleH": 1.529,
+        "groupPos": [
+          7.914549989448815,
+          2.2,
+          -4.173645826099037
+        ],
+        "worldPos": [
+          7.915,
+          2.2,
+          -4.174
+        ]
+      },
+      "L3_anchorCheck": {
+        "note": "screenToWorld 用的是默认平面 y=0.35，只作 u/v 往返自检",
+        "uv": {
+          "u": 0.8599999999999999,
+          "v": 0.175,
+          "a": 2.28099173553719
+        }
+      },
+      "L4_screen": {
+        "clip": {
+          "x": 1335,
+          "y": 0,
+          "width": 515,
+          "height": 352,
+          "scale": 1
+        },
+        "file": "C:/code/projects/empty/game-2/docs/shots/p4-r5/cbo/2208x968-r5.png",
+        "badgeWhitePx": 0,
+        "badgeRedPx": 0,
+        "badgePx": 0,
+        "fullWhitePx": 73231,
+        "fullRedPx": 3850,
+        "clipArea": 181280,
+        "clipPct": 0
+      },
+      "fullFile": "C:/code/projects/empty/game-2/docs/shots/p4-r5/cbo/2208x968-r5-full.png",
+      "L4_nodepthProbe": {
+        "white": 0,
+        "red": 305,
+        "total": 305,
+        "file": "C:/code/projects/empty/game-2/docs/shots/p4-r5/cbo/2208x968-r5-nodepth.png"
+      },
+      "verdict": false,
+      "consoleErrors": 0
+    },
+    {
+      "view": "laptop",
+      "viewport": [
+        2241,
+        1115
+      ],
+      "dsf": 1,
+      "mobile": false,
+      "fired": 2,
+      "stateAtProbe": {
+        "phase": "fire",
+        "combo": 3,
+        "kills": 4,
+        "dmg": 3109,
+        "cards": false
+      },
+      "trace": [
+        {
+          "objFound": true,
+          "id": "o291",
+          "viewFound": true,
+          "t": "3",
+          "tex": {
+            "has": true,
+            "w": 512,
+            "h": 256,
+            "nonzeroAlpha": 110268,
+            "totalAlpha": 0,
+            "opaquePx": 108944,
+            "meanRGB": [
+              241.6,
+              195.4,
+              192.2
+            ],
+            "hist": {}
+          },
+          "node": {
+            "isSprite": true,
+            "visible": true,
+            "scale": [
+              2.694,
+              1.347
+            ],
+            "center": [
+              0.5,
+              0
+            ],
+            "renderOrder": 5,
+            "depthTest": true,
+            "depthWrite": false,
+            "opacity": 1,
+            "matType": "SpriteMaterial",
+            "mapUuid": "27849b1d-10ad-4e1a-be5a-f5206d1aea8f",
+            "hasLabel": true,
+            "labelAspect": 0.5
+          },
+          "group": {
+            "visible": true,
+            "pos": [
+              6.974,
+              2.2,
+              -4.174
+            ],
+            "scale": [
+              1,
+              1
+            ],
+            "parent": "Group",
+            "parentName": null
+          },
+          "feet": [
+            6.973800252449893,
+            2.2,
+            -4.173645826099037
+          ],
+          "objScale": 1
+        }
+      ],
+      "L1_object": {
+        "found": true,
+        "id": "o291",
+        "t": "3",
+        "viewFound": true
+      },
+      "L2_texture": {
+        "has": true,
+        "w": 512,
+        "h": 256,
+        "nonzeroAlpha": 110268,
+        "totalAlpha": 0,
+        "opaquePx": 108944,
+        "meanRGB": [
+          241.6,
+          195.4,
+          192.2
+        ],
+        "hist": {}
+      },
+      "L3_node": {
+        "node": {
+          "isSprite": true,
+          "visible": true,
+          "scale": [
+            2.694,
+            1.347
+          ],
+          "center": [
+            0.5,
+            0
+          ],
+          "renderOrder": 5,
+          "depthTest": true,
+          "depthWrite": false,
+          "opacity": 1,
+          "matType": "SpriteMaterial",
+          "mapUuid": "27849b1d-10ad-4e1a-be5a-f5206d1aea8f",
+          "hasLabel": true,
+          "labelAspect": 0.5
+        },
+        "group": {
+          "visible": true,
+          "pos": [
+            6.974,
+            2.2,
+            -4.174
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "parent": "Group",
+          "parentName": null
+        },
+        "feet": [
+          6.973800252449893,
+          2.2,
+          -4.173645826099037
+        ],
+        "objScale": 1
+      },
+      "L2_inkedFrames": 0,
+      "L3_box": {
+        "W": 2241,
+        "H": 1115,
+        "dpr": 1.0000000298023224,
+        "pts": [
+          {
+            "wx": 5.627,
+            "wy": 1.527,
+            "wz": -4.174,
+            "u": 0.6732555838221087,
+            "v": 0.1726375928289432,
+            "px": 1508.7657633453457,
+            "py": 192.49091600427167
+          },
+          {
+            "wx": 8.321,
+            "wy": 1.527,
+            "wz": -4.174,
+            "u": 0.7562069099534281,
+            "v": 0.1726375928289432,
+            "px": 1694.6596852056323,
+            "py": 192.49091600427167
+          },
+          {
+            "wx": 8.321,
+            "wy": 2.873,
+            "wz": -4.174,
+            "u": 0.7690960046057518,
+            "v": 0.1262235695154837,
+            "px": 1723.5441463214897,
+            "py": 140.73928000976431
+          },
+          {
+            "wx": 5.627,
+            "wy": 2.873,
+            "wz": -4.174,
+            "u": 0.6819716157953787,
+            "v": 0.1262235695154837,
+            "px": 1528.2983909974437,
+            "py": 140.73928000976431
+          }
+        ],
+        "u0": 0.6732555838221087,
+        "u1": 0.7690960046057518,
+        "v0": 0.1262235695154837,
+        "v1": 0.1726375928289432,
+        "center": [
+          0.5,
+          0
+        ],
+        "scaleW": 2.694,
+        "scaleH": 1.347,
+        "groupPos": [
+          6.973800252449893,
+          2.2,
+          -4.173645826099037
+        ],
+        "worldPos": [
+          6.974,
+          2.2,
+          -4.174
+        ]
+      },
+      "L3_anchorCheck": {
+        "note": "screenToWorld 用的是默认平面 y=0.35，只作 u/v 往返自检",
+        "uv": {
+          "u": 0.8599999999999998,
+          "v": 0.175,
+          "a": 2.009865470852018
+        }
+      },
+      "L4_screen": {
+        "clip": {
+          "x": 1358,
+          "y": 0,
+          "width": 515,
+          "height": 352,
+          "scale": 1
+        },
+        "file": "C:/code/projects/empty/game-2/docs/shots/p4-r5/cbo/2241x1115-r5.png",
+        "badgeWhitePx": 0,
+        "badgeRedPx": 889,
+        "badgePx": 889,
+        "fullWhitePx": 152796,
+        "fullRedPx": 5222,
+        "clipArea": 181280,
+        "clipPct": 0.49
+      },
+      "fullFile": "C:/code/projects/empty/game-2/docs/shots/p4-r5/cbo/2241x1115-r5-full.png",
+      "L4_nodepthProbe": {
+        "white": 0,
+        "red": 0,
+        "total": 0,
+        "file": "C:/code/projects/empty/game-2/docs/shots/p4-r5/cbo/2241x1115-r5-nodepth.png"
+      },
+      "verdict": true,
+      "consoleErrors": 0
+    },
+    {
+      "view": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "dsf": 2,
+      "mobile": true,
+      "fired": 2,
+      "stateAtProbe": {
+        "phase": "fire",
+        "combo": 3,
+        "kills": 4,
+        "dmg": 3601,
+        "cards": false
+      },
+      "trace": [
+        {
+          "objFound": true,
+          "id": "o293",
+          "viewFound": true,
+          "t": "3",
+          "tex": {
+            "has": true,
+            "w": 512,
+            "h": 256,
+            "nonzeroAlpha": 110268,
+            "totalAlpha": 0,
+            "opaquePx": 108944,
+            "meanRGB": [
+              241.6,
+              195.4,
+              192.2
+            ],
+            "hist": {}
+          },
+          "node": {
+            "isSprite": true,
+            "visible": true,
+            "scale": [
+              0.759,
+              0.3795
+            ],
+            "center": [
+              0.5,
+              0
+            ],
+            "renderOrder": 5,
+            "depthTest": true,
+            "depthWrite": false,
+            "opacity": 1,
+            "matType": "SpriteMaterial",
+            "mapUuid": "bb116597-5f0b-478d-af47-bb1bd0ab6f5e",
+            "hasLabel": true,
+            "labelAspect": 0.5
+          },
+          "group": {
+            "visible": true,
+            "pos": [
+              1.966,
+              2.2,
+              -5.501
+            ],
+            "scale": [
+              1.015343012243476,
+              1.015343012243476
+            ],
+            "parent": "Group",
+            "parentName": null
+          },
+          "feet": [
+            1.9655768706732475,
+            2.2,
+            -5.500839353681934
+          ],
+          "objScale": 1.015343012243476
+        }
+      ],
+      "L1_object": {
+        "found": true,
+        "id": "o293",
+        "t": "3",
+        "viewFound": true
+      },
+      "L2_texture": {
+        "has": true,
+        "w": 512,
+        "h": 256,
+        "nonzeroAlpha": 110268,
+        "totalAlpha": 0,
+        "opaquePx": 108944,
+        "meanRGB": [
+          241.6,
+          195.4,
+          192.2
+        ],
+        "hist": {}
+      },
+      "L3_node": {
+        "node": {
+          "isSprite": true,
+          "visible": true,
+          "scale": [
+            0.759,
+            0.3795
+          ],
+          "center": [
+            0.5,
+            0
+          ],
+          "renderOrder": 5,
+          "depthTest": true,
+          "depthWrite": false,
+          "opacity": 1,
+          "matType": "SpriteMaterial",
+          "mapUuid": "bb116597-5f0b-478d-af47-bb1bd0ab6f5e",
+          "hasLabel": true,
+          "labelAspect": 0.5
+        },
+        "group": {
+          "visible": true,
+          "pos": [
+            1.966,
+            2.2,
+            -5.501
+          ],
+          "scale": [
+            1.015343012243476,
+            1.015343012243476
+          ],
+          "parent": "Group",
+          "parentName": null
+        },
+        "feet": [
+          1.9655768706732475,
+          2.2,
+          -5.500839353681934
+        ],
+        "objScale": 1.015343012243476
+      },
+      "L2_inkedFrames": 0,
+      "L3_box": {
+        "W": 390,
+        "H": 844,
+        "dpr": 2.0000000596046448,
+        "pts": [
+          {
+            "wx": 1.586,
+            "wy": 2.01,
+            "wz": -5.501,
+            "u": 0.6765285004378958,
+            "v": 0.15530022685187017,
+            "px": 263.84611517077934,
+            "py": 131.07339146297844
+          },
+          {
+            "wx": 2.345,
+            "wy": 2.01,
+            "wz": -5.501,
+            "u": 0.7610043126193633,
+            "v": 0.15530022685187017,
+            "px": 296.7916819215517,
+            "py": 131.07339146297844
+          },
+          {
+            "wx": 2.345,
+            "wy": 2.39,
+            "wz": -5.501,
+            "u": 0.7639645392768653,
+            "v": 0.14463965968617132,
+            "px": 297.9461703179775,
+            "py": 122.07587277512859
+          },
+          {
+            "wx": 1.586,
+            "wy": 2.39,
+            "wz": -5.501,
+            "u": 0.6785306297037337,
+            "v": 0.14463965968617132,
+            "px": 264.6269455844561,
+            "py": 122.07587277512859
+          }
+        ],
+        "u0": 0.6765285004378958,
+        "u1": 0.7639645392768653,
+        "v0": 0.14463965968617132,
+        "v1": 0.15530022685187017,
+        "center": [
+          0.5,
+          0
+        ],
+        "scaleW": 0.759,
+        "scaleH": 0.3795,
+        "groupPos": [
+          1.9655768706732475,
+          2.2,
+          -5.500839353681934
+        ],
+        "worldPos": [
+          1.966,
+          2.2,
+          -5.501
+        ]
+      },
+      "L3_anchorCheck": {
+        "note": "screenToWorld 用的是默认平面 y=0.35，只作 u/v 往返自检",
+        "uv": {
+          "u": 0.8599999999999999,
+          "v": 0.17500000000000016,
+          "a": 0.46208530805687204
+        }
+      },
+      "L4_screen": {
+        "clip": {
+          "x": 113,
+          "y": 0,
+          "width": 277,
+          "height": 309,
+          "scale": 1
+        },
+        "file": "C:/code/projects/empty/game-2/docs/shots/p4-r5/cbo/390x844-r5.png",
+        "badgeWhitePx": 19371,
+        "badgeRedPx": 5987,
+        "badgePx": 25358,
+        "fullWhitePx": 67174,
+        "fullRedPx": 7349,
+        "clipArea": 342372,
+        "clipPct": 7.41
+      },
+      "fullFile": "C:/code/projects/empty/game-2/docs/shots/p4-r5/cbo/390x844-r5-full.png",
+      "L4_nodepthProbe": {
+        "white": 11115,
+        "red": 6550,
+        "total": 17665,
+        "file": "C:/code/projects/empty/game-2/docs/shots/p4-r5/cbo/390x844-r5-nodepth.png"
+      },
+      "verdict": true,
+      "consoleErrors": 0
+    }
+  ]
+}

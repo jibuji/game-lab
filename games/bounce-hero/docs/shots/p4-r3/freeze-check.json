@@ -1,0 +1,572 @@
+{
+  "viewport": {
+    "w": 760,
+    "h": 440,
+    "dpr": 1.0000000298023224
+  },
+  "summary": {
+    "frames": 557,
+    "avgFrameMs": 65.93,
+    "p95": 192.7,
+    "max": 548,
+    "estFps": 15.2,
+    "hitstopFrames": 13,
+    "maxHitstopRunMs": 207,
+    "slowmoFrames": 3,
+    "maxSlowmoRunMs": 218
+  },
+  "hitstopGrades": {
+    "0.018": 58,
+    "0.042": 17,
+    "0.062": 2
+  },
+  "hitstopWindows": [
+    {
+      "frames": 2,
+      "spanMs": 13.6,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 2,
+      "nEnd": 384
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 350
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 282
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 325
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 168
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 476
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 663
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 755
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 840
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 804
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 226
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 644
+    }
+  ],
+  "slowmoWindowCount": 3,
+  "note": "靶子④判定。逐帧比 fx.step 真正吃到的 lastDt 与活体粒子年龄变化量 dAge：lastDt===0 ⟺ dAge===0 必须逐帧成立（agree）。空场帧（前后两帧都没粒子）直接跳过 —— ageSum 恒为 0，拿它算「冻结」没有意义。ts 是页面侧另读的 ctx.timeScale()，与 lastDt 存在一帧错位，只作佐证。effDtSample 是非冻结帧上 dAge/粒子数 推出的「每颗粒子这一帧涨了多少 age」，应当 ≈ lastDt。",
+  "framesCompared": 478,
+  "framesWithParticles": 475,
+  "zeroLastDtFrames": 39,
+  "frozenAgeFrames": 31,
+  "mismatches": 8,
+  "ts0Frames": 13,
+  "ts0WithZeroDt": 13,
+  "maxLastDtSeenOnTs0Frame": 0,
+  "effDtSampleTop": [
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05,
+    0.05
+  ],
+  "effDtSampleMedian": 0.0163,
+  "agreeRate": 0.9833,
+  "rows": [
+    {
+      "t": 6378.4,
+      "ts": 1,
+      "frameMs": 243.1,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 89,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 9531.7,
+      "ts": 1,
+      "frameMs": 202.5,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 180,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 10060.3,
+      "ts": 1,
+      "frameMs": 53.7,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 269,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 10408.5,
+      "ts": 1,
+      "frameMs": 172,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 326,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 10683.2,
+      "ts": 0,
+      "frameMs": 49,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 364,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 10696.8,
+      "ts": 0,
+      "frameMs": 13.6,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 384,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 11332.1,
+      "ts": 0,
+      "frameMs": 50.5,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 350,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 11561.6,
+      "ts": 1,
+      "frameMs": 76.6,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 349,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 11764.3,
+      "ts": 1,
+      "frameMs": 34.6,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 371,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 12595.5,
+      "ts": 1,
+      "frameMs": 248.2,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 310,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 12990.5,
+      "ts": 0,
+      "frameMs": 197,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 282,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 13551.6,
+      "ts": 0,
+      "frameMs": 199.7,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 325,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 15110.9,
+      "ts": 1,
+      "frameMs": 208,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 62,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 15923.2,
+      "ts": 1,
+      "frameMs": 210.8,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 135,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 22289.6,
+      "ts": 0,
+      "frameMs": 84.6,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 168,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 26205.6,
+      "ts": 1,
+      "frameMs": 168.9,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 144,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 26278.4,
+      "ts": 1,
+      "frameMs": 72.8,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 225,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 26637.4,
+      "ts": 1,
+      "frameMs": 221.1,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 313,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 26814,
+      "ts": 1,
+      "frameMs": 176.6,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 492,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 27714.9,
+      "ts": 0,
+      "frameMs": 54.7,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 476,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 27892.9,
+      "ts": 1,
+      "frameMs": 178,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 543,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 28085.6,
+      "ts": 0,
+      "frameMs": 192.7,
+      "lastDt": 0,
+      "dAge": -9.1163,
+      "n": 663,
+      "age0": false,
+      "dt0": true,
+      "agree": false
+    },
+    {
+      "t": 28274.9,
+      "ts": 0.794,
+      "frameMs": 189.3,
+      "lastDt": 0,
+      "dAge": -21.1538,
+      "n": 719,
+      "age0": false,
+      "dt0": true,
+      "agree": false
+    },
+    {
+      "t": 28481.5,
+      "ts": 0,
+      "frameMs": 206.6,
+      "lastDt": 0,
+      "dAge": -4.2,
+      "n": 755,
+      "age0": false,
+      "dt0": true,
+      "agree": false
+    },
+    {
+      "t": 29055.1,
+      "ts": 0,
+      "frameMs": 179.1,
+      "lastDt": 0,
+      "dAge": -3.6,
+      "n": 840,
+      "age0": false,
+      "dt0": true,
+      "agree": false
+    },
+    {
+      "t": 29544.9,
+      "ts": 0,
+      "frameMs": 75,
+      "lastDt": 0,
+      "dAge": -6,
+      "n": 804,
+      "age0": false,
+      "dt0": true,
+      "agree": false
+    },
+    {
+      "t": 30103.7,
+      "ts": 1,
+      "frameMs": 80.8,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 449,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 34129.4,
+      "ts": 1,
+      "frameMs": 56.4,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 269,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 35143.5,
+      "ts": 1,
+      "frameMs": 174.8,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 415,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 35301.5,
+      "ts": 1,
+      "frameMs": 158,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 492,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 35600.9,
+      "ts": 1,
+      "frameMs": 216,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 554,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 39996,
+      "ts": 1,
+      "frameMs": 265.3,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 118,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 40056,
+      "ts": 0,
+      "frameMs": 60,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 226,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 40451.7,
+      "ts": 1,
+      "frameMs": 45.1,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 304,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 40737.5,
+      "ts": 1,
+      "frameMs": 138.8,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 377,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 40798.7,
+      "ts": 1,
+      "frameMs": 61.2,
+      "lastDt": 0,
+      "dAge": 0,
+      "n": 528,
+      "age0": true,
+      "dt0": true,
+      "agree": true
+    },
+    {
+      "t": 40940.6,
+      "ts": 1,
+      "frameMs": 141.9,
+      "lastDt": 0,
+      "dAge": -5.6357,
+      "n": 591,
+      "age0": false,
+      "dt0": true,
+      "agree": false
+    },
+    {
+      "t": 41234.8,
+      "ts": 0,
+      "frameMs": 57.1,
+      "lastDt": 0,
+      "dAge": -10.9271,
+      "n": 644,
+      "age0": false,
+      "dt0": true,
+      "agree": false
+    },
+    {
+      "t": 41452.7,
+      "ts": 0.806,
+      "frameMs": 217.9,
+      "lastDt": 0,
+      "dAge": -8.6,
+      "n": 731,
+      "age0": false,
+      "dt0": true,
+      "agree": false
+    }
+  ]
+}

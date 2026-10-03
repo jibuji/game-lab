@@ -1,0 +1,131 @@
+### 1. top-bar spacing census (r6.rhythm) — every adjacent gap, rows and row gap together
+tag                scene  gaps (row1 | row2 | row-to-row)        tiers  row1        row2        leftInset  coinTopDelta
+before-2208       start  [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+before-2208       aim    [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+before-2208       boss   [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+before-2208       lv3    [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+before-2208       lv8    [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+before-2208       lv15   [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+before-2241       start  [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+before-2241       aim    [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+before-2241       boss   [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+before-phone      start  [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+before-phone      aim    [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+before-phone      boss   [8,22]       [8,8,8]      4           3   14..62      66..114     14         0
+after-2208        start  [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+after-2208        aim    [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+after-2208        boss   [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+after-2208        lv3    [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+after-2208        lv8    [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+after-2208        lv15   [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+after-2241        start  [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+after-2241        aim    [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+after-2241        boss   [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+after-phone       start  [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+after-phone       aim    [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+after-phone       boss   [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+noscrim-2208      start  [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+noscrim-2208      aim    [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+noscrim-2208      boss   [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+noscrim-2208      lv3    [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+noscrim-2208      lv8    [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+noscrim-2208      lv15   [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+noscrim-phone     start  [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+noscrim-phone     aim    [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+noscrim-phone     boss   [8,8]        [8,8,8]      8           1   10..58      66..114     14         0
+
+### 2. bottom pair as a group (r6.groups)
+tag                scene  interChip  intraChip  ratio   cssGap  groupOffHero  hpInkOffCentre  ballH  hpH
+before-2208       start  6         5         1.2     6px     0             0               29   29
+before-2208       aim    6         5         1.2     6px     0             0               29   29
+before-2208       boss   6         5.01      1.2     6px     0             0               29   29
+before-2208       lv3    6         5         1.2     6px     0             0               29   29
+before-2208       lv8    6         5         1.2     6px     0             0               29   29
+before-2208       lv15   6         5         1.2     6px     0             0               29   29
+before-2241       start  6         5         1.2     6px     0             0               29   29
+before-2241       aim    6         5         1.2     6px     0             0               29   29
+before-2241       boss   6         5         1.2     6px     0             0               29   29
+before-phone      start  6         5         1.2     6px     0             0               29   29
+before-phone      aim    6         5         1.2     6px     0             0               29   29
+before-phone      boss   6         5.02      1.2     6px     0             0               29   29
+after-2208        start  16        5         3.2     16px    0             0               29   29
+after-2208        aim    16        5         3.2     16px    0             0               29   29
+after-2208        boss   16        4.99      3.21    16px    0             0               29   29
+after-2208        lv3    16        5         3.2     16px    0             0               29   29
+after-2208        lv8    16        5         3.2     16px    0             0               29   29
+after-2208        lv15   16        5         3.2     16px    0             0               29   29
+after-2241        start  16        5         3.2     16px    0             0               29   29
+after-2241        aim    16        5         3.2     16px    0             0               29   29
+after-2241        boss   16        5         3.2     16px    0             0               29   29
+after-phone       start  16        5         3.2     16px    0             0               29   29
+after-phone       aim    16        5         3.2     16px    0             0               29   29
+after-phone       boss   16        5.03      3.18    16px    0             0               29   29
+
+### 3. help glyph (r6.glyph + r6.glyphInk)
+tag                help node     svg box    inkBoxCssH/W  fillBoxCssH/W  ringCssH/W   declared ring  trophy ring
+before-2208       TEXT '?'      -          15/14.75      null/null      null/null   n/a (text glyph) 1.25
+before-2241       TEXT '?'      -          15/14.75      null/null      null/null   n/a (text glyph) 1.25
+before-phone      TEXT '?'      -          15/14.75      null/null      null/null   n/a (text glyph) 1.25
+after-2208        svg 24x24     24x24      16.5/12       14/9.5         1.25/1.25   1.30px @ 24px  1.25
+after-2241        svg 24x24     24x24      16.5/12       14/9.5         1.25/1.25   1.30px @ 24px  1.25
+after-phone       svg 24x24     24x24      16.5/12       14/9.5         1.25/1.25   1.30px @ 24px  1.25
+
+### 4. BOSS bar vs the second control row (r6.bossVsRow2) — local/index.html pins the bar at safeTop+114 !important
+tag                scene  mode      bossTop  rowBottom  overlapX  overlapY  cssTop
+before-2208       start  rule probe 58       114        -497.9    56        58px
+before-2208       aim    rule probe 58       114        -497.9    56        58px
+before-2208       boss   live plate 58       114        -497.9    30        58px
+before-2208       lv3    rule probe 58       114        -483      56        58px
+before-2208       lv8    rule probe 58       114        -509      56        58px
+before-2208       lv15   rule probe 58       114        -484.7    56        58px
+before-2241       start  rule probe 58       114        -514.4    56        58px
+before-2241       aim    rule probe 58       114        -514.4    56        58px
+before-2241       boss   live plate 58       114        -514.4    30        58px
+before-phone      start  rule probe 114      114        226.2     0         114px
+before-phone      aim    rule probe 114      114        226.2     0         114px
+before-phone      boss   live plate 114      114        226.2     0         114px
+after-2208        start  rule probe 58       114        -497.9    56        58px
+after-2208        aim    rule probe 58       114        -484.7    56        58px
+after-2208        boss   live plate 58       114        -497.9    30        58px
+after-2208        lv3    rule probe 58       114        -483      56        58px
+after-2208        lv8    rule probe 58       114        -509      56        58px
+after-2208        lv15   rule probe 58       114        -484.7    56        58px
+after-2241        start  rule probe 58       114        -514.4    56        58px
+after-2241        aim    rule probe 58       114        -514.4    56        58px
+after-2241        boss   live plate 58       114        -514.4    30        58px
+after-phone       start  rule probe 114      114        226.2     0         114px
+after-phone       aim    rule probe 114      114        226.2     0         114px
+after-phone       boss   live plate 114      114        226.2     0         114px
+
+### 5. R3/R4/R5 regression guards (same probe, all runs)
+tag                scene  waveFam wt baseSpread inkSpread  occInt%  hitTest%  tintExcess  diaSpread row2HSpread hintOv  a11y(r/n/f/k)  coinDeadInk  r1Ovfl  r2Ovfl  lvWrap
+before-2208       start  1       1  0          0         0       100      1.11       0       0         0       0/0/0/0          16         -1948   -1817.9 false
+before-2208       aim    1       1  0          0         0       100      1.11       0       0         0       0/0/0/0          16         -1948   -1817.9 false
+before-2208       boss   1       1  0          0         0       100      0.84       0       0         0       0/0/0/0          6          -1916   -1817.9 false
+before-2208       lv3    1       1  0          0         0       100      1.11       0       0         0       0/0/0/0          16         -1948   -1803  false
+before-2208       lv8    1       1  0          0         0       100      1.11       0       0         0       0/0/0/0          16         -1948   -1829  false
+before-2208       lv15   1       1  0          0         0       100      1.11       0       0         0       0/0/0/0          16         -1948   -1804.7 false
+before-2208       consoleErrors=[]  leaks=[]  gateFailures=0
+before-2241       start  1       1  0          0         0       100      1.06       0       0         0       0/0/0/0          16         -1981   -1850.9 false
+before-2241       aim    1       1  0          0         0       100      1.06       0       0         0       0/0/0/0          16         -1981   -1850.9 false
+before-2241       boss   1       1  0          0         0       100      0.86       0       0         0       0/0/0/0          6          -1949   -1850.9 false
+before-2241       consoleErrors=[]  leaks=[]  gateFailures=0
+before-phone      start  1       1  0          0         0       100      0.85       0       0         0       0/0/0/0          16         -130    -57.9  false
+before-phone      aim    1       1  0          0         0       100      0.85       0       0         0       0/0/0/0          16         -130    -57.9  false
+before-phone      boss   1       1  0          0         0.03    100      0.59       0       0         0       0/0/0/0          4.5        -98     -57.9  false
+before-phone      consoleErrors=[]  leaks=[]  gateFailures=0
+after-2208        start  1       1  0          0         0       100      0.57       0       0         0       0/0/0/0          16         -1962   -1817.9 false
+after-2208        aim    1       1  0          0         0       100      0.57       0       0         0       0/0/0/0          16         -1962   -1817.9 false
+after-2208        boss   1       1  0          0         0       100      0.43       0       0         0       0/0/0/0          6          -1930   -1817.9 false
+after-2208        lv3    1       1  0          0         0       100      0.57       0       0         0       0/0/0/0          16         -1962   -1803  false
+after-2208        lv8    1       1  0          0         0       100      0.57       0       0         0       0/0/0/0          16         -1962   -1829  false
+after-2208        lv15   1       1  0          0         0       100      0.57       0       0         0       0/0/0/0          16         -1962   -1804.7 false
+after-2208        consoleErrors=[]  leaks=[]  gateFailures=0
+after-2241        start  1       1  0          0         0       100      0.46       0       0         0       0/0/0/0          16         -1995   -1850.9 false
+after-2241        aim    1       1  0          0         0       100      0.46       0       0         0       0/0/0/0          16         -1995   -1850.9 false
+after-2241        boss   1       1  0          0         0       100      0.35       0       0         0       0/0/0/0          2.8        -1963   -1850.9 false
+after-2241        consoleErrors=[]  leaks=[]  gateFailures=0
+after-phone       start  1       1  0          0         0       100      0.36       0       0         0       0/0/0/0          16         -144    -57.9  false
+after-phone       aim    1       1  0          0         0       100      0.36       0       0         0       0/0/0/0          16         -144    -57.9  false
+after-phone       boss   1       1  0          0         0       100      0.27       0       0         0       0/0/0/0          6          -112    -57.9  false
+after-phone       consoleErrors=[]  leaks=[]  gateFailures=0

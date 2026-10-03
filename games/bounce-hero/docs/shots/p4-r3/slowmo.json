@@ -1,0 +1,133 @@
+{
+  "note": "顿帧分级 + 慢动作窗口。hitstopGrades 是 ctx.emit('hitstop') 的名义时长分布（普通 0.018 / 击杀 0.042 / 暴击 0.062 / boss 0.1）。hitstopWindows 是 ts===0 的连续段（lastDtMax 必须为 0 才算粒子也被冻住）；slowmoWindows 是 0<ts<1 的连续段，minTs 接近 0.55 的就是 kill() 的三连杀慢动作。",
+  "hitstopGrades": {
+    "0.018": 58,
+    "0.042": 17,
+    "0.062": 2
+  },
+  "hitstopWindows": [
+    {
+      "frames": 2,
+      "spanMs": 13.6,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 2,
+      "nEnd": 384
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 350
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 282
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 325
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 168
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 476
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 663
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 755
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 840
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 804
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 226
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 644
+    }
+  ],
+  "slowmoWindowCount": 3,
+  "slowmoWindows": [
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0.827,
+      "lastDtMax": 0.01346,
+      "zeroDtFrames": 0,
+      "nEnd": 374
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0.794,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 719
+    },
+    {
+      "frames": 1,
+      "spanMs": 0,
+      "minTs": 0.806,
+      "lastDtMax": 0,
+      "zeroDtFrames": 1,
+      "nEnd": 731
+    }
+  ]
+}

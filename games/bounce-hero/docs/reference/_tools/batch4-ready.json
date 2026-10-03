@@ -1,0 +1,9 @@
+[
+ {"a":"eval","t":"3D08DBCEAD8B1BC5D57C0C5D237C8BBD","js":"(()=>{window.__snd=[];const T0=performance.now();const wrap=(obj,name)=>{if(!obj)return;const orig=obj.prototype[name];if(!orig)return;obj.prototype[name]=function(...a){try{window.__snd.push({t:Math.round(performance.now()-T0),k:name});}catch(e){};return orig.apply(this,a)}};wrap(window.OscillatorNode,'start');wrap(window.AudioBufferSourceNode,'start');wrap(window.HTMLMediaElement,'play');window.__sndMark=(tag)=>window.__snd.push({t:Math.round(performance.now()-T0),k:tag});return 'hooked'})()"},
+ {"a":"wait","ms":4000},
+ {"a":"eval","t":"3D08DBCEAD8B1BC5D57C0C5D237C8BBD","js":"JSON.stringify(window.__spawnLastKernelLoadingState||{none:1})"},
+ {"a":"wait","ms":4000},
+ {"a":"eval","t":"3D08DBCEAD8B1BC5D57C0C5D237C8BBD","js":"JSON.stringify(window.__spawnLastKernelLoadingState||{none:1})"},
+ {"a":"shot","t":"9395C7EC70583214D7774BEDB68FD86A","f":"C:\\code\\projects\\empty\\game-2\\docs\\reference\\shots\\02-initial-screen.png"},
+ {"a":"eval","t":"3D08DBCEAD8B1BC5D57C0C5D237C8BBD","js":"JSON.stringify({text:document.body.innerText.slice(0,150),canvas:[...document.querySelectorAll('canvas')].map(c=>[c.width,c.height])})"}
+]

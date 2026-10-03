@@ -1,0 +1,512 @@
+{
+  "t": "2026-10-01T01:49:24.431Z",
+  "kind": "perf-baseline-ab",
+  "cdpPort": "9477",
+  "sides": {
+    "dev": "http://localhost:5173/",
+    "dist": "http://127.0.0.1:5187/"
+  },
+  "sec": 12,
+  "reps": 4,
+  "warmup": 1,
+  "node": "v24.20.0",
+  "cases": [
+    {
+      "viewport": "phone-portrait",
+      "size": "390x844@2",
+      "cpuThrottle": 4,
+      "warmup": [
+        {
+          "side": "dev",
+          "meanMs": 161.16,
+          "fps": 6.2,
+          "error": null
+        },
+        {
+          "side": "dist",
+          "meanMs": 170.69,
+          "fps": 5.9,
+          "error": null
+        }
+      ],
+      "pairs": [
+        {
+          "rep": 1,
+          "order": [
+            "dev",
+            "dist"
+          ],
+          "sides": {
+            "dev": {
+              "side": "dev",
+              "url": "http://localhost:5173/?perf=1",
+              "loadMs": 4526,
+              "cpuThrottle": 4,
+              "frames": {
+                "n": 72,
+                "spanS": 12.05,
+                "meanMs": 167.3,
+                "fpsMean": 6,
+                "p50": 99.9,
+                "p95": 433.2,
+                "p99": 566.4,
+                "max": 566.4,
+                "longOver50": 63,
+                "longOver33": 69,
+                "longOver50Pct": 87.5,
+                "longOver33Pct": 95.83
+              },
+              "phaseMs": {
+                "frames": 98,
+                "update": 3.12,
+                "tick": 0.84,
+                "hud": 8.04,
+                "view": 79.84,
+                "worstMs": 1599.5,
+                "worstPhase": "view"
+              },
+              "drawCalls": 244,
+              "tris": 34552,
+              "heapMB": {
+                "start": 21.95,
+                "end": 31.65
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 26.5,
+                "freeMemGB": 9.41
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "step",
+                "round": 2,
+                "kills": 3,
+                "steps": 37,
+                "err": null,
+                "objects": 135,
+                "coarse": true,
+                "dpr": 2,
+                "cv": [
+                  585,
+                  1266
+                ]
+              },
+              "consoleErrors": []
+            },
+            "dist": {
+              "side": "dist",
+              "url": "http://127.0.0.1:5187/?perf=1",
+              "loadMs": 4101,
+              "cpuThrottle": 4,
+              "frames": {
+                "n": 96,
+                "spanS": 12.05,
+                "meanMs": 125.48,
+                "fpsMean": 8,
+                "p50": 66.8,
+                "p95": 333.3,
+                "p99": 516.7,
+                "max": 516.7,
+                "longOver50": 73,
+                "longOver33": 90,
+                "longOver50Pct": 76.04,
+                "longOver33Pct": 93.75
+              },
+              "phaseMs": {
+                "frames": 119,
+                "update": 2.58,
+                "tick": 0.74,
+                "hud": 7.52,
+                "view": 67.6,
+                "worstMs": 1485.1,
+                "worstPhase": "view"
+              },
+              "drawCalls": 223,
+              "tris": 34332,
+              "heapMB": {
+                "start": 24.91,
+                "end": 17.15
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 27.5,
+                "freeMemGB": 9.29
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 3,
+                "kills": 3,
+                "steps": 47,
+                "err": null,
+                "objects": 136,
+                "coarse": true,
+                "dpr": 2,
+                "cv": [
+                  585,
+                  1266
+                ]
+              },
+              "consoleErrors": []
+            }
+          }
+        },
+        {
+          "rep": 2,
+          "order": [
+            "dist",
+            "dev"
+          ],
+          "sides": {
+            "dist": {
+              "side": "dist",
+              "url": "http://127.0.0.1:5187/?perf=1",
+              "loadMs": 2285,
+              "cpuThrottle": 4,
+              "frames": {
+                "n": 100,
+                "spanS": 12.33,
+                "meanMs": 123.29,
+                "fpsMean": 8.1,
+                "p50": 66.7,
+                "p95": 416.3,
+                "p99": 499.9,
+                "max": 516.5,
+                "longOver50": 66,
+                "longOver33": 88,
+                "longOver50Pct": 66,
+                "longOver33Pct": 88
+              },
+              "phaseMs": {
+                "frames": 127,
+                "update": 1.18,
+                "tick": 0.6,
+                "hud": 8.3,
+                "view": 59.17,
+                "worstMs": 814.7,
+                "worstPhase": "view"
+              },
+              "drawCalls": 227,
+              "tris": 34700,
+              "heapMB": {
+                "start": 20.96,
+                "end": 41.89
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 27.4,
+                "freeMemGB": 9.04
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 3,
+                "kills": 6,
+                "steps": 49,
+                "err": null,
+                "objects": 141,
+                "coarse": true,
+                "dpr": 2,
+                "cv": [
+                  585,
+                  1266
+                ]
+              },
+              "consoleErrors": []
+            },
+            "dev": {
+              "side": "dev",
+              "url": "http://localhost:5173/?perf=1",
+              "loadMs": 3787,
+              "cpuThrottle": 4,
+              "frames": {
+                "n": 90,
+                "spanS": 12.06,
+                "meanMs": 134.03,
+                "fpsMean": 7.5,
+                "p50": 83.2,
+                "p95": 366.3,
+                "p99": 516.4,
+                "max": 516.4,
+                "longOver50": 72,
+                "longOver33": 85,
+                "longOver50Pct": 80,
+                "longOver33Pct": 94.44
+              },
+              "phaseMs": {
+                "frames": 112,
+                "update": 2.41,
+                "tick": 0.88,
+                "hud": 7.45,
+                "view": 69.59,
+                "worstMs": 1350.7,
+                "worstPhase": "view"
+              },
+              "drawCalls": 262,
+              "tris": 35270,
+              "heapMB": {
+                "start": 19.97,
+                "end": 24.11
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 29.3,
+                "freeMemGB": 8.65
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 3,
+                "kills": 2,
+                "steps": 48,
+                "err": null,
+                "objects": 143,
+                "coarse": true,
+                "dpr": 2,
+                "cv": [
+                  585,
+                  1266
+                ]
+              },
+              "consoleErrors": []
+            }
+          }
+        },
+        {
+          "rep": 3,
+          "order": [
+            "dev",
+            "dist"
+          ],
+          "sides": {
+            "dev": {
+              "side": "dev",
+              "url": "http://localhost:5173/?perf=1",
+              "loadMs": 2591,
+              "cpuThrottle": 4,
+              "frames": {
+                "n": 94,
+                "spanS": 12.21,
+                "meanMs": 129.92,
+                "fpsMean": 7.7,
+                "p50": 83.3,
+                "p95": 333.5,
+                "p99": 499.7,
+                "max": 499.7,
+                "longOver50": 78,
+                "longOver33": 90,
+                "longOver50Pct": 82.98,
+                "longOver33Pct": 95.74
+              },
+              "phaseMs": {
+                "frames": 119,
+                "update": 1.33,
+                "tick": 0.81,
+                "hud": 5.91,
+                "view": 62.25,
+                "worstMs": 824.5,
+                "worstPhase": "view"
+              },
+              "drawCalls": 223,
+              "tris": 34332,
+              "heapMB": {
+                "start": 35.4,
+                "end": 20.47
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 30.5,
+                "freeMemGB": 8.3
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 3,
+                "kills": 4,
+                "steps": 51,
+                "err": null,
+                "objects": 136,
+                "coarse": true,
+                "dpr": 2,
+                "cv": [
+                  585,
+                  1266
+                ]
+              },
+              "consoleErrors": []
+            },
+            "dist": {
+              "side": "dist",
+              "url": "http://127.0.0.1:5187/?perf=1",
+              "loadMs": 3693,
+              "cpuThrottle": 4,
+              "frames": {
+                "n": 104,
+                "spanS": 12.4,
+                "meanMs": 119.19,
+                "fpsMean": 8.4,
+                "p50": 66.6,
+                "p95": 350,
+                "p99": 449.7,
+                "max": 449.9,
+                "longOver50": 69,
+                "longOver33": 96,
+                "longOver50Pct": 66.35,
+                "longOver33Pct": 92.31
+              },
+              "phaseMs": {
+                "frames": 131,
+                "update": 2.44,
+                "tick": 0.71,
+                "hud": 6.91,
+                "view": 58.89,
+                "worstMs": 1206.5,
+                "worstPhase": "view"
+              },
+              "drawCalls": 199,
+              "tris": 33140,
+              "heapMB": {
+                "start": 31.06,
+                "end": 28.17
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 29.6,
+                "freeMemGB": 7.92
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 3,
+                "kills": 5,
+                "steps": 51,
+                "err": null,
+                "objects": 131,
+                "coarse": true,
+                "dpr": 2,
+                "cv": [
+                  585,
+                  1266
+                ]
+              },
+              "consoleErrors": []
+            }
+          }
+        },
+        {
+          "rep": 4,
+          "order": [
+            "dist",
+            "dev"
+          ],
+          "sides": {
+            "dist": {
+              "side": "dist",
+              "url": "http://127.0.0.1:5187/?perf=1",
+              "loadMs": 2134,
+              "cpuThrottle": 4,
+              "frames": {
+                "n": 91,
+                "spanS": 12.41,
+                "meanMs": 136.4,
+                "fpsMean": 7.3,
+                "p50": 83.3,
+                "p95": 366.5,
+                "p99": 450,
+                "max": 450,
+                "longOver50": 79,
+                "longOver33": 90,
+                "longOver50Pct": 86.81,
+                "longOver33Pct": 98.9
+              },
+              "phaseMs": {
+                "frames": 118,
+                "update": 1.54,
+                "tick": 0.77,
+                "hud": 5.45,
+                "view": 68.48,
+                "worstMs": 737,
+                "worstPhase": "view"
+              },
+              "drawCalls": 239,
+              "tris": 34842,
+              "heapMB": {
+                "start": 32.31,
+                "end": 19.39
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 33.6,
+                "freeMemGB": 7.62
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 3,
+                "kills": 5,
+                "steps": 47,
+                "err": null,
+                "objects": 141,
+                "coarse": true,
+                "dpr": 2,
+                "cv": [
+                  585,
+                  1266
+                ]
+              },
+              "consoleErrors": []
+            },
+            "dev": {
+              "side": "dev",
+              "url": "http://localhost:5173/?perf=1",
+              "loadMs": 3480,
+              "cpuThrottle": 4,
+              "frames": {
+                "n": 98,
+                "spanS": 12.46,
+                "meanMs": 127.17,
+                "fpsMean": 7.9,
+                "p50": 66.7,
+                "p95": 433.1,
+                "p99": 616.7,
+                "max": 616.7,
+                "longOver50": 60,
+                "longOver33": 71,
+                "longOver50Pct": 61.22,
+                "longOver33Pct": 72.45
+              },
+              "phaseMs": {
+                "frames": 128,
+                "update": 1.5,
+                "tick": 1.2,
+                "hud": 4.03,
+                "view": 53.83,
+                "worstMs": 1013.6,
+                "worstPhase": "view"
+              },
+              "drawCalls": 250,
+              "tris": 35128,
+              "heapMB": {
+                "start": 30.45,
+                "end": 46.92
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 33.8,
+                "freeMemGB": 10.41
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 3,
+                "kills": 3,
+                "steps": 50,
+                "err": null,
+                "objects": 142,
+                "coarse": true,
+                "dpr": 2,
+                "cv": [
+                  585,
+                  1266
+                ]
+              },
+              "consoleErrors": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

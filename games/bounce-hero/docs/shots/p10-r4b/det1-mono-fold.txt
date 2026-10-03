@@ -1,0 +1,50 @@
+
+=== r4b-bgmOnly.wav ===
+  band        L(dB)     R(dB)   ILD(L-R)   S/M(dB)  mono_vs_loud   decorterm  imbalterm
+  sub      -25.56    -25.70      0.14      -5.06         -1.25      -1.18      -0.07
+  low      -26.31    -26.82      0.51       1.16         -3.88      -3.63      -0.25
+  lomid    -26.87    -26.60     -0.28      -1.45         -2.48      -2.34      -0.14
+  midlow   -25.58    -25.66      0.08      -5.82         -1.05      -1.01      -0.04
+  mid      -31.39    -30.02     -1.37      -5.64         -1.68      -1.05      -0.63
+  midhi    -36.10    -35.41     -0.70      -5.92         -1.32      -0.99      -0.33
+  pres     -42.31    -42.09     -0.22      -6.09         -1.06      -0.96      -0.11
+  air8     -43.28    -43.04     -0.24      -6.20         -1.05      -0.93      -0.12
+  air16    -51.00    -50.86     -0.14      -6.92         -0.87      -0.80      -0.07
+  FULL     -19.87    -19.84     -0.03      -3.28         -1.69      -1.67      -0.02
+  (resid = loss - (decorterm + imbalterm); must be ~0, identity self-check)
+    sub    resid=+0.000 dB
+    low    resid=+0.000 dB
+    lomid  resid=+0.000 dB
+    midlow resid=-0.000 dB
+    mid    resid=+0.000 dB
+    midhi  resid=-0.000 dB
+    pres   resid=-0.000 dB
+    air8   resid=+0.000 dB
+    air16  resid=+0.000 dB
+    FULL   resid=-0.000 dB
+
+=== det1-bgmOnly.wav ===
+  band        L(dB)     R(dB)   ILD(L-R)   S/M(dB)  mono_vs_loud   decorterm  imbalterm
+  sub      -25.56    -25.70      0.14      -5.07         -1.24      -1.18      -0.07
+  low      -26.32    -26.87      0.55       1.17         -3.90      -3.63      -0.27
+  lomid    -26.86    -26.62     -0.25      -1.43         -2.47      -2.35      -0.12
+  midlow   -25.59    -25.64      0.05      -5.81         -1.04      -1.01      -0.02
+  mid      -31.41    -30.02     -1.39      -5.62         -1.69      -1.05      -0.64
+  midhi    -36.07    -35.40     -0.67      -5.92         -1.31      -0.99      -0.32
+  pres     -42.28    -42.07     -0.20      -6.09         -1.05      -0.95      -0.10
+  air8     -43.30    -43.07     -0.23      -6.22         -1.05      -0.93      -0.11
+  air16    -50.96    -50.75     -0.21      -6.88         -0.91      -0.81      -0.10
+  FULL     -19.87    -19.84     -0.03      -3.28         -1.69      -1.67      -0.01
+  (resid = loss - (decorterm + imbalterm); must be ~0, identity self-check)
+    sub    resid=-0.000 dB
+    low    resid=+0.000 dB
+    lomid  resid=+0.000 dB
+    midlow resid=+0.000 dB
+    mid    resid=-0.000 dB
+    midhi  resid=+0.000 dB
+    pres   resid=-0.000 dB
+    air8   resid=+0.000 dB
+    air16  resid=+0.000 dB
+    FULL   resid=-0.000 dB
+
+wrote C:\code\projects\empty\game-2\docs\shots\p10-r4b\mono-fold.json

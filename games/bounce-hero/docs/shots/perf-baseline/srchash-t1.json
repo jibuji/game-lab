@@ -1,0 +1,373 @@
+{
+  "t": "2026-10-01T02:18:55.666Z",
+  "fileCount": 61,
+  "treeHash": "de0b052c4c8a223d8595",
+  "files": [
+    {
+      "file": "local\\src\\audio.js",
+      "bytes": 54872,
+      "mtime": "2026-09-30T19:51:07.758Z",
+      "sha256": "f75225ce68386b09"
+    },
+    {
+      "file": "local\\src\\color.js",
+      "bytes": 706,
+      "mtime": "2026-09-30T06:54:40.760Z",
+      "sha256": "6c3f1f8a8e2dac5f"
+    },
+    {
+      "file": "local\\src\\ctx.js",
+      "bytes": 7712,
+      "mtime": "2026-09-30T09:38:07.622Z",
+      "sha256": "b6f8c260c089e05c"
+    },
+    {
+      "file": "local\\src\\debug.js",
+      "bytes": 9021,
+      "mtime": "2026-09-30T08:31:55.359Z",
+      "sha256": "661f50e01a4c295a"
+    },
+    {
+      "file": "local\\src\\fx.js",
+      "bytes": 55399,
+      "mtime": "2026-10-01T01:52:16.899Z",
+      "sha256": "1f47a22095644b42"
+    },
+    {
+      "file": "local\\src\\geom.js",
+      "bytes": 4845,
+      "mtime": "2026-09-30T06:49:09.666Z",
+      "sha256": "3fa60203cd5dbd88"
+    },
+    {
+      "file": "local\\src\\hud.js",
+      "bytes": 2834,
+      "mtime": "2026-09-30T08:33:04.094Z",
+      "sha256": "03aa67f7adfa21df"
+    },
+    {
+      "file": "local\\src\\main.js",
+      "bytes": 4345,
+      "mtime": "2026-09-30T12:47:08.468Z",
+      "sha256": "4ac4b2daf8899034"
+    },
+    {
+      "file": "local\\src\\store.js",
+      "bytes": 2870,
+      "mtime": "2026-09-30T08:32:41.509Z",
+      "sha256": "8cbd32f49273f28c"
+    },
+    {
+      "file": "local\\src\\tween.js",
+      "bytes": 2678,
+      "mtime": "2026-09-30T09:41:25.918Z",
+      "sha256": "7f752d1fc3bce5cb"
+    },
+    {
+      "file": "local\\src\\world.js",
+      "bytes": 24378,
+      "mtime": "2026-10-01T01:39:48.617Z",
+      "sha256": "6d071ecda2886ef0"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-armor-pierce-zing.mp3",
+      "bytes": 35712,
+      "mtime": "2026-09-30T08:16:04.767Z",
+      "sha256": "f5ab2b0654ba7dbc"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-ball-hit-block-thwack.mp3",
+      "bytes": 14400,
+      "mtime": "2026-09-30T09:32:57.639Z",
+      "sha256": "5565df0dbd0fb7f6"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-ball-launch-pop.mp3",
+      "bytes": 8064,
+      "mtime": "2026-09-30T08:15:51.932Z",
+      "sha256": "47b5a075048888a7"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-ball-return-clack.mp3",
+      "bytes": 9216,
+      "mtime": "2026-09-30T08:16:06.446Z",
+      "sha256": "e58969ebe46e8b60"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-boss-defeated-explosion-fanfare.mp3",
+      "bytes": 51840,
+      "mtime": "2026-09-30T08:15:55.003Z",
+      "sha256": "cd54b724d01c9331"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-boss-monster-roar-arrival.mp3",
+      "bytes": 70848,
+      "mtime": "2026-09-30T08:15:49.902Z",
+      "sha256": "2dbc34a4e95b404b"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-boss-monster-roar-short.mp3",
+      "bytes": 36288,
+      "mtime": "2026-09-30T08:15:51.323Z",
+      "sha256": "58403584272cc6e5"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-car-crash-bump.mp3",
+      "bytes": 32832,
+      "mtime": "2026-09-30T08:16:20.309Z",
+      "sha256": "d246a76716870bf1"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-card-panel-whoosh.mp3",
+      "bytes": 25344,
+      "mtime": "2026-09-30T08:16:23.284Z",
+      "sha256": "8725ed0c3686aa39"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-card-pick-powerup.mp3",
+      "bytes": 36864,
+      "mtime": "2026-09-30T08:16:24.594Z",
+      "sha256": "1408c854591d3f03"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-card-shuffle.mp3",
+      "bytes": 27072,
+      "mtime": "2026-09-30T08:16:30.727Z",
+      "sha256": "ba5949f6601c8d60"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-coin-collect-jingle.mp3",
+      "bytes": 19225,
+      "mtime": "2026-09-30T08:16:00.961Z",
+      "sha256": "387c8c31d38a17a8"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-combo-record-fanfare.mp3",
+      "bytes": 39168,
+      "mtime": "2026-09-30T08:16:10.541Z",
+      "sha256": "7d4cbf7eb47d8c61"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-combo-streak-chime.mp3",
+      "bytes": 36288,
+      "mtime": "2026-09-30T08:16:07.817Z",
+      "sha256": "0d146b34e271df37"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-crit-hit-smack.mp3",
+      "bytes": 25344,
+      "mtime": "2026-09-30T09:32:57.952Z",
+      "sha256": "dedf565eec78c046"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-electric-zap.mp3",
+      "bytes": 45556,
+      "mtime": "2026-09-30T08:16:15.001Z",
+      "sha256": "980ce80447fc8a73"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-fire-whoosh.mp3",
+      "bytes": 34560,
+      "mtime": "2026-09-30T08:16:16.219Z",
+      "sha256": "6f7c92b82b6b853b"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-firework-pop-crackle.mp3",
+      "bytes": 13248,
+      "mtime": "2026-09-30T08:15:56.156Z",
+      "sha256": "3a494298929f8d51"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-game-over-sting.mp3",
+      "bytes": 22568,
+      "mtime": "2026-09-30T08:16:26.365Z",
+      "sha256": "06047e94f7f4be61"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-heal-sparkle-chime.mp3",
+      "bytes": 33984,
+      "mtime": "2026-09-30T08:16:11.811Z",
+      "sha256": "93cabefe117c17a2"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-hero-hurt-oof.mp3",
+      "bytes": 25344,
+      "mtime": "2026-09-30T08:16:21.974Z",
+      "sha256": "471f11c24a35452d"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-ice-freeze-crackle.mp3",
+      "bytes": 28224,
+      "mtime": "2026-09-30T08:16:13.328Z",
+      "sha256": "2fb8cb2caceb63d4"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-level-clear-victory-fanfare.mp3",
+      "bytes": 89280,
+      "mtime": "2026-09-30T08:16:27.764Z",
+      "sha256": "2dfabee112ec8cc7"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-magic-shield-up-shimmer.mp3",
+      "bytes": 45504,
+      "mtime": "2026-09-30T08:15:53.723Z",
+      "sha256": "3fa216d158db62ae"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-monster-squish-pop.mp3",
+      "bytes": 16704,
+      "mtime": "2026-09-30T08:15:59.627Z",
+      "sha256": "2293ee0d985e2f71"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-mystery-box-powerup-sparkle.mp3",
+      "bytes": 32256,
+      "mtime": "2026-09-30T08:15:57.726Z",
+      "sha256": "b0c1d747494f70e1"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-perfect-clear-cheer-fanfare.mp3",
+      "bytes": 83520,
+      "mtime": "2026-09-30T08:16:29.226Z",
+      "sha256": "23c2bff9dfd858c6"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-poison-bubble.mp3",
+      "bytes": 13373,
+      "mtime": "2026-09-30T08:16:17.632Z",
+      "sha256": "2e7c1e1cd4b6b4b8"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-revive-power-surge-whoosh.mp3",
+      "bytes": 49536,
+      "mtime": "2026-09-30T08:16:33.521Z",
+      "sha256": "dfbbbbbf37d81e92"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-rocket-launch-whoosh.mp3",
+      "bytes": 38592,
+      "mtime": "2026-09-30T08:16:02.125Z",
+      "sha256": "46489ac6e838b18d"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-rows-step-thud.mp3",
+      "bytes": 10944,
+      "mtime": "2026-09-30T08:16:18.851Z",
+      "sha256": "a7d04b3c0799bd93"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-rubber-ball-tick-off-wall.mp3",
+      "bytes": 9216,
+      "mtime": "2026-09-30T08:16:09.199Z",
+      "sha256": "82ae9751dc067ab3"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-small-explosion-boom.mp3",
+      "bytes": 38592,
+      "mtime": "2026-09-30T08:16:03.421Z",
+      "sha256": "25d561c85253356d"
+    },
+    {
+      "file": "local\\public\\cdn\\moodboard-toon-vibrant\\sfx-soft-ui-click-tick.mp3",
+      "bytes": 5760,
+      "mtime": "2026-09-30T08:16:31.893Z",
+      "sha256": "caa347e59837c850"
+    },
+    {
+      "file": "local\\public\\cdn\\p10-r1\\harness.html",
+      "bytes": 10184,
+      "mtime": "2026-09-30T09:24:42.793Z",
+      "sha256": "d8d36483a731428b"
+    },
+    {
+      "file": "local\\public\\cdn\\p10-r2\\harness.html",
+      "bytes": 8872,
+      "mtime": "2026-09-30T11:12:16.812Z",
+      "sha256": "8c48293c90fa8e59"
+    },
+    {
+      "file": "local\\public\\cdn\\p10-r3\\harness.html",
+      "bytes": 10975,
+      "mtime": "2026-09-30T16:18:36.743Z",
+      "sha256": "75cc31c629c367d0"
+    },
+    {
+      "file": "local\\public\\cdn\\value.0cb315f9ebacf5cbec3cddaaefa7608182b680fce150b0340fcd9c5d6b76b5e8.png",
+      "bytes": 1046038,
+      "mtime": "2026-09-30T08:16:34.978Z",
+      "sha256": "0cb315f9ebacf5cb"
+    },
+    {
+      "file": "local\\public\\cdn\\value.e612f29bc6f7a7612bb957e1c5e024f530815cce6c3c0900a19f74fe6d2a7959.png",
+      "bytes": 552116,
+      "mtime": "2026-09-30T08:16:37.060Z",
+      "sha256": "e612f29bc6f7a761"
+    },
+    {
+      "file": "local\\public\\fonts\\silkscreen-0.woff2",
+      "bytes": 3436,
+      "mtime": "2026-09-30T08:16:40.029Z",
+      "sha256": "1006c6fc60889226"
+    },
+    {
+      "file": "local\\public\\fonts\\silkscreen-1.woff2",
+      "bytes": 8404,
+      "mtime": "2026-09-30T08:16:40.596Z",
+      "sha256": "e6c72ea470224920"
+    },
+    {
+      "file": "local\\public\\fonts\\silkscreen-2.woff2",
+      "bytes": 3320,
+      "mtime": "2026-09-30T08:16:40.876Z",
+      "sha256": "6d5c5a2fd0123c36"
+    },
+    {
+      "file": "local\\public\\fonts\\silkscreen-3.woff2",
+      "bytes": 7524,
+      "mtime": "2026-09-30T08:16:41.644Z",
+      "sha256": "5741b7f01a127f40"
+    },
+    {
+      "file": "local\\public\\fonts\\silkscreen.css",
+      "bytes": 1493,
+      "mtime": "2026-09-30T08:16:41.656Z",
+      "sha256": "f94b14091d8e42ce"
+    },
+    {
+      "file": "local\\public\\progress.html",
+      "bytes": 5593,
+      "mtime": "2026-09-30T19:31:36.102Z",
+      "sha256": "f814bba47549049e"
+    },
+    {
+      "file": "local\\index.html",
+      "bytes": 5607,
+      "mtime": "2026-09-30T14:16:08.430Z",
+      "sha256": "bac169dd1091e2f5"
+    },
+    {
+      "file": "local\\vite.config.js",
+      "bytes": 1239,
+      "mtime": "2026-09-30T18:48:27.607Z",
+      "sha256": "8cf674045f99eaec"
+    },
+    {
+      "file": "world.config.yaml",
+      "bytes": 987,
+      "mtime": "2026-09-30T04:33:48.455Z",
+      "sha256": "62028b2ae2dcddd7"
+    },
+    {
+      "file": "world.assets.yaml",
+      "bytes": 2476,
+      "mtime": "2026-09-30T04:33:48.455Z",
+      "sha256": "83bf86bda5b8ea35"
+    },
+    {
+      "file": "world.facts.yaml",
+      "bytes": 2037,
+      "mtime": "2026-09-30T04:33:48.455Z",
+      "sha256": "58a0172d1620ddbc"
+    }
+  ]
+}

@@ -1,0 +1,2077 @@
+﻿{
+    "takenAt":  "2026-10-01T12:34:42.4886851+08:00",
+    "note":  "READ-ONLY snapshot. This machine is shared: the user Chrome + many node processes are always present.",
+    "machine":  "DESKTOP-R1LE562",
+    "os":  "Microsoft Windows 11 专业版",
+    "osBuild":  "26200",
+    "cpu":  "13th Gen Intel(R) CoreT i7-13700H",
+    "logicalCores":  20,
+    "cpuMaxClockMHz":  2400,
+    "totalMemGB":  31.66,
+    "freeMemGB":  4.18,
+    "systemCpuBusyPctOverWindow":  26,
+    "sampleWindowS":  5.82,
+    "totalProcessCount":  479,
+    "processGroups":  [
+                          {
+                              "name":  "chrome",
+                              "count":  121,
+                              "cpuTotalS":  38026.5,
+                              "cpuDeltaS":  13.88,
+                              "wsMB":  17791
+                          },
+                          {
+                              "name":  "svchost",
+                              "count":  88,
+                              "cpuTotalS":  38.2,
+                              "cpuDeltaS":  0,
+                              "wsMB":  1638
+                          },
+                          {
+                              "name":  "node",
+                              "count":  17,
+                              "cpuTotalS":  6105.2,
+                              "cpuDeltaS":  1.09,
+                              "wsMB":  1582
+                          },
+                          {
+                              "name":  "Doubao",
+                              "count":  14,
+                              "cpuTotalS":  17928.4,
+                              "cpuDeltaS":  3.02,
+                              "wsMB":  1789
+                          },
+                          {
+                              "name":  "ZCode",
+                              "count":  12,
+                              "cpuTotalS":  697.3,
+                              "cpuDeltaS":  0.06,
+                              "wsMB":  1218
+                          },
+                          {
+                              "name":  "conhost",
+                              "count":  11,
+                              "cpuTotalS":  1.7,
+                              "cpuDeltaS":  0,
+                              "wsMB":  92
+                          },
+                          {
+                              "name":  "msedge",
+                              "count":  10,
+                              "cpuTotalS":  485.2,
+                              "cpuDeltaS":  0.06,
+                              "wsMB":  772
+                          },
+                          {
+                              "name":  "pwsh",
+                              "count":  9,
+                              "cpuTotalS":  68.4,
+                              "cpuDeltaS":  0.28,
+                              "wsMB":  798
+                          },
+                          {
+                              "name":  "WXWorkWeb",
+                              "count":  8,
+                              "cpuTotalS":  2279.7,
+                              "cpuDeltaS":  0.34,
+                              "wsMB":  402
+                          },
+                          {
+                              "name":  "msedgewebview2",
+                              "count":  6,
+                              "cpuTotalS":  250.4,
+                              "cpuDeltaS":  0.03,
+                              "wsMB":  347
+                          },
+                          {
+                              "name":  "WUDFHost",
+                              "count":  5,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  61
+                          },
+                          {
+                              "name":  "bun",
+                              "count":  4,
+                              "cpuTotalS":  261.7,
+                              "cpuDeltaS":  6.22,
+                              "wsMB":  1068
+                          },
+                          {
+                              "name":  "WXWork",
+                              "count":  4,
+                              "cpuTotalS":  825.8,
+                              "cpuDeltaS":  0.05,
+                              "wsMB":  448
+                          },
+                          {
+                              "name":  "WeChatAppEx",
+                              "count":  4,
+                              "cpuTotalS":  59.3,
+                              "cpuDeltaS":  0.02,
+                              "wsMB":  133
+                          },
+                          {
+                              "name":  "cmd",
+                              "count":  4,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  28
+                          },
+                          {
+                              "name":  "RuntimeBroker",
+                              "count":  4,
+                              "cpuTotalS":  17.9,
+                              "cpuDeltaS":  0,
+                              "wsMB":  136
+                          },
+                          {
+                              "name":  "wps",
+                              "count":  3,
+                              "cpuTotalS":  332.1,
+                              "cpuDeltaS":  0.03,
+                              "wsMB":  141
+                          },
+                          {
+                              "name":  "esbuild",
+                              "count":  3,
+                              "cpuTotalS":  88.5,
+                              "cpuDeltaS":  0.05,
+                              "wsMB":  46
+                          },
+                          {
+                              "name":  "crashpad_handler",
+                              "count":  3,
+                              "cpuTotalS":  0.5,
+                              "cpuDeltaS":  0,
+                              "wsMB":  33
+                          },
+                          {
+                              "name":  "OpenConsole",
+                              "count":  3,
+                              "cpuTotalS":  27,
+                              "cpuDeltaS":  0.02,
+                              "wsMB":  34
+                          },
+                          {
+                              "name":  "fontdrvhost",
+                              "count":  2,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  16
+                          },
+                          {
+                              "name":  "LITSSvc",
+                              "count":  2,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  23
+                          },
+                          {
+                              "name":  "USBKeyTools",
+                              "count":  2,
+                              "cpuTotalS":  0.3,
+                              "cpuDeltaS":  0,
+                              "wsMB":  27
+                          },
+                          {
+                              "name":  "promecefpluginhost",
+                              "count":  2,
+                              "cpuTotalS":  10.7,
+                              "cpuDeltaS":  0,
+                              "wsMB":  77
+                          },
+                          {
+                              "name":  "taskhostw",
+                              "count":  2,
+                              "cpuTotalS":  23.8,
+                              "cpuDeltaS":  0,
+                              "wsMB":  42
+                          },
+                          {
+                              "name":  "dllhost",
+                              "count":  2,
+                              "cpuTotalS":  0.1,
+                              "cpuDeltaS":  0,
+                              "wsMB":  21
+                          },
+                          {
+                              "name":  "csrss",
+                              "count":  2,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  16
+                          },
+                          {
+                              "name":  "wslhost",
+                              "count":  2,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  23
+                          },
+                          {
+                              "name":  "ShellHost",
+                              "count":  1,
+                              "cpuTotalS":  1,
+                              "cpuDeltaS":  0,
+                              "wsMB":  46
+                          },
+                          {
+                              "name":  "shtctky",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  14
+                          },
+                          {
+                              "name":  "sihost",
+                              "count":  1,
+                              "cpuTotalS":  122.7,
+                              "cpuDeltaS":  0,
+                              "wsMB":  50
+                          },
+                          {
+                              "name":  "wslservice",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  30
+                          },
+                          {
+                              "name":  "services",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  19
+                          },
+                          {
+                              "name":  "ShellExperienceHost",
+                              "count":  1,
+                              "cpuTotalS":  1.8,
+                              "cpuDeltaS":  0,
+                              "wsMB":  80
+                          },
+                          {
+                              "name":  "WXDrive_x64",
+                              "count":  1,
+                              "cpuTotalS":  22.2,
+                              "cpuDeltaS":  0,
+                              "wsMB":  62
+                          },
+                          {
+                              "name":  "wslinstaller",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  14
+                          },
+                          {
+                              "name":  "spoolsv",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  26
+                          },
+                          {
+                              "name":  "ssh-agent",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  7
+                          },
+                          {
+                              "name":  "wslrelay",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  10
+                          },
+                          {
+                              "name":  "SmartStandby",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  8
+                          },
+                          {
+                              "name":  "smss",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  2
+                          },
+                          {
+                              "name":  "spawn",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  4
+                          },
+                          {
+                              "name":  "QQProtect",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  20
+                          },
+                          {
+                              "name":  "Registry",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  43
+                          },
+                          {
+                              "name":  "xray",
+                              "count":  1,
+                              "cpuTotalS":  1332.7,
+                              "cpuDeltaS":  0.86,
+                              "wsMB":  108
+                          },
+                          {
+                              "name":  "AggregatorHost",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  17
+                          },
+                          {
+                              "name":  "vmmemWSL",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  17
+                          },
+                          {
+                              "name":  "ptm6500PushMonitor",
+                              "count":  1,
+                              "cpuTotalS":  24.9,
+                              "cpuDeltaS":  0,
+                              "wsMB":  11
+                          },
+                          {
+                              "name":  "PushNotificationsLongRunningTask",
+                              "count":  1,
+                              "cpuTotalS":  0.7,
+                              "cpuDeltaS":  0,
+                              "wsMB":  17
+                          },
+                          {
+                              "name":  "SearchFilterHost",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  11
+                          },
+                          {
+                              "name":  "SecurityHealthService",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  21
+                          },
+                          {
+                              "name":  "SenaryAudioApp",
+                              "count":  1,
+                              "cpuTotalS":  1.6,
+                              "cpuDeltaS":  0,
+                              "wsMB":  62
+                          },
+                          {
+                              "name":  "SenaryAudioApp.Svc",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  27
+                          },
+                          {
+                              "name":  "Secure System",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  100
+                          },
+                          {
+                              "name":  "SearchHost",
+                              "count":  1,
+                              "cpuTotalS":  61.1,
+                              "cpuDeltaS":  0.02,
+                              "wsMB":  123
+                          },
+                          {
+                              "name":  "SearchIndexer",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  37
+                          },
+                          {
+                              "name":  "SearchProtocolHost",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  16
+                          },
+                          {
+                              "name":  "StartMenuExperienceHost",
+                              "count":  1,
+                              "cpuTotalS":  14.3,
+                              "cpuDeltaS":  0,
+                              "wsMB":  125
+                          },
+                          {
+                              "name":  "WeMailNode_x64",
+                              "count":  1,
+                              "cpuTotalS":  147.6,
+                              "cpuDeltaS":  0,
+                              "wsMB":  68
+                          },
+                          {
+                              "name":  "wlanext",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  8
+                          },
+                          {
+                              "name":  "wetype_renderer",
+                              "count":  1,
+                              "cpuTotalS":  447.4,
+                              "cpuDeltaS":  0.05,
+                              "wsMB":  78
+                          },
+                          {
+                              "name":  "WeMail",
+                              "count":  1,
+                              "cpuTotalS":  872.5,
+                              "cpuDeltaS":  0.06,
+                              "wsMB":  44
+                          },
+                          {
+                              "name":  "WDCertM_CCB",
+                              "count":  1,
+                              "cpuTotalS":  0.1,
+                              "cpuDeltaS":  0,
+                              "wsMB":  5
+                          },
+                          {
+                              "name":  "WDKeyMonitorCCB",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  19
+                          },
+                          {
+                              "name":  "WmiApSrv",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  9
+                          },
+                          {
+                              "name":  "WidgetBoard",
+                              "count":  1,
+                              "cpuTotalS":  5.2,
+                              "cpuDeltaS":  0,
+                              "wsMB":  89
+                          },
+                          {
+                              "name":  "WidgetService",
+                              "count":  1,
+                              "cpuTotalS":  8.2,
+                              "cpuDeltaS":  0,
+                              "wsMB":  29
+                          },
+                          {
+                              "name":  "WindowsTerminal",
+                              "count":  1,
+                              "cpuTotalS":  28.8,
+                              "cpuDeltaS":  0,
+                              "wsMB":  93
+                          },
+                          {
+                              "name":  "wetype_update",
+                              "count":  1,
+                              "cpuTotalS":  622.3,
+                              "cpuDeltaS":  1.55,
+                              "wsMB":  198
+                          },
+                          {
+                              "name":  "wetype_server",
+                              "count":  1,
+                              "cpuTotalS":  107.6,
+                              "cpuDeltaS":  0,
+                              "wsMB":  226
+                          },
+                          {
+                              "name":  "winlogon",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  25
+                          },
+                          {
+                              "name":  "wetype_service",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  10
+                          },
+                          {
+                              "name":  "vmwp",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  22
+                          },
+                          {
+                              "name":  "TextInputHost",
+                              "count":  1,
+                              "cpuTotalS":  25.9,
+                              "cpuDeltaS":  0.02,
+                              "wsMB":  77
+                          },
+                          {
+                              "name":  "tphkload",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  15
+                          },
+                          {
+                              "name":  "tposd",
+                              "count":  1,
+                              "cpuTotalS":  1.2,
+                              "cpuDeltaS":  0,
+                              "wsMB":  16
+                          },
+                          {
+                              "name":  "TCPSVCS",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  6
+                          },
+                          {
+                              "name":  "wininit",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  9
+                          },
+                          {
+                              "name":  "System",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  25
+                          },
+                          {
+                              "name":  "SystemSettings",
+                              "count":  1,
+                              "cpuTotalS":  1.3,
+                              "cpuDeltaS":  0,
+                              "wsMB":  3
+                          },
+                          {
+                              "name":  "vmcompute",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  16
+                          },
+                          {
+                              "name":  "WmiPrvSE",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  28
+                          },
+                          {
+                              "name":  "vmms",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  35
+                          },
+                          {
+                              "name":  "v2rayN",
+                              "count":  1,
+                              "cpuTotalS":  2482.1,
+                              "cpuDeltaS":  0.19,
+                              "wsMB":  181
+                          },
+                          {
+                              "name":  "wpscloudsvr",
+                              "count":  1,
+                              "cpuTotalS":  2251.2,
+                              "cpuDeltaS":  0.33,
+                              "wsMB":  25
+                          },
+                          {
+                              "name":  "UDClientService",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  41
+                          },
+                          {
+                              "name":  "WMIRegistrationService",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  15
+                          },
+                          {
+                              "name":  "explorer",
+                              "count":  1,
+                              "cpuTotalS":  497.2,
+                              "cpuDeltaS":  0.06,
+                              "wsMB":  404
+                          },
+                          {
+                              "name":  "EPDService",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  8
+                          },
+                          {
+                              "name":  "HZ_CommSrv",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  6
+                          },
+                          {
+                              "name":  "FlutterPlugins",
+                              "count":  1,
+                              "cpuTotalS":  446.8,
+                              "cpuDeltaS":  0.09,
+                              "wsMB":  43
+                          },
+                          {
+                              "name":  "DynamicDependencyLifetimeManagerShadow",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  5
+                          },
+                          {
+                              "name":  "dwm",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  102
+                          },
+                          {
+                              "name":  "EPDCtrl",
+                              "count":  1,
+                              "cpuTotalS":  0.6,
+                              "cpuDeltaS":  0,
+                              "wsMB":  14
+                          },
+                          {
+                              "name":  "ElevocControlService",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  11
+                          },
+                          {
+                              "name":  "ibmpmsvc",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  7
+                          },
+                          {
+                              "name":  "ipf_uf",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  8
+                          },
+                          {
+                              "name":  "ipf_helper",
+                              "count":  1,
+                              "cpuTotalS":  4780.7,
+                              "cpuDeltaS":  0.67,
+                              "wsMB":  12
+                          },
+                          {
+                              "name":  "jhi_service",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  8
+                          },
+                          {
+                              "name":  "ipfsvc",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  7
+                          },
+                          {
+                              "name":  "IntelAudioService",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  28
+                          },
+                          {
+                              "name":  "Idle",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  0
+                          },
+                          {
+                              "name":  "IntelGraphicsSoftware.Service",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  46
+                          },
+                          {
+                              "name":  "IntelCpHDCPSvc",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  7
+                          },
+                          {
+                              "name":  "DefenderSessionHelper",
+                              "count":  1,
+                              "cpuTotalS":  0.1,
+                              "cpuDeltaS":  0,
+                              "wsMB":  6
+                          },
+                          {
+                              "name":  "CCB_HDZB_2G_DeviceService",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  5
+                          },
+                          {
+                              "name":  "audiodg",
+                              "count":  1,
+                              "cpuTotalS":  37.4,
+                              "cpuDeltaS":  0.09,
+                              "wsMB":  56
+                          },
+                          {
+                              "name":  "codex-windows-sandbox-service",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  28
+                          },
+                          {
+                              "name":  "ChsIME",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  10
+                          },
+                          {
+                              "name":  "AppActions",
+                              "count":  1,
+                              "cpuTotalS":  4.6,
+                              "cpuDeltaS":  0,
+                              "wsMB":  39
+                          },
+                          {
+                              "name":  "aha_doctor",
+                              "count":  1,
+                              "cpuTotalS":  3785.1,
+                              "cpuDeltaS":  0.34,
+                              "wsMB":  40
+                          },
+                          {
+                              "name":  "AppVShNotify",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  10
+                          },
+                          {
+                              "name":  "ApplicationFrameHost",
+                              "count":  1,
+                              "cpuTotalS":  0.5,
+                              "cpuDeltaS":  0,
+                              "wsMB":  43
+                          },
+                          {
+                              "name":  "CrossDeviceResume",
+                              "count":  1,
+                              "cpuTotalS":  1.3,
+                              "cpuDeltaS":  0,
+                              "wsMB":  42
+                          },
+                          {
+                              "name":  "D4Ser_CCB",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  6
+                          },
+                          {
+                              "name":  "D4Mon_CCB",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  6
+                          },
+                          {
+                              "name":  "DAX3API",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  20
+                          },
+                          {
+                              "name":  "dasHost",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  7
+                          },
+                          {
+                              "name":  "ctfmon",
+                              "count":  1,
+                              "cpuTotalS":  24.6,
+                              "cpuDeltaS":  0.06,
+                              "wsMB":  36
+                          },
+                          {
+                              "name":  "CrossDeviceService",
+                              "count":  1,
+                              "cpuTotalS":  7.4,
+                              "cpuDeltaS":  0,
+                              "wsMB":  86
+                          },
+                          {
+                              "name":  "curl",
+                              "count":  1,
+                              "cpuTotalS":  0.1,
+                              "cpuDeltaS":  0,
+                              "wsMB":  8
+                          },
+                          {
+                              "name":  "ctfmona.dat",
+                              "count":  1,
+                              "cpuTotalS":  0.4,
+                              "cpuDeltaS":  0,
+                              "wsMB":  9
+                          },
+                          {
+                              "name":  "Lenovo.Modern.ImController",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  58
+                          },
+                          {
+                              "name":  "powershell",
+                              "count":  1,
+                              "cpuTotalS":  2.1,
+                              "cpuDeltaS":  0.67,
+                              "wsMB":  86
+                          },
+                          {
+                              "name":  "PowerMgr",
+                              "count":  1,
+                              "cpuTotalS":  48.6,
+                              "cpuDeltaS":  0,
+                              "wsMB":  8
+                          },
+                          {
+                              "name":  "PowerToys.AlwaysOnTop",
+                              "count":  1,
+                              "cpuTotalS":  19.7,
+                              "cpuDeltaS":  0,
+                              "wsMB":  3
+                          },
+                          {
+                              "name":  "PowerToys",
+                              "count":  1,
+                              "cpuTotalS":  11.9,
+                              "cpuDeltaS":  0,
+                              "wsMB":  36
+                          },
+                          {
+                              "name":  "OneDrive.Sync.Service",
+                              "count":  1,
+                              "cpuTotalS":  247.4,
+                              "cpuDeltaS":  0,
+                              "wsMB":  38
+                          },
+                          {
+                              "name":  "OfficeClickToRun",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  57
+                          },
+                          {
+                              "name":  "PhoneExperienceHost",
+                              "count":  1,
+                              "cpuTotalS":  5.2,
+                              "cpuDeltaS":  0,
+                              "wsMB":  136
+                          },
+                          {
+                              "name":  "PearPass",
+                              "count":  1,
+                              "cpuTotalS":  0.7,
+                              "cpuDeltaS":  0,
+                              "wsMB":  34
+                          },
+                          {
+                              "name":  "PowerToys.Awake",
+                              "count":  1,
+                              "cpuTotalS":  11,
+                              "cpuDeltaS":  0,
+                              "wsMB":  18
+                          },
+                          {
+                              "name":  "PowerToys.PowerOCR",
+                              "count":  1,
+                              "cpuTotalS":  0.7,
+                              "cpuDeltaS":  0,
+                              "wsMB":  19
+                          },
+                          {
+                              "name":  "PowerToys.PowerLauncher",
+                              "count":  1,
+                              "cpuTotalS":  42.5,
+                              "cpuDeltaS":  0,
+                              "wsMB":  93
+                          },
+                          {
+                              "name":  "PresentMonService",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  12
+                          },
+                          {
+                              "name":  "PowerToys.QuickAccess",
+                              "count":  1,
+                              "cpuTotalS":  3.8,
+                              "cpuDeltaS":  0,
+                              "wsMB":  36
+                          },
+                          {
+                              "name":  "PowerToys.FancyZones",
+                              "count":  1,
+                              "cpuTotalS":  15,
+                              "cpuDeltaS":  0,
+                              "wsMB":  18
+                          },
+                          {
+                              "name":  "PowerToys.ColorPickerUI",
+                              "count":  1,
+                              "cpuTotalS":  7.1,
+                              "cpuDeltaS":  0,
+                              "wsMB":  37
+                          },
+                          {
+                              "name":  "PowerToys.Peek.UI",
+                              "count":  1,
+                              "cpuTotalS":  0.7,
+                              "cpuDeltaS":  0,
+                              "wsMB":  14
+                          },
+                          {
+                              "name":  "PowerToys.KeyboardManagerEngine",
+                              "count":  1,
+                              "cpuTotalS":  5.5,
+                              "cpuDeltaS":  0,
+                              "wsMB":  2
+                          },
+                          {
+                              "name":  "NisSrv",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  15
+                          },
+                          {
+                              "name":  "Memory Compression",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  1539
+                          },
+                          {
+                              "name":  "lsass",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  34
+                          },
+                          {
+                              "name":  "Microsoft.CmdPal.Ext.PowerToys",
+                              "count":  1,
+                              "cpuTotalS":  30.6,
+                              "cpuDeltaS":  0,
+                              "wsMB":  46
+                          },
+                          {
+                              "name":  "MessagingPlugin",
+                              "count":  1,
+                              "cpuTotalS":  51.4,
+                              "cpuDeltaS":  0,
+                              "wsMB":  40
+                          },
+                          {
+                              "name":  "LMS",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  18
+                          },
+                          {
+                              "name":  "lenovodrvsrv",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  28
+                          },
+                          {
+                              "name":  "LsaIso",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  4
+                          },
+                          {
+                              "name":  "Locator",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  4
+                          },
+                          {
+                              "name":  "Microsoft.CmdPal.UI",
+                              "count":  1,
+                              "cpuTotalS":  43.2,
+                              "cpuDeltaS":  0,
+                              "wsMB":  117
+                          },
+                          {
+                              "name":  "msrdc",
+                              "count":  1,
+                              "cpuTotalS":  6.8,
+                              "cpuDeltaS":  0.02,
+                              "wsMB":  48
+                          },
+                          {
+                              "name":  "MSPCManagerService",
+                              "count":  1,
+                              "cpuTotalS":  1142.8,
+                              "cpuDeltaS":  0.06,
+                              "wsMB":  144
+                          },
+                          {
+                              "name":  "NISEC_Srv",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  7
+                          },
+                          {
+                              "name":  "NgcIso",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  4
+                          },
+                          {
+                              "name":  "MoNotificationUx",
+                              "count":  1,
+                              "cpuTotalS":  0.1,
+                              "cpuDeltaS":  0,
+                              "wsMB":  13
+                          },
+                          {
+                              "name":  "MicrosoftStartFeedProvider",
+                              "count":  1,
+                              "cpuTotalS":  19.3,
+                              "cpuDeltaS":  0,
+                              "wsMB":  51
+                          },
+                          {
+                              "name":  "MsMpEng",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  480
+                          },
+                          {
+                              "name":  "MpDefenderCoreService",
+                              "count":  1,
+                              "cpuTotalS":  0,
+                              "cpuDeltaS":  0,
+                              "wsMB":  25
+                          }
+                      ],
+    "topCpuConsumers":  [
+                            {
+                                "id":  138760,
+                                "name":  "bun",
+                                "cpuDeltaS":  5.953,
+                                "cpuTotalS":  10.5,
+                                "wsMB":  534.9,
+                                "path":  "C:\\Users\\T14P\\.bun\\bin\\bun.exe"
+                            },
+                            {
+                                "id":  23460,
+                                "name":  "Doubao",
+                                "cpuDeltaS":  2.406,
+                                "cpuTotalS":  11807.4,
+                                "wsMB":  790.6,
+                                "path":  "C:\\Users\\T14P\\AppData\\Local\\Doubao\\Application\\app\\Doubao.exe"
+                            },
+                            {
+                                "id":  152424,
+                                "name":  "chrome",
+                                "cpuDeltaS":  1.766,
+                                "cpuTotalS":  3559.2,
+                                "wsMB":  241,
+                                "path":  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+                            },
+                            {
+                                "id":  111184,
+                                "name":  "chrome",
+                                "cpuDeltaS":  1.75,
+                                "cpuTotalS":  3461.6,
+                                "wsMB":  420.4,
+                                "path":  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+                            },
+                            {
+                                "id":  146316,
+                                "name":  "chrome",
+                                "cpuDeltaS":  1.562,
+                                "cpuTotalS":  24,
+                                "wsMB":  201.6,
+                                "path":  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+                            },
+                            {
+                                "id":  29664,
+                                "name":  "wetype_update",
+                                "cpuDeltaS":  1.547,
+                                "cpuTotalS":  622.3,
+                                "wsMB":  198.5,
+                                "path":  "C:\\Program Files\\Tencent\\WeType\\2.1.3.18\\wetype_update.exe"
+                            },
+                            {
+                                "id":  163976,
+                                "name":  "chrome",
+                                "cpuDeltaS":  1.484,
+                                "cpuTotalS":  258.1,
+                                "wsMB":  1091.6,
+                                "path":  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+                            },
+                            {
+                                "id":  142508,
+                                "name":  "chrome",
+                                "cpuDeltaS":  1.422,
+                                "cpuTotalS":  612.6,
+                                "wsMB":  1250.1,
+                                "path":  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+                            },
+                            {
+                                "id":  167716,
+                                "name":  "chrome",
+                                "cpuDeltaS":  1.281,
+                                "cpuTotalS":  56.7,
+                                "wsMB":  184.3,
+                                "path":  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+                            },
+                            {
+                                "id":  94068,
+                                "name":  "chrome",
+                                "cpuDeltaS":  1.156,
+                                "cpuTotalS":  15166,
+                                "wsMB":  417.5,
+                                "path":  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+                            },
+                            {
+                                "id":  89352,
+                                "name":  "xray",
+                                "cpuDeltaS":  0.859,
+                                "cpuTotalS":  1332.7,
+                                "wsMB":  108.1,
+                                "path":  "C:\\Programs\\v2rayN-windows-64\\bin\\xray\\xray.exe"
+                            },
+                            {
+                                "id":  10300,
+                                "name":  "ipf_helper",
+                                "cpuDeltaS":  0.672,
+                                "cpuTotalS":  4780.7,
+                                "wsMB":  12.4,
+                                "path":  "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\ipf_cpu.inf_amd64_a232fd65d8604eb5\\ipf_helper.exe"
+                            },
+                            {
+                                "id":  103984,
+                                "name":  "powershell",
+                                "cpuDeltaS":  0.672,
+                                "cpuTotalS":  2.1,
+                                "wsMB":  85.7,
+                                "path":  "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+                            },
+                            {
+                                "id":  84564,
+                                "name":  "node",
+                                "cpuDeltaS":  0.531,
+                                "cpuTotalS":  4602.1,
+                                "wsMB":  499.8,
+                                "path":  "C:\\nvm4w\\nodejs\\node.exe"
+                            },
+                            {
+                                "id":  36000,
+                                "name":  "aha_doctor",
+                                "cpuDeltaS":  0.344,
+                                "cpuTotalS":  3785.1,
+                                "wsMB":  40.1,
+                                "path":  "C:\\Users\\T14P\\AppData\\Local\\Doubao\\Application\\app\\aha_doctor\\aha_doctor.exe"
+                            }
+                        ],
+    "chrome":  [
+                   {
+                       "id":  6320,
+                       "cpuTotalS":  80.7,
+                       "cpuDeltaS":  0.031,
+                       "wsMB":  106.8
+                   },
+                   {
+                       "id":  55688,
+                       "cpuTotalS":  24.9,
+                       "cpuDeltaS":  0.047,
+                       "wsMB":  125.5
+                   },
+                   {
+                       "id":  62116,
+                       "cpuTotalS":  13.4,
+                       "cpuDeltaS":  0,
+                       "wsMB":  18
+                   },
+                   {
+                       "id":  82428,
+                       "cpuTotalS":  3.3,
+                       "cpuDeltaS":  0,
+                       "wsMB":  44
+                   },
+                   {
+                       "id":  87488,
+                       "cpuTotalS":  0.9,
+                       "cpuDeltaS":  0,
+                       "wsMB":  54.6
+                   },
+                   {
+                       "id":  87972,
+                       "cpuTotalS":  0.9,
+                       "cpuDeltaS":  0,
+                       "wsMB":  69.7
+                   },
+                   {
+                       "id":  88528,
+                       "cpuTotalS":  3.1,
+                       "cpuDeltaS":  0,
+                       "wsMB":  56.1
+                   },
+                   {
+                       "id":  89340,
+                       "cpuTotalS":  85.5,
+                       "cpuDeltaS":  0.047,
+                       "wsMB":  107.6
+                   },
+                   {
+                       "id":  90444,
+                       "cpuTotalS":  0.5,
+                       "cpuDeltaS":  0,
+                       "wsMB":  27
+                   },
+                   {
+                       "id":  90928,
+                       "cpuTotalS":  0.2,
+                       "cpuDeltaS":  0,
+                       "wsMB":  21.3
+                   },
+                   {
+                       "id":  91852,
+                       "cpuTotalS":  89.1,
+                       "cpuDeltaS":  0.031,
+                       "wsMB":  109.4
+                   },
+                   {
+                       "id":  94068,
+                       "cpuTotalS":  15166,
+                       "cpuDeltaS":  1.156,
+                       "wsMB":  417.5
+                   },
+                   {
+                       "id":  94720,
+                       "cpuTotalS":  90.8,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  111
+                   },
+                   {
+                       "id":  95924,
+                       "cpuTotalS":  122.5,
+                       "cpuDeltaS":  0,
+                       "wsMB":  187.5
+                   },
+                   {
+                       "id":  96108,
+                       "cpuTotalS":  395.7,
+                       "cpuDeltaS":  0.266,
+                       "wsMB":  18.6
+                   },
+                   {
+                       "id":  97480,
+                       "cpuTotalS":  6951.3,
+                       "cpuDeltaS":  0,
+                       "wsMB":  1097
+                   },
+                   {
+                       "id":  98012,
+                       "cpuTotalS":  81.9,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  113.9
+                   },
+                   {
+                       "id":  98064,
+                       "cpuTotalS":  496.8,
+                       "cpuDeltaS":  0,
+                       "wsMB":  1500.9
+                   },
+                   {
+                       "id":  99588,
+                       "cpuTotalS":  7.1,
+                       "cpuDeltaS":  0,
+                       "wsMB":  97.9
+                   },
+                   {
+                       "id":  99632,
+                       "cpuTotalS":  1593.3,
+                       "cpuDeltaS":  0.047,
+                       "wsMB":  315.6
+                   },
+                   {
+                       "id":  100320,
+                       "cpuTotalS":  75.7,
+                       "cpuDeltaS":  0,
+                       "wsMB":  23.5
+                   },
+                   {
+                       "id":  103880,
+                       "cpuTotalS":  149.9,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  61.5
+                   },
+                   {
+                       "id":  104036,
+                       "cpuTotalS":  4.9,
+                       "cpuDeltaS":  0,
+                       "wsMB":  20.5
+                   },
+                   {
+                       "id":  106032,
+                       "cpuTotalS":  11.3,
+                       "cpuDeltaS":  0,
+                       "wsMB":  99.4
+                   },
+                   {
+                       "id":  106384,
+                       "cpuTotalS":  0.1,
+                       "cpuDeltaS":  0,
+                       "wsMB":  9.8
+                   },
+                   {
+                       "id":  109064,
+                       "cpuTotalS":  93,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  107.4
+                   },
+                   {
+                       "id":  109512,
+                       "cpuTotalS":  9.9,
+                       "cpuDeltaS":  0,
+                       "wsMB":  86.9
+                   },
+                   {
+                       "id":  109868,
+                       "cpuTotalS":  187.4,
+                       "cpuDeltaS":  0.078,
+                       "wsMB":  114.2
+                   },
+                   {
+                       "id":  111184,
+                       "cpuTotalS":  3461.6,
+                       "cpuDeltaS":  1.75,
+                       "wsMB":  420.4
+                   },
+                   {
+                       "id":  113416,
+                       "cpuTotalS":  83.2,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  116.6
+                   },
+                   {
+                       "id":  113716,
+                       "cpuTotalS":  1.5,
+                       "cpuDeltaS":  0,
+                       "wsMB":  60.6
+                   },
+                   {
+                       "id":  114088,
+                       "cpuTotalS":  102,
+                       "cpuDeltaS":  0.062,
+                       "wsMB":  107.9
+                   },
+                   {
+                       "id":  115748,
+                       "cpuTotalS":  82.8,
+                       "cpuDeltaS":  0,
+                       "wsMB":  121.2
+                   },
+                   {
+                       "id":  117668,
+                       "cpuTotalS":  0.6,
+                       "cpuDeltaS":  0,
+                       "wsMB":  40.2
+                   },
+                   {
+                       "id":  120072,
+                       "cpuTotalS":  84.3,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  106.6
+                   },
+                   {
+                       "id":  120132,
+                       "cpuTotalS":  85.7,
+                       "cpuDeltaS":  0.047,
+                       "wsMB":  107
+                   },
+                   {
+                       "id":  121096,
+                       "cpuTotalS":  41.5,
+                       "cpuDeltaS":  0.297,
+                       "wsMB":  18.6
+                   },
+                   {
+                       "id":  122824,
+                       "cpuTotalS":  0.4,
+                       "cpuDeltaS":  0,
+                       "wsMB":  26.6
+                   },
+                   {
+                       "id":  123652,
+                       "cpuTotalS":  15,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  127.5
+                   },
+                   {
+                       "id":  124728,
+                       "cpuTotalS":  98.8,
+                       "cpuDeltaS":  0.047,
+                       "wsMB":  107.4
+                   },
+                   {
+                       "id":  125420,
+                       "cpuTotalS":  0.2,
+                       "cpuDeltaS":  0,
+                       "wsMB":  45.9
+                   },
+                   {
+                       "id":  126440,
+                       "cpuTotalS":  85.3,
+                       "cpuDeltaS":  0.062,
+                       "wsMB":  107.9
+                   },
+                   {
+                       "id":  127072,
+                       "cpuTotalS":  116.5,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  171
+                   },
+                   {
+                       "id":  128608,
+                       "cpuTotalS":  15.8,
+                       "cpuDeltaS":  0,
+                       "wsMB":  137.3
+                   },
+                   {
+                       "id":  129604,
+                       "cpuTotalS":  0.1,
+                       "cpuDeltaS":  0,
+                       "wsMB":  9.8
+                   },
+                   {
+                       "id":  130840,
+                       "cpuTotalS":  89.5,
+                       "cpuDeltaS":  0.031,
+                       "wsMB":  107.5
+                   },
+                   {
+                       "id":  131420,
+                       "cpuTotalS":  49.7,
+                       "cpuDeltaS":  0,
+                       "wsMB":  45
+                   },
+                   {
+                       "id":  132988,
+                       "cpuTotalS":  0.3,
+                       "cpuDeltaS":  0,
+                       "wsMB":  21.3
+                   },
+                   {
+                       "id":  136304,
+                       "cpuTotalS":  0,
+                       "cpuDeltaS":  0,
+                       "wsMB":  9.3
+                   },
+                   {
+                       "id":  136844,
+                       "cpuTotalS":  109.2,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  122.7
+                   },
+                   {
+                       "id":  137248,
+                       "cpuTotalS":  84.8,
+                       "cpuDeltaS":  0.047,
+                       "wsMB":  108.1
+                   },
+                   {
+                       "id":  138296,
+                       "cpuTotalS":  98.5,
+                       "cpuDeltaS":  0.047,
+                       "wsMB":  109.8
+                   },
+                   {
+                       "id":  138796,
+                       "cpuTotalS":  10.1,
+                       "cpuDeltaS":  0,
+                       "wsMB":  42.3
+                   },
+                   {
+                       "id":  139388,
+                       "cpuTotalS":  0,
+                       "cpuDeltaS":  0,
+                       "wsMB":  9.3
+                   },
+                   {
+                       "id":  139720,
+                       "cpuTotalS":  177,
+                       "cpuDeltaS":  0.031,
+                       "wsMB":  191.9
+                   },
+                   {
+                       "id":  140856,
+                       "cpuTotalS":  639.4,
+                       "cpuDeltaS":  0.203,
+                       "wsMB":  775.5
+                   },
+                   {
+                       "id":  141528,
+                       "cpuTotalS":  18.8,
+                       "cpuDeltaS":  0,
+                       "wsMB":  38.7
+                   },
+                   {
+                       "id":  142432,
+                       "cpuTotalS":  0.1,
+                       "cpuDeltaS":  0,
+                       "wsMB":  31
+                   },
+                   {
+                       "id":  142508,
+                       "cpuTotalS":  612.6,
+                       "cpuDeltaS":  1.422,
+                       "wsMB":  1250.1
+                   },
+                   {
+                       "id":  142620,
+                       "cpuTotalS":  0.5,
+                       "cpuDeltaS":  0,
+                       "wsMB":  17.1
+                   },
+                   {
+                       "id":  142916,
+                       "cpuTotalS":  19.9,
+                       "cpuDeltaS":  0.031,
+                       "wsMB":  124.8
+                   },
+                   {
+                       "id":  143600,
+                       "cpuTotalS":  46.9,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  118
+                   },
+                   {
+                       "id":  143828,
+                       "cpuTotalS":  85.4,
+                       "cpuDeltaS":  0.078,
+                       "wsMB":  107.4
+                   },
+                   {
+                       "id":  143972,
+                       "cpuTotalS":  3.2,
+                       "cpuDeltaS":  0,
+                       "wsMB":  61
+                   },
+                   {
+                       "id":  144352,
+                       "cpuTotalS":  81.9,
+                       "cpuDeltaS":  0.062,
+                       "wsMB":  107.7
+                   },
+                   {
+                       "id":  145088,
+                       "cpuTotalS":  1.4,
+                       "cpuDeltaS":  0,
+                       "wsMB":  35.4
+                   },
+                   {
+                       "id":  145492,
+                       "cpuTotalS":  121.9,
+                       "cpuDeltaS":  0.031,
+                       "wsMB":  114.2
+                   },
+                   {
+                       "id":  145616,
+                       "cpuTotalS":  87.5,
+                       "cpuDeltaS":  0.062,
+                       "wsMB":  107.6
+                   },
+                   {
+                       "id":  145800,
+                       "cpuTotalS":  89.7,
+                       "cpuDeltaS":  0.031,
+                       "wsMB":  107.6
+                   },
+                   {
+                       "id":  146316,
+                       "cpuTotalS":  24,
+                       "cpuDeltaS":  1.562,
+                       "wsMB":  201.6
+                   },
+                   {
+                       "id":  146836,
+                       "cpuTotalS":  90.9,
+                       "cpuDeltaS":  0.094,
+                       "wsMB":  107.8
+                   },
+                   {
+                       "id":  147172,
+                       "cpuTotalS":  99.2,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  108.6
+                   },
+                   {
+                       "id":  148616,
+                       "cpuTotalS":  83.2,
+                       "cpuDeltaS":  0.047,
+                       "wsMB":  108.2
+                   },
+                   {
+                       "id":  148764,
+                       "cpuTotalS":  0.6,
+                       "cpuDeltaS":  0,
+                       "wsMB":  20.9
+                   },
+                   {
+                       "id":  152280,
+                       "cpuTotalS":  79.5,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  117.4
+                   },
+                   {
+                       "id":  152424,
+                       "cpuTotalS":  3559.2,
+                       "cpuDeltaS":  1.766,
+                       "wsMB":  241
+                   },
+                   {
+                       "id":  153128,
+                       "cpuTotalS":  0.6,
+                       "cpuDeltaS":  0,
+                       "wsMB":  19.8
+                   },
+                   {
+                       "id":  153776,
+                       "cpuTotalS":  85,
+                       "cpuDeltaS":  0.078,
+                       "wsMB":  107.6
+                   },
+                   {
+                       "id":  153972,
+                       "cpuTotalS":  85.4,
+                       "cpuDeltaS":  0.078,
+                       "wsMB":  110.2
+                   },
+                   {
+                       "id":  154064,
+                       "cpuTotalS":  17.4,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  122.4
+                   },
+                   {
+                       "id":  154648,
+                       "cpuTotalS":  26.2,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  120.1
+                   },
+                   {
+                       "id":  154712,
+                       "cpuTotalS":  0.4,
+                       "cpuDeltaS":  0,
+                       "wsMB":  37.2
+                   },
+                   {
+                       "id":  155088,
+                       "cpuTotalS":  95.3,
+                       "cpuDeltaS":  0.047,
+                       "wsMB":  107.5
+                   },
+                   {
+                       "id":  155732,
+                       "cpuTotalS":  0.3,
+                       "cpuDeltaS":  0,
+                       "wsMB":  34.7
+                   },
+                   {
+                       "id":  156016,
+                       "cpuTotalS":  104.8,
+                       "cpuDeltaS":  0.062,
+                       "wsMB":  110.1
+                   },
+                   {
+                       "id":  156140,
+                       "cpuTotalS":  26.1,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  121.3
+                   },
+                   {
+                       "id":  156692,
+                       "cpuTotalS":  16,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  128.7
+                   },
+                   {
+                       "id":  157020,
+                       "cpuTotalS":  31.4,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  116.2
+                   },
+                   {
+                       "id":  157040,
+                       "cpuTotalS":  27.4,
+                       "cpuDeltaS":  0,
+                       "wsMB":  126.2
+                   },
+                   {
+                       "id":  157756,
+                       "cpuTotalS":  30,
+                       "cpuDeltaS":  0.047,
+                       "wsMB":  121.1
+                   },
+                   {
+                       "id":  158096,
+                       "cpuTotalS":  16.2,
+                       "cpuDeltaS":  0,
+                       "wsMB":  41.9
+                   },
+                   {
+                       "id":  158128,
+                       "cpuTotalS":  17.1,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  124.8
+                   },
+                   {
+                       "id":  158632,
+                       "cpuTotalS":  51.2,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  120.7
+                   },
+                   {
+                       "id":  159040,
+                       "cpuTotalS":  17.1,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  274.8
+                   },
+                   {
+                       "id":  159256,
+                       "cpuTotalS":  8.8,
+                       "cpuDeltaS":  0,
+                       "wsMB":  143.5
+                   },
+                   {
+                       "id":  159464,
+                       "cpuTotalS":  98.3,
+                       "cpuDeltaS":  0.094,
+                       "wsMB":  292.1
+                   },
+                   {
+                       "id":  160376,
+                       "cpuTotalS":  71.4,
+                       "cpuDeltaS":  0.031,
+                       "wsMB":  123.3
+                   },
+                   {
+                       "id":  160432,
+                       "cpuTotalS":  0.3,
+                       "cpuDeltaS":  0,
+                       "wsMB":  31.1
+                   },
+                   {
+                       "id":  160532,
+                       "cpuTotalS":  30,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  129.2
+                   },
+                   {
+                       "id":  160700,
+                       "cpuTotalS":  68.3,
+                       "cpuDeltaS":  0.031,
+                       "wsMB":  134.9
+                   },
+                   {
+                       "id":  160752,
+                       "cpuTotalS":  16.6,
+                       "cpuDeltaS":  0.094,
+                       "wsMB":  141.1
+                   },
+                   {
+                       "id":  161192,
+                       "cpuTotalS":  22.4,
+                       "cpuDeltaS":  0.031,
+                       "wsMB":  123.2
+                   },
+                   {
+                       "id":  161748,
+                       "cpuTotalS":  20.8,
+                       "cpuDeltaS":  0.062,
+                       "wsMB":  142.8
+                   },
+                   {
+                       "id":  161952,
+                       "cpuTotalS":  19.1,
+                       "cpuDeltaS":  0.062,
+                       "wsMB":  141.7
+                   },
+                   {
+                       "id":  162092,
+                       "cpuTotalS":  21.7,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  122.2
+                   },
+                   {
+                       "id":  162156,
+                       "cpuTotalS":  0.3,
+                       "cpuDeltaS":  0,
+                       "wsMB":  45.2
+                   },
+                   {
+                       "id":  162236,
+                       "cpuTotalS":  0.1,
+                       "cpuDeltaS":  0,
+                       "wsMB":  10.2
+                   },
+                   {
+                       "id":  162328,
+                       "cpuTotalS":  31.8,
+                       "cpuDeltaS":  0,
+                       "wsMB":  141.8
+                   },
+                   {
+                       "id":  163348,
+                       "cpuTotalS":  20.6,
+                       "cpuDeltaS":  0,
+                       "wsMB":  122.8
+                   },
+                   {
+                       "id":  163452,
+                       "cpuTotalS":  12.4,
+                       "cpuDeltaS":  0.234,
+                       "wsMB":  19.3
+                   },
+                   {
+                       "id":  163476,
+                       "cpuTotalS":  60.1,
+                       "cpuDeltaS":  0.078,
+                       "wsMB":  203.1
+                   },
+                   {
+                       "id":  163744,
+                       "cpuTotalS":  0.8,
+                       "cpuDeltaS":  0,
+                       "wsMB":  78.3
+                   },
+                   {
+                       "id":  163976,
+                       "cpuTotalS":  258.1,
+                       "cpuDeltaS":  1.484,
+                       "wsMB":  1091.6
+                   },
+                   {
+                       "id":  164016,
+                       "cpuTotalS":  113.4,
+                       "cpuDeltaS":  0.031,
+                       "wsMB":  138.4
+                   },
+                   {
+                       "id":  164504,
+                       "cpuTotalS":  16.6,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  128.4
+                   },
+                   {
+                       "id":  165132,
+                       "cpuTotalS":  15.6,
+                       "cpuDeltaS":  0.094,
+                       "wsMB":  139.5
+                   },
+                   {
+                       "id":  165136,
+                       "cpuTotalS":  17.3,
+                       "cpuDeltaS":  0.062,
+                       "wsMB":  124.4
+                   },
+                   {
+                       "id":  165660,
+                       "cpuTotalS":  15.8,
+                       "cpuDeltaS":  0.016,
+                       "wsMB":  127.6
+                   },
+                   {
+                       "id":  167660,
+                       "cpuTotalS":  0.8,
+                       "cpuDeltaS":  0,
+                       "wsMB":  106.9
+                   },
+                   {
+                       "id":  167716,
+                       "cpuTotalS":  56.7,
+                       "cpuDeltaS":  1.281,
+                       "wsMB":  184.3
+                   },
+                   {
+                       "id":  168732,
+                       "cpuTotalS":  0.2,
+                       "cpuDeltaS":  0,
+                       "wsMB":  34
+                   }
+               ],
+    "node":  [
+                 {
+                     "id":  61480,
+                     "cpuTotalS":  0.4,
+                     "cpuDeltaS":  0.078,
+                     "wsMB":  73.6
+                 },
+                 {
+                     "id":  84564,
+                     "cpuTotalS":  4602.1,
+                     "cpuDeltaS":  0.531,
+                     "wsMB":  499.8
+                 },
+                 {
+                     "id":  84856,
+                     "cpuTotalS":  2.9,
+                     "cpuDeltaS":  0,
+                     "wsMB":  43.4
+                 },
+                 {
+                     "id":  89780,
+                     "cpuTotalS":  32.4,
+                     "cpuDeltaS":  0,
+                     "wsMB":  59.7
+                 },
+                 {
+                     "id":  98148,
+                     "cpuTotalS":  6.7,
+                     "cpuDeltaS":  0,
+                     "wsMB":  52.1
+                 },
+                 {
+                     "id":  103840,
+                     "cpuTotalS":  292.5,
+                     "cpuDeltaS":  0.062,
+                     "wsMB":  66.8
+                 },
+                 {
+                     "id":  111488,
+                     "cpuTotalS":  0.5,
+                     "cpuDeltaS":  0,
+                     "wsMB":  52.9
+                 },
+                 {
+                     "id":  112392,
+                     "cpuTotalS":  356.6,
+                     "cpuDeltaS":  0.062,
+                     "wsMB":  59.8
+                 },
+                 {
+                     "id":  114532,
+                     "cpuTotalS":  447.2,
+                     "cpuDeltaS":  0.062,
+                     "wsMB":  134
+                 },
+                 {
+                     "id":  125160,
+                     "cpuTotalS":  321,
+                     "cpuDeltaS":  0.062,
+                     "wsMB":  60.1
+                 },
+                 {
+                     "id":  125924,
+                     "cpuTotalS":  1.7,
+                     "cpuDeltaS":  0,
+                     "wsMB":  53.1
+                 },
+                 {
+                     "id":  127992,
+                     "cpuTotalS":  13.8,
+                     "cpuDeltaS":  0,
+                     "wsMB":  57.9
+                 },
+                 {
+                     "id":  155304,
+                     "cpuTotalS":  16.7,
+                     "cpuDeltaS":  0.062,
+                     "wsMB":  74.4
+                 },
+                 {
+                     "id":  158800,
+                     "cpuTotalS":  0.2,
+                     "cpuDeltaS":  0,
+                     "wsMB":  63.6
+                 },
+                 {
+                     "id":  159704,
+                     "cpuTotalS":  4.3,
+                     "cpuDeltaS":  0.078,
+                     "wsMB":  74.7
+                 },
+                 {
+                     "id":  165064,
+                     "cpuTotalS":  5.3,
+                     "cpuDeltaS":  0,
+                     "wsMB":  82.4
+                 },
+                 {
+                     "id":  166120,
+                     "cpuTotalS":  0.9,
+                     "cpuDeltaS":  0.094,
+                     "wsMB":  73.3
+                 }
+             ]
+}

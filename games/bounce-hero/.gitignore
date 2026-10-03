@@ -1,0 +1,26 @@
+# never part of the world: the caches a tool run leaves
+__pycache__/
+*.pyc
+node_modules/
+
+.chrome-headless/
+.chrome-headless-lead/
+out/
+
+# 取证产物（1.1 GB：3819 png / 107 wav / 2 mp4 / 65 jsonl）。可由 tools/ 下的抓帧、
+# 录音、渲染脚本重新生成；取证方法与清单（.mjs / .json / .txt / .md）仍入库。
+docs/shots/**/*.png
+docs/shots/**/*.jpg
+docs/shots/**/*.jpeg
+docs/shots/**/*.webp
+docs/shots/**/*.wav
+docs/shots/**/*.mp4
+docs/shots/**/*.mp3
+docs/shots/**/*.jsonl
+
+# 运行期资源已上传 OSS（oss://pub-static1/game-lab/bounce-hero/public/，上传脚本
+# deploy/upload-assets.sh），仓库不再入库二进制。本地副本保留在磁盘上不提交，
+# 供断网时 ?assets=local 回退。
+local/public/cdn/moodboard-toon-vibrant/
+local/public/cdn/value.*.png
+local/public/fonts/*.woff2

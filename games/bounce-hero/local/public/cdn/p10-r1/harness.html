@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>P10-R1 audio render harness</title></head>
+<body>
+<pre id="log">p10-r1 audio render harness</pre>
+<script type="module">
+// 离线渲染取证台：用 OfflineAudioContext 跑真实 audio.js 混音路径，
+// 由 docs/shots/p10-r1/render-tests.mjs 经 CDP 驱动。
+import { createAudioEngine } from "/src/audio.js";
+
+const SR = 44100;
+const CLIP = (n) => `/cdn/moodboard-toon-vibrant/sfx-${n}.mp3`;
+
+function encodeWav(buf) {
+  const chs = buf.numberOfChannels, n = buf.length;
+  const bytes = 44 + n * chs * 2;
+  const ab = new ArrayBuffer(bytes);
+  const dv = new DataView(ab);
+  const w = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); dv.setUint32(4, bytes - 8, true); w(8, "WAVE");
+  w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, chs, true);
+  dv.setUint32(24, SR, true); dv.setUint32(28, SR * chs * 2, true); dv.setUint16(32, chs * 2, true); dv.setUint16(34, 16, true);
+  w(36, "data"); dv.setUint32(40, n * chs * 2, true);
+  const data = [];
+  for (let c = 0; c < chs; c++) data.push(buf.getChannelData(c));
+  let off = 44;
+  for (let i = 0; i < n; i++) {
+    for (let c = 0; c < chs; c++) {
+      const v = Math.max(-1, Math.min(1, data[c][i]));
+      dv.setInt16(off, v < 0 ? v * 32768 : v * 32767, true);
+      off += 2;
+    }
+  }
+  let bin = "";
+  const u8 = new Uint8Array(ab);
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+function analyze(buf) {
+  const chs = buf.numberOfChannels, n = buf.length;
+  const peak = [0, 0];
+  let sum2 = 0, clipN = 0;
+  for (let c = 0; c < chs; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < n; i++) {
+      const a = Math.abs(d[i]);
+      if (a > peak[c]) peak[c] = a;
+      if (a >= 0.999) clipN++;
+      sum2 += d[i] * d[i];
+    }
+  }
+  const rms = Math.sqrt(sum2 / (n * chs));
+  // 5ms 帧 RMS 包络 → 瞬态计数（可辨事件数）
+  const frame = Math.floor(SR * 0.005);
+  const env = [];
+  const mono = buf.getChannelData(0);
+  for (let i = 0; i + frame <= n; i += frame) {
+    let s = 0;
+    for (let k = 0; k < frame; k++) s += mono[i + k] * mono[i + k];
+    env.push(Math.sqrt(s / frame));
+  }
+  const maxEnv = Math.max(...env);
+  let transients = 0, lastT = -1;
+  for (let i = 1; i < env.length - 1; i++) {
+    if (env[i] > env[i - 1] && env[i] >= env[i + 1] && env[i] > 0.28 * maxEnv && i * 0.005 - lastT > 0.025) {
+      transients++; lastT = i * 0.005;
+    }
+  }
+  // 50ms RMS 剖面（层次/密度/duck 证据）
+  const prof = [];
+  const pf = Math.floor(SR * 0.05);
+  for (let i = 0; i + pf <= n; i += pf) {
+    let s = 0;
+    for (let k = 0; k < pf; k++) s += mono[i + k] * mono[i + k];
+    prof.push(+(20 * Math.log10(Math.sqrt(s / pf) || 1e-9)).toFixed(1));
+  }
+  return {
+    durS: +(n / SR).toFixed(2),
+    peakDb: +(20 * Math.log10(Math.max(peak[0], peak[1]) || 1e-9)).toFixed(2),
+    peakL: +(20 * Math.log10(peak[0] || 1e-9)).toFixed(2),
+    peakR: +(20 * Math.log10(peak[1] || 1e-9)).toFixed(2),
+    rmsDb: +(20 * Math.log10(rms || 1e-9)).toFixed(2),
+    crestDb: +(20 * Math.log10(Math.max(peak[0], peak[1]) / (rms || 1e-9))).toFixed(2),
+    clipSamples: clipN,
+    transients,
+    rmsProfileDb: prof,
+  };
+}
+
+// ---- 场景脚本 ----
+const SCENARIOS = {
+  // 连撞 10 下：game.js 的 combo 节奏（60ms 间距 + pitch 爬升）
+  volley10: {
+    dur: 3.2,
+    run(e) {
+      const jobs = [];
+      jobs.push(e.play(CLIP("ball-launch-pop"), { when: 0.05, pitch: 1, volume: 0.5, position: { x: 0, z: -2 } }));
+      for (let k = 0; k < 10; k++) {
+        jobs.push(e.play(CLIP("ball-hit-block-thwack"), {
+          when: 0.25 + k * 0.062,
+          pitch: Math.min(1.8, 0.9 + k * 0.025),
+          volume: 0.6,
+          position: { x: ((k % 5) - 2) * 1.4, z: -3 + (k % 3) },
+        }));
+      }
+      jobs.push(e.play(CLIP("ball-return-clack"), { when: 1.05, pitch: 1, volume: 0.45, position: { x: 1, z: -4 } }));
+      return jobs;
+    },
+  },
+  // 极端密度 20 连击：限流/duck/偷声压力测试
+  storm20: {
+    dur: 3.0,
+    run(e) {
+      const jobs = [];
+      for (let k = 0; k < 20; k++) {
+        jobs.push(e.play(CLIP("ball-hit-block-thwack"), {
+          when: 0.2 + k * 0.035,
+          pitch: 0.9 + k * 0.02,
+          volume: 0.6,
+          position: { x: Math.sin(k) * 3, z: -3 },
+        }));
+      }
+      return jobs;
+    },
+  },
+  // 击杀爆浆 + 金币雨 + combo 连响
+  killCoinRain: {
+    dur: 4.0,
+    run(e) {
+      const jobs = [];
+      for (let k = 0; k < 6; k++) {
+        jobs.push(e.play(CLIP("monster-squish-pop"), {
+          when: 0.2 + k * 0.09, pitch: 0.9 + Math.random() * 0.25, volume: 1,
+          position: { x: (k - 2.5) * 1.2, z: -2 },
+        }));
+      }
+      for (let k = 0; k < 20; k++) {
+        jobs.push(e.play(CLIP("coin-collect-jingle"), {
+          when: 0.5 + k * 0.045, pitch: 0.95 + Math.random() * 0.2, volume: 0.45,
+          position: { x: Math.sin(k * 1.7) * 3, z: -3 },
+        }));
+      }
+      for (let k = 0; k < 4; k++) {
+        jobs.push(e.play(CLIP("combo-streak-chime"), { when: 1.0 + k * 0.3, pitch: 1 + 0.12 * k, volume: 0.6, position: { x: 0, z: -2 } }));
+      }
+      return jobs;
+    },
+  },
+  // Boss 登场
+  bossArrival: {
+    dur: 5.0,
+    run(e) {
+      return [
+        e.play(CLIP("rows-step-thud"), { when: 0.1, pitch: 1, volume: 0.6 }),
+        e.play(CLIP("boss-monster-roar-arrival"), { when: 0.35, pitch: 1, volume: 1, position: { x: 0, z: -5 } }),
+        e.play(CLIP("small-explosion-boom"), { when: 1.1, pitch: 1, volume: 1, position: { x: -1, z: -4 } }),
+        e.play(CLIP("small-explosion-boom"), { when: 1.35, pitch: 1.15, volume: 1, position: { x: 1.2, z: -4 } }),
+        e.play(CLIP("fire-whoosh"), { when: 1.7, pitch: 1, volume: 0.6, position: { x: 0, z: -5 } }),
+        e.play(CLIP("boss-monster-roar-short"), { when: 2.6, pitch: 1, volume: 0.8, position: { x: 0, z: -5 } }),
+        e.play(CLIP("magic-shield-up-shimmer"), { when: 3.3, pitch: 1, volume: 0.7, position: { x: 0, z: -5 } }),
+      ];
+    },
+  },
+  // 大混战：发射/命中/技能/击杀/金币交错（最坏情况）
+  mixedBurst: {
+    dur: 6.0,
+    run(e) {
+      const jobs = [];
+      for (let k = 0; k < 3; k++) jobs.push(e.play(CLIP("ball-launch-pop"), { when: 0.1 + k * 1.2, pitch: 1, volume: 0.5, position: { x: 0, z: -1 } }));
+      for (let k = 0; k < 12; k++) jobs.push(e.play(CLIP("ball-hit-block-thwack"), { when: 0.3 + k * 0.18, pitch: 0.95 + Math.random() * 0.3, volume: 0.6, position: { x: Math.sin(k * 2.1) * 3, z: -3 } }));
+      for (let k = 0; k < 3; k++) jobs.push(e.play(CLIP("monster-squish-pop"), { when: 1.0 + k * 0.7, pitch: 1.05, volume: 1, position: { x: k - 1, z: -2 } }));
+      for (let k = 0; k < 3; k++) jobs.push(e.play(CLIP("electric-zap"), { when: 1.3 + k * 0.8, pitch: 1.1, volume: 0.6, position: { x: 2 - k, z: -3 } }));
+      for (let k = 0; k < 2; k++) jobs.push(e.play(CLIP("ice-freeze-crackle"), { when: 2.2 + k * 1.1, pitch: 1, volume: 0.6, position: { x: -2, z: -3 } }));
+      for (let k = 0; k < 6; k++) jobs.push(e.play(CLIP("coin-collect-jingle"), { when: 3.0 + k * 0.12, pitch: 1 + k * 0.03, volume: 0.45, position: { x: Math.cos(k * 2) * 2, z: -2 } }));
+      jobs.push(e.play(CLIP("hero-hurt-oof"), { when: 3.4, pitch: 1, volume: 0.9, position: { x: 0, z: -1 } }));
+      jobs.push(e.play(CLIP("heal-sparkle-chime"), { when: 4.4, pitch: 1, volume: 0.45, position: { x: 0, z: -1 } }));
+      return jobs;
+    },
+  },
+  // 通关/庆典
+  fanfareClear: {
+    dur: 6.0,
+    run(e) {
+      const jobs = [
+        e.play(CLIP("level-clear-victory-fanfare"), { when: 0.2, pitch: 1, volume: 1 }),
+        e.play(CLIP("perfect-clear-cheer-fanfare"), { when: 2.6, pitch: 1, volume: 0.9 }),
+      ];
+      for (let k = 0; k < 4; k++) jobs.push(e.play(CLIP("firework-pop-crackle"), { when: 1.0 + k * 0.55, pitch: 0.85 + Math.random() * 0.35, volume: 0.55, position: { x: (k - 1.5) * 2, z: -5 } }));
+      return jobs;
+    },
+  },
+  // 失败 + 复活
+  gameOverRevive: {
+    dur: 4.5,
+    run(e) {
+      return [
+        e.play(CLIP("hero-hurt-oof"), { when: 0.1, pitch: 1, volume: 0.9, position: { x: 0, z: -1 } }),
+        e.play(CLIP("car-crash-bump"), { when: 0.35, pitch: 1, volume: 0.7, position: { x: 0, z: -2 } }),
+        e.play(CLIP("game-over-sting"), { when: 0.9, pitch: 1, volume: 1 }),
+        e.play(CLIP("revive-power-surge-whoosh"), { when: 2.6, pitch: 1, volume: 0.9, position: { x: 0, z: -1 } }),
+        e.play(CLIP("magic-shield-up-shimmer"), { when: 3.1, pitch: 1.1, volume: 0.7, position: { x: 0, z: -1 } }),
+      ];
+    },
+  },
+  // 纯 BGM 层
+  bgmOnly: {
+    dur: 8.0,
+    bgm: true,
+    run() { return []; },
+  },
+  // BGM + 大混战（验证 duck 与层次）
+  bgmUnderFire: {
+    dur: 8.0,
+    bgm: true,
+    run(e) {
+      const jobs = [];
+      for (let k = 0; k < 10; k++) jobs.push(e.play(CLIP("ball-hit-block-thwack"), { when: 2.0 + k * 0.07, pitch: 0.9 + k * 0.03, volume: 0.6, position: { x: Math.sin(k) * 3, z: -3 } }));
+      for (let k = 0; k < 8; k++) jobs.push(e.play(CLIP("coin-collect-jingle"), { when: 3.2 + k * 0.08, pitch: 1 + k * 0.02, volume: 0.45, position: { x: 0, z: -2 } }));
+      jobs.push(e.play(CLIP("boss-defeated-explosion-fanfare"), { when: 5.2, pitch: 1, volume: 1 }));
+      jobs.push(e.play(CLIP("small-explosion-boom"), { when: 5.5, pitch: 1.1, volume: 1, position: { x: 1, z: -4 } }));
+      return jobs;
+    },
+  },
+};
+
+window.__p10 = {
+  scenarios: Object.keys(SCENARIOS),
+  async render(name) {
+    const spec = SCENARIOS[name];
+    if (!spec) return { error: "unknown scenario " + name };
+    const ac = new OfflineAudioContext(2, Math.ceil(SR * spec.dur), SR);
+    const e = createAudioEngine(ac);
+    if (spec.bgm) e.offlineBgm(0, spec.dur);
+    const jobs = spec.run(e) || [];
+    await Promise.all(jobs);
+    const buf = await ac.startRendering();
+    return { name, stats: analyze(buf), wav: encodeWav(buf) };
+  },
+};
+document.getElementById("log").textContent = "ready: " + window.__p10.scenarios.join(", ");
+</script>
+</body>
+</html>

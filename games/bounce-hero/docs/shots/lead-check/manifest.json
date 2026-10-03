@@ -1,0 +1,78 @@
+{
+  "t": "2026-09-30T09:16:24.098Z",
+  "url": "http://localhost:5173/",
+  "scenes": [
+    "start",
+    "hit"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-check\\20260930-171620_start.png",
+      "bytes": 357133,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "hit",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-check\\20260930-171620_hit.png",
+      "bytes": 361841,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 3,
+        "combo": 1,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o297",
+            "kind": "green",
+            "x": 0,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.5,
+            "v": 0.2452144741171931,
+            "a": 2.0107671601615076,
+            "aimedAt": {
+              "x": 0,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.5,
+            "v": 0.2452144741171931,
+            "a": 2.0107671601615076
+          }
+        },
+        "hitState": {
+          "combo": 1,
+          "dmg": 330
+        }
+      }
+    },
+    {
+      "consoleErrors": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+start 0.0s
+chrome up on 9367 0.3s
+page opened 0.4s
+ready = true 0.8s
+scenarios = ["volley10","mixedBurst","short4","bgmUnderFire"] | isArray = true | len = 4 0.8s
+page log = "ready: loop 32s +3.5s tail; scenarios volley10,mixedBurst,short4,bgmUnderFire" 0.8s
+cleaned up 0.8s

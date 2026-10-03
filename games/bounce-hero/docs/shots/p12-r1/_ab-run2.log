@@ -1,0 +1,23 @@
+[ab] browser=existing-chrome droppedTabs=0 A=before(http://localhost:5173/?novcmerge=1) B=after(http://localhost:5173/) sec=12 reps=5 warmup=1 vps=desktop-ref
+[ab] === desktop-ref 1280x720@1 cpu1x ===
+[ab]   warmup1 before: mean=24.66ms fps=40.5 n=331 sysCpu=24.5%
+[ab]   warmup1 after: mean=37.43ms fps=26.7 n=223 sysCpu=21.8%
+[ab] rep1 before: n=505 mean=23.82ms fps=42 p95=83.1 p99=149.9 max=166.8 >33ms=10.1% >50ms=6.93% sysCpu=21.1% load=516ms view=8.65ms calls=213 reloaded=false
+[ab] rep1 after: n=390 mean=31.44ms fps=31.8 p95=166.8 p99=233.7 max=349.9 >33ms=12.82% >50ms=8.72% sysCpu=23.6% load=464ms view=4.53ms calls=23 reloaded=false
+[ab] rep1 delta(dev/dist)=0.758x
+[ab] rep2 after: n=304 mean=39.41ms fps=25.4 p95=216.6 p99=250.3 max=299.7 >33ms=16.78% >50ms=11.51% sysCpu=20.9% load=528ms view=5.63ms calls=47 reloaded=false
+[ab] rep2 before: n=420 mean=28.64ms fps=34.9 p95=83.4 p99=216.7 max=333.2 >33ms=11.43% >50ms=8.57% sysCpu=25.9% load=816ms view=10.03ms calls=233 reloaded=false
+[ab] rep2 delta(dev/dist)=0.727x
+[ab] rep3 before: n=551 mean=22.07ms fps=45.3 p95=66.6 p99=116.5 max=166.6 >33ms=7.99% >50ms=5.99% sysCpu=22.6% load=479ms view=7.6ms calls=189 reloaded=false
+[ab] rep3 after: n=558 mean=21.89ms fps=45.7 p95=66.4 p99=132.9 max=166.5 >33ms=7.17% >50ms=5.38% sysCpu=22.4% load=456ms view=4.71ms calls=57 reloaded=false
+[ab] rep3 delta(dev/dist)=1.008x
+[ab] rep4 after: n=331 mean=37.35ms fps=26.8 p95=183.3 p99=249.9 max=283.2 >33ms=19.03% >50ms=12.99% sysCpu=27.4% load=495ms view=5.19ms calls=58 reloaded=false
+[ab] rep4 before: n=279 mean=43.77ms fps=22.8 p95=216.8 p99=266.6 max=316.6 >33ms=23.3% >50ms=13.26% sysCpu=23% load=635ms view=11.46ms calls=241 reloaded=false
+[ab] rep4 delta(dev/dist)=1.172x
+[ab] rep5 before: n=264 mean=46.2ms fps=21.6 p95=216.4 p99=266.4 max=283.2 >33ms=25% >50ms=15.15% sysCpu=23.5% load=960ms view=13.95ms calls=245 reloaded=false
+[ab] rep5 after: n=318 mean=38.35ms fps=26.1 p95=199.9 p99=266.2 max=283.3 >33ms=16.67% >50ms=11.64% sysCpu=23.8% load=735ms view=5.71ms calls=64 reloaded=false
+[ab] rep5 delta(dev/dist)=1.205x
+[ab] SUMMARY desktop-ref before: medianMean=28.64ms worstMean=46.2ms medianFps=34.9 medianP95=83.4 median>33=11.43% median>50=8.57% spread=109.3% sysCpu~23%
+[ab] SUMMARY desktop-ref after: medianMean=37.35ms worstMean=39.41ms medianFps=26.8 medianP95=183.3 median>33=16.67% median>50=11.51% spread=80% sysCpu~23.6%
+[ab] VERDICT desktop-ref: {"medianFrameTimeRatioDevOverDist":0.767,"worstFrameTimeRatioDevOverDist":1.172,"medianFpsRatioDistOverDev":0.768,"medianP95RatioDevOverDist":0.455}
+[ab] -> C:\code\projects\empty\game-2\docs\shots\p12-r1\ab-all.json

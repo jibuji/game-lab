@@ -1,0 +1,332 @@
+{
+  "note": "Phase D：wave1 单球瞄准最近怪的完整命中过程；state=dmg/combo/kills 与帧按墙钟对齐（hit 帧 = dmg 首次>0 的帧）；ts=0 的帧是顿帧",
+  "target": {
+    "id": "o197",
+    "kind": "green",
+    "x": 0,
+    "z": -4.5,
+    "hpText": "330",
+    "visible": true
+  },
+  "hitFrame": 4,
+  "emitLog": [
+    {
+      "n": "hitstop",
+      "pt": 4805.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 4805.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 4805.2,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 4805.2,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 4805.2,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    }
+  ],
+  "frames": [
+    {
+      "i": 0,
+      "wallMs": 1790769666906,
+      "state": {
+        "combo": 0,
+        "dmg": 0,
+        "kills": 0,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-00.png"
+    },
+    {
+      "i": 1,
+      "wallMs": 1790769667076,
+      "state": {
+        "combo": 0,
+        "dmg": 0,
+        "kills": 0,
+        "fly": 1,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-01.png"
+    },
+    {
+      "i": 2,
+      "wallMs": 1790769667188,
+      "state": {
+        "combo": 0,
+        "dmg": 0,
+        "kills": 0,
+        "fly": 1,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-02.png"
+    },
+    {
+      "i": 3,
+      "wallMs": 1790769667335,
+      "state": {
+        "combo": 0,
+        "dmg": 0,
+        "kills": 0,
+        "fly": 1,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-03.png"
+    },
+    {
+      "i": 4,
+      "wallMs": 1790769667773,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 1,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-04.png"
+    },
+    {
+      "i": 5,
+      "wallMs": 1790769667822,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 1,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-05.png"
+    },
+    {
+      "i": 6,
+      "wallMs": 1790769667971,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 1,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-06.png"
+    },
+    {
+      "i": 7,
+      "wallMs": 1790769668259,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 1,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-07.png"
+    },
+    {
+      "i": 8,
+      "wallMs": 1790769668386,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 1,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-08.png"
+    },
+    {
+      "i": 9,
+      "wallMs": 1790769668425,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-09.png"
+    },
+    {
+      "i": 10,
+      "wallMs": 1790769668721,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-10.png"
+    },
+    {
+      "i": 11,
+      "wallMs": 1790769668842,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-11.png"
+    },
+    {
+      "i": 12,
+      "wallMs": 1790769668876,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-12.png"
+    },
+    {
+      "i": 13,
+      "wallMs": 1790769669205,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-13.png"
+    },
+    {
+      "i": 14,
+      "wallMs": 1790769669240,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-14.png"
+    },
+    {
+      "i": 15,
+      "wallMs": 1790769669524,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-15.png"
+    },
+    {
+      "i": 16,
+      "wallMs": 1790769669539,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-16.png"
+    },
+    {
+      "i": 17,
+      "wallMs": 1790769669924,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-17.png"
+    },
+    {
+      "i": 18,
+      "wallMs": 1790769670043,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-18.png"
+    },
+    {
+      "i": 19,
+      "wallMs": 1790769670105,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-19.png"
+    },
+    {
+      "i": 20,
+      "wallMs": 1790769670544,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-20.png"
+    },
+    {
+      "i": 21,
+      "wallMs": 1790769670697,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-21.png"
+    },
+    {
+      "i": 22,
+      "wallMs": 1790769670709,
+      "state": {
+        "combo": 1,
+        "dmg": 330,
+        "kills": 1,
+        "fly": 0,
+        "ts": 1
+      },
+      "file": "docs/shots/p4-r2/seq/hit-22.png"
+    }
+  ]
+}

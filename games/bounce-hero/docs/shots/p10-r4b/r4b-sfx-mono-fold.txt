@@ -1,0 +1,74 @@
+
+=== r4b-bgmUnderFire.wav ===
+  band        L(dB)     R(dB)   ILD(L-R)   S/M(dB)  mono_vs_loud   decorterm  imbalterm
+  sub      -23.67    -22.19     -1.47     -10.35         -1.06      -0.38      -0.67
+  low      -26.78    -25.67     -1.11      -4.58         -1.82      -1.30      -0.52
+  lomid    -25.27    -25.53      0.26      -5.40         -1.23      -1.10      -0.13
+  midlow   -23.77    -22.92     -0.85      -6.70         -1.25      -0.84      -0.41
+  mid      -19.57    -19.85      0.28      -8.94         -0.66      -0.52      -0.14
+  midhi    -20.85    -21.04      0.18      -9.29         -0.57      -0.48      -0.09
+  pres     -27.32    -28.06      0.74      -8.63         -0.91      -0.56      -0.35
+  air8     -31.96    -32.73      0.77      -8.60         -0.93      -0.56      -0.37
+  air16    -45.83    -46.07      0.23      -9.63         -0.56      -0.45      -0.12
+  FULL     -14.87    -14.66     -0.21      -8.14         -0.72      -0.62      -0.10
+  (resid = loss - (decorterm + imbalterm); must be ~0, identity self-check)
+    sub    resid=+0.000 dB
+    low    resid=-0.000 dB
+    lomid  resid=+0.000 dB
+    midlow resid=+0.000 dB
+    mid    resid=-0.000 dB
+    midhi  resid=-0.000 dB
+    pres   resid=-0.000 dB
+    air8   resid=+0.000 dB
+    air16  resid=+0.000 dB
+    FULL   resid=+0.000 dB
+
+=== r4b-mixedBurst.wav ===
+  band        L(dB)     R(dB)   ILD(L-R)   S/M(dB)  mono_vs_loud   decorterm  imbalterm
+  sub      -26.74    -25.89     -0.85     -13.20         -0.61      -0.20      -0.41
+  low      -25.23    -24.99     -0.24     -15.59         -0.24      -0.12      -0.12
+  lomid    -19.32    -19.10     -0.23     -16.11         -0.22      -0.11      -0.11
+  midlow   -24.14    -23.48     -0.66     -12.81         -0.54      -0.22      -0.32
+  mid      -23.10    -22.36     -0.75     -10.67         -0.71      -0.36      -0.36
+  midhi    -23.39    -22.71     -0.68      -6.92         -1.13      -0.80      -0.33
+  pres     -21.00    -20.43     -0.57      -4.55         -1.58      -1.31      -0.27
+  air8     -20.49    -21.09      0.60      -5.75         -1.31      -1.02      -0.29
+  air16    -33.27    -33.65      0.38      -5.31         -1.31      -1.12      -0.18
+  FULL     -13.57    -13.27     -0.30      -8.55         -0.72      -0.57      -0.15
+  (resid = loss - (decorterm + imbalterm); must be ~0, identity self-check)
+    sub    resid=-0.000 dB
+    low    resid=+0.000 dB
+    lomid  resid=+0.000 dB
+    midlow resid=-0.000 dB
+    mid    resid=-0.000 dB
+    midhi  resid=-0.000 dB
+    pres   resid=+0.000 dB
+    air8   resid=-0.000 dB
+    air16  resid=-0.000 dB
+    FULL   resid=+0.000 dB
+
+=== r4b-volley10.wav ===
+  band        L(dB)     R(dB)   ILD(L-R)   S/M(dB)  mono_vs_loud   decorterm  imbalterm
+  sub      -28.29    -29.41      1.11     -11.71         -0.80      -0.28      -0.52
+  low      -29.21    -30.30      1.09     -12.91         -0.73      -0.22      -0.51
+  lomid    -24.51    -25.29      0.77     -12.88         -0.59      -0.22      -0.37
+  midlow   -25.56    -26.14      0.58     -12.99         -0.49      -0.21      -0.28
+  mid      -25.02    -25.10      0.08     -13.10         -0.25      -0.21      -0.04
+  midhi    -32.47    -31.95     -0.52     -13.47         -0.45      -0.19      -0.25
+  pres     -35.96    -35.85     -0.11      -7.55         -0.76      -0.70      -0.05
+  air8     -34.97    -34.96     -0.01      -5.04         -1.19      -1.18      -0.01
+  air16    -44.48    -44.45     -0.03      -6.70         -0.86      -0.84      -0.02
+  FULL     -19.10    -19.62      0.52     -12.19         -0.51      -0.25      -0.25
+  (resid = loss - (decorterm + imbalterm); must be ~0, identity self-check)
+    sub    resid=-0.000 dB
+    low    resid=-0.000 dB
+    lomid  resid=-0.000 dB
+    midlow resid=+0.000 dB
+    mid    resid=+0.000 dB
+    midhi  resid=-0.000 dB
+    pres   resid=+0.000 dB
+    air8   resid=+0.000 dB
+    air16  resid=+0.000 dB
+    FULL   resid=-0.000 dB
+
+wrote C:\code\projects\empty\game-2\docs\shots\p10-r4b\mono-fold.json

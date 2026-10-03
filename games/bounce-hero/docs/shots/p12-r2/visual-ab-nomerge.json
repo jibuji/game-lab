@@ -1,0 +1,400 @@
+{
+  "t": "2026-10-01T04:04:42.573Z",
+  "kind": "p12-visual-ab",
+  "mode": "nomerge",
+  "viewport": "390x844@2",
+  "sideA": "http://localhost:5173/?fxiso=none&nomerge=1",
+  "sideB": "http://localhost:5173/?fxiso=none",
+  "dt": 16.666666666666668,
+  "frames": 600,
+  "seed": 2654435769,
+  "A": {
+    "meta": {
+      "meshes": 2108,
+      "hulls": 802,
+      "calls": 0,
+      "tris": 0,
+      "cv": [
+        585,
+        1266
+      ],
+      "mergeInfo": {
+        "mergedGroups": 0,
+        "skipped": true
+      },
+      "aimInfo": {
+        "on": true,
+        "groups": 0,
+        "members": 0,
+        "tainted": false,
+        "drawCalls": 0,
+        "instances": 0,
+        "rejected": 0
+      },
+      "aimMeshes": 0,
+      "objects": 0,
+      "phase": null,
+      "monsters": 0,
+      "fpObj": "",
+      "fpRenderLines": 2110
+    }
+  },
+  "shots": [
+    {
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p12-r2\\visual-ab-nomerge-A.png",
+      "bytes": 37018,
+      "sha": "578ef64a26ef656808e6b828df6750cc82ab173f774f5cefaa6e453705b39aca",
+      "pngW": 780,
+      "pngH": 1688,
+      "expectW": 780,
+      "expectH": 1688,
+      "match": true
+    },
+    {
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p12-r2\\visual-ab-nomerge-B.png",
+      "bytes": 37032,
+      "sha": "7993b5948c4e0e0bbe91efa1e370eb82538a656a4e31e55f1e3e6ad778ecf2a5",
+      "pngW": 780,
+      "pngH": 1688,
+      "expectW": 780,
+      "expectH": 1688,
+      "match": true
+    }
+  ],
+  "B": {
+    "meta": {
+      "meshes": 8,
+      "hulls": 0,
+      "calls": 0,
+      "tris": 0,
+      "cv": [
+        585,
+        1266
+      ],
+      "mergeInfo": {
+        "mergedGroups": 8,
+        "colorBakedGroups": 3,
+        "singleItemBuckets": 0,
+        "novc": false,
+        "meshesMergedAway": 2108,
+        "droppedNonFinite": 0,
+        "meshesLeft": 8,
+        "triangles": 30608
+      },
+      "aimInfo": {
+        "on": true,
+        "groups": 0,
+        "members": 0,
+        "tainted": false,
+        "drawCalls": 0,
+        "instances": 0,
+        "rejected": 0
+      },
+      "aimMeshes": 0,
+      "objects": 0,
+      "phase": null,
+      "monsters": 0,
+      "fpObj": "",
+      "fpRenderLines": 10
+    }
+  },
+  "diffMap": {
+    "pixels": 36,
+    "totalPixels": 740610,
+    "pctOfPixels": 0.0049,
+    "bbox": {
+      "x": 32,
+      "y": 821,
+      "w": 552,
+      "h": 376
+    },
+    "topTiles": [
+      {
+        "tile": "1_34",
+        "pixels": 3,
+        "clip": {
+          "x": 7,
+          "y": 290,
+          "width": 35,
+          "height": 35,
+          "scale": 8
+        }
+      },
+      {
+        "tile": "12_43",
+        "pixels": 2,
+        "clip": {
+          "x": 183,
+          "y": 146,
+          "width": 35,
+          "height": 35,
+          "scale": 8
+        }
+      },
+      {
+        "tile": "19_34",
+        "pixels": 1,
+        "clip": {
+          "x": 295,
+          "y": 290,
+          "width": 35,
+          "height": 35,
+          "scale": 8
+        }
+      },
+      {
+        "tile": "21_36",
+        "pixels": 1,
+        "clip": {
+          "x": 327,
+          "y": 258,
+          "width": 35,
+          "height": 35,
+          "scale": 8
+        }
+      },
+      {
+        "tile": "12_36",
+        "pixels": 1,
+        "clip": {
+          "x": 183,
+          "y": 258,
+          "width": 35,
+          "height": 35,
+          "scale": 8
+        }
+      },
+      {
+        "tile": "17_36",
+        "pixels": 1,
+        "clip": {
+          "x": 263,
+          "y": 258,
+          "width": 35,
+          "height": 35,
+          "scale": 8
+        }
+      },
+      {
+        "tile": "1_37",
+        "pixels": 1,
+        "clip": {
+          "x": 7,
+          "y": 242,
+          "width": 35,
+          "height": 35,
+          "scale": 8
+        }
+      },
+      {
+        "tile": "21_37",
+        "pixels": 1,
+        "clip": {
+          "x": 327,
+          "y": 242,
+          "width": 35,
+          "height": 35,
+          "scale": 8
+        }
+      }
+    ],
+    "sampleRows": [
+      [
+        32,
+        821,
+        33,
+        34,
+        31,
+        72,
+        82,
+        95,
+        105,
+        116,
+        126
+      ],
+      [
+        33,
+        821,
+        33,
+        34,
+        31,
+        72,
+        82,
+        95,
+        105,
+        116,
+        126
+      ],
+      [
+        34,
+        821,
+        33,
+        34,
+        31,
+        72,
+        82,
+        95,
+        105,
+        116,
+        126
+      ],
+      [
+        456,
+        838,
+        1,
+        9,
+        11,
+        2,
+        30,
+        52,
+        1,
+        39,
+        63
+      ],
+      [
+        519,
+        866,
+        2,
+        8,
+        10,
+        4,
+        22,
+        42,
+        2,
+        30,
+        52
+      ],
+      [
+        309,
+        872,
+        1,
+        15,
+        17,
+        2,
+        41,
+        64,
+        1,
+        56,
+        81
+      ],
+      [
+        414,
+        872,
+        1,
+        9,
+        11,
+        2,
+        30,
+        52,
+        1,
+        39,
+        63
+      ],
+      [
+        37,
+        890,
+        1,
+        9,
+        10,
+        1,
+        39,
+        63,
+        0,
+        48,
+        73
+      ],
+      [
+        518,
+        894,
+        1,
+        9,
+        11,
+        2,
+        30,
+        52,
+        1,
+        39,
+        63
+      ],
+      [
+        100,
+        904,
+        1,
+        9,
+        10,
+        5,
+        13,
+        32,
+        4,
+        22,
+        42
+      ],
+      [
+        415,
+        920,
+        1,
+        9,
+        10,
+        5,
+        13,
+        32,
+        4,
+        22,
+        42
+      ],
+      [
+        581,
+        922,
+        2,
+        8,
+        10,
+        4,
+        22,
+        42,
+        2,
+        30,
+        52
+      ]
+    ]
+  },
+  "cropRect": {
+    "x": 7,
+    "y": 290,
+    "width": 35,
+    "height": 35,
+    "scale": 8
+  },
+  "cropShots": [
+    {
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p12-r2\\visual-ab-nomerge-cropA.png",
+      "bytes": 5501,
+      "sha": "a6d05e8b52f8df1b7e93df6c15566fe2930ff6fd4119740736ba513a46445f3e",
+      "pngW": 560,
+      "pngH": 560,
+      "expectW": 0,
+      "expectH": 0,
+      "match": true
+    },
+    {
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p12-r2\\visual-ab-nomerge-cropB.png",
+      "bytes": 5497,
+      "sha": "b4881595c7c6ab0e5a350f1ef6da8d45353482f0b706a0e3693711ec5c03bf98",
+      "pngW": 560,
+      "pngH": 560,
+      "expectW": 0,
+      "expectH": 0,
+      "match": true
+    }
+  ],
+  "sceneIdentical": true,
+  "compare": {
+    "bytes": 2962440,
+    "sameLength": true,
+    "differingChannels": 108,
+    "differingPct": 0.0036,
+    "maxChannelDelta": 34,
+    "firstDiffByte": 1921268,
+    "identical": false
+  },
+  "consoleErrors": []
+}

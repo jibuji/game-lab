@@ -1,0 +1,363 @@
+{
+  "note": "P4-R4 靶子①②单变量 A/B。同一固定种子（mulberry32 接管 Math.random 与 ctx.random）两趟跑，\ncontrol 趟只把 __fx.burst/__fx.shock 换成空函数，其余（怪物白闪、跳字、顿帧、震屏）一字不改。\n命中瞬间在 shockwave emit 里把 ctx.hitUntil 顶到未来并每 10ms 重挂（hitstop 处理器会把它夹回 120ms，\n一次性设置无效），于是 ctx.timeScale() 恒 0、fx.step(0)、粒子停在 age=0 —— 正是撞击那一帧玩家看到的那张图；\n之后 __fx.step(0.012) 手动步进 2 次拿第二帧（两趟步进量完全相同）。\n怪物白闪按墙钟计时，抓图前早过期，且 A/C 亮灭时刻不同会在差分里留白斑 —— 故两趟同样把 flash 时长延到 60s，\n差分里就只剩 fx 粒子+冲击环这一层。win20 = 以接触点为中心的 20×20 图上像素窗口，\n其中 fxOnly = 只统计 |A-C|≥24 的像素（这一层自己的色相/饱和度 = 「暖芯」读数）。\n连通块 = |A-C| 逐通道最大差 ≥ 24 的 8 邻接块，范围 = 整块 200×150 ROI。",
+  "tag": "benchB",
+  "viewport": [
+    1600,
+    900
+  ],
+  "dpr": 1.0000000298023224,
+  "clip": {
+    "x": 649,
+    "y": 118,
+    "width": 200,
+    "height": 150,
+    "scale": 1
+  },
+  "contact": {
+    "x": -0.96,
+    "y": 0.35,
+    "z": -4.08
+  },
+  "centerPx": {
+    "fx": [
+      749,
+      193
+    ],
+    "control": [
+      749,
+      193
+    ]
+  },
+  "centerLocal": [
+    100,
+    75
+  ],
+  "frames": {
+    "A0": {
+      "file": "impact/benchB-A0.png",
+      "mode": "fx（age=0 撞击帧）",
+      "state": {
+        "bench": true,
+        "combo": 0,
+        "kills": 0,
+        "dmg": 0
+      },
+      "probe": {
+        "ts": 0,
+        "probe": {
+          "n": 111,
+          "ageSum": 0,
+          "maxAge": 0,
+          "ringAge": 0,
+          "rings": 1,
+          "lastDt": 0
+        },
+        "stats": {
+          "add": 24,
+          "alpha": 87,
+          "rings": 1,
+          "drawAdd": 24,
+          "drawAlpha": 87
+        }
+      },
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            255,
+            246.3,
+            225.9
+          ],
+          "meanHSV": [
+            42.094,
+            0.114,
+            1
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 42.1,
+          "meanSatHot": 0.114,
+          "warmPx": 28,
+          "warmFrac": 0.07,
+          "classifyTop": {
+            "white": 336,
+            "other": 44,
+            "gold": 20
+          }
+        },
+        "fxOnly": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            255,
+            246.3,
+            225.9
+          ],
+          "meanHSV": [
+            42.094,
+            0.114,
+            1
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 42.1,
+          "meanSatHot": 0.114,
+          "warmPx": 28,
+          "warmFrac": 0.07,
+          "classifyTop": {
+            "white": 336,
+            "other": 44,
+            "gold": 20
+          }
+        }
+      },
+      "comp": {
+        "totalComponents": 1,
+        "componentsGe3px": 1,
+        "componentsGe6px": 1,
+        "componentsGe12px": 1,
+        "changedPx": 2024,
+        "areaMedian": 2024,
+        "bands": {
+          "3-11px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "12-39px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "40px+": {
+            "n": 1,
+            "px": 2024,
+            "warm": 0,
+            "gold": 0,
+            "white": 1
+          }
+        },
+        "top": [
+          {
+            "area": 2024,
+            "bbox": [
+              74,
+              50,
+              51,
+              51
+            ],
+            "meanRGB": [
+              255,
+              253,
+              247
+            ],
+            "hue": 47,
+            "sat": 0.03,
+            "val": 1,
+            "dmax": 223,
+            "cls": "white"
+          }
+        ]
+      }
+    },
+    "A1": {
+      "file": "impact/benchB-A1.png",
+      "mode": "fx（手动步进 2×0.012s）",
+      "probe": {
+        "ts": 0,
+        "probe": {
+          "n": 111,
+          "ageSum": 2.664,
+          "maxAge": 0.024,
+          "ringAge": 0.024,
+          "rings": 1,
+          "lastDt": 0
+        },
+        "stats": {
+          "add": 24,
+          "alpha": 87,
+          "rings": 1,
+          "drawAdd": 24,
+          "drawAlpha": 87
+        }
+      },
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            255,
+            244.8,
+            230.6
+          ],
+          "meanHSV": [
+            34.755,
+            0.096,
+            1
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 34.8,
+          "meanSatHot": 0.096,
+          "warmPx": 43,
+          "warmFrac": 0.107,
+          "classifyTop": {
+            "gold": 45,
+            "white": 349,
+            "other": 6
+          }
+        },
+        "fxOnly": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            255,
+            244.8,
+            230.6
+          ],
+          "meanHSV": [
+            34.755,
+            0.096,
+            1
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 34.8,
+          "meanSatHot": 0.096,
+          "warmPx": 43,
+          "warmFrac": 0.107,
+          "classifyTop": {
+            "gold": 45,
+            "white": 349,
+            "other": 6
+          }
+        }
+      },
+      "comp": {
+        "totalComponents": 1,
+        "componentsGe3px": 1,
+        "componentsGe6px": 1,
+        "componentsGe12px": 1,
+        "changedPx": 5822,
+        "areaMedian": 5822,
+        "bands": {
+          "3-11px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "12-39px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "40px+": {
+            "n": 1,
+            "px": 5822,
+            "warm": 0,
+            "gold": 0,
+            "white": 1
+          }
+        },
+        "top": [
+          {
+            "area": 5822,
+            "bbox": [
+              56,
+              32,
+              87,
+              86
+            ],
+            "meanRGB": [
+              255,
+              252,
+              245
+            ],
+            "hue": 40,
+            "sat": 0.04,
+            "val": 1,
+            "dmax": 202,
+            "cls": "white"
+          }
+        ]
+      }
+    },
+    "C0": {
+      "file": "impact/benchB-C0.png",
+      "mode": "control（无 fx 层）",
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            179.6,
+            219.8,
+            235.2
+          ],
+          "meanHSV": [
+            196.538,
+            0.236,
+            0.922
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 196.5,
+          "meanSatHot": 0.236,
+          "warmPx": 0,
+          "warmFrac": 0,
+          "classifyTop": {
+            "other": 400
+          }
+        },
+        "fxOnly": null
+      }
+    },
+    "C1": {
+      "file": "impact/benchB-C1.png",
+      "mode": "control（无 fx 层，步进后）",
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            179.6,
+            219.8,
+            235.2
+          ],
+          "meanHSV": [
+            196.538,
+            0.236,
+            0.922
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 196.5,
+          "meanSatHot": 0.236,
+          "warmPx": 0,
+          "warmFrac": 0,
+          "classifyTop": {
+            "other": 400
+          }
+        },
+        "fxOnly": null
+      }
+    }
+  },
+  "consoleErrors": 0,
+  "errorList": []
+}

@@ -1,0 +1,25 @@
+argv = ["C:\\nvm4w\\nodejs\\node.exe","C:\\code\\projects\\empty\\game-2\\docs\\shots\\p10-r4b\\render-trace.mjs","--tag=r4b","--port=9411"]
+args = ["--tag=r4b","--port=9411"] | tag = "r4b" | only =  0.0s
+dev server ok 0.0s
+chrome up 9411 0.5s
+page opened 0.6s
+ready 1.0s
+scenarios = ["volley10","mixedBurst","short4","bgmUnderFire"] 1.0s
+light =  | todo = ["loop","volley10","mixedBurst","short4","bgmUnderFire"] 1.0s
+-> render loop start 1.0s
+<- render loop returned ["stats","wav"] 169.6s
+   saved bgmOnly 169.6s
+-> render volley10 start 169.6s
+<- render volley10 returned ["stats","wav"] 170.6s
+   saved volley10 170.7s
+-> render mixedBurst start 170.7s
+<- render mixedBurst returned ["stats","wav"] 172.0s
+   saved mixedBurst 172.0s
+-> render short4 start 172.0s
+<- render short4 returned ["stats","wav"] 174.4s
+   saved short4 174.4s
+-> render bgmUnderFire start 174.4s
+<- render bgmUnderFire returned ["stats","wav"] 189.4s
+   saved bgmUnderFire 189.4s
+md written, rows = 5 189.4s
+cleanup done 189.4s

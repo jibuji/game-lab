@@ -1,0 +1,4156 @@
+{
+  "note": "三连杀慢动作 + 顿帧分级取证：wave6 密集怪阵多球齐射，rAF 逐帧记 dt / ts=ctx.timeScale()，emit 拦 hitstop/slowMo。ts=0 顿帧冻结，0<ts<1 慢动作。",
+  "volleys": 16,
+  "summary": {
+    "frames": 1126,
+    "hitstopFrames": 18,
+    "maxHitstopRunMs": 154,
+    "hitstopTiers": {
+      "0.018": 140,
+      "0.042": 26,
+      "0.062": 7,
+      "0.1": 1
+    },
+    "slowmoEvents": 4,
+    "avgFrameMs": 55.2,
+    "p95FrameMs": 128.2,
+    "maxKills": 27
+  },
+  "slowMoWindows": [
+    {
+      "pt": 14613.9,
+      "scale": 0.55,
+      "dur": 0.16,
+      "slowFrames": 2,
+      "maxSlowRunMs": 41,
+      "trace": [
+        {
+          "t": 13973.1,
+          "dt": 106.8,
+          "ts": 1,
+          "kills": 4,
+          "combo": 1,
+          "dmg": 3120
+        },
+        {
+          "t": 14016.1,
+          "dt": 43,
+          "ts": 1,
+          "kills": 4,
+          "combo": 1,
+          "dmg": 3120
+        },
+        {
+          "t": 14123.4,
+          "dt": 107.3,
+          "ts": 1,
+          "kills": 4,
+          "combo": 1,
+          "dmg": 3120
+        },
+        {
+          "t": 14141.4,
+          "dt": 18,
+          "ts": 1,
+          "kills": 4,
+          "combo": 1,
+          "dmg": 3120
+        },
+        {
+          "t": 14165.4,
+          "dt": 24,
+          "ts": 1,
+          "kills": 4,
+          "combo": 1,
+          "dmg": 3120
+        },
+        {
+          "t": 14180.4,
+          "dt": 15,
+          "ts": 1,
+          "kills": 4,
+          "combo": 1,
+          "dmg": 3120
+        },
+        {
+          "t": 14198.1,
+          "dt": 17.7,
+          "ts": 1,
+          "kills": 4,
+          "combo": 1,
+          "dmg": 3120
+        },
+        {
+          "t": 14297.4,
+          "dt": 99.3,
+          "ts": 1,
+          "kills": 4,
+          "combo": 1,
+          "dmg": 3120
+        },
+        {
+          "t": 14330.9,
+          "dt": 33.5,
+          "ts": 1,
+          "kills": 4,
+          "combo": 2,
+          "dmg": 3749
+        },
+        {
+          "t": 14359,
+          "dt": 28.1,
+          "ts": 1,
+          "kills": 4,
+          "combo": 3,
+          "dmg": 4339
+        },
+        {
+          "t": 14431.2,
+          "dt": 72.2,
+          "ts": 1,
+          "kills": 4,
+          "combo": 3,
+          "dmg": 4339
+        },
+        {
+          "t": 14505.9,
+          "dt": 74.7,
+          "ts": 0,
+          "kills": 5,
+          "combo": 4,
+          "dmg": 5064
+        },
+        {
+          "t": 14565,
+          "dt": 59.1,
+          "ts": 1,
+          "kills": 5,
+          "combo": 4,
+          "dmg": 5064
+        },
+        {
+          "t": 14637.1,
+          "dt": 72.1,
+          "ts": 0,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 14660.8,
+          "dt": 23.7,
+          "ts": 0.794,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 14678.2,
+          "dt": 17.4,
+          "ts": 0.843,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 14787.1,
+          "dt": 108.9,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 14813.7,
+          "dt": 26.6,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 14933.8,
+          "dt": 120.1,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 14952,
+          "dt": 18.2,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 14972.3,
+          "dt": 20.3,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 14989.8,
+          "dt": 17.5,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 15112.5,
+          "dt": 122.7,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 15126.9,
+          "dt": 14.4,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 15147.8,
+          "dt": 20.9,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 15163.8,
+          "dt": 16,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 15183.5,
+          "dt": 19.7,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 15300.8,
+          "dt": 117.3,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 15320.9,
+          "dt": 20.1,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 15345,
+          "dt": 24.1,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 15449.3,
+          "dt": 104.3,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        },
+        {
+          "t": 15472.7,
+          "dt": 23.4,
+          "ts": 1,
+          "kills": 6,
+          "combo": 5,
+          "dmg": 5394
+        }
+      ]
+    },
+    {
+      "pt": 46139.1,
+      "scale": 0.55,
+      "dur": 0.16,
+      "slowFrames": 2,
+      "maxSlowRunMs": 106,
+      "trace": [
+        {
+          "t": 45548.8,
+          "dt": 114.3,
+          "ts": 1,
+          "kills": 15,
+          "combo": 11,
+          "dmg": 48420
+        },
+        {
+          "t": 45659.9,
+          "dt": 111.1,
+          "ts": 1,
+          "kills": 15,
+          "combo": 12,
+          "dmg": 48955
+        },
+        {
+          "t": 45761.5,
+          "dt": 101.6,
+          "ts": 1,
+          "kills": 15,
+          "combo": 12,
+          "dmg": 48955
+        },
+        {
+          "t": 45874.8,
+          "dt": 113.3,
+          "ts": 1,
+          "kills": 16,
+          "combo": 13,
+          "dmg": 49179
+        },
+        {
+          "t": 45917.9,
+          "dt": 43.1,
+          "ts": 1,
+          "kills": 16,
+          "combo": 13,
+          "dmg": 49179
+        },
+        {
+          "t": 45957.1,
+          "dt": 39.2,
+          "ts": 1,
+          "kills": 16,
+          "combo": 13,
+          "dmg": 49179
+        },
+        {
+          "t": 46002.1,
+          "dt": 45,
+          "ts": 1,
+          "kills": 16,
+          "combo": 14,
+          "dmg": 49700
+        },
+        {
+          "t": 46053.1,
+          "dt": 51,
+          "ts": 1,
+          "kills": 16,
+          "combo": 15,
+          "dmg": 50278
+        },
+        {
+          "t": 46118.6,
+          "dt": 65.5,
+          "ts": 1,
+          "kills": 16,
+          "combo": 15,
+          "dmg": 50712
+        },
+        {
+          "t": 46177.1,
+          "dt": 58.5,
+          "ts": 0.769,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46224.5,
+          "dt": 47.4,
+          "ts": 0.897,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46292.6,
+          "dt": 68.1,
+          "ts": 0.999,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46329.8,
+          "dt": 37.2,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46375,
+          "dt": 45.2,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46418.7,
+          "dt": 43.7,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46459.4,
+          "dt": 40.7,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46495.1,
+          "dt": 35.7,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46526.7,
+          "dt": 31.6,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46561.2,
+          "dt": 34.5,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46596.5,
+          "dt": 35.3,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46659.1,
+          "dt": 62.6,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46702.1,
+          "dt": 43,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46751.9,
+          "dt": 49.8,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46789.2,
+          "dt": 37.3,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46843.1,
+          "dt": 53.9,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46952.5,
+          "dt": 109.4,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 46975.5,
+          "dt": 23,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        },
+        {
+          "t": 47012.7,
+          "dt": 37.2,
+          "ts": 1,
+          "kills": 17,
+          "combo": 15,
+          "dmg": 50713
+        }
+      ]
+    },
+    {
+      "pt": 57600.6,
+      "scale": 0.55,
+      "dur": 0.16,
+      "slowFrames": 1,
+      "maxSlowRunMs": 159,
+      "trace": [
+        {
+          "t": 57014,
+          "dt": 166.5,
+          "ts": 1,
+          "kills": 21,
+          "combo": 28,
+          "dmg": 80962
+        },
+        {
+          "t": 57162.6,
+          "dt": 148.6,
+          "ts": 1,
+          "kills": 21,
+          "combo": 30,
+          "dmg": 82547
+        },
+        {
+          "t": 57327.1,
+          "dt": 164.5,
+          "ts": 1,
+          "kills": 21,
+          "combo": 32,
+          "dmg": 86078
+        },
+        {
+          "t": 57482.5,
+          "dt": 155.4,
+          "ts": 1,
+          "kills": 21,
+          "combo": 34,
+          "dmg": 87845
+        },
+        {
+          "t": 57641,
+          "dt": 158.5,
+          "ts": 0.777,
+          "kills": 22,
+          "combo": 36,
+          "dmg": 88448
+        },
+        {
+          "t": 57783,
+          "dt": 142,
+          "ts": 1,
+          "kills": 22,
+          "combo": 37,
+          "dmg": 89159
+        },
+        {
+          "t": 57951.2,
+          "dt": 168.2,
+          "ts": 1,
+          "kills": 23,
+          "combo": 38,
+          "dmg": 89960
+        },
+        {
+          "t": 58004.8,
+          "dt": 53.6,
+          "ts": 1,
+          "kills": 23,
+          "combo": 38,
+          "dmg": 90843
+        },
+        {
+          "t": 58139.4,
+          "dt": 134.6,
+          "ts": 0,
+          "kills": 23,
+          "combo": 40,
+          "dmg": 92134
+        },
+        {
+          "t": 58217.6,
+          "dt": 78.2,
+          "ts": 1,
+          "kills": 23,
+          "combo": 40,
+          "dmg": 92134
+        },
+        {
+          "t": 58248.7,
+          "dt": 31.1,
+          "ts": 1,
+          "kills": 23,
+          "combo": 41,
+          "dmg": 92935
+        },
+        {
+          "t": 58402.4,
+          "dt": 153.7,
+          "ts": 0,
+          "kills": 24,
+          "combo": 43,
+          "dmg": 94506
+        }
+      ]
+    },
+    {
+      "pt": 63493.1,
+      "scale": 0.35,
+      "dur": 0.7,
+      "slowFrames": 8,
+      "maxSlowRunMs": 540,
+      "trace": [
+        {
+          "t": 62884.3,
+          "dt": 111.1,
+          "ts": 1,
+          "kills": 25,
+          "combo": 45,
+          "dmg": 96440
+        },
+        {
+          "t": 62911.4,
+          "dt": 27.1,
+          "ts": 1,
+          "kills": 25,
+          "combo": 45,
+          "dmg": 96440
+        },
+        {
+          "t": 62933.1,
+          "dt": 21.7,
+          "ts": 1,
+          "kills": 25,
+          "combo": 45,
+          "dmg": 96440
+        },
+        {
+          "t": 62956.2,
+          "dt": 23.1,
+          "ts": 1,
+          "kills": 25,
+          "combo": 0,
+          "dmg": 96440
+        },
+        {
+          "t": 62988.5,
+          "dt": 32.3,
+          "ts": 1,
+          "kills": 25,
+          "combo": 0,
+          "dmg": 96440
+        },
+        {
+          "t": 63030.3,
+          "dt": 41.8,
+          "ts": 1,
+          "kills": 25,
+          "combo": 0,
+          "dmg": 96440
+        },
+        {
+          "t": 63059.6,
+          "dt": 29.3,
+          "ts": 0,
+          "kills": 25,
+          "combo": 1,
+          "dmg": 97021
+        },
+        {
+          "t": 63083.2,
+          "dt": 23.6,
+          "ts": 1,
+          "kills": 25,
+          "combo": 1,
+          "dmg": 97021
+        },
+        {
+          "t": 63256.2,
+          "dt": 173,
+          "ts": 1,
+          "kills": 26,
+          "combo": 2,
+          "dmg": 97266
+        },
+        {
+          "t": 63289,
+          "dt": 32.8,
+          "ts": 1,
+          "kills": 26,
+          "combo": 2,
+          "dmg": 97670
+        },
+        {
+          "t": 63394.6,
+          "dt": 105.6,
+          "ts": 1,
+          "kills": 26,
+          "combo": 2,
+          "dmg": 97670
+        },
+        {
+          "t": 63449.5,
+          "dt": 54.9,
+          "ts": 1,
+          "kills": 26,
+          "combo": 2,
+          "dmg": 98074
+        },
+        {
+          "t": 63516.2,
+          "dt": 66.7,
+          "ts": 0,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 63546.4,
+          "dt": 30.2,
+          "ts": 0,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 63601.2,
+          "dt": 54.8,
+          "ts": 0.35,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 63731.2,
+          "dt": 130,
+          "ts": 0.35,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 63754.7,
+          "dt": 23.5,
+          "ts": 0.35,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 63883.4,
+          "dt": 128.7,
+          "ts": 0.35,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 63903.9,
+          "dt": 20.5,
+          "ts": 0.35,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 63942.6,
+          "dt": 38.7,
+          "ts": 0.35,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 64055,
+          "dt": 112.4,
+          "ts": 0.602,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 64085.9,
+          "dt": 30.9,
+          "ts": 0.727,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 64229.7,
+          "dt": 143.8,
+          "ts": 1,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 64351.7,
+          "dt": 122,
+          "ts": 1,
+          "kills": 27,
+          "combo": 3,
+          "dmg": 98923
+        },
+        {
+          "t": 64386.3,
+          "dt": 34.6,
+          "ts": 1,
+          "kills": 27,
+          "combo": 4,
+          "dmg": 100003
+        }
+      ]
+    }
+  ],
+  "emitLog": [
+    {
+      "n": "hitstop",
+      "pt": 4969.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 4969.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 4970.1,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 4970.2,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 4970.3,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 9476.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 9476.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 9476.5,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 9476.5,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 9476.5,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 9752.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 9752.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 9926.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 9926.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 9966.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 9966.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 10086,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 10086,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 10086,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 10086,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 10086,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 13832.3,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 13832.3,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 13832.4,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 13832.4,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 13832.4,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 14298.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 14298.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 14336.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 14336.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 14456.2,
+      "dur": 0.062,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 14456.2,
+      "dur": 0.22,
+      "scale": null,
+      "intensity": 0.22,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 14456.2,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.55,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 14456.2,
+      "dur": 0.1,
+      "scale": null,
+      "intensity": 0.16,
+      "color": "#fff6da"
+    },
+    {
+      "n": "hitstop",
+      "pt": 14456.3,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 14456.3,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 14456.3,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 14613.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 14613.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 14613.9,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 14613.9,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "slowMo",
+      "pt": 14613.9,
+      "dur": 0.16,
+      "scale": 0.55,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 14613.9,
+      "dur": 0.14,
+      "scale": null,
+      "intensity": 0.12,
+      "color": "#ffd23f"
+    },
+    {
+      "n": "shockwave",
+      "pt": 14614,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 18148.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 18148.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 18228.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 18228.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 18349.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 18349.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 18389.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 18389.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 18532.7,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 18532.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 18532.7,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 18532.7,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 18532.7,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 18803.3,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 18803.3,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 18829.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 18829.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 18986.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 18986.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 19104.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 19104.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 19105,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 19105,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 19105,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 19409.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 19409.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 21560.3,
+      "dur": 0.5,
+      "scale": null,
+      "intensity": 0.5,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 21560.3,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.5,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 24160.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 24160.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 24226.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 24226.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 24306.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 24306.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 24478,
+      "dur": 0.062,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 24478,
+      "dur": 0.22,
+      "scale": null,
+      "intensity": 0.22,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 24478,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.55,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 24478,
+      "dur": 0.1,
+      "scale": null,
+      "intensity": 0.16,
+      "color": "#fff6da"
+    },
+    {
+      "n": "hitstop",
+      "pt": 24478.1,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 24478.1,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 24478.1,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 24781.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 24781.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 24960.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 24960.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25077.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25077.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25269,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25269,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25269,
+      "dur": 0.062,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25269,
+      "dur": 0.22,
+      "scale": null,
+      "intensity": 0.22,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 25269,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.55,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 25269,
+      "dur": 0.1,
+      "scale": null,
+      "intensity": 0.16,
+      "color": "#fff6da"
+    },
+    {
+      "n": "hitstop",
+      "pt": 25411.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25411.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25564.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25564.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25596.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25596.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25597,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25597,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25657.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25657.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25762,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25762,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25762.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25762.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25762.1,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25762.2,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 25762.2,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25840.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25840.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 25983,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 25983,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 29273.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 29273.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 29378.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 29378.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 29437,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 29437,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 29539.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 29539.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 29682.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 29682.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 29682.1,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 29682.1,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 29682.1,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 29892.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 29892.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 30059.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 30059.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 30214.7,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 30214.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 30279.3,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 30279.3,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 30406.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 30406.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 30406.6,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 30406.6,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 30406.6,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 30483.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 30483.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 30708.3,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 30708.3,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 30923.3,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 30923.3,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 30923.7,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 30923.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 37602.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 37602.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 37701.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 37701.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 37725.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 37725.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 37894.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 37894.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 37994.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 37994.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 37995,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 37995,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 37995,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 38255.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 38255.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 38378.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 38378.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 38444.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 38444.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 38561.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 38561.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 38682.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 38682.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 38725.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 38725.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 38848.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 38848.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 38878.7,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 38878.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 38878.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 38878.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 39003.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 39003.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 39138.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 39138.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 39171.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 39171.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 39171.5,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 39171.5,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 39171.5,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 39171.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 39171.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 39301.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 39301.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 39404,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 39404,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 42762.2,
+      "dur": 0.3,
+      "scale": null,
+      "intensity": 0.35,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 42762.2,
+      "dur": 0.25,
+      "scale": null,
+      "intensity": 0.25,
+      "color": "#ff0000"
+    },
+    {
+      "n": "screenShake",
+      "pt": 42927.8,
+      "dur": 0.3,
+      "scale": null,
+      "intensity": 0.35,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 42927.8,
+      "dur": 0.25,
+      "scale": null,
+      "intensity": 0.25,
+      "color": "#ff0000"
+    },
+    {
+      "n": "screenShake",
+      "pt": 43050.5,
+      "dur": 0.3,
+      "scale": null,
+      "intensity": 0.35,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 43050.5,
+      "dur": 0.25,
+      "scale": null,
+      "intensity": 0.25,
+      "color": "#ff0000"
+    },
+    {
+      "n": "hitstop",
+      "pt": 43904.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 43904.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 43969.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 43970,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 43970.3,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 43970.3,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 44062.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 44062.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 44062.8,
+      "dur": 0.062,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 44062.8,
+      "dur": 0.22,
+      "scale": null,
+      "intensity": 0.22,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 44062.8,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.55,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 44062.8,
+      "dur": 0.1,
+      "scale": null,
+      "intensity": 0.16,
+      "color": "#fff6da"
+    },
+    {
+      "n": "hitstop",
+      "pt": 44585.7,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 44585.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 44754.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 44754.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 44844.7,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 44844.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 44844.7,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 44844.7,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 44844.7,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 45129.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 45129.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 45307.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 45307.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 45529.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 45529.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 45580.7,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 45580.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 45782.7,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 45782.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 45782.7,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 45782.7,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 45782.7,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 45960.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 45960.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 46013.7,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 46013.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 46139.1,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 46139.1,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "slowMo",
+      "pt": 46139.1,
+      "dur": 0.16,
+      "scale": 0.55,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 46139.1,
+      "dur": 0.14,
+      "scale": null,
+      "intensity": 0.12,
+      "color": "#ffd23f"
+    },
+    {
+      "n": "shockwave",
+      "pt": 46139.1,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.4,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 46139.6,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 50088.7,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 50088.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 50125.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 50125.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 50125.7,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 50125.7,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 50125.9,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 50737.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 50737.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 50777.9,
+      "dur": 0.062,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 50777.9,
+      "dur": 0.22,
+      "scale": null,
+      "intensity": 0.22,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 50777.9,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.55,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 50777.9,
+      "dur": 0.1,
+      "scale": null,
+      "intensity": 0.16,
+      "color": "#fff6da"
+    },
+    {
+      "n": "hitstop",
+      "pt": 50980.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 50980.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 51150.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 51150.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 51150.3,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 51150.3,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 51280.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 51280.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 51280.1,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 51280.1,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 51280.1,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 54713.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 54713.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 54796.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 54796.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 54797.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 54797.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 54982.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 54982.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 55104.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 55104.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 55104.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 55104.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 55288.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 55288.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 55288.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 55288.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 55420.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 55420.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 55420.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 55420.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 55641.7,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 55641.7,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 55641.7,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 55641.7,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 55641.8,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 55648.3,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 55648.3,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 55754,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 55754.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56041.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56041.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56041.5,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56041.5,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 56041.5,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56097.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56097.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56246.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56246.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56246.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56246.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56440.2,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56440.2,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56440.3,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56440.3,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56630,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56630,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56630.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56630.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56631,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56631,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56631,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56631,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56811.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56811.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56957,
+      "dur": 0.062,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56957,
+      "dur": 0.22,
+      "scale": null,
+      "intensity": 0.22,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 56957,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.55,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 56957,
+      "dur": 0.1,
+      "scale": null,
+      "intensity": 0.16,
+      "color": "#fff6da"
+    },
+    {
+      "n": "hitstop",
+      "pt": 56957.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56957.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56957.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56957.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 56957.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 56957.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 57131.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57131.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 57131.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57131.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 57278.7,
+      "dur": 0.062,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57278.7,
+      "dur": 0.22,
+      "scale": null,
+      "intensity": 0.22,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 57278.7,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.55,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 57278.7,
+      "dur": 0.1,
+      "scale": null,
+      "intensity": 0.16,
+      "color": "#fff6da"
+    },
+    {
+      "n": "hitstop",
+      "pt": 57279,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57279,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 57441.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57441.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 57442,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57442,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 57600.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57600.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 57600.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57600.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 57600.6,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57600.6,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "slowMo",
+      "pt": 57600.6,
+      "dur": 0.16,
+      "scale": 0.55,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 57600.6,
+      "dur": 0.14,
+      "scale": null,
+      "intensity": 0.12,
+      "color": "#ffd23f"
+    },
+    {
+      "n": "shockwave",
+      "pt": 57600.6,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 57753.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57753.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 57851.3,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57851.3,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 57851.3,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 57851.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 57851.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 58109.4,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 58109.4,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 58109.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 58109.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 58221.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 58221.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 58365.8,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 58365.8,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 58366,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 58366,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 58366,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 58366,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 58366,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 58421.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 58421.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 58710,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.08,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 58710.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 58710.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 58710.1,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 58710.1,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 58710.2,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 61883,
+      "dur": 0.3,
+      "scale": null,
+      "intensity": 0.35,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 61883,
+      "dur": 0.25,
+      "scale": null,
+      "intensity": 0.25,
+      "color": "#ff0000"
+    },
+    {
+      "n": "screenShake",
+      "pt": 62104.4,
+      "dur": 0.3,
+      "scale": null,
+      "intensity": 0.35,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 62104.4,
+      "dur": 0.25,
+      "scale": null,
+      "intensity": 0.25,
+      "color": "#ff0000"
+    },
+    {
+      "n": "screenShake",
+      "pt": 62263.8,
+      "dur": 0.3,
+      "scale": null,
+      "intensity": 0.35,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 62263.8,
+      "dur": 0.25,
+      "scale": null,
+      "intensity": 0.25,
+      "color": "#ff0000"
+    },
+    {
+      "n": "hitstop",
+      "pt": 63044.1,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 63044.1,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 63109.5,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 63109.5,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 63109.5,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 63109.5,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 63109.5,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 63492.9,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 63492.9,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 63492.9,
+      "dur": 0.1,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 63492.9,
+      "dur": 0.5,
+      "scale": null,
+      "intensity": 0.5,
+      "color": null
+    },
+    {
+      "n": "shockwave",
+      "pt": 63492.9,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "color": null
+    },
+    {
+      "n": "slowMo",
+      "pt": 63493.1,
+      "dur": 0.7,
+      "scale": 0.35,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenFlash",
+      "pt": 63493.1,
+      "dur": 0.35,
+      "scale": null,
+      "intensity": 0.4,
+      "color": "#ffd23f"
+    },
+    {
+      "n": "shockwave",
+      "pt": 63493.1,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.8,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 63493.1,
+      "dur": 0.5,
+      "scale": null,
+      "intensity": 0.6,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 64357.3,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 64357.3,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 64491.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 64491.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    },
+    {
+      "n": "hitstop",
+      "pt": 64534.6,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "color": null
+    },
+    {
+      "n": "screenShake",
+      "pt": 64534.6,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "color": null
+    }
+  ],
+  "consoleErrors": 0
+}

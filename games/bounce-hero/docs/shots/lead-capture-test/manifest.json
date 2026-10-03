@@ -1,0 +1,65 @@
+{
+  "t": "2026-09-30T08:40:06.358Z",
+  "url": "http://localhost:5173/",
+  "scenes": [
+    "start",
+    "aim"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-capture-test\\20260930-164001_start.png",
+      "bytes": 335697,
+      "state": {
+        "phase": null,
+        "round": 1,
+        "hp": 0,
+        "maxHp": 0,
+        "monsters": 0,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "aim",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-capture-test\\20260930-164001_aim.png",
+      "bytes": 376903,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "target": {
+          "id": "o197",
+          "kind": "green",
+          "x": -3,
+          "z": -5.5,
+          "hpText": "330",
+          "visible": true
+        },
+        "aim": {
+          "ok": true,
+          "u": 0.4180137407617352,
+          "v": 0.1965047518311277,
+          "a": 2.0107671601615076,
+          "aimedAt": {
+            "x": -3,
+            "z": -5.5
+          }
+        }
+      }
+    },
+    {
+      "consoleErrors": []
+    }
+  ]
+}

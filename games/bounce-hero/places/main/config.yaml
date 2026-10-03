@@ -1,0 +1,15 @@
+atmosphere:
+  sky: { kind: gradient, horizon: "oklch(0.93 0.04 225)", zenith: "oklch(0.8 0.09 235)" }
+  sun: { rotation: { pitch: 58, yaw: 20 }, light: { color: "oklch(0.99 0.02 90)", intensity: 2.1 } }
+  ambient: { light: { color: "oklch(0.95 0.03 230)", intensity: 0.55 } }
+  hemisphere: { skyColor: "oklch(0.95 0.04 230)", groundColor: "oklch(0.8 0.05 240)", intensity: 0.45 }
+  clouds: { enabled: false }
+  stars: { enabled: false }
+  fog: { kind: linear, color: "oklch(0.92 0.04 228)", near: 60, far: 140 }
+  look:
+    script: scripts/look-default.js
+defaultSpawnPoint: { x: 0, y: 0, z: 16 }
+gravity: { x: 0, y: -24, z: 0 }
+mode: 3d
+terrain:
+  kind: "off"

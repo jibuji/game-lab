@@ -1,0 +1,286 @@
+{
+  "t": "2026-09-30T11:37:39.006Z",
+  "chrome": "existing-chrome:9444",
+  "viewport": {
+    "w": 390,
+    "h": 844,
+    "dsf": 1
+  },
+  "tag": "before-phone",
+  "shots": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r3\\before-phone_start.png",
+      "bytes": 130091,
+      "sha": "2abea12d91e91e2bc1363524fc75b59490de1edf8a3441d1419a7c1b6d1047a3",
+      "pngW": 390,
+      "pngH": 844,
+      "expectW": 390,
+      "expectH": 844,
+      "match": true,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "coins": 0,
+        "monsters": 5,
+        "menu": null,
+        "cards": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "aim",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r3\\before-phone_aim.png",
+      "bytes": 136513,
+      "sha": "280f197d377d267c28ef342537f390ae7af514ecd7d17226e41bd9f9ac5ca52b",
+      "pngW": 390,
+      "pngH": 844,
+      "expectW": 390,
+      "expectH": 844,
+      "match": true,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "coins": 0,
+        "monsters": 3,
+        "menu": null,
+        "cards": null
+      },
+      "note": {
+        "target": {
+          "id": "o299",
+          "kind": "green",
+          "x": 1,
+          "z": -4.5,
+          "hpText": "330",
+          "visible": true
+        }
+      }
+    }
+  ],
+  "probes": [
+    {
+      "scene": "start",
+      "viewport": {
+        "W": 390,
+        "H": 844
+      },
+      "leafTextCount": 12,
+      "topRightLeaves": [
+        {
+          "tag": "div",
+          "id": null,
+          "cls": null,
+          "text": "EN",
+          "rect": {
+            "x": 334.1,
+            "y": 71,
+            "w": 50,
+            "h": 44,
+            "right": 384.1,
+            "bottom": 115
+          }
+        },
+        {
+          "tag": "span",
+          "id": "coins",
+          "cls": "stroke-s",
+          "text": "0",
+          "rect": {
+            "x": 316,
+            "y": 26,
+            "w": 34,
+            "h": 26,
+            "right": 350,
+            "bottom": 52
+          }
+        }
+      ],
+      "topRightLeafCount": 2,
+      "coin": {
+        "rect": {
+          "x": 286,
+          "y": 20,
+          "w": 80,
+          "h": 38,
+          "right": 366,
+          "bottom": 58
+        },
+        "visible": true,
+        "fullyOnScreen": true,
+        "icon": {
+          "rect": {
+            "x": 278,
+            "y": 23,
+            "w": 32,
+            "h": 32,
+            "right": 310,
+            "bottom": 55
+          },
+          "visible": true
+        },
+        "num": {
+          "text": "0",
+          "rect": {
+            "x": 316,
+            "y": 26,
+            "w": 34,
+            "h": 26,
+            "right": 350,
+            "bottom": 52
+          },
+          "visible": true,
+          "fullyOnScreen": true,
+          "color": "rgb(255, 255, 255)",
+          "fontSize": "20px"
+        }
+      },
+      "hint": {
+        "rect": {
+          "x": 104.3,
+          "y": 763.8,
+          "w": 181.4,
+          "h": 34.2,
+          "right": 285.7,
+          "bottom": 798
+        },
+        "visible": true,
+        "text": "按住目标瞄准，松手发射"
+      },
+      "heroPlate": {
+        "rect": {
+          "x": 93.5,
+          "y": 710.2,
+          "w": 203,
+          "h": 29,
+          "right": 296.5,
+          "bottom": 739.2
+        },
+        "visible": true
+      },
+      "hintOverlaps": [],
+      "verdict": {
+        "coinCapsulePresent": true,
+        "coinNumberText": "0",
+        "coinNumberVisible": true,
+        "coinFullyOnScreen": true,
+        "topRightHasLeafText": true,
+        "hintVisible": true,
+        "hintOverlapsCount": 0
+      }
+    },
+    {
+      "scene": "aim",
+      "viewport": {
+        "W": 390,
+        "H": 844
+      },
+      "leafTextCount": 12,
+      "topRightLeaves": [
+        {
+          "tag": "div",
+          "id": null,
+          "cls": null,
+          "text": "EN",
+          "rect": {
+            "x": 334.1,
+            "y": 71,
+            "w": 50,
+            "h": 44,
+            "right": 384.1,
+            "bottom": 115
+          }
+        },
+        {
+          "tag": "span",
+          "id": "coins",
+          "cls": "stroke-s",
+          "text": "0",
+          "rect": {
+            "x": 316,
+            "y": 26,
+            "w": 34,
+            "h": 26,
+            "right": 350,
+            "bottom": 52
+          }
+        }
+      ],
+      "topRightLeafCount": 2,
+      "coin": {
+        "rect": {
+          "x": 286,
+          "y": 20,
+          "w": 80,
+          "h": 38,
+          "right": 366,
+          "bottom": 58
+        },
+        "visible": true,
+        "fullyOnScreen": true,
+        "icon": {
+          "rect": {
+            "x": 278,
+            "y": 23,
+            "w": 32,
+            "h": 32,
+            "right": 310,
+            "bottom": 55
+          },
+          "visible": true
+        },
+        "num": {
+          "text": "0",
+          "rect": {
+            "x": 316,
+            "y": 26,
+            "w": 34,
+            "h": 26,
+            "right": 350,
+            "bottom": 52
+          },
+          "visible": true,
+          "fullyOnScreen": true,
+          "color": "rgb(255, 255, 255)",
+          "fontSize": "20px"
+        }
+      },
+      "hint": {
+        "rect": {
+          "x": 104.3,
+          "y": 763.8,
+          "w": 181.4,
+          "h": 34.2,
+          "right": 285.7,
+          "bottom": 798
+        },
+        "visible": true,
+        "text": "按住目标瞄准，松手发射"
+      },
+      "heroPlate": {
+        "rect": {
+          "x": 93.5,
+          "y": 710.2,
+          "w": 203,
+          "h": 29,
+          "right": 296.5,
+          "bottom": 739.2
+        },
+        "visible": true
+      },
+      "hintOverlaps": [],
+      "verdict": {
+        "coinCapsulePresent": true,
+        "coinNumberText": "0",
+        "coinNumberVisible": true,
+        "coinFullyOnScreen": true,
+        "topRightHasLeafText": true,
+        "hintVisible": true,
+        "hintOverlapsCount": 0
+      }
+    }
+  ],
+  "consoleErrors": []
+}

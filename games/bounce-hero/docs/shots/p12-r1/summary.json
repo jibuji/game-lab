@@ -1,0 +1,120 @@
+{
+  "generatedAt": "2026-10-01T03:13:17.805Z",
+  "sides": {
+    "before": "http://localhost:5173/?novcmerge=1",
+    "after": "http://localhost:5173/"
+  },
+  "sec": 12,
+  "reps": 5,
+  "cases": [
+    {
+      "viewport": "desktop-ref",
+      "size": "1280x720@1",
+      "cpuThrottle": 1,
+      "dev": {
+        "reps": 5,
+        "allMeanMs": [
+          23.82,
+          28.64,
+          22.07,
+          43.77,
+          46.2
+        ],
+        "medianMeanMs": 28.64,
+        "worstMeanMs": 46.2,
+        "bestMeanMs": 22.07,
+        "spreadPct": 109.3,
+        "allFps": [
+          42,
+          34.9,
+          45.3,
+          22.8,
+          21.6
+        ],
+        "medianFps": 34.9,
+        "worstFps": 21.6,
+        "medianP95": 83.4,
+        "worstP95": 216.8,
+        "medianOver33Pct": 11.43,
+        "worstOver33Pct": 25,
+        "medianOver50Pct": 8.57,
+        "worstOver50Pct": 15.15,
+        "medianViewMs": 10.03,
+        "worstViewMs": 13.95,
+        "sysCpu": [
+          21.1,
+          25.9,
+          22.6,
+          23,
+          23.5
+        ],
+        "medianSysCpuPct": 23,
+        "corrFrameTimeVsSysCpu": 0.2,
+        "medianLoadMs": 635,
+        "reloaded": 0,
+        "consoleErrorRuns": 0
+      },
+      "dist": {
+        "reps": 5,
+        "allMeanMs": [
+          31.44,
+          39.41,
+          21.89,
+          37.35,
+          38.35
+        ],
+        "medianMeanMs": 37.35,
+        "worstMeanMs": 39.41,
+        "bestMeanMs": 21.89,
+        "spreadPct": 80,
+        "allFps": [
+          31.8,
+          25.4,
+          45.7,
+          26.8,
+          26.1
+        ],
+        "medianFps": 26.8,
+        "worstFps": 25.4,
+        "medianP95": 183.3,
+        "worstP95": 216.6,
+        "medianOver33Pct": 16.67,
+        "worstOver33Pct": 19.03,
+        "medianOver50Pct": 11.51,
+        "worstOver50Pct": 12.99,
+        "medianViewMs": 5.19,
+        "worstViewMs": 5.71,
+        "sysCpu": [
+          23.6,
+          20.9,
+          22.4,
+          27.4,
+          23.8
+        ],
+        "medianSysCpuPct": 23.6,
+        "corrFrameTimeVsSysCpu": 0.19,
+        "medianLoadMs": 495,
+        "reloaded": 0,
+        "consoleErrorRuns": 0
+      },
+      "allRatios": [
+        0.758,
+        0.727,
+        1.008,
+        1.172,
+        1.205
+      ],
+      "signTest": {
+        "n": 5,
+        "devSlower": 3,
+        "distSlower": 2,
+        "twoSidedP": 1
+      },
+      "medianRatioDevOverDist": 0.767,
+      "worstRatioDevOverDist": 1.172,
+      "effectPctDevVsDist": -23.3,
+      "noiseFloorPct": 109.3,
+      "resolvable": false
+    }
+  ]
+}

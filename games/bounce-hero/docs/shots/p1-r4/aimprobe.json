@@ -1,0 +1,164 @@
+{
+ "at": "2026-09-30T19:38:28.272Z",
+ "cases": [
+  {
+   "name": "center",
+   "aim": {
+    "wx": 1.2,
+    "wz": -6
+   },
+   "shot": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p1-r4\\aimprobe-center.png",
+   "stat": {
+    "phase": "aim",
+    "dev": null
+   },
+   "torus": [
+    {
+     "id": "o220",
+     "vis": true,
+     "kind": "torus",
+     "depth": null,
+     "radius": 0.22,
+     "tube": 0.1,
+     "col": "#0b1633",
+     "em": null,
+     "ei": null,
+     "op": 0.42,
+     "transp": true,
+     "pos": [
+      1.26,
+      0.3,
+      -6.83
+     ],
+     "scr": {
+      "x": 1174.1,
+      "y": 74.6
+     }
+    },
+    {
+     "id": "o222",
+     "vis": true,
+     "kind": "torus",
+     "depth": null,
+     "radius": 0.22,
+     "tube": 0.024,
+     "col": "#aab6bf",
+     "em": "#aab6bf",
+     "ei": 1.5,
+     "op": 1,
+     "transp": false,
+     "pos": [
+      1.26,
+      0.35,
+      -6.86
+     ],
+     "scr": {
+      "x": 1174.2,
+      "y": 71.6
+     }
+    },
+    {
+     "id": "o248",
+     "vis": true,
+     "kind": "torus",
+     "depth": null,
+     "radius": 0.13,
+     "tube": 0.035,
+     "col": "#bfeaff",
+     "em": "#4fc9ff",
+     "ei": 1.2,
+     "op": 0.9,
+     "transp": true,
+     "pos": [
+      1.2,
+      0.35,
+      -6
+     ],
+     "scr": {
+      "x": 1171.5,
+      "y": 112.7
+     }
+    }
+   ],
+   "cone": [
+    {
+     "id": "o225",
+     "vis": true,
+     "kind": "cone",
+     "depth": null,
+     "radius": 0.1,
+     "tube": null,
+     "col": "#aab6bf",
+     "em": "#aab6bf",
+     "ei": 1.2000000000000002,
+     "op": 1,
+     "transp": false,
+     "pos": [
+      1.26,
+      0.35,
+      -6.86
+     ],
+     "scr": {
+      "x": 1174.2,
+      "y": 71.6
+     }
+    }
+   ],
+   "leadVisible": 5,
+   "dashVisible": 19,
+   "grazeVisible": 0,
+   "dashDepths": [
+    0.35,
+    0.37,
+    0.66
+   ],
+   "total": 117,
+   "visible": 72
+  },
+  {
+   "name": "left",
+   "aim": {
+    "wx": -1.6,
+    "wz": -6
+   },
+   "shot": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p1-r4\\aimprobe-left.png",
+   "stat": {
+    "phase": "fire",
+    "dev": null
+   },
+   "torus": [],
+   "cone": [],
+   "leadVisible": 0,
+   "dashVisible": 0,
+   "grazeVisible": 0,
+   "dashDepths": [
+    0.37
+   ],
+   "total": 117,
+   "visible": 44
+  },
+  {
+   "name": "right",
+   "aim": {
+    "wx": 2.4,
+    "wz": -6
+   },
+   "shot": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p1-r4\\aimprobe-right.png",
+   "stat": {
+    "phase": "aim",
+    "dev": null
+   },
+   "torus": [],
+   "cone": [],
+   "leadVisible": 0,
+   "dashVisible": 0,
+   "grazeVisible": 0,
+   "dashDepths": [
+    0.37
+   ],
+   "total": 117,
+   "visible": 44
+  }
+ ],
+ "consoleErrors": []
+}

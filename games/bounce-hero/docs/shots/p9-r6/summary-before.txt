@@ -1,0 +1,45 @@
+
+### before-2208   2208x968   consoleErrors=[]  leaks=[]
+-- start  level=-
+   rhythm  gaps=[8, 22, 8, 8, 8, 4] tiers=3 row1=14..62 row2=66..114 leftInset=14 coinTopDelta=0
+   groups  inter=6 intra=5 ratio=1.2 cssGap=6px
+   glyph   help=TEXT '?' trophy=24x24
+   ink     helpQuestion ringH=null ringW=null inkH=15 fillH=null 
+   ink     trophy       ringH=1.25 ringW=4.5 inkH=17 fillH=14.5 
+   scrim   present=false 
+   EDGE    globalMinDE=1.1  worst=coinPlate
+     pause         min= 21.16 p05= 23.08 p50= 44.04 | nearMin= 21.16 nearP05= 23.08 | under10=0% edge=-
+     speed         min= 21.16 p05= 23.08 p50= 44.04 | nearMin= 21.16 nearP05= 23.08 | under10=0% edge=-
+     wavePlate     min= 15.28 p05= 23.16 p50= 43.26 | nearMin= 15.99 nearP05= 27.13 | under10=0% edge=-
+     levelChip     min= 21.16 p05= 27.13 p50=  45.4 | nearMin= 21.16 nearP05= 27.13 | under10=0% edge=-
+     helpQuestion  min=  1.88 p05=  4.64 p50= 21.08 | nearMin=  7.86 nearP05= 25.77 | under10=24.6% edge=-
+     langChip      min=  2.21 p05=  4.17 p50=   6.3 | nearMin=  3.44 nearP05=  6.19 | under10=100% edge=-
+     coinPlate     min=   1.1 p05=  2.34 p50=  7.82 | nearMin=  4.46 nearP05=  7.88 | under10=99.5% edge=-
+     worstPair: control rgb(131,150,164) hue 205 @(2104.5,43)  vs  world rgb(128,148,161) hue 204 @(2132.5,6)  hueGap=1deg
+   boss    {"probeTopCss":"58px","probeTopPx":58,"rowBottom":114,"rowRight":386.1,"rowLeft":14,"bossLeft":884,"bossRight":1324,"overlapX":-497.9,"overlapY":56,"media1150":false,"media720":false,"note":"the boss bar is only in the DOM while a boss is alive; this reads the resolved rule instead"}
+   R5regr  waveFam=1 wt=1 base=0 ink=0 occ=0% hit=100% tint=1.11 dia=0 row2H=0 hintOv=0 a11y=0/0/0/0 hpOff=0
+-- aim  level=-
+   rhythm  gaps=[8, 22, 8, 8, 8, 4] tiers=3 row1=14..62 row2=66..114 leftInset=14 coinTopDelta=0
+   groups  inter=6 intra=5 ratio=1.2 cssGap=6px
+   glyph   help=TEXT '?' trophy=24x24
+   ink     helpQuestion ringH=null ringW=null inkH=15 fillH=null 
+   ink     trophy       ringH=1.25 ringW=4.5 inkH=17 fillH=14.5 
+   scrim   present=false 
+   EDGE    globalMinDE=1.98  worst=coinPlate
+     pause         min= 21.16 p05= 23.08 p50= 44.04 | nearMin= 21.16 nearP05= 23.08 | under10=0% edge=-
+     speed         min= 21.16 p05= 23.08 p50= 44.04 | nearMin= 21.16 nearP05= 23.08 | under10=0% edge=-
+     wavePlate     min=    15 p05=  22.9 p50= 43.08 | nearMin= 15.99 nearP05= 27.13 | under10=0% edge=-
+     levelChip     min= 21.16 p05= 27.13 p50=  45.4 | nearMin= 21.16 nearP05= 27.13 | under10=0% edge=-
+     helpQuestion  min=  2.22 p05=  7.31 p50= 21.78 | nearMin=  7.75 nearP05= 25.65 | under10=14.1% edge=-
+     langChip      min=   2.9 p05=  4.89 p50=  6.33 | nearMin=  3.44 nearP05=  6.19 | under10=95.3% edge=-
+     coinPlate     min=  1.98 p05=  2.74 p50=  7.82 | nearMin=  4.46 nearP05=  7.88 | under10=99.5% edge=-
+     worstPair: control rgb(187,204,213) hue 201 @(2187.5,36)  vs  world rgb(186,201,207) hue 197 @(2115,2)  hueGap=4deg
+   boss    {"probeTopCss":"58px","probeTopPx":58,"rowBottom":114,"rowRight":386.1,"rowLeft":14,"bossLeft":884,"bossRight":1324,"overlapX":-497.9,"overlapY":56,"media1150":false,"media720":false,"note":"the boss bar is only in the DOM while a boss is alive; this reads the resolved rule instead"}
+   R5regr  waveFam=1 wt=1 base=0 ink=0 occ=0% hit=100% tint=1.11 dia=0 row2H=0 hintOv=0 a11y=0/0/0/0 hpOff=0
+-- boss  level=-
+   rhythm  gaps=[8, 22, 8, 8, 8, 4] tiers=3 row1=14..62 row2=66..114 leftInset=14 coinTopDelta=0
+   groups  inter=6 intra=5.01 ratio=1.2 cssGap=6px
+   glyph   help=TEXT '?' trophy=24x24
+   ink     helpQuestion ringH=null ringW=null inkH=15 fillH=null 
+   ink     trophy       ringH=1.25 ringW=4.5 inkH=17 fillH=14.5 
+   scrim   present=false 
