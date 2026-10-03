@@ -1,0 +1,427 @@
+/**
+ * soak.mjs — correctness harness for the simulation.
+ *
+ * Two phases, and the split matters:
+ *
+ *   1. SIM  — imports `src/game/harness.ts` straight into node and drives the
+ *             pure simulation headlessly. No browser, no dev server, no build
+ *             step, ~10 seconds for the whole suite including 100 bot runs.
+ *   2. BOOT — the original in-page suite, which still needs Chrome and a page
+ *             because it asserts that `src/main.ts` boots. It reuses a dev
+ *             server on :5173 if one is already up and starts its own otherwise.
+ *
+ *   node tools/soak.mjs                # everything
+ *   node tools/soak.mjs --verbose      # print every detail line
+ *   node tools/soak.mjs --sim-only     # skip the browser phase entirely
+ *   node tools/soak.mjs --balance 200  # balance runs (default 100)
+ *
+ * Why the sim phase exists at all: the original harness could only assert things
+ * through `window.__td`, which meant every check needed a browser and a dev
+ * server, and a whole run took a minute. The simulation has no browser
+ * dependency. Importing it directly is what makes "a bot plays 100 runs" a
+ * thing this suite can do in the time it takes to read the output.
+ */
+import { spawn } from 'node:child_process';
+import { existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { createServer } from 'node:net';
+import { join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { register } from 'node:module';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
+const PORT = 9333;
+const VERBOSE = process.argv.includes('--verbose');
+const SIM_ONLY = process.argv.includes('--sim-only');
+const RUNS = (() => {
+  const i = process.argv.indexOf('--balance');
+  return i >= 0 ? Math.max(1, Number(process.argv[i + 1]) || 100) : 100;
+})();
+
+/* ================================================================== *
+ * Phase 1 — the simulation
+ * ================================================================== */
+
+/**
+ * Node 24 strips TypeScript types natively but will not resolve the
+ * extensionless relative imports this project uses (`'../core/math'`). One
+ * three-line resolve hook is the whole bridge — no bundler, no vite, no
+ * transpile step, and nothing in `src/` has to be written differently for it.
+ */
+const RESOLVE_HOOK = `export async function resolve(s, c, n) {
+  try { return await n(s, c); }
+  catch (err) {
+    if (s.startsWith('.') && !/\\\\.[a-z]+\$/i.test(s)) return await n(s + '.ts', c);
+    throw err;
+  }
+}`;
+register(`data:text/javascript,${encodeURIComponent(RESOLVE_HOOK)}`);
+
+const results = [];
+const record = (name, pass, detail, kind = 'sim') => {
+  results.push({ name, pass: !!pass, detail: String(detail), kind });
+  return !!pass;
+};
+
+async function simPhase() {
+  const H = await import(pathToFileURL(join(ROOT, 'src/game/harness.ts')).href);
+
+  /* ---- 1. determinism: same seed, same state ---- */
+  const d = H.determinism();
+  record('determinism: identical seed → identical outcome', d.pass, d.detail);
+
+  /* ---- 2. a defended path must actually kill something ---- */
+  const k = H.towersKill();
+  record('a tower kills things', k.pass, k.detail);
+
+  /* ---- 3. defence beats no defence ---- */
+  const def = H.defenceChangesTheOutcome();
+  record('defence changes the outcome', def.pass, def.detail);
+
+  /* ---- 4. armour is per-instance, not shared through the spec ---- */
+  record('armour is per-instance', H.armourIsolation().pass, H.armourIsolation().detail);
+
+  /* ---- 5. gold is awarded on kill ---- */
+  record('gold awarded from bounties', ...unpack(H.goldFlows()));
+
+  /* ---- 6. lives actually decrement on leak ---- */
+  record('lives decrement on leak', ...unpack(H.livesFlow()));
+
+  /* ---- 7. sell refunds 70% of invested ---- */
+  record('sell refunds 70% of invested', ...unpack(H.sellRefund()));
+
+  /* ---- 8. no NaN over a long run ---- */
+  record('600s run has no NaN', ...unpack(H.noNaN(600)));
+
+  /* ---- 9. a run terminates ---- */
+  record('a run reaches victory or defeat', ...unpack(H.terminates()));
+
+  /* ---- 10. enemy count never exceeds the wave spec ---- */
+  record('enemy count stays bounded', ...unpack(H.enemyBound()));
+
+  /* ---- 11..20. regressions for defects that have actually shipped ---- */
+  const regressions = [
+    ['REGRESSION towers are only buildable where they can shoot', H.towersCanOnlyBeBuiltWhereTheyCanShoot()],
+    ['REGRESSION projectiles are all fired', H.projectilesAreFired()],
+    ['REGRESSION splash reaches the neighbours', H.splashReachesNeighbours()],
+    ['REGRESSION damage over time is per second, not per frame', H.dotIsPerSecond()],
+    ['REGRESSION the whole encounter survives a different frame rate', H.frameRateStability()],
+    ['REGRESSION statuses expire', H.statusesExpire()],
+    ['REGRESSION block is spent on a leak', H.blockAbsorbsLeak()],
+    ['REGRESSION a wave ends on "nothing alive", not "map empty"', H.wavesAdvancePastCorpses()],
+    ['REGRESSION corpses are held for the renderer', H.corpsesAreHeld()],
+    ['REGRESSION boss phases fire at their thresholds', H.bossPhasesFire()],
+  ];
+  for (const [name, r] of regressions) record(name, r.pass, r.detail);
+
+  /* ---- 21. content census: the roster the plan asks for ---- */
+  const C = await import(pathToFileURL(join(ROOT, 'src/game/content.ts')).href);
+  const census = {
+    regular: C.ENEMIES.filter((e) => e.archetype !== 'boss').length,
+    bosses: C.ENEMIES.filter((e) => e.archetype === 'boss').length,
+    bossesWithPhases: C.ENEMIES.filter((e) => e.archetype === 'boss' && (e.phases?.length ?? 0) >= 2).length,
+    towers: C.TOWERS.length,
+    towerTiers: C.TOWERS.reduce((n, t) => n + (t.upgrades?.length ?? 0), 0),
+    relics: C.RELICS.length,
+    relicsImplemented: C.RELICS.filter((r) => r.onRunStart || r.onTurnStart || r.onCardPlayed || r.onWaveEnd || r.goldMultiplier || r.energyBonus || r.towerDamageBonus).length,
+    waves: C.wavesForAct(1).length,
+  };
+  record('roster: 6 enemies, 3 bosses with phases, 12 relics, 9 waves',
+    census.regular === 6 && census.bosses === 3 && census.bossesWithPhases === 3 &&
+    census.relics === 12 && census.relicsImplemented === 12 && census.waves === 9,
+    `${census.regular} regular + ${census.bosses} bosses (${census.bossesWithPhases} with phases), ` +
+    `${census.towers} towers x ${census.towerTiers} tiers, ${census.relics} relics ` +
+    `(${census.relicsImplemented} with live hooks), ${census.waves} waves`);
+
+  /* ---- 22. relics actually change the encounter ---- */
+  record('relics change measurable numbers', ...unpack(relicsMoveTheNumbers(H, C)));
+
+  /* ---- 23. wave pressure ramps ---- */
+  const table = C.waveTable(1).filter((w) => w.index < 8);
+  const first = table[0].hpPerSecond, last = table[table.length - 1].hpPerSecond;
+  const dips = table.filter((w, i) => i > 0 && w.hpPerSecond < table[i - 1].hpPerSecond * 0.8);
+  record('wave pressure ramps from wave 0 to wave 7', last > first * 1.6,
+    table.map((w) => `w${w.index}:${w.hpPerSecond}hp/s(${w.hp}hp/${w.window}s)`).join(' ') +
+    `; ${dips.length} dips below 80% of the previous wave`);
+
+  /* ---- 24. the balance gate: 100 seeded runs, 40-60% wins ---- */
+  const b = H.measureBalance(RUNS, 1000);
+  const inBand = b.winRate >= 0.4 && b.winRate <= 0.6;
+  record(`bot wins 40-60% of ${RUNS} seeded runs`, inBand,
+    `${b.wins}/${b.runs} = ${(b.winRate * 100).toFixed(1)}%, median ${b.secondsMedian}s, ` +
+    `avg ${b.avgTowers} towers / ${b.avgKills} kills, ` +
+    `stopped at w${b.waveHistogram.map((v, i) => v ? `${i}:${v}` : null).filter(Boolean).join(' w')}`);
+
+  return b;
+}
+
+const unpack = (m) => [m.pass, m.detail];
+
+/**
+ * Every relic must be observable.
+ *
+ * A relic whose `onRunStart` is an empty function typechecks, ships, and does
+ * nothing — which is exactly how the first version of the relic list went in,
+ * and how `iron-nail` ended up granting block that the next `startTurn` wiped
+ * before it could ever absorb anything. Three seeds, because a relic can be
+ * real and still unobservable at one of them.
+ */
+function relicsMoveTheNumbers(H, C) {
+  const fingerprint = (r) =>
+    [r.damage, r.gold, r.lives, r.wave, r.towers, r.kills, r.cardsPlayed, r.leaks, r.seconds].join('/');
+  const seeds = [4242, 1007, 2231];
+  const plain = new Map(seeds.map((s) => [s, fingerprint(H.playRun(s))]));
+  const inert = [];
+  for (const relic of C.RELICS) {
+    const seen = seeds.some((s) => fingerprint(H.playRun(s, { ...H.DEFAULT_POLICY, relics: [relic] })) !== plain.get(s));
+    if (!seen) inert.push(relic.id);
+  }
+  return {
+    pass: inert.length === 0,
+    detail: `${C.RELICS.length} relics over seeds ${seeds.join('/')}: ${C.RELICS.length - inert.length} change the run, ` +
+      `${inert.length} inert${inert.length ? ' — ' + inert.join(' ') : ''}`,
+  };
+}
+
+/* ================================================================== *
+ * Phase 2 — the browser boot check
+ * ================================================================== */
+
+const BOOT_SUITE = `(() => {
+  const out = [];
+  const ok = (name, pass, detail) => out.push({ name, pass: !!pass, detail: String(detail) });
+  const g = window.__td;
+  ok('boots', g && g.ready, (g ? 'ready' : 'no __td') + (window.__tdError ? ' — ' + window.__tdError : ''));
+  if (!g || !g.ready) return out;
+  if (window.__tdError) { ok('no boot error', false, window.__tdError); return out; }
+  ok('no boot error', true, 'clean');
+  const S = g.soak;
+  const a = S.runDefended(99, 30, 'warden');
+  const b = S.runDefended(99, 30, 'warden');
+  const same = a.gold === b.gold && a.lives === b.lives && a.damage === b.damage;
+  ok('determinism: identical seed → identical outcome', same, 'seed99 twice, identical');
+  ok('a tower kills things', a.kills > 0 && a.damage > 0, a.kills + ' kills, ' + a.damage + ' damage in 30s');
+  const undefended = S.run(99, 30);
+  ok('defence changes the outcome', a.lives > undefended.lives, 'defended ' + a.lives + ' vs undefended ' + undefended.lives);
+  const pair = (m) => [m.pass, m.detail];
+  ok('armour is per-instance', ...pair(S.armourIsolation()));
+  ok('gold awarded from bounties', ...pair(S.goldFlows()));
+  ok('lives decrement on leak', ...pair(S.livesFlow()));
+  ok('sell refunds 70% of invested', ...pair(S.sellRefund()));
+  ok('600s run has no NaN', ...pair(S.longRun(600)));
+  ok('a run reaches victory or defeat', ...pair(S.terminates()));
+  ok('enemy count stays bounded', ...pair(S.enemyBound()));
+  return out;
+})()`;
+
+function chromePath() {
+  for (const c of [process.env.CHROME_PATH,
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    `${process.env.LOCALAPPDATA}/Google/Chrome/Application/chrome.exe`].filter(Boolean)) {
+    if (existsSync(c)) return c;
+  }
+  return null;
+}
+
+/**
+ * A dev server that is provably serving *this* worktree.
+ *
+ * Six agents share a machine and most of them have `npm run dev` running on
+ * 5173. Reusing whoever answers first means the boot phase silently asserts
+ * against another worktree's `src/game/combat.ts` — which is exactly what
+ * happened: the first version of this function took a stranger's server, ran the
+ * whole boot suite against their code, and reported the *pre-fix* numbers as if
+ * they were ours. So a server only counts if it serves a marker that exists
+ * only in this tree.
+ */
+const TREE_MARKER = 'MAX_BUILD_GAP';
+
+async function servesThisTree(port) {
+  try {
+    const r = await fetch(`http://127.0.0.1:${port}/src/game/combat.ts`, { signal: AbortSignal.timeout(2500) });
+    if (!r.ok) return false;
+    return (await r.text()).includes(TREE_MARKER);
+  } catch {
+    return false;
+  }
+}
+
+/** Ask the OS for a port nobody is using. */
+function freePort() {
+  return new Promise((res, rej) => {
+    const srv = createServer();
+    srv.on('error', rej);
+    srv.listen(0, '127.0.0.1', () => {
+      const p = srv.address().port;
+      srv.close(() => res(p));
+    });
+  });
+}
+
+async function devServer() {
+  for (const port of [5199, 5173]) {
+    if (await servesThisTree(port)) return { url: `http://127.0.0.1:${port}`, kill() {}, reused: true };
+  }
+  const bin = join(ROOT, 'node_modules/vite/bin/vite.js');
+  if (!existsSync(bin)) return null;
+  const port = await freePort();
+  const proc = spawn(process.execPath, [bin, '--port', String(port), '--strictPort', '--host', '127.0.0.1'],
+    { cwd: ROOT, stdio: 'ignore' });
+  for (let i = 0; i < 60; i++) {
+    await sleep(400);
+    if (await servesThisTree(port)) {
+      return { url: `http://127.0.0.1:${port}`, kill: () => proc.kill('SIGKILL'), reused: false };
+    }
+  }
+  proc.kill('SIGKILL');
+  return null;
+}
+
+async function bootPhase() {
+  const chrome = chromePath();
+  if (!chrome) {
+    console.log('  SKIP  boot phase — no Chrome found (set CHROME_PATH)');
+    return;
+  }
+  const server = await devServer();
+  if (!server) {
+    console.log('  SKIP  boot phase — no dev server serving this worktree and vite could not start');
+    return;
+  }
+  console.log(`        dev server ${server.reused ? 'reused' : 'started'} at ${server.url}`);
+
+  /* The profile must live OUTSIDE the vite project root.
+     Chrome writes Cookies, Sessions and IndexedDB into this directory
+     continuously. With the profile inside ROOT, vite's file watcher sees those
+     writes as source changes and fires `page reload` at the very page the boot
+     phase is waiting on -- which is how `window.__td never became ready in 90s`
+     happened with no error captured anywhere. capture.mjs already puts its
+     profile in TEMP for the same reason; this was the one harness that did not. */
+  const profile = join(tmpdir(), `td-soak-profile-${process.pid}-${Date.now()}`);
+  try { rmSync(profile, { recursive: true, force: true }); } catch { /* fresh anyway */ }
+  const ch = spawn(chrome, [
+    '--headless=new', `--remote-debugging-port=${PORT}`,
+    '--user-data-dir=' + profile, '--enable-gpu', '--ignore-gpu-blocklist',
+    '--no-first-run', '--no-default-browser-check', '--window-size=1200,900', 'about:blank',
+  ], { stdio: 'ignore' });
+
+  let connected = false;
+  for (let i = 0; i < 80; i++) {
+    try { if ((await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok) { connected = true; break; } } catch { /* waiting */ }
+    await sleep(250);
+  }
+  if (!connected) {
+    ch.kill('SIGKILL');
+    console.log('  SKIP  boot phase — chrome never came up');
+    return;
+  }
+
+  const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json();
+  const ws = new WebSocket(tab.webSocketDebuggerUrl);
+  let id = 0;
+  const pending = new Map();
+  const pageErrors = [];
+  await new Promise((r) => { ws.onopen = r; });
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && pending.has(m.id)) {
+      const { res, rej } = pending.get(m.id);
+      pending.delete(m.id);
+      m.error ? rej(new Error(JSON.stringify(m.error))) : res(m.result);
+      return;
+    }
+    if (m.method === 'Runtime.exceptionThrown') {
+      pageErrors.push(String(m.params.exceptionDetails?.exception?.description ?? m.params.exceptionDetails?.text ?? '?'));
+    }
+  };
+  const send = (method, params = {}) => new Promise((res, rej) => {
+    const i = ++id; pending.set(i, { res, rej });
+    ws.send(JSON.stringify({ id: i, method, params }));
+  });
+
+  try {
+    await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
+    await send('Page.navigate', { url: `${server.url}/?soak=1` });
+    // A cold vite server has to transform three.js before main.ts even parses.
+    // 30s was not always enough on a loaded machine and the failure mode is a
+    // silent "no __td" that looks like a broken game rather than a slow server.
+    let ready = false;
+    for (let i = 0; i < 180; i++) {
+      const r = await send('Runtime.evaluate', { expression: '!!(window.__td && window.__td.ready)', returnByValue: true });
+      if (r.result?.value) { ready = true; break; }
+      await sleep(500);
+    }
+    if (!ready) {
+      const err = await send('Runtime.evaluate', { expression: 'String(window.__tdError || "no boot error captured")', returnByValue: true });
+      record('BOOT page boots', false, `window.__td never became ready in 90s — ${err.result?.value}`, 'boot');
+      return;
+    }
+    const r = await send('Runtime.evaluate', { expression: BOOT_SUITE, returnByValue: true, awaitPromise: true });
+    const list = r.result?.value;
+    if (!Array.isArray(list)) throw new Error('suite did not return: ' + JSON.stringify(r).slice(0, 300));
+    for (const t of list) {
+      /* `a tower kills things` used to be special-cased here as a known-fail,
+         because main.ts tallied kills by counting corpses still lying on the map
+         and a corpse is reaped after CORPSE_LIFE (1.2 s) — so the tally could
+         only ever see a kill from the last 1.2 seconds of the sample, and a
+         run that killed plenty reported `0 kills`. main.ts now asks
+         `Combat.kills`, which is the counter that owns the number, so the
+         special case is gone and the assertion is just an assertion again.
+         If it fails now, it means something really broke. */
+      record(`BOOT ${t.name}`, t.pass, t.detail, 'boot');
+    }
+  } catch (err) {
+    record('BOOT suite ran', false, err.message + (pageErrors.length ? ` — page: ${pageErrors[0]}` : ''), 'boot');
+  } finally {
+    ws.close();
+    ch.kill('SIGKILL');
+    server.kill();
+    try { rmSync(profile, { recursive: true, force: true }); } catch { /* ignore */ }
+  }
+}
+
+/* ================================================================== *
+ * Report
+ * ================================================================== */
+
+const mark = (pass, kind) => (pass ? 'PASS' : kind === 'xfail' ? 'XFAIL' : 'FAIL');
+let exit = 1;
+try {
+  console.log('\n  soak — simulation correctness\n');
+  console.log('  phase 1/2  sim (node, no browser, no dev server)\n');
+  const balance = await simPhase();
+
+  if (!SIM_ONLY) {
+    console.log('\n  phase 2/2  boot (headless chrome against the real page)\n');
+    await bootPhase();
+  } else {
+    console.log('\n  phase 2/2  boot — skipped (--sim-only)\n');
+  }
+
+  let pass = 0, xfail = 0;
+  for (const r of results) {
+    console.log(`  ${mark(r.pass, r.kind)}  ${r.name}`);
+    if (VERBOSE || !r.pass) console.log(`        ${r.detail}`);
+    if (r.pass) pass++;
+    else if (r.kind === 'xfail') xfail++;
+  }
+  const hard = results.filter((r) => !r.pass && r.kind !== 'xfail').length;
+  const total = results.length;
+  console.log(`\n  ${pass}/${total} passed` +
+    (xfail ? `, ${xfail} known-fail owned by another track` : '') +
+    `${hard ? `, ${hard} FAILED` : ''}${hard || xfail ? '  <-- NOT CLEAN' : '  <-- CLEAN'}`);
+
+  console.log('\n  balance evidence\n');
+  console.log(`        ${balance.wins}/${balance.runs} wins over seeds 1000..${1000 + balance.runs - 1} = ${(balance.winRate * 100).toFixed(1)}% (gate: 40-60%)`);
+  console.log(`        median run ${balance.secondsMedian}s, avg ${balance.avgTowers} towers, ${balance.avgKills} kills, ${balance.timeouts} timeouts`);
+  console.log(`        wave reached: ${balance.waveHistogram.map((v, i) => (v ? `${i}:${v}` : null)).filter(Boolean).join(' ')} (index = wave + 1)`);
+  console.log(`        lives left  : ${balance.livesHistogram.map((v, i) => (v ? `${i}:${v}` : null)).filter(Boolean).join(' ')}\n`);
+
+  exit = hard ? 1 : 0;
+} catch (err) {
+  console.error('\n  soak failed to run:', err.stack ?? err, '\n');
+  exit = 1;
+}
+process.exit(exit);

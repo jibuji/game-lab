@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><title>probe</title></head>
+<body style="margin:0;background:#111">
+<canvas id="c" width="64" height="64"></canvas>
+<script>
+const gl = document.getElementById('c').getContext('webgl2', { antialias: true });
+const out = { webgl2: !!gl };
+if (gl) {
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  out.renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  out.vendor = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+  out.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  out.aniso = !!gl.getExtension('EXT_texture_filter_anisotropic');
+  out.floatLinear = !!gl.getExtension('OES_texture_float_linear');
+  out.halfFloatColorBuffer = !!gl.getExtension('EXT_color_buffer_half_float');
+  out.samples = gl.getParameter(gl.MAX_SAMPLES);
+}
+window.__result = JSON.stringify(out);
+</script></body></html>

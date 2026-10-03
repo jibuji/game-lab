@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CORS for oss://pub-static1 (oss-cn-qingdao).
+
+  The games load their sprites with THREE.TextureLoader from a page served
+  from somewhere else (GitHub Pages, a local vite server on :5173), so the
+  browser makes a cross-origin GET and without this rule it is refused before
+  a single byte arrives. Only GET/HEAD are allowed: this bucket serves static
+  assets, nothing is written to it from a browser.
+
+  The bucket itself is public-read, so this changes nothing about who can read
+  what — it only tells browsers that they are allowed to.
+-->
+<CORSConfiguration>
+  <CORSRule>
+    <AllowedOrigin>*</AllowedOrigin>
+    <AllowedMethod>GET</AllowedMethod>
+    <AllowedMethod>HEAD</AllowedMethod>
+    <AllowedHeader>*</AllowedHeader>
+    <ExposeHeader>ETag</ExposeHeader>
+    <ExposeHeader>x-oss-request-id</ExposeHeader>
+    <ExposeHeader>Content-Length</ExposeHeader>
+    <MaxAgeSeconds>86400</MaxAgeSeconds>
+  </CORSRule>
+</CORSConfiguration>
