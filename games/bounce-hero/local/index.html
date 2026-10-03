@@ -13,10 +13,19 @@
   <meta name="theme-color" content="#8ec8ee" />
   <meta name="format-detection" content="telephone=no" />
   <title>弹射小英雄</title>
-  <!-- 字体在 OSS 上（game-lab/bounce-hero/public/fonts/）。onerror 换回本地副本：断网时 HUD 字体不至于掉成系统字。
+  <!-- 字体在 OSS 上（game-lab/bounce-hero/public/fonts/）。两重保险：
+       1) ?assets=local（断网跑）直接把 href 换成本地副本；
+       2) 就算没带参数，OSS 拉不到时 onerror 也换回本地。
        CSS 里的 woff2 是相对 URL，跟着 CSS 的地址走，所以从 OSS 加载时字体文件也走 OSS。 -->
-  <link href="https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/bounce-hero/public/fonts/silkscreen.css" rel="stylesheet"
+  <link id="bh-font" href="https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/bounce-hero/public/fonts/silkscreen.css" rel="stylesheet"
         onerror="this.onerror=null;this.href='/fonts/silkscreen.css'" />
+  <script>
+    if (new URLSearchParams(location.search).get("assets") === "local") {
+      var bhFont = document.getElementById("bh-font");
+      bhFont.onerror = null;
+      bhFont.href = "/fonts/silkscreen.css";
+    }
+  </script>
   <style>
     :root {
       --spawn-chrome-reservation-right-inset: 0px;

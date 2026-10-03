@@ -8,8 +8,11 @@
 ## 1. 这是什么
 
 浏览器里的**俯视角弹射英雄射击游戏**。玩家拖动瞄准，松手发射弹丸，弹丸会反弹，击毁敌人。
-手机可玩。**零外部依赖、可断网运行。**
+手机可玩。代码零依赖；运行期资源（音效/立绘/字体）放在 OSS 上，
+**断网也能跑**：带 `?assets=local` 走 `local/public/` 里的本地副本，音效另有程序合成兜底。
 
+本仓库已并入汇总仓库 game-lab，实际位置是 `C:\code\projects\game-lab\games\bounce-hero`。
+从 game-lab 同步进来用 `git subtree pull --prefix games/bounce-hero <源仓库> master --squash`。
 技术栈：**Three.js + 原生 JS**，无框架、无打包器魔法，构建用 Vite。
 
 ## 2. 怎么跑
@@ -17,7 +20,7 @@
 **必须从 `local/` 目录跑**（根目录没有 package.json）：
 
 ```powershell
-cd C:\code\projects\empty\game-2\local
+cd C:\code\projects\game-lab\games\bounce-hero\local
 npm install     # 首次；node_modules 已就位可跳过
 npm run dev     # → http://localhost:5173/
 ```
@@ -27,7 +30,13 @@ npm run dev     # → http://localhost:5173/
 - `npm run preview` → 预览产物
 
 **端口 5173 固定**（`strictPort`），被占用会直接报错而不是换端口。
-`host: true`，所以手机开 `http://<电脑IP>:5173/` 就能真机测试。
+要跟别的游戏（汇总仓库里 spirehold 也占 5173）并行就换端口：`npm run dev -- --port 5174`。
+`host: true`，所以手机开 `http://<电脑IP>:<端口>/` 就能真机测试。
+
+**运行期资源默认从 OSS 读**，基址在 `scripts/game.js` 顶部的 `OSS_ASSET_BASE`
+（`https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/bounce-hero/public`），
+字体在 `local/index.html` 的 `<link id="bh-font">`。重传用 `bash deploy/upload-assets.sh`。
+`?assets=local` 切回 `local/public/` 的本地副本（断网跑就带这个）。
 
 ## 3. 代码在哪（这是最容易搞错的地方）
 
@@ -48,8 +57,10 @@ game-2/                          ← 仓库根
 │  ├─ ui.js        108KB  ★ DOM HUD（CSS 整块在 JS 模板字符串里）
 │  └─ lib/ gen/    工具与关卡/美术生成器
 ├─ local/public/                 静态资源（会原样拷进 dist）
-│  ├─ cdn/moodboard-toon-vibrant/  34 个 SFX mp3
-│  └─ fonts/                     Silkscreen woff2
+│  ├─ cdn/moodboard-toon-vibrant/  34 个 SFX mp3      ← 不入库，已上 OSS
+│  ├─ cdn/value.*.png              英雄/枪立绘        ← 不入库，已上 OSS
+│  └─ fonts/                     Silkscreen woff2    ← 不入库，已上 OSS
+├─ deploy/                      上传脚本：upload-assets.sh + oss-cors.xml
 └─ docs/                         战役文档（很长，按需查）
 ```
 
@@ -97,8 +108,11 @@ game-2/                          ← 仓库根
 
 - **BGM 是程序合成的**（`audio.js` 里的 `synthBuffer` / `makeNoiseBuffer`），自有。
 - **`local/public/cdn/moodboard-toon-vibrant/` 的 34 个 SFX mp3 来自第三方音效库**。
-  运行时已完全本地化、零外部请求，**但素材本身不是原创**。
+  已全量上传 OSS（`game-lab/bounce-hero/public/`），运行时零外部依赖之外的代码改动，
+  **但素材本身不是原创**。
   **对外发布前需要处理**：换自制/授权音源，或确认授权条款。
+- `docs/shots/` 里的 3819 张截图 / 107 个 wav / 2 段 mp4（约 1.1 GB）**不入 git**，
+  但文件在本机磁盘上，用抓帧脚本可重新生成。要看图直接看磁盘，别指望 clone 下来就有。
 - `local/public/cdn/p10-r1|r2|r3/harness.html` 是**测试台**，被 `docs/shots/p10-*/` 下的脚本引用。
   它们会被构建原样拷进 `dist/`（严格说属于测试资产混进了发布产物），
   **但它们在用，不要删** —— 要清理得连带改 10 个脚本的 URL，属于独立一轮改动。

@@ -1,22 +1,28 @@
 # game-lab
 
-三个游戏，一个私有仓库。每个游戏在 `C:\code\projects\` 下都是**独立的本地 Git 仓库**，各自开发、各自提交；这个仓库只负责把它们放在一起，方便浏览和整体 clone。
+四个游戏，一个私有仓库。每个游戏在汇总仓库外都曾是**独立的本地 Git 仓库**，各自开发、各自提交；
+这个仓库把它们放在一起，方便浏览和整体 clone。
 
 | | 游戏 | 是什么 | 技术栈 | 入口 | 资源 |
 |---|---|---|---|---|---|
 | [`games/spirehold`](games/spirehold) | **Spirehold** | 塔防 roguelike，目标是盲选下"读起来就是杀戮尖塔 2" | Three.js + Vite + TS | `npm run dev` → :5173 | 26 张精灵图在 OSS |
 | [`games/zombie-attack`](games/zombie-attack) | **Zombie Attack** | PvZ 冒险模式对标，9×5 草坪、13 种植物 | Three.js + WebGL2 | `npm run dev` → :5180 | 无（美术/音频全程序化） |
 | [`games/tank-rally`](games/tank-rally) | **Tank Rally** | 第三人称 3D 坦克竞速，六辆坦克三圈 | Three.js + 自写 runtime 引擎 | `npm run dev` → :5173 | 音频/贴图在 OSS（尚未上传） |
+| [`games/bounce-hero`](games/bounce-hero) | **弹射小英雄 Bounce Hero** | 俯视角弹射英雄射击，拖动瞄准、松手发射、弹丸反弹 | Three.js + 原生 JS | `npm run dev`（在 `local/`）→ :5173 | 音效/立绘/字体在 OSS |
 
 各游戏的完整说明在它自己的目录里：`games/<名字>/README.md`。
 
 ## 资源为什么不在仓库里
 
-三个游戏加起来 0 张图片、0 个音频文件。
+四个游戏加起来 0 张图片、0 个音频文件。
 
 - **spirehold**：37 MB 的手绘精灵图在 OSS，`src/render/sprites.ts` 直接读
   `https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/spirehold/assets/generated/<key>.png`。
   上传用 `games/spirehold/deploy/upload-assets.sh`（顺带设置 bucket 的 CORS）。
+- **bounce-hero**：34 个 SFX mp3 + 2 张立绘 + Silkscreen 字体在
+  `https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/bounce-hero/public/`，
+  上传用 `games/bounce-hero/deploy/upload-assets.sh`。BGM 是运行时合成的，不占 OSS。
+  它的 `docs/shots/` 里另有 1.1 GB 取证截图/录音/视频，同样不入库（抓帧脚本可重生成）。
 - **zombie-attack**：一张图都没有。美术是运行时生成的，音效全部由 WebAudio 合成——所以这个游戏不需要 OSS。
 - **tank-rally**：树里写了 40 多个音频和贴图路径，但文件从不入库（README 里说清楚要你自己放）。
   `runtime/loader/asset.js` 是唯一的路径解析点，默认指向
