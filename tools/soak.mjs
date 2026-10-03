@@ -23,6 +23,7 @@
  */
 import { spawn } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { createServer } from 'node:net';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -291,7 +292,14 @@ async function bootPhase() {
   }
   console.log(`        dev server ${server.reused ? 'reused' : 'started'} at ${server.url}`);
 
-  const profile = join(ROOT, 'tools/.soak-profile');
+  /* The profile must live OUTSIDE the vite project root.
+     Chrome writes Cookies, Sessions and IndexedDB into this directory
+     continuously. With the profile inside ROOT, vite's file watcher sees those
+     writes as source changes and fires `page reload` at the very page the boot
+     phase is waiting on -- which is how `window.__td never became ready in 90s`
+     happened with no error captured anywhere. capture.mjs already puts its
+     profile in TEMP for the same reason; this was the one harness that did not. */
+  const profile = join(tmpdir(), `td-soak-profile-${process.pid}-${Date.now()}`);
   try { rmSync(profile, { recursive: true, force: true }); } catch { /* fresh anyway */ }
   const ch = spawn(chrome, [
     '--headless=new', `--remote-debugging-port=${PORT}`,
