@@ -1,0 +1,22 @@
+import { spawn } from 'node:child_process';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { writeFileSync } from 'node:fs';
+const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new','--enable-gpu','--ignore-gpu-blocklist','--no-first-run','--user-data-dir=C:/Temp/q'+Date.now(),'--remote-debugging-port=9363','about:blank'], { stdio: 'ignore' });
+let ws; for (let i=0;i<60;i++){ try{ const r=await fetch('http://127.0.0.1:9363/json/version'); if(r.ok){ ws=(await r.json()).webSocketDebuggerUrl; break; } }catch{} await sleep(300); }
+const sock=new WebSocket(ws); await new Promise(r=>sock.addEventListener('open',r,{once:true}));
+let id=0; const pend=new Map();
+sock.addEventListener('message',ev=>{const m=JSON.parse(ev.data); if(m.id!=null&&pend.has(m.id)){pend.get(m.id)(m);pend.delete(m.id);}});
+const send=(m,p,s)=>{const i=++id; sock.send(JSON.stringify({id:i,method:m,params:p,sessionId:s})); return new Promise(r=>pend.set(i,r));};
+const t=await send('Target.createTarget',{url:'about:blank'});
+const s=(await send('Target.attachToTarget',{targetId:t.result.targetId,flatten:true})).result.sessionId;
+await send('Runtime.enable',{},s); await send('Page.enable',{},s);
+const flag = process.argv[2];
+if (flag) await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.${flag}=true;`},s);
+await send('Page.navigate',{url:'http://127.0.0.1:5212/'},s);
+await sleep(12000);
+await send('Runtime.evaluate',{expression:`(async()=>{await window.__td.capture('terrain');return 1;})()`,awaitPromise:true,returnByValue:true},s);
+await sleep(1200);
+const r=await send('Page.captureScreenshot',{format:'png'},s);
+writeFileSync(process.argv[3] || 'shots/ground/_cal.png', Buffer.from(r.result.data,'base64'));
+console.log('ok');
+chrome.kill('SIGKILL'); process.exit(0);

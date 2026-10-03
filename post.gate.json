@@ -1,0 +1,372 @@
+{
+  "dialect": "combat",
+  "reports": [
+    {
+      "file": "battle.png",
+      "pass": false,
+      "severity": 1,
+      "meanL": 39.39,
+      "tier": {
+        "ground": 0.6548,
+        "mid": 0.3036,
+        "subject": 0.0383,
+        "focus": 0.0034,
+        "gap": 0.0029
+      },
+      "fails": [
+        {
+          "name": "subject",
+          "value": "3.8%",
+          "target": "19.0%",
+          "bound": "[12.0%..30.0%]",
+          "verdict": "LOW",
+          "why": "V40-70: units, towers, enemies, hero props. Must read as the brightest large mass after the focus."
+        }
+      ]
+    },
+    {
+      "file": "boss.png",
+      "pass": false,
+      "severity": 1,
+      "meanL": 39.55,
+      "tier": {
+        "ground": 0.6481,
+        "mid": 0.3054,
+        "subject": 0.0433,
+        "focus": 0.0031,
+        "gap": 0.0027
+      },
+      "fails": [
+        {
+          "name": "subject",
+          "value": "4.3%",
+          "target": "19.0%",
+          "bound": "[12.0%..30.0%]",
+          "verdict": "LOW",
+          "why": "V40-70: units, towers, enemies, hero props. Must read as the brightest large mass after the focus."
+        }
+      ]
+    },
+    {
+      "file": "chrome.png",
+      "pass": false,
+      "severity": 13,
+      "meanL": 62.96,
+      "tier": {
+        "ground": 0.2866,
+        "mid": 0.5634,
+        "subject": 0.1463,
+        "focus": 0.0036,
+        "gap": 0.0025
+      },
+      "fails": [
+        {
+          "name": "meanL",
+          "value": "0.2",
+          "target": "0.2",
+          "bound": "[0.1..0.2]",
+          "verdict": "HIGH",
+          "why": "StS combat frames are DARK. 0=50, 1=40, 3=45, 5=26. A frame brighter than 52/255 is not moodier than the bar, it is brighter than the bar."
+        },
+        {
+          "name": "crushed",
+          "value": "13.0%",
+          "target": "55.0%",
+          "bound": "[38.0%..82.0%]",
+          "verdict": "LOW",
+          "why": "Fraction below L=32/255. 39-80% of a real StS combat frame is in the deep shadow band. This is the single most-violated number in our build: we sat at 1.8-4.6%."
+        },
+        {
+          "name": "midtones",
+          "value": "24.8%",
+          "target": "9.0%",
+          "bound": "[3.0%..16.0%]",
+          "verdict": "HIGH",
+          "why": "Fraction in L=80..191. The picture lives in the darks with a thin lit band; a frame where 40-48% of pixels sit in the midtones is fog with nothing occluding it."
+        },
+        {
+          "name": "ground",
+          "value": "28.7%",
+          "target": "52.0%",
+          "bound": "[40.0%..75.0%]",
+          "verdict": "LOW",
+          "why": "V<20: background, shadow side, silhouetted scenery. Below 40% there is nothing under the picture."
+        },
+        {
+          "name": "mid",
+          "value": "56.3%",
+          "target": "24.0%",
+          "bound": "[12.0%..36.0%]",
+          "verdict": "HIGH",
+          "why": "V20-40: ground planes, mid props, path shoulders. Above 36% it is a mid mush with nothing under it."
+        },
+        {
+          "name": "topHueShare",
+          "value": "44.6%",
+          "target": "—",
+          "bound": "[..30.0%]",
+          "verdict": "HIGH",
+          "why": "Largest 30-degree hue bucket among pixels with S>0.25, as a fraction of the frame. A single hue owning a third of the frame is the neon-lawn failure. Our green field measured 0.55."
+        }
+      ]
+    },
+    {
+      "file": "full.png",
+      "pass": false,
+      "severity": 1,
+      "meanL": 40.52,
+      "tier": {
+        "ground": 0.6415,
+        "mid": 0.3153,
+        "subject": 0.0387,
+        "focus": 0.0045,
+        "gap": 0.0039
+      },
+      "fails": [
+        {
+          "name": "subject",
+          "value": "3.9%",
+          "target": "19.0%",
+          "bound": "[12.0%..30.0%]",
+          "verdict": "LOW",
+          "why": "V40-70: units, towers, enemies, hero props. Must read as the brightest large mass after the focus."
+        }
+      ]
+    },
+    {
+      "file": "terrain.png",
+      "pass": false,
+      "severity": 11,
+      "meanL": 23.73,
+      "tier": {
+        "ground": 0.898,
+        "mid": 0.0992,
+        "subject": 0.0024,
+        "focus": 0.0004,
+        "gap": 0.0003
+      },
+      "fails": [
+        {
+          "name": "meanL",
+          "value": "0.1",
+          "target": "0.2",
+          "bound": "[0.1..0.2]",
+          "verdict": "LOW",
+          "why": "StS combat frames are DARK. 0=50, 1=40, 3=45, 5=26. A frame brighter than 52/255 is not moodier than the bar, it is brighter than the bar."
+        },
+        {
+          "name": "midtones",
+          "value": "0.4%",
+          "target": "9.0%",
+          "bound": "[3.0%..16.0%]",
+          "verdict": "LOW",
+          "why": "Fraction in L=80..191. The picture lives in the darks with a thin lit band; a frame where 40-48% of pixels sit in the midtones is fog with nothing occluding it."
+        },
+        {
+          "name": "ground",
+          "value": "89.8%",
+          "target": "52.0%",
+          "bound": "[40.0%..75.0%]",
+          "verdict": "HIGH",
+          "why": "V<20: background, shadow side, silhouetted scenery. Below 40% there is nothing under the picture."
+        },
+        {
+          "name": "mid",
+          "value": "9.9%",
+          "target": "24.0%",
+          "bound": "[12.0%..36.0%]",
+          "verdict": "LOW",
+          "why": "V20-40: ground planes, mid props, path shoulders. Above 36% it is a mid mush with nothing under it."
+        },
+        {
+          "name": "subject",
+          "value": "0.2%",
+          "target": "19.0%",
+          "bound": "[12.0%..30.0%]",
+          "verdict": "LOW",
+          "why": "V40-70: units, towers, enemies, hero props. Must read as the brightest large mass after the focus."
+        },
+        {
+          "name": "topHueShare",
+          "value": "38.5%",
+          "target": "—",
+          "bound": "[..30.0%]",
+          "verdict": "HIGH",
+          "why": "Largest 30-degree hue bucket among pixels with S>0.25, as a fraction of the frame. A single hue owning a third of the frame is the neon-lawn failure. Our green field measured 0.55."
+        }
+      ]
+    },
+    {
+      "file": "ui-card.png",
+      "pass": false,
+      "severity": 1,
+      "meanL": 39.71,
+      "tier": {
+        "ground": 0.6505,
+        "mid": 0.3087,
+        "subject": 0.0372,
+        "focus": 0.0036,
+        "gap": 0.0033
+      },
+      "fails": [
+        {
+          "name": "subject",
+          "value": "3.7%",
+          "target": "19.0%",
+          "bound": "[12.0%..30.0%]",
+          "verdict": "LOW",
+          "why": "V40-70: units, towers, enemies, hero props. Must read as the brightest large mass after the focus."
+        }
+      ]
+    },
+    {
+      "file": "units.png",
+      "pass": false,
+      "severity": 10,
+      "meanL": 53.28,
+      "tier": {
+        "ground": 0.4451,
+        "mid": 0.4887,
+        "subject": 0.0583,
+        "focus": 0.008,
+        "gap": 0.0091
+      },
+      "fails": [
+        {
+          "name": "meanL",
+          "value": "0.2",
+          "target": "0.2",
+          "bound": "[0.1..0.2]",
+          "verdict": "HIGH",
+          "why": "StS combat frames are DARK. 0=50, 1=40, 3=45, 5=26. A frame brighter than 52/255 is not moodier than the bar, it is brighter than the bar."
+        },
+        {
+          "name": "crushed",
+          "value": "21.1%",
+          "target": "55.0%",
+          "bound": "[38.0%..82.0%]",
+          "verdict": "LOW",
+          "why": "Fraction below L=32/255. 39-80% of a real StS combat frame is in the deep shadow band. This is the single most-violated number in our build: we sat at 1.8-4.6%."
+        },
+        {
+          "name": "mid",
+          "value": "48.9%",
+          "target": "24.0%",
+          "bound": "[12.0%..36.0%]",
+          "verdict": "HIGH",
+          "why": "V20-40: ground planes, mid props, path shoulders. Above 36% it is a mid mush with nothing under it."
+        },
+        {
+          "name": "subject",
+          "value": "5.8%",
+          "target": "19.0%",
+          "bound": "[12.0%..30.0%]",
+          "verdict": "LOW",
+          "why": "V40-70: units, towers, enemies, hero props. Must read as the brightest large mass after the focus."
+        },
+        {
+          "name": "topHueShare",
+          "value": "32.9%",
+          "target": "—",
+          "bound": "[..30.0%]",
+          "verdict": "HIGH",
+          "why": "Largest 30-degree hue bucket among pixels with S>0.25, as a fraction of the frame. A single hue owning a third of the frame is the neon-lawn failure. Our green field measured 0.55."
+        }
+      ]
+    },
+    {
+      "file": "vfx.png",
+      "pass": false,
+      "severity": 13,
+      "meanL": 59.88,
+      "tier": {
+        "ground": 0.3577,
+        "mid": 0.4803,
+        "subject": 0.1568,
+        "focus": 0.0053,
+        "gap": 0.0091
+      },
+      "fails": [
+        {
+          "name": "meanL",
+          "value": "0.2",
+          "target": "0.2",
+          "bound": "[0.1..0.2]",
+          "verdict": "HIGH",
+          "why": "StS combat frames are DARK. 0=50, 1=40, 3=45, 5=26. A frame brighter than 52/255 is not moodier than the bar, it is brighter than the bar."
+        },
+        {
+          "name": "crushed",
+          "value": "19.9%",
+          "target": "55.0%",
+          "bound": "[38.0%..82.0%]",
+          "verdict": "LOW",
+          "why": "Fraction below L=32/255. 39-80% of a real StS combat frame is in the deep shadow band. This is the single most-violated number in our build: we sat at 1.8-4.6%."
+        },
+        {
+          "name": "midtones",
+          "value": "25.0%",
+          "target": "9.0%",
+          "bound": "[3.0%..16.0%]",
+          "verdict": "HIGH",
+          "why": "Fraction in L=80..191. The picture lives in the darks with a thin lit band; a frame where 40-48% of pixels sit in the midtones is fog with nothing occluding it."
+        },
+        {
+          "name": "ground",
+          "value": "35.8%",
+          "target": "52.0%",
+          "bound": "[40.0%..75.0%]",
+          "verdict": "LOW",
+          "why": "V<20: background, shadow side, silhouetted scenery. Below 40% there is nothing under the picture."
+        },
+        {
+          "name": "mid",
+          "value": "48.0%",
+          "target": "24.0%",
+          "bound": "[12.0%..36.0%]",
+          "verdict": "HIGH",
+          "why": "V20-40: ground planes, mid props, path shoulders. Above 36% it is a mid mush with nothing under it."
+        },
+        {
+          "name": "topHueShare",
+          "value": "45.5%",
+          "target": "—",
+          "bound": "[..30.0%]",
+          "verdict": "HIGH",
+          "why": "Largest 30-degree hue bucket among pixels with S>0.25, as a fraction of the frame. A single hue owning a third of the frame is the neon-lawn failure. Our green field measured 0.55."
+        }
+      ]
+    },
+    {
+      "file": "wave-heavy.png",
+      "pass": false,
+      "severity": 2,
+      "meanL": 40.77,
+      "tier": {
+        "ground": 0.6493,
+        "mid": 0.2953,
+        "subject": 0.0464,
+        "focus": 0.009,
+        "gap": 0.0051
+      },
+      "fails": [
+        {
+          "name": "subject",
+          "value": "4.6%",
+          "target": "19.0%",
+          "bound": "[12.0%..30.0%]",
+          "verdict": "LOW",
+          "why": "V40-70: units, towers, enemies, hero props. Must read as the brightest large mass after the focus."
+        },
+        {
+          "name": "blownPct",
+          "value": "0.5%",
+          "target": "—",
+          "bound": "[..0.4%]",
+          "verdict": "HIGH",
+          "why": "Pixels at V>0.97. Pure-white clipping is not 'bright'."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "$comment": "The bar, measured. Every number here was read off reference/sts2-*.jpg with tools/expose.mjs and tools/lib/frame.mjs. It is not taste and it is not a summary of taste — it is what the real game does. Anything that wants to 'look like Slay the Spire 2' has to land inside these bands, and tools/gate.mjs enforces it on every capture.",
+  "source": "reference/sts2-{0..5}.jpg, 1920x1080, six frames covering jungle / port / event / tent / ice / crypt",
+  "measuredWith": ["tools/expose.mjs", "tools/meter.mjs", "tools/lib/frame.mjs"],
+
+  "dialects": {
+    "$comment": "The six frames are NOT one uniform style — see the divergence note in sts2-yardstick.json. They fall into three painting dialects, and the bands differ per dialect. Judging a combat frame against the event-illustration band is a category error, so combat work is measured against `combat`.",
+    "combat": { "frames": ["sts2-0", "sts2-1", "sts2-3", "sts2-5"], "note": "jungle combat, port combat, tent merchant, crypt event. The dialect our battlefield lives in." },
+    "event":  { "frames": ["sts2-2"], "note": "painted illustration, full gradient, no flat cel bands. Deliberately the outlier." },
+    "glow":   { "frames": ["sts2-4"], "note": "self-lit cave; the only frame allowed a high midtone mass." }
+  },
+
+  "combat": {
+    "meanL":        { "min": 25, "max": 52, "target": 40, "why": "StS combat frames are DARK. 0=50, 1=40, 3=45, 5=26. A frame brighter than 52/255 is not moodier than the bar, it is brighter than the bar." },
+    "crushedPct":   { "min": 0.38, "max": 0.82, "target": 0.55, "why": "Fraction below L=32/255. 39-80% of a real StS combat frame is in the deep shadow band. This is the single most-violated number in our build: we sat at 1.8-4.6%." },
+    "midtonePct":   { "min": 0.03, "max": 0.16, "target": 0.09, "why": "Fraction in L=80..191. The picture lives in the darks with a thin lit band; a frame where 40-48% of pixels sit in the midtones is fog with nothing occluding it." },
+    "washedPct":    { "max": 0.05, "target": 0.02, "why": "Fraction in L=160..223. Above 5% the frame has lost its black point. There is deliberately no floor: a very dark combat frame legitimately has almost none, and inventing a minimum only rewards fog." },
+    "meanSat":      { "min": 0.40, "max": 0.62, "target": 0.52, "why": "0=55%, 1=46%, 3=50%, 5=54%. Ours is 40-47% but distributed wrong: see topHueShare." },
+    "focusBudget":  { "max": 0.05, "why": "Fraction of pixels above V=85. StS allows one bright focus and a small accent. Our ui-card frame spent 6.7% there — four separate hot spots competing." }
+  },
+
+  "valueTiers": {
+    "$comment": "StS builds every frame from four value tiers ~20-30 points apart, focus 50-80 above ground. Adjacent tiers must differ or the frame has no depth. `vRange` defines which pixels belong to the tier (HSV V, max(r,g,b)/255); `share` is how much of the FRAME may fall in it. Ours had ground at 8% against a 52% target — we had no ground tier at all, which is why the lawn read as flat cardboard.",
+    "ground":   { "vRange": [0, 20],   "share": { "min": 0.40, "max": 0.75, "target": 0.52 }, "why": "V<20: background, shadow side, silhouetted scenery. Below 40% there is nothing under the picture." },
+    "mid":      { "vRange": [20, 40],  "share": { "min": 0.12, "max": 0.36, "target": 0.24 }, "why": "V20-40: ground planes, mid props, path shoulders. Above 36% it is a mid mush with nothing under it." },
+    "subject":  { "vRange": [40, 70],  "share": { "min": 0.12, "max": 0.30, "target": 0.19 }, "why": "V40-70: units, towers, enemies, hero props. Must read as the brightest large mass after the focus." },
+    "focus":    { "vRange": [85, 100], "share": { "max": 0.05, "target": 0.02 }, "why": "V>85: card frames, damage numerals, specular hits, energy. Rationed — one bright focus and a small accent." },
+    "gap":      { "vRange": [70, 85],  "share": { "max": 0.10, "why": "The 70-85 band is where StS has almost nothing. Mass here reads as washed-out mid-light." } }
+  },
+
+  "hue": {
+    "topHueShare":  { "max": 0.30, "why": "Largest 30-degree hue bucket among pixels with S>0.25, as a fraction of the frame. A single hue owning a third of the frame is the neon-lawn failure. Our green field measured 0.55." },
+    "shadowSat":    { "min": 0.20, "why": "Mean saturation of pixels below L=32. StS's darks KEEP their hue and drop only value — that is why its darks read as coloured night rather than grey mud. Greying the shadows is the fastest way to look like an engine test." },
+    "neutralPct":   { "max": 0.20, "why": "Pixels with S<0.10. StS almost never has a neutral pixel." },
+    "blownPct":     { "max": 0.004, "why": "Pixels at V>0.97. Pure-white clipping is not 'bright'." }
+  },
+
+  "composition": {
+    "voidPct":       { "max": 0.02, "why": "Fraction of the frame that is empty background showing through where a silhouette should be. StS never exposes a bare void at the edges — it always frames the arena with V8-20 coloured scenery. Our first build had a black wedge across the top-left corner." },
+    "shadowHue":     { "note": "Dominant hue of the dark population, in degrees. Must be within the act's hue family (jungle 95-150 / warm-red 5-15; port and crypt 235-275; ice 190-210). Shadow hue outside its family is the same defect as grey shadows." },
+    "groundDeltaV":  { "min": 20, "why": "Value separation between the buildable ground and the road the units walk. Below 20 the road reads as a UI overlay painted on terrain; ours was a 6-point gap on the first pass." }
+  },
+
+  "srgb": {
+    "$comment": "Display-space, not scene-linear. Read straight off the reference pixels.",
+    "hudBar":     "#3c4a5e", "hudBarNote": "H215 S20% V38%. A SLATE band. The most common StS-look failure is a black or brown top bar; the real one is blue-grey and never changes value with the scene.",
+    "panelScrim": "#1a1a24", "scrimAlpha": [0.55, 0.65],
+    "uiPanelIn":  "#2a3a4a", "neon": "#35e0e8",
+    "textGold":   "#e8b23a", "textBody": "#eae2d0", "textOutline": "#1a1410",
+    "typeAttack": "#c0392b", "typeSkill": "#2a7a8a",
+    "kwVerb":     "#4aa8e0", "kwStatus": "#b06ce0", "kwNegative": "#d94a3d",
+    "outline":    { "note": "Every object contour is its OWN hue at V15-25. Never #000. Never brighter than its fill. Never more saturated than its fill." }
+  }
+}
