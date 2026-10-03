@@ -1,0 +1,36 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"window.__CASE = (o) => (async () => { const t = await import('/runtime/loader/tree.js'); const RT = window.__RT ??= await t.loadModule('scripts/lib/race-track.js'); const src = await (await fetch('/places/main/sim.js', { cache: 'no-store' })).text(); const m = src.match(/\"(\\/scripts\\/lib\\/data\\/race\\.yml[^\"]*)\"/); window.__RACEURL = m ? m[1] : null; const R = (await import(window.__RACEURL)).default; R.rescue.stuckMs = 9e9; R.rescue.offMs = 9e9; R.rescue.humans.stuckMs = 9e9; R.rescue.humans.offMs = 9e9; const g = window.__tankRally.runtime; window.__P32DBG = { shoves: [] }; const id = g.place.players[0].state.tankId, tank = g.getObject(id); const TRK = (await t.loadModule('scripts/lib/data/track.yml')).default; const P = TRK.points, n = P.length, i = ((o.seg % n) + n) % n, a = P[i], b = P[(i+1)%n], dx = b[0]-a[0], dz = b[1]-a[1], L = Math.hypot(dx,dz), tx = dx/L, tz = dz/L; const x = a[0]+dx*o.t + (-tz)*o.lat, z = a[1]+dz*o.t + tx*o.lat; tank.feetPosition = { x, y: (g.place.terrain?.heightAt?.(x, z) ?? 0) + 0.9, z }; tank.rotation = { yaw: (Math.atan2(-tx,-tz)*180)/Math.PI + (o.yawOffset ?? 0), pitch: 0, roll: 0 }; tank.velocity = { x: 0, y: 0, z: 0 }; tank.angularVelocity = { x: 0, y: 0, z: 0 }; tank.forces = {}; const s = tank.state; s.frozen = false; s.stunUntil = 0; s.boostUntil = 0; s.rescues = 0; s.unsticks = 0; s.glances = 0; s.pins = 0; s.item = null; const nn = RT.nearestOnTrack(tank.feetPosition); return { lat: +nn.d.toFixed(2), roadDeg: +((Math.atan2(-nn.tx,-nn.tz)*180)/Math.PI).toFixed(1), label: o.label, phase: g.place.state.race?.phase, sim: Math.round(g.clock) }; })()"},
+  {"do":"eval","js":"window.__READ = (label, roadDeg) => (() => { const s = window.__P30.s; const back = s.find((x) => x.lat < 9 && x.spd > 4); const last = s.at(-1); return { label, raceUrl: window.__RACEURL, shoves: (window.__P32DBG.shoves ?? []).length, rescues: last.resc, backOnTarmac: back ? { afterS: +(((back.sim - s[0].sim) / 1000).toFixed(1)), spd: back.spd } : null, endLat: last.lat, endSpd: last.spd, endYawOffRoad: roadDeg != null ? +((((last.yaw - roadDeg) % 360) + 540) % 360 - 180).toFixed(1) : null, peakSpd: +Math.max(...s.map((x) => x.spd)).toFixed(2), minSpd: +Math.min(...s.map((x) => x.spd)).toFixed(2), framesBelow1: s.filter((x) => x.spd < 1).length, series: s.filter((_, i) => i % 14 === 0).map((x) => [x.sim, x.lat, x.spd, x.yaw, x.unst]) }; })()"},
+
+  {"do":"eval","js":"window.__CASE({seg:1,t:0.25,lat:11.5,yawOffset:0,label:'11.5 m out, nose ALONG'})"},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","a"],"ms":7000},
+  {"do":"eval","js":"window.__READ('11.5 m out, nose ALONG', -15.9)"},
+
+  {"do":"eval","js":"window.__CASE({seg:1,t:0.25,lat:16,yawOffset:0,label:'16 m out, nose ALONG'})"},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","a"],"ms":7000},
+  {"do":"eval","js":"window.__READ('16 m out, nose ALONG', -15.9)"},
+
+  {"do":"eval","js":"window.__CASE({seg:1,t:0.25,lat:11.5,yawOffset:-60,label:'11.5 m out, nose 60 into bank'})"},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","a"],"ms":7000},
+  {"do":"eval","js":"window.__READ('11.5 m out, nose 60 into bank', -15.9)"},
+
+  {"do":"eval","js":"window.__CASE({seg:1,t:0.25,lat:16,yawOffset:-60,label:'16 m out, nose 60 into bank'})"},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","a"],"ms":7000},
+  {"do":"eval","js":"window.__READ('16 m out, nose 60 into bank', -15.9)"},
+
+  {"do":"eval","js":"window.__CASE({seg:1,t:0.25,lat:11.5,yawOffset:-120,label:'11.5 m out, nose 120 into bank'})"},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","a"],"ms":7000},
+  {"do":"eval","js":"window.__READ('11.5 m out, nose 120 into bank', -15.9)"},
+
+  {"do":"eval","js":"window.__CASE({seg:1,t:0.25,lat:16,yawOffset:-120,label:'16 m out, nose 120 into bank'})"},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","a"],"ms":7000},
+  {"do":"eval","js":"window.__READ('16 m out, nose 120 into bank', -15.9)"},
+  {"do":"shot","name":"p32-matrix-end"}
+]

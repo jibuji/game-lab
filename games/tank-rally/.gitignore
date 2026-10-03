@@ -1,0 +1,18 @@
+# Build artefacts and local media
+node_modules/
+dist/
+.vite/
+.build-tmp/
+
+# Local media: the tree references assets/ paths, but the files themselves are yours to supply.
+assets/audio/
+assets/textures/
+assets/ui/
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.log
+
+# Screenshot harness output
+.shots/

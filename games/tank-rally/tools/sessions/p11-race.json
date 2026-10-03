@@ -1,0 +1,32 @@
+[
+  { "do": "wait", "ms": 400 },
+  { "do": "tap", "key": "h" },
+  { "do": "wait", "ms": 400 },
+  { "do": "tap", "key": "h" },
+  { "do": "wait", "ms": 600 },
+  { "do": "eval", "js": "window.__tankRally.audio.debug = true; 'debug on'" },
+  { "do": "wait", "ms": 6000 },
+  { "do": "eval", "js": "JSON.stringify({phase: window.__tankRally.runtime.place.state.race?.phase, clock: Math.round(window.__tankRally.runtime.clock)})" },
+
+  { "do": "hold", "key": "w", "ms": 5000 },
+  { "do": "wait", "ms": 14000 },
+  { "do": "eval", "js": "JSON.stringify({ phase: window.__tankRally.runtime.place.state.race?.phase, recent: window.__tankRally.audio.debugState().recent.map(r => r.clip + ' @' + r.level) })" },
+  { "do": "shot", "name": "10-rescue" },
+
+  { "do": "hold", "key": "w", "ms": 30000 },
+  { "do": "eval", "js": "JSON.stringify({ clock: Math.round(window.__tankRally.runtime.clock), lap: window.__tankRally.runtime.place.state.race?.lap, phase: window.__tankRally.runtime.place.state.race?.phase, you: window.__tankRally.audio.debugState().engines.find(e => e.you) })" },
+  { "do": "shot", "name": "11-midrace" },
+  { "do": "eval", "js": "(async () => { const a = window.__tankRally.audio; const p = a.probe, an = a.analyser; let peak = 0, sum = 0, n = 0; const t0 = performance.now(); while (performance.now() - t0 < 2000) { an.getFloatTimeDomainData(p); for (let i = 0; i < p.length; i++) { const v = Math.abs(p[i]); if (v > peak) peak = v; sum += p[i] * p[i]; n++; } await new Promise(r => setTimeout(r, 30)); } const rms = Math.sqrt(sum / n); return JSON.stringify({ live: '2 s at the limiter output', peakDb: +(20 * Math.log10(peak)).toFixed(1), rmsDb: +(20 * Math.log10(rms)).toFixed(1), atDestinationDb: +(20 * Math.log10(peak * 0.9)).toFixed(1), musicLevel: +a.current.level().toFixed(3), engineBus: a.engineBus.gain.value, youEngineGain: +a.engines.get(a.runtime.place.players[0].state.tankId).level().toFixed(4) }); })()" },
+
+  { "do": "hold", "key": "w", "ms": 40000 },
+  { "do": "eval", "js": "JSON.stringify({ clock: Math.round(window.__tankRally.runtime.clock), lap: window.__tankRally.runtime.place.state.race?.lap, phase: window.__tankRally.runtime.place.state.race?.phase, recent: window.__tankRally.audio.debugState().recent.map(r => r.clip + ' @' + r.level) })" },
+
+  { "do": "hold", "key": "w", "ms": 45000 },
+  { "do": "eval", "js": "JSON.stringify({ clock: Math.round(window.__tankRally.runtime.clock), lap: window.__tankRally.runtime.place.state.race?.lap, phase: window.__tankRally.runtime.place.state.race?.phase, recent: window.__tankRally.audio.debugState().recent.map(r => r.clip + ' @' + r.level) })" },
+  { "do": "probe" },
+
+  { "do": "hold", "key": "w", "ms": 45000 },
+  { "do": "eval", "js": "JSON.stringify({ clock: Math.round(window.__tankRally.runtime.clock), phase: window.__tankRally.runtime.place.state.race?.phase, winner: window.__tankRally.runtime.place.state.race?.winner, music: window.__tankRally.audio.debugState().music, recent: window.__tankRally.audio.debugState().recent.map(r => r.clip + ' @' + r.level) })" },
+  { "do": "shot", "name": "12-results" },
+  { "do": "eval", "js": "JSON.stringify(window.__tankRally.audio.debugState())" }
+]

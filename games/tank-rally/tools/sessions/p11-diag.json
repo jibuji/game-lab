@@ -1,0 +1,13 @@
+[
+  { "do": "wait", "ms": 500 },
+  { "do": "tap", "key": "h" },
+  { "do": "wait", "ms": 400 },
+  { "do": "tap", "key": "h" },
+  { "do": "wait", "ms": 600 },
+  { "do": "eval", "js": "window.__tankRally.audio.debug = true; 'ok'" },
+  { "do": "eval", "js": "(async () => { const g = window.__tankRally; const sleep = (ms) => new Promise(r => setTimeout(r, ms)); let n = 0; for (; n < 120; n++) { if (g.runtime.place.state.race?.phase === 'racing' && g.runtime.place.players[0].state.tankId) break; await sleep(250); } const t = g.runtime.objects.get(g.runtime.place.players[0].state.tankId); return JSON.stringify({ waitedS: n * 0.25, phase: g.runtime.place.state.race?.phase, clock: Math.round(g.runtime.clock), tank: t?.id ?? null, frozen: t?.state?.frozen }); })()" },
+  { "do": "hold", "key": "w", "ms": 9000 },
+  { "do": "eval", "js": "(() => { const g = window.__tankRally, r = g.runtime, t = r.objects.get(r.place.players[0].state.tankId); const e = g.audio.debugState().engines.find(x => x.you); return JSON.stringify({ id: t.id, frozen: t.state.frozen, stateSpeed: t.state.speed, vel: +Math.hypot(t.velocity.x, t.velocity.z).toFixed(2), audio: t.audio, engine: { pitch: e.pitch, speed: e.speed, read: e.read, age: e.age, stops: e.stops } }); })()" },
+  { "do": "hold", "key": "w", "ms": 9000 },
+  { "do": "eval", "js": "(() => { const g = window.__tankRally, r = g.runtime, t = r.objects.get(r.place.players[0].state.tankId); const e = g.audio.debugState().engines.find(x => x.you); return JSON.stringify({ stateSpeed: t.state.speed, vel: +Math.hypot(t.velocity.x, t.velocity.z).toFixed(2), audio: t.audio, engine: { pitch: e.pitch, speed: e.speed, read: e.read, age: e.age, stops: e.stops } }); })()" }
+]

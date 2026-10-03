@@ -1,0 +1,14 @@
+[
+  { "do": "wait", "ms": 2000 },
+  { "do": "tap", "key": "h" },
+  { "do": "wait", "ms": 3000 },
+  { "do": "shot", "name": "ref-02-grid" },
+  { "do": "wait", "ms": 6000 },
+  { "do": "shot", "name": "ref-03-warmup" },
+  { "do": "hold", "key": "w", "ms": 9000 },
+  { "do": "shot", "name": "ref-04-driving" },
+  { "do": "wait", "ms": 12000 },
+  { "do": "shot", "name": "ref-05-later" },
+  { "do": "hold", "key": "w", "ms": 12000 },
+  { "do": "shot", "name": "ref-06-later2" }
+]

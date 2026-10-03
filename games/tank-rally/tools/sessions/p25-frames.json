@@ -1,0 +1,66 @@
+[
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; if (!g) return \"no game\";\n  const rt = g.runtime, IN = g.input;\n  if (window.__f) return \"already\";\n  const tanks = () => [...rt.objects.values()].filter((o) => (o.tags ?? []).includes(\"tank\"));\n  const me = () => { const id = rt.place.players[0]?.state?.tankId; return (id && rt.objects.get(id)) || tanks().find((o) => o.controller); };\n  const orig = rt.frame.bind(rt);\n  const W = { at: null, drive: false };\n  window.__f = W;\n  W.put = (x, z, yaw) => {\n    const m = me(); if (!m) return \"no tank\";\n    W.at = { x, z, yaw }; W.drive = false; IN.keys.delete(\"w\");\n    m.feetPosition = { x, y: rt.terrainHeightAt(x, z) + 0.6, z };\n    m.rotation = { yaw, pitch: 0, roll: 0 };\n    m.velocity = { x: 0, y: 0, z: 0 }; m.angularVelocity = { x: 0, y: 0, z: 0 };\n    m.state.stunUntil = 0; m.state.frozen = false;\n    return { at: [x, z], ground: +rt.terrainHeightAt(x, z).toFixed(2) };\n  };\n  W.go = () => { W.drive = true; return \"driving\"; };\n  W.halt = () => { W.drive = false; IN.keys.delete(\"w\"); return \"stopped\"; };\n  function tick() {\n    const m = me(); if (!m || !W.at) return;\n    if (W.drive) { IN.keys.add(\"w\"); m.state.stunUntil = 0; }\n    // hold the lane: the tank is placed each frame so it neither wanders off nor is shoved by the terrain\n    m.feetPosition = { x: W.at.x, y: rt.terrainHeightAt(W.at.x, W.at.z) + 0.6, z: W.at.z };\n    m.rotation = { yaw: W.at.yaw, pitch: 0, roll: 0 };\n  }\n  rt.frame = (dt) => { try { tick(); } catch (e) { rt.log(\"p25 frame rig error\", String(e)); } orig(dt); };\n  return \"frame rig installed\";\n})()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(167, -18, 173.0))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1400
+ },
+ {
+  "do": "shot",
+  "name": "gully-gate-after"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(160, 30, 175.4))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1400
+ },
+ {
+  "do": "shot",
+  "name": "gully-lane-after"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { window.__f.put(157, 44, 156.7); window.__f.go(); return \"go\"; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 2500
+ },
+ {
+  "do": "shot",
+  "name": "gully-running-after"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const m = window.__tankRally.runtime; const t = [...m.objects.values()].find(o => o.controller);\n      return t ? { speed: +Math.hypot(t.velocity.x, t.velocity.z).toFixed(1) } : null; })()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.halt())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(140, 30, 128.7))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1400
+ },
+ {
+  "do": "shot",
+  "name": "road-beside-after"
+ }
+]

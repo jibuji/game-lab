@@ -1,0 +1,14 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"(() => { window.__P32DBG = { shoves: [] }; return 'debug on'; })()"},
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"wait","ms":1500},
+  {"do":"rig","seg":1,"t":0.25,"lat":0,"speed":18},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","d"],"ms":2400},
+  {"do":"shot","name":"ARRIVAL-off"},
+  {"do":"hold","keys":["w"],"ms":16000},
+  {"do":"shot","name":"ARRIVAL-end"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s = window.__P30.s, sh = window.__P32DBG.shoves ?? []; const off0 = s.findIndex((x) => x.lat > 10); const after = s.slice(Math.max(0, off0)); const back = after.find((x) => x.lat < 9 && x.spd > 5); const home = after.filter((x) => x.lat < 9.5); return { shoves: sh.length, pushAngles: sh.map((e) => e.pushVsNose ?? +(((e.pushDeg - e.noseDeg) % 360 + 540) % 360 - 180).toFixed(1)), noseAtFirstShove: sh[0] ? sh[0].noseDeg : null, noseAtLastShove: sh.at(-1) ? sh.at(-1).noseDeg : null, roadDeg: sh[0] ? sh[0].roadDeg : null, leftTarmacAt: off0 >= 0 ? s[off0].sim : null, backOnTarmacAt: back ? back.sim : null, secondsToRecover: back ? +(((back.sim - s[off0].sim) / 1000).toFixed(1)) : null, speedAtRecovery: back ? back.spd : null, peakSpeedAfter: after.length ? +Math.max(...after.map((x) => x.spd)).toFixed(2) : null, minSpeedAfter: after.length ? +Math.min(...after.map((x) => x.spd)).toFixed(2) : null, secondsBelow1mps: +after.filter((x) => x.spd < 1).length.toFixed(0), rescues: s.at(-1).resc, endLat: s.at(-1).lat, endSpd: s.at(-1).spd }; })()"}
+]

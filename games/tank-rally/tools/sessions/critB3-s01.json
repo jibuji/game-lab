@@ -1,0 +1,11 @@
+[
+  {"do": "wait", "ms": 9000},
+  {"do": "eval", "js": "fetch('/tools/sessions/critB3-pilot.txt').then(r=>r.text()).then(t=>{(new Function(t))();return window.__pilot.start({alatt:9.5,vmax:24})})"},
+  {"do": "wait", "ms": 5000},
+  {"do": "shot", "name": "b02-pilot-5s"},
+  {"do": "wait", "ms": 10000},
+  {"do": "shot", "name": "b03-pilot-15s"},
+  {"do": "wait", "ms": 10000},
+  {"do": "shot", "name": "b04-pilot-25s"},
+  {"do": "eval", "js": "({n:window.__rec.length,last:window.__rec[window.__rec.length-1],ev:window.__ev.slice(-6),held:window.__pilot.keys()})"}
+]

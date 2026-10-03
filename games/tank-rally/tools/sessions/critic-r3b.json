@@ -1,0 +1,9 @@
+[
+{"do":"eval","js":"(()=>{const g=window.__tankRally;const r=g.runtime;const t=r.objects.get(r.place.players[0].state.tankId);const ch=t.children?(t.children.size!==undefined?[...t.children.values()]:t.children):[];return {n:ch.length,info:ch.map(c=>({id:c.id,tags:c.tags,kind:c.primitive&&c.primitive.kind,script:c.primitive&&c.primitive.script,params:c.primitive&&c.primitive.params,pos:{x:c.feetPosition&&+c.feetPosition.x.toFixed(2),y:c.feetPosition&&+c.feetPosition.y.toFixed(2),z:c.feetPosition&&+c.feetPosition.z.toFixed(2)},rot:c.rotation&&{yaw:+c.rotation.yaw.toFixed(1)},visible:c.visible,hasMesh:!!g.renderer.meshes.get(c.id)}))};})()"},
+{"do":"eval","js":"(()=>{const g=window.__tankRally;const r=g.runtime;const t=r.objects.get(r.place.players[0].state.tankId);const mesh=g.renderer.meshes.get(t.id);const bb=new (window.THREE_BOX3||Object).constructor;let tris=0;mesh.traverse(o=>{if(o.geometry&&o.geometry.attributes&&o.geometry.attributes.position)tris+=o.geometry.attributes.position.count;});return {parentIsMeshParent:mesh.children.length,kids:mesh.children.map(c=>c.name||c.type),tris};})()"},
+{"do":"wait","ms":3000},
+{"do":"eval","js":"(()=>{const g=window.__tankRally;const r=g.runtime;const t=r.objects.get(r.place.players[0].state.tankId);const cam=g.renderer.camera;cam.position.set(t.feetPosition.x+7,t.feetPosition.y+2.2,t.feetPosition.z+0.5);cam.lookAt(t.feetPosition.x,t.feetPosition.y+1.4,t.feetPosition.z);cam.updateMatrixWorld();return 'camera moved beside tank';})()"},
+{"do":"shot","name":"13-tank-side-closeup"},
+{"do":"eval","js":"(()=>{const g=window.__tankRally;const r=g.runtime;const t=r.objects.get(r.place.players[0].state.tankId);const cam=g.renderer.camera;cam.position.set(t.feetPosition.x+0.2,t.feetPosition.y+3.4,t.feetPosition.z-9);cam.lookAt(t.feetPosition.x,t.feetPosition.y+1.2,t.feetPosition.z);cam.updateMatrixWorld();return 'camera front';})()"},
+{"do":"shot","name":"14-tank-front"}
+]

@@ -1,0 +1,5 @@
+[
+{"do":"eval","js":"(()=>{const r=window.__tankRally.runtime;const t=r.objects.get(r.place.players[0].state.tankId);return {id:t.id,tags:t.tags,kind:t.primitive&&t.primitive.kind,script:t.primitive&&t.primitive.script,paramKeys:t.primitive&&t.primitive.params?Object.keys(t.primitive.params):null,childCount:t.children?t.children.size||t.children.length:null,stateKeys:Object.keys(t.state||{}),rot:{yaw:t.rotation&&t.rotation.yaw}};})()"},
+{"do":"eval","js":"(()=>{const r=window.__tankRally.runtime;const out=[];for(const o of r.objects.values()){if((o.tags||[]).includes('item-box'))out.push({id:o.id,x:+o.feetPosition.x.toFixed(1),z:+o.feetPosition.z.toFixed(1),y:+o.feetPosition.y.toFixed(1),state:JSON.parse(JSON.stringify(o.state||{}))});}return out;})()"},
+{"do":"eval","js":"(()=>{const g=window.__tankRally;const r=g.runtime;const t=r.objects.get(r.place.players[0].state.tankId);const mesh=g.renderer.meshes.get(t.id);if(!mesh)return 'no mesh';const walk=(o,d)=>({n:o.name||o.type,d,kids:(o.children||[]).slice(0,40).map(c=>walk(c,d+1))});return {type:mesh.type,name:mesh.name,tree:walk(mesh,0)};})()"}
+]

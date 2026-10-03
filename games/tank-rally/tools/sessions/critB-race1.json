@@ -1,0 +1,266 @@
+[
+ {
+  "do": "eval",
+  "js": "// critB driver v2 — drives with REAL key events through the game's own input path.\n// Pure-pursuit on the racing line, with a per-tank hit detector, turbo sampling and lap timing.\n\n(() => {\n  const G = window.__tankRally;\n  const R = G.runtime;\n  const IDS = [\"o-3\", \"o-4\", \"o-5\", \"o-6\", \"o-7\", \"o-8\"];\n\n  const PTS = [[0, 40], [0, -60], [20, -130], [80, -165], [150, -145], [185, -80], [165, -10],\n    [115, 20], [90, 70], [130, 120], [110, 185], [40, 205], [-30, 175], [-55, 110], [-25, 70]];\n  const GULLY_PTS = [[165, -10], [158, 55], [130, 120]];\n\n  const held = new Set();\n  const key = (k, down) => {\n    if (down === held.has(k)) return;\n    down ? held.add(k) : held.delete(k);\n    window.dispatchEvent(new KeyboardEvent(down ? \"keydown\" : \"keyup\", { key: k, code: k, bubbles: true }));\n  };\n  const set = (k, v) => key(k, !!v);\n  const releaseAll = () => { for (const k of [...held]) key(k, false); };\n\n  const canvas = G.input.canvas;\n  const fire = (x, y) => {\n    const r = canvas.getBoundingClientRect();\n    const o = { bubbles: true, clientX: r.left + x, clientY: r.top + y, pointerType: \"mouse\", button: 0, buttons: 1, pointerId: 1, isPrimary: true };\n    canvas.dispatchEvent(new PointerEvent(\"pointermove\", o));\n    canvas.dispatchEvent(new PointerEvent(\"pointerdown\", o));\n    canvas.dispatchEvent(new PointerEvent(\"pointerup\", { ...o, buttons: 0 }));\n  };\n\n  const tan = (o) => R.objects.get(o);\n  const race = () => R.place.state.race;\n  const me = () => tan(R.place.players[0].state.tankId);\n  const clock = () => R.clock;\n  const wrap = (a) => { while (a > 180) a -= 360; while (a < -180) a += 360; };\n\n  function segs(pts) { const o = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; o.push({ a, b, L: Math.hypot(b[0] - a[0], b[1] - a[1]) }); } return o; }\n  const MAIN = segs(PTS), GUL = segs(GULLY_PTS);\n  function project(x, z, S) {\n    let best = { i: 0, t: 0, d: 1e9, s: 0 }, acc = 0;\n    for (let i = 0; i < S.length; i++) {\n      const { a, b, L } = S[i];\n      const vx = b[0] - a[0], vz = b[1] - a[1];\n      let t = L ? ((x - a[0]) * vx + (z - a[1]) * vz) / (L * L) : 0;\n      t = Math.max(0, Math.min(1, t));\n      const px = a[0] + vx * t, pz = a[1] + vz * t;\n      const d = Math.hypot(x - px, z - pz);\n      if (d < best.d) best = { i, t, d, s: acc + L * t, px, pz };\n      acc += L;\n    }\n    best.total = acc; return best;\n  }\n  const MAINLEN = MAIN.reduce((a, s) => a + s.L, 0);\n\n  const st = {\n    on: false, gully: false, skill: 1, log: [], samples: [], hits: [],\n    lastStun: {}, lapMarks: [], laps: [], events: [], topSpeed: 0, offRoad: 0, n: 0,\n    turbo: [], wrongWay: 0, _ww: false, stuck: 0, fireLog: [], itemLog: [], shots: [],\n    raceSnaps: [], leadChanges: [], lastLeader: null, leadBy: {},\n  };\n  window.__critB = st;\n\n  const st_ = { on: false };\n  let lastSample = -1e9, lapSeen = null, raceKeySeen = null, nLapCross = 0;\n\n  function frame() {\n    if (!st.on) { frame.busy = false; return; }\n    frame.busy = true;\n    requestAnimationFrame(frame);\n    const p = me(); if (!p) return;\n    const x = p.feetPosition.x, z = p.feetPosition.z, yaw = p.rotation.yaw;\n    const spd = Math.hypot(p.velocity.x, p.velocity.z);\n    const rc = race(), phase = rc?.phase, now = clock();\n\n    const key2 = `${rc?.raceNo}:${phase}:${rc?.standings?.filter(s=>s.finishedAt!=null).length}`;\n    if (raceKeySeen !== key2) {\n      st.events.push({ t: +(now / 1000).toFixed(1), phase, raceNo: rc?.raceNo, fin: rc?.standings?.filter((s) => s.finishedAt != null).length });\n      if (phase !== \"racing\" && st.events.length > 1) st.raceSnaps.push({ ...st.events[st.events.length - 1], table: (rc?.standings ?? []).map((s) => ({ pos: s.pos, id: s.id, name: s.name, fin: s.finishedAt != null, t: s.time, best: s.bestLap })) });\n      raceKeySeen = key2;\n    }\n\n    // hit detector: stunUntil rising for any tank\n    for (const id of IDS) {\n      const o = tan(id); if (!o) continue;\n      const su = o.state?.stunUntil ?? 0;\n      const prev = st.lastStun[id] ?? 0;\n      if (su > prev + 1) st.hits.push({ id, at: +(now / 1000).toFixed(1), dur: +((su - now) / 1000).toFixed(2) });\n      st.lastStun[id] = Math.max(prev, su);\n    }\n\n    const meSt = rc?.standings?.find((s) => s.id === p.id);\n    if (meSt?.wrongWay && !st._ww) { st.wrongWay++; } st._ww = !!meSt?.wrongWay;\n    const lead = (rc?.standings ?? [])[0]?.id;\n    if (lead && st.lastLeader && lead !== st.lastLeader) st.leadChanges.push({ t: +(now / 1000).toFixed(1), from: st.lastLeader, to: lead, lap: meSt?.lap });\n    if (lead) st.lastLeader = lead;\n\n    // sampling\n    if (now - lastSample > 100) {\n      lastSample = now;\n      const pj = project(x, z, MAIN);\n      st.samples.push({\n        t: +(now / 1000).toFixed(2), phase, x: +x.toFixed(1), z: +z.toFixed(1), spd: +spd.toFixed(2),\n        seg: pj.i, off: +pj.d.toFixed(1), s: Math.round(pj.s), lap: meSt?.lap ?? null, pos: meSt?.pos ?? null,\n        turbo: +(p.state.turbo ?? 0).toFixed(3), item: p.state.item ?? null, keys: [...held].join(\"\"),\n        boost: (p.state.boostUntil ?? 0) > now,\n      });\n      st.n++; st.topSpeed = Math.max(st.topSpeed, spd);\n      if (pj.d > 10.5) st.offRoad += 0.1;\n    }\n\n    if (phase !== \"racing\") { releaseAll(); return; }\n\n    // ---- line choice --------------------------------------------------------\n    let S = MAIN, pj = project(x, z, MAIN);\n    if (st.gully) {\n      const g = project(x, z, GUL);\n      if (g.d < g.total * 0.5 + 40 && (pj.i >= 4 && pj.i <= 9 || g.d < 14)) { S = GUL; pj = project(x, z, GUL); }\n    }\n\n    // pure pursuit target at a speed-scaled lookahead, biased back toward the line when wide\n    const look = Math.max(11, Math.min(30, 8 + spd * 0.85));\n    let acc = S[pj.i].L * (1 - pj.t), ti = pj.i, tt = pj.t;\n    let found = false;\n    for (let k = 0; k < S.length; k++) {\n      const seg = S[(pj.i + k) % S.length];\n      if (k === 0) { if (look <= seg.L * (1 - pj.t)) { ti = pj.i; tt = pj.t + look / seg.L; found = true; break; } acc = seg.L * (1 - pj.t); }\n      else { if (acc + seg.L > look) { ti = (pj.i + k) % S.length; tt = (look - acc) / seg.L; found = true; break; } acc += seg.L; }\n    }\n    if (!found) { ti = (pj.i + 1) % S.length; tt = 1; }\n    const a = S[ti].a, b = S[ti].b;\n    let tx = a[0] + (b[0] - a[0]) * tt, tz = a[1] + (b[1] - a[1]) * tt;\n    if (pj.d > 6) { tx = tx * 0.6 + pj.px * 0.4; tz = tz * 0.6 + pj.pz * 0.4; }\n\n    const want = Math.atan2(-(tx - x), -(tz - z)) * 180 / Math.PI;\n    const err = wrap(want - yaw);\n\n    // ---- pilot --------------------------------------------------------------\n    const dead = 2.2;\n    set(\"d\", err > dead); set(\"a\", err < -dead);\n    set(\"s\", (Math.abs(err) > 32 && spd > 11) || (pj.d > 15 && spd > 7) || (Math.abs(err) > 90));\n    set(\"w\", !(Math.abs(err) > 100 && spd > 12));\n    const straightAhead = pj.d < 4.5;\n    set(\"shift\", straightAhead && Math.abs(err) < 9 && spd > 13 && (p.state.turbo ?? 0) > 0.12 && st.useTurbo !== false);\n\n    // stuck / spun: back on the road\n    if (spd < 1.2) st.stuck += 0.016; else st.stuck = 0;\n    if (st.stuck > 1.6) { st.press(\"r\", 90); st.stuck = 0; st.rescues = (st.rescues || 0) + 1; }\n  }\n\n  st.start = (o = {}) => {\n    st.on = true; st.skill = o.skill ?? 1; st.gully = !!o.gully; st.useTurbo = o.turbo !== false;\n    if (!frame.busy) requestAnimationFrame(frame);\n  };\n  st.stop = () => { st.on = false; releaseAll(); };\n  st.press = (k, ms = 110) => { key(k, true); setTimeout(() => key(k, false), ms); };\n  st.tap = (k) => st.press(k, 80);\n  st.reset = () => {\n    st.samples = []; st.hits = []; st.events = []; st.raceSnaps = []; st.leadChanges = [];\n    st.lastStun = {}; st.lastLeader = null; st.topSpeed = 0; st.offRoad = 0; st.n = 0;\n    st.wrongWay = 0; st.rescues = 0; st.turbo = []; st.fireLog = []; st.itemLog = []; st.laps = [];\n  };\n  st.standings = () => (race()?.standings ?? []).map((s) => ({ pos: s.pos, id: s.id, name: s.name, lap: s.lap, prog: Math.round(s.prog ?? 0), fin: s.finishedAt != null, t: s.time, best: s.bestLap, wrong: !!s.wrongWay }));\n  st.report = () => ({\n    t: +(clock() / 1000).toFixed(1), phase: race()?.phase, raceNo: race()?.raceNo,\n    me: (() => { const s = (race()?.standings ?? []).find((q) => q.id === me().id); return s ? { pos: s.pos, lap: s.lap, prog: Math.round(s.prog), fin: s.finishedAt != null, time: s.time, best: s.bestLap, last: s.lastLap } : null; })(),\n    st: st.standings(),\n    hits: st.hits.length, hitsBy: st.hits.reduce((m, h) => (m[h.id] = (m[h.id] || 0) + 1, m), {}),\n    leadChanges: st.leadChanges.length, top: +st.topSpeed.toFixed(2),\n    offRoad: +st.offRoad.toFixed(1), wrongWay: st.wrongWay, rescues: st.rescues || 0,\n    events: st.events, raceSnaps: st.raceSnaps,\n  });\n\n  // --- aiming ----------------------------------------------------------------\n  st.screenOf = (x, y, z) => {\n    const cam = G.renderer.camera; cam.updateMatrixWorld();\n    const m = cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse), e = m.elements;\n    const w = e[3] * x + e[7] * y + e[11] * z + e[15];\n    const cx = (e[0] * x + e[4] * y + e[8] * z + e[12]) / w;\n    const cy = (e[1] * x + e[5] * y + e[9] * z + e[13]) / w;\n    const r = G.input.canvas.getBoundingClientRect();\n    return { x: r.left + (cx * 0.5 + 0.5) * r.width, y: r.top + (-cy * 0.5 + 0.5) * r.height, behind: w < 0 };\n  };\n  st.screenOfTank = (id, dy = 1.0) => { const o = tan(id); if (!o) return null; const p = o.feetPosition; return st.screenOf(p.x, p.y + dy, p.z); };\n  st.fireAt = (id) => { const s = st.screenOfTank(id); if (!s || s.behind) return null; fire(s.x, s.y); return s; };\n  st.fireXY = (x, y) => fire(x, y);\n\n  st.snap = () => {\n    const rc = race(), now = clock();\n    return {\n      t: +now.toFixed(0), phase: rc?.phase,\n      tanks: IDS.map((id) => {\n        const o = tan(id); if (!o) return null; const s = rc?.standings?.find((q) => q.id === id);\n        return { id, name: o.state?.racerName, bot: o.state?.bot, x: +o.feetPosition.x.toFixed(1), z: +o.feetPosition.z.toFixed(1),\n          spd: +Math.hypot(o.velocity.x, o.velocity.z).toFixed(2), stun: +Math.max(0, (o.state?.stunUntil ?? 0) - now).toFixed(0),\n          item: o.state?.item ?? null, boost: (o.state?.boostUntil ?? 0) > now, shield: (o.state?.shieldUntil ?? 0) > now,\n          turbo: +(o.state?.turbo ?? 0).toFixed(2), pos: s?.pos, lap: s?.lap, prog: s ? Math.round(s.prog) : null };\n      }).filter(Boolean),\n    };\n  };\n  st.gap = (aId, bId) => {\n    const a = tan(aId), b = tan(bId), rc = race(); if (!a || !b) return null;\n    const sa = rc?.standings?.find((q) => q.id === aId), sb = rc?.standings?.find((q) => q.id === bId);\n    return { world: +Math.hypot(a.feetPosition.x - b.feetPosition.x, a.feetPosition.z - b.feetPosition.z).toFixed(1),\n      prog: (sa && sb) ? Math.round(sa.prog - sb.prog) : null, posA: sa?.pos, posB: sb?.pos,\n      spdA: +Math.hypot(a.velocity.x, a.velocity.z).toFixed(2), spdB: +Math.hypot(b.velocity.x, b.velocity.z).toFixed(2) };\n  };\n  st.give = (item) => { const p = me(); if (p) p.state.item = item; return p?.state?.item; };\n  st.turboNow = () => +(me()?.state?.turbo ?? 0).toFixed(3);\n  st.len = () => ({ main: +MAINLEN.toFixed(1), gully: +GUL.reduce((a, s) => a + s.L, 0).toFixed(1) });\n  st.holdFor = (k, ms) => new Promise((res) => { key(k, true); setTimeout(() => { key(k, false); res(); }, ms); });\n  st.stopTurbo = () => { st.useTurbo = false; };\n  return { ok: true, driver: \"v2\" };\n})();\n"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{window.__critB.reset();window.__critB.start({skill:1});return 'pilot on phase='+window.__tankRally.runtime.place.state.race.phase;})()"
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-go"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-a"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-b"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-c"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-d"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-e"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 20000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-lap2"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-f"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-g"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-h"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-i"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 25000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-j"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 20000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-finish"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-results"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ },
+ {
+  "do": "wait",
+  "ms": 12000
+ },
+ {
+  "do": "shot",
+  "name": "critB-r1-next"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify(window.__critB.report())"
+ }
+]

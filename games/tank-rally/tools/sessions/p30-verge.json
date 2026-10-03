@@ -1,0 +1,25 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"rig","seg":1,"t":0.25,"lat":0,"speed":18},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","d"],"ms":2200},
+  {"do":"shot","name":"p30-verge-a-offroad"},
+  {"do":"hold","keys":["w"],"ms":4500},
+  {"do":"shot","name":"p30-verge-b-throttle-only"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s = window.__P30.s; const lat = s.map(x=>x.lat).filter(Number.isFinite); const every = (k) => s.filter((_,i)=>i%k===0).map(x=>[x.sim, x.lat, x.spd, x.yaw, x.slope, x.unst, x.gl, x.pins, x.resc]); return { n: s.length, latMax: Math.max(...lat), latEnd: lat.at(-1), minSpeedAfterOffroad: Math.min(...s.filter(x=>x.lat>11).map(x=>x.spd)), counters: { unsticks: s.at(-1).unst, glances: s.at(-1).gl, pins: s.at(-1).pins, rescues: s.at(-1).resc }, series: every(12) }; })()"},
+
+  {"do":"rig","seg":1,"t":0.4,"lat":13,"yawOffset":-90,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":3500},
+  {"do":"shot","name":"p30-verge-c-nose-in-throttle"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s = window.__P30.s; return { phase: 'nose into the verge face, throttle only', n: s.length, latEnd: s.at(-1).lat, minSpeed: Math.min(...s.map(x=>x.spd)), maxSpeed: Math.max(...s.map(x=>x.spd)), counters: { unsticks: s.at(-1).unst, glances: s.at(-1).gl, pins: s.at(-1).pins, rescues: s.at(-1).resc }, series: s.filter((_,i)=>i%10===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.slope,x.unst,x.gl,x.pins,x.resc]) }; })()"},
+
+  {"do":"rig","seg":1,"t":0.4,"lat":13,"yawOffset":-90,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","a"],"ms":7000},
+  {"do":"shot","name":"p30-verge-d-steering-back"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s = window.__P30.s; const lat = s.map(x=>x.lat).filter(Number.isFinite); return { phase: 'nose into the verge face, throttle + full steer toward the road', n: s.length, latStart: lat[0], latMin: Math.min(...lat), latEnd: lat.at(-1), maxSpeed: Math.max(...s.map(x=>x.spd)), counters: { unsticks: s.at(-1).unst, glances: s.at(-1).gl, pins: s.at(-1).pins, rescues: s.at(-1).resc }, series: s.filter((_,i)=>i%10===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.slope,x.unst,x.gl,x.pins,x.resc]) }; })()"}
+]

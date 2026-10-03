@@ -1,0 +1,19 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"(() => { window.__P32OLD = false; return 'armed: NEW rule'; })()"},
+  {"do":"hold","keys":["w"],"ms":16000},
+  {"do":"rig","seg":3,"t":0.25,"lat":0,"speed":20},
+  {"do":"hold","keys":["w","d"],"ms":2600},
+  {"do":"hold","keys":["w"],"ms":15000},
+  {"do":"hold","keys":["w"],"ms":6000},
+  {"do":"rig","seg":6,"t":0.3,"lat":0,"speed":20},
+  {"do":"hold","keys":["w","a"],"ms":2600},
+  {"do":"hold","keys":["w"],"ms":16000},
+  {"do":"hold","keys":["w"],"ms":6000},
+  {"do":"rig","seg":9,"t":0.35,"lat":0,"speed":20},
+  {"do":"hold","keys":["w","d"],"ms":2600},
+  {"do":"hold","keys":["w"],"ms":16000},
+  {"do":"hold","keys":["w"],"ms":6000},
+  {"do":"eval","js":"(async () => { const g = window.__tankRally.runtime; const id = g.place.players[0].state.tankId, tank = g.getObject(id); const row = (g.place.state.race?.standings ?? []).find((x) => x.id === id); return { rescues: tank.state.rescues ?? 0, unsticks: tank.state.unsticks ?? 0, lap: row?.lap, prog: row?.prog, pos: row?.pos }; })()"},
+  {"do":"shot","name":"p32-beached-end"}
+]

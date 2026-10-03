@@ -1,0 +1,7 @@
+# Local asset index. Every path here is served from this repository (assets/ at the web root).
+# The files themselves are NOT committed: drop your own files in assets/ with these names and they load.
+# This file is a manifest only — the runtime resolves each path on demand and tolerates a missing file
+# (a missing sound is silent, a missing texture falls back to the material's flat colour).
+assets:
+  ui:
+    - {path: assets/ui/scope.png, kind: image, note: "the crosshair cursor on the HUD"}

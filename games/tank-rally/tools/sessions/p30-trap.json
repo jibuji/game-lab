@@ -1,0 +1,17 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"wait","ms":1600},
+  {"do":"rig","seg":1,"t":0.25,"lat":0,"speed":18},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","d"],"ms":2400},
+  {"do":"shot","name":"p30-trap-1-off"},
+  {"do":"hold","keys":["w"],"ms":900},
+  {"do":"shot","name":"p30-trap-2-stuck"},
+  {"do":"hold","keys":["w"],"ms":900},
+  {"do":"shot","name":"p30-trap-3-stuck"},
+  {"do":"hold","keys":["w"],"ms":1500},
+  {"do":"shot","name":"p30-trap-4-stuck"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { case:'drive off the tarmac at 18 m/s and hold the throttle', rescues:s.at(-1).resc, unsticks:s.at(-1).unst, glances:s.at(-1).gl, series:s.filter((_,i)=>i%5===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.vy,x.y,x.gy,x.stun,x.unst,x.gl,x.resc]) }; })()"}
+]

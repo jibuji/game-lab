@@ -1,0 +1,94 @@
+[
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; if (!g) return \"no game\";\n  const R = g.renderer, orig = R.updateCamera.bind(R);\n  window.__v = (x, y, z, lx, ly, lz, fov) => {\n    R.updateCamera = () => { const c = R.camera; c.up.set(0, 1, 0); c.position.set(x, y, z); c.lookAt(lx, ly, lz); if (fov) { c.fov = fov; c.updateProjectionMatrix(); } };\n    return \"eye moved\";\n  };\n  window.__vb = () => { R.updateCamera = orig; return \"chase camera back\"; };\n  return \"free camera installed\";\n})()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__v(150, 260, 30, 60, 0, 20, 50))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1600
+ },
+ {
+  "do": "shot",
+  "name": "hills-whole-place"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__v(55, 85, -35, 140, 6, -130, 55))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1400
+ },
+ {
+  "do": "shot",
+  "name": "hills-north-east"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__vb())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__v(120, 70, -20, 190, 8, 40, 55))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1400
+ },
+ {
+  "do": "shot",
+  "name": "hills-east"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__vb())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const rt = window.__tankRally.runtime; for (const o of rt.objects.values()) { if (o.primitive) o.visible = o.id === \"cty-x1z-1\"; } return \"cty-x1z-1 only\"; })()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__v(80, 70, -60, 140, 8, -120, 60))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1400
+ },
+ {
+  "do": "shot",
+  "name": "cell-x1z-1-alone"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__vb())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { for (const o of window.__tankRally.runtime.objects.values()) o.visible = true; return \"all back\"; })()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__v(80, 70, -60, 140, 8, -120, 60))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1200
+ },
+ {
+  "do": "shot",
+  "name": "north-east-everything"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__vb())()"
+ }
+]

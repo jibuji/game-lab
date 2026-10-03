@@ -1,0 +1,22 @@
+[
+  {"do":"wait","ms":1000},
+  {"do":"probe"},
+  {"do":"hold","key":"w","ms":9000},
+  {"do":"shot","name":"01-launch"},
+  {"do":"hold","key":"w","ms":30000},
+  {"do":"shot","name":"02-midrace"},
+  {"do":"hold","key":"w","ms":30000},
+  {"do":"shot","name":"03-later"},
+  {"do":"hold","key":"w","ms":30000},
+  {"do":"probe"},
+  {"do":"shot","name":"04-lap2"},
+  {"do":"hold","key":"w","ms":45000},
+  {"do":"shot","name":"05-late"},
+  {"do":"probe"},
+  {"do":"hold","key":"w","ms":45000},
+  {"do":"shot","name":"06-lap3"},
+  {"do":"probe"},
+  {"do":"hold","key":"w","ms":40000},
+  {"do":"shot","name":"07-finish"},
+  {"do":"probe"}
+]

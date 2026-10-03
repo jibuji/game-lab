@@ -1,0 +1,458 @@
+[
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; if (!g) return \"no game\";\n  const rt = g.runtime, IN = g.input;\n  if (window.__f) return \"already\";\n  const tanks = () => [...rt.objects.values()].filter((o) => (o.tags ?? []).includes(\"tank\"));\n  const me = () => { const id = rt.place.players[0]?.state?.tankId; return (id && rt.objects.get(id)) || tanks().find((o) => o.controller); };\n  const orig = rt.frame.bind(rt);\n  const W = { at: null, drive: false, on: true };\n  window.__f = W;\n  W.put = (x, z, yaw) => {\n    const m = me(); if (!m) return \"no tank\";\n    W.at = { x, z, yaw }; W.drive = false; IN.keys.delete(\"w\");\n    m.feetPosition = { x, y: rt.terrainHeightAt(x, z) + 0.6, z };\n    m.rotation = { yaw, pitch: 0, roll: 0 };\n    m.velocity = { x: 0, y: 0, z: 0 }; m.angularVelocity = { x: 0, y: 0, z: 0 };\n    m.state.stunUntil = 0; m.state.frozen = false;\n    return { at: [x, z], ground: +rt.terrainHeightAt(x, z).toFixed(2) };\n  };\n  W.go = () => { W.drive = true; return \"driving\"; };\n  W.halt = () => { W.drive = false; IN.keys.delete(\"w\"); return \"stopped\"; };\n  // A PLAN VIEW of the lane. The chase camera frames the road; a top-down frame with the lane's own\n  // lateral axis across the picture is the only way to see, in one image, whether a piece of rock is\n  // standing in the gravel. The camera's up vector is the lane's direction of travel, so the lane runs UP\n  // the frame and its 14 m width is the frame's width: at h = 14 the frame is 25.9 m across, 49 px a\n  // metre, the lane is 690 px wide, and the tank is 2.7 m long for scale.\n  W.planAt = (s, h = 14) => {\n    const LANE = [[165, -10], [158, 55], [130, 120]];\n    let a = 0, p = null;\n    for (let i = 0; i < LANE.length - 1; i++) {\n      const A = LANE[i], B = LANE[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]);\n      if (s <= a + L || i === LANE.length - 2) {\n        const u = Math.min(1, Math.max(0, (s - a) / L));\n        const tx = (B[0] - A[0]) / L, tz = (B[1] - A[1]) / L;\n        p = { x: A[0] + (B[0] - A[0]) * u, z: A[1] + (B[1] - A[1]) * u, ux: tx, uz: tz, nx: -tz, nz: tx };\n        break;\n      }\n      a += L;\n    }\n    const R = g.renderer, orig = R.updateCamera.bind(R);\n    R.updateCamera = () => {\n      const c = R.camera;\n      c.up.set(p.ux, 0, p.uz);\n      c.position.set(p.x, h, p.z);\n      c.lookAt(p.x, 0, p.z);\n      c.fov = 55; c.updateProjectionMatrix();\n    };\n    W.restore = () => { R.updateCamera = orig; };\n    W.at = { x: p.x, z: p.z, yaw: (Math.atan2(-p.ux, -p.uz) * 180) / Math.PI };\n    W.drive = false; IN.keys.delete(\"w\");\n    W.planP = p;\n    return { station: s, at: [+p.x.toFixed(1), +p.z.toFixed(1)], height: h };\n  };\n  // Measured AFTER a frame has been drawn with the plan camera, never before: the projection is only\n  // the plan camera's once the renderer has run it. Projects the lane's own edges, so \"is that rock inside\n  // the lane\" is read against the pixels the lane's edges actually land on.\n  W.measure = () => {\n    const p = W.planP; if (!p) return \"no plan\";\n    const c = g.renderer.camera, V = c.position.constructor;\n    const px = (d) => { const v = new V(p.x + p.nx * d, 0, p.z + p.nz * d).project(c); return Math.round((v.x * 0.5 + 0.5) * 1280); };\n    return { pxPerMetre: +((px(7) - px(-7)) / 14).toFixed(1), laneEdgePx: [px(-7), px(7)],\n      at8_1m: [px(-8.1), px(8.1)], at9_2m: [px(-9.2), px(9.2)], at11_5m: [px(-11.5), px(11.5)] };\n  };\n  W.chase = () => {\n    if (W.restore) { W.restore(); W.restore = null; }\n    // the plan camera rolls the live camera's up vector onto the lane's direction, and the chase camera\n    // never sets it back: every frame after the first plan view would be photographed lying on its side\n    g.renderer.camera.up.set(0, 1, 0);\n    return \"chase camera back\";\n  };\n  // Isolate a layer, for the plan views. With the ground hidden the gully's dressing is the only thing in\n  // the frame, so \"is any of it inside the lane\" is a question the picture answers instead of a coordinate\n  // list: the lane is 14 m, and at 49 px a metre its edges are 346 px either side of the tank.\n  // Isolate a layer, for the plan views. With the ground hidden the gully's dressing is the only thing in\n  // the frame, so \"is any of it inside the lane\" is a question the picture answers instead of a coordinate\n  // list: measure() reports the pixels the lane's own two edges land on, and anything between them is in\n  // the gravel.\n  W.layer = (which) => {\n    const GULLY_CELLS = new Set([\"cty-x1z0\", \"cty-x1z1\"]);\n    const want = which === \"dressing\" ? GULLY_CELLS : which === \"others\" ? null : \"*\";\n    let shown = 0, hidden = 0;\n    for (const o of rt.objects.values()) {\n      if (!o.primitive) continue;\n      const on = which === \"all\" ? true : which === \"dressing\" ? GULLY_CELLS.has(o.id) : !GULLY_CELLS.has(o.id);\n      o.visible = on; on ? shown++ : hidden++;\n    }\n    const T = g.renderer.terrain; if (T) T.visible = which === \"all\";\n    return { shown, hidden, terrain: which === \"all\", layer: which, want: String(want) };\n  };\n  W.cross = (x, z) => {\n    const rt2 = g.runtime;\n    const row = [];\n    for (let d = -16; d <= 16; d += 1) {\n      // walk perpendicular to the lane, measured from (x,z) toward the lane's own lateral direction\n      row.push(+rt2.terrainHeightAt(x + d * 0.994, z + d * 0.107).toFixed(2));\n    }\n    return row;\n  };\n  W.place = W.put;\n  function tick() {\n    if (!W.on) return;\n    const m = me(); if (!m || !W.at) return;\n    if (W.drive) { IN.keys.add(\"w\"); m.state.stunUntil = 0; }\n    m.feetPosition = { x: W.at.x, y: rt.terrainHeightAt(W.at.x, W.at.z) + 0.6, z: W.at.z };\n    m.rotation = { yaw: W.at.yaw, pitch: 0, roll: 0 };\n  }\n  rt.frame = (dt) => { try { tick(); } catch (e) { rt.log(\"p26 frame rig error\", String(e)); } orig(dt); };\n  return \"frame rig installed\";\n})()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const rt = window.__tankRally.runtime; const out = {};\n      for (const id of [\"cty-x1z0\", \"cty-x1z1\"]) {\n        const o = rt.objects.get(id); if (!o) { out[id] = \"missing\"; continue; }\n        const it = o.primitive.params.items, rows = it.filter((r) => r[0] >= 6 && r[0] <= 10);\n        out[id] = { ox: o.primitive.params.ox, oz: o.primitive.params.oz, total: it.length, gully: rows.length,\n                    rows: rows.map((r) => [r[0], r[0] === 10 ? 0 : null, r[1], r[3], r[4], r[5], r[6]]) };\n      }\n      return out; })()"
+ },
+ {
+  "do": "eval",
+  "js": "fetch(\"/scripts/lib/data/track.yml\").then((r) => r.text()).then((t) => ({ laneWidth: /width:\\s*(\\d+)/.exec(t.slice(t.indexOf(\"shortcuts:\")))?.[1] }))"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(166, -16, 173.6))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "shot",
+  "name": "01-mouth"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(161, 22, 174.8))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "shot",
+  "name": "02-inside-north"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(158.5, 46, 160.5))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "shot",
+  "name": "03-arch-approach"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(154, 70, 154.4))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "shot",
+  "name": "04-inside-south"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(133, 112, -23.7))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "shot",
+  "name": "05-exit-lookback"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { window.__f.put(162, 12, 173.9); window.__f.go(); return \"go\"; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 2600
+ },
+ {
+  "do": "shot",
+  "name": "06-driving"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const t = window.__tankRally.runtime.place.players[0].state.tankId;\n      const o = window.__tankRally.runtime.objects.get(t);\n      return o ? { speed: +Math.hypot(o.velocity.x, o.velocity.z).toFixed(2) } : null; })()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.halt())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(140, 30, 128.7))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "shot",
+  "name": "07-road-beside"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(38))()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.layer(\"dressing\"))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "17-dressing-38m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { window.__f.chase(); return window.__f.layer(\"all\"); })()"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(65))()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.layer(\"dressing\"))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "18-dressing-65m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { window.__f.chase(); return window.__f.layer(\"all\"); })()"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(103))()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.layer(\"dressing\"))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "19-dressing-103m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { window.__f.chase(); return window.__f.layer(\"all\"); })()"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(163, 4, 174.4))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "shot",
+  "name": "20-the-mouth"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(30))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "08-plan-30m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.chase())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(50))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "09-plan-50m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.chase())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(62))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "10-plan-62m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.chase())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(70))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "11-plan-70m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.chase())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(88))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "12-plan-88m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.chase())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(104))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "13-plan-104m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.chase())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(50))()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.layer(\"dressing\"))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "14-dressing-50m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.layer(\"others\"))()"
+ },
+ {
+  "do": "wait",
+  "ms": 700
+ },
+ {
+  "do": "shot",
+  "name": "14-others-50m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { window.__f.chase(); return window.__f.layer(\"all\"); })()"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(62))()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.layer(\"dressing\"))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "15-dressing-62m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.layer(\"others\"))()"
+ },
+ {
+  "do": "wait",
+  "ms": 700
+ },
+ {
+  "do": "shot",
+  "name": "15-others-62m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { window.__f.chase(); return window.__f.layer(\"all\"); })()"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.planAt(88))()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.layer(\"dressing\"))()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.measure())()"
+ },
+ {
+  "do": "shot",
+  "name": "16-dressing-88m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.layer(\"others\"))()"
+ },
+ {
+  "do": "wait",
+  "ms": 700
+ },
+ {
+  "do": "shot",
+  "name": "16-others-88m"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { window.__f.chase(); return window.__f.layer(\"all\"); })()"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "eval",
+  "js": "(() => ({ at: \"mouth\", h: window.__f.cross(163, 5) }))()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => ({ at: \"mid\", h: window.__f.cross(160, 30) }))()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => ({ at: \"south\", h: window.__f.cross(152, 80) }))()"
+ }
+]

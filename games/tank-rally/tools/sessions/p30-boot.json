@@ -1,0 +1,6 @@
+[
+  {"do":"wait","ms":7000},
+  {"do":"eval","js":"(async () => { const t = await import('/runtime/loader/tree.js'); const T = (await t.loadModule('scripts/lib/data/tank.yml')).default; const I = (await t.loadModule('scripts/lib/data/items.yml')).default; const K = (await t.loadModule('scripts/lib/data/track.yml')).default; const g = window.__tankRally.runtime; return { stamp: 'live module instance (same one scripts/tank.js imported)', turboSeconds: T.turboSeconds, turboRefill: T.turboRefill, turboSpeed: T.turboSpeed, topSpeed: T.topSpeed, roadM: T.surface?.roadM, vergeM: T.glance?.vergeM, trackWidth: K.width, bands: I.bands, back: I.weights.back, clockMs: Math.round(g.clock), phase: g.place.state.race?.phase }; })()"},
+  {"do":"probe"},
+  {"do":"shot","name":"p30-boot"}
+]

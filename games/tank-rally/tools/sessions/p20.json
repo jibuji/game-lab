@@ -1,0 +1,7 @@
+[
+  { "do": "eval", "js": "(async()=>{const g=window.__tankRally;let last=-1,stable=0;for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,250));const n=g.runtime.objects.size;if(n===last){if(++stable>=5)return{objects:n,settled:true};}else{stable=0;last=n;}}return{objects:last,settled:false};})()" },
+  { "do": "wait", "ms": 600 },
+  { "do": "shot", "name": "00-benchmark-start-straight" },
+  { "do": "eval", "js": "(()=>{const r=window.__tankRally.renderer;return{drawGroups:r.drawGroups,meshCount:r.meshes.size};})()" },
+  { "do": "gpu" }
+]

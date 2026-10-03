@@ -1,0 +1,17 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"rig","seg":1,"t":0.25,"lat":0,"speed":18},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","d"],"ms":2400},
+  {"do":"shot","name":"p30-t2-off"},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"shot","name":"p30-t2-stuck1"},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"shot","name":"p30-t2-stuck2"},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"shot","name":"p30-t2-stuck3"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; const below = s.filter(x=>x.spd<1.5); const off = s.filter(x=>x.lat>10); return { rescues:s.at(-1).resc, unsticks:s.at(-1).unst, glances:s.at(-1).gl, offRoadSamples:off.length, samplesBelow1_5:below.length, minSpeed:Math.min(...s.map(x=>x.spd)), minGrounded:Math.min(...s.map(x=>x.grounded??9)), groundedHisto:JSON.stringify(s.reduce((a,x)=>{a[x.grounded]=(a[x.grounded]||0)+1;return a;},{})), latEnd:s.at(-1).lat, series:s.filter((_,i)=>i%5===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.grounded,x.vy,x.unst]) }; })()"}
+]

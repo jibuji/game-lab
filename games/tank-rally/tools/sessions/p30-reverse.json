@@ -1,0 +1,20 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"rig","seg":1,"t":0.25,"lat":11.2,"yawOffset":-120,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":4000},
+  {"do":"shot","name":"p30-fwd-throttle"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { case:'FWD throttle buried, nose up the bank', rescues:s.at(-1).resc, unsticks:s.at(-1).unst, latStart:s[0].lat, latEnd:s.at(-1).lat, maxSpeed:Math.max(...s.map(x=>x.spd)), minGrounded:Math.min(...s.map(x=>x.grounded??9)), series:s.filter((_,i)=>i%5===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.grounded,x.unst]) }; })()"},
+
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"hold","keys":["w"],"ms":3000},
+  {"do":"rig","seg":1,"t":0.25,"lat":11.2,"yawOffset":-120,"speed":0},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["s"],"ms":4000},
+  {"do":"shot","name":"p30-reverse"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s=window.__P30.s; return { case:'REVERSE held, nose up the bank', rescues:s.at(-1).resc, unsticks:s.at(-1).unst, latStart:s[0].lat, latEnd:s.at(-1).lat, maxSpeed:Math.max(...s.map(x=>x.spd)), minGrounded:Math.min(...s.map(x=>x.grounded??9)), series:s.filter((_,i)=>i%5===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.grounded,x.unst]) }; })()"}
+]

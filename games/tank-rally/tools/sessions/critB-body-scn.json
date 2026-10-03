@@ -1,0 +1,18 @@
+[
+ { "do": "eval", "js": "(()=>{window.__SC.reset();window.__critB.reset();window.__critB.start({skill:1});return 'scenario live from localStorage';})()" },
+ { "do": "wait", "ms": 60000 },
+ { "do": "eval", "js": "JSON.stringify({laps:window.__SC.laps(),marks:Object.values(window.__SC.state().marks)})" },
+ { "do": "wait", "ms": 60000 },
+ { "do": "eval", "js": "JSON.stringify({laps:window.__SC.laps(),marks:Object.values(window.__SC.state().marks)})" },
+ { "do": "wait", "ms": 60000 },
+ { "do": "eval", "js": "JSON.stringify({laps:window.__SC.laps(),marks:Object.values(window.__SC.state().marks)})" },
+ { "do": "wait", "ms": 60000 },
+ { "do": "eval", "js": "JSON.stringify({laps:window.__SC.laps(),marks:Object.values(window.__SC.state().marks)})" },
+ { "do": "wait", "ms": 60000 },
+ { "do": "eval", "js": "JSON.stringify({laps:window.__SC.laps(),marks:Object.values(window.__SC.state().marks),botG:window.__SC.state().botG})" },
+ { "do": "wait", "ms": 60000 },
+ { "do": "eval", "js": "JSON.stringify({laps:window.__SC.laps(),marks:Object.values(window.__SC.state().marks),botG:window.__SC.state().botG,events:window.__SC.state().events})" },
+ { "do": "wait", "ms": 60000 },
+ { "do": "eval", "js": "(()=>{const s=window.__SC.summary();return JSON.stringify({rows:s.rows,main:s.mainSections,gulley:s.gullySections,mainMedian:s.mainMedian,gullyMedian:s.gullyMedian,myGullySeconds:s.myGullySeconds,botGully:s.botG,trackRows:s.trackRows});})()" },
+ { "do": "shot", "name": "critB-scn-end" }
+]

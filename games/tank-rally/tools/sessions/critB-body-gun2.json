@@ -1,0 +1,22 @@
+[
+ { "do": "wait", "ms": 3000 },
+ { "do": "eval", "js": "(()=>{const C=window.__critB;C.reset();C.start({skill:1});return 'pilot on, cannon test inside 80 m';})()" },
+ { "do": "eval", "js": "window.__critB.waitS(18).then(r=>r)" },
+ { "do": "eval", "js": "(async()=>JSON.stringify(await window.__GUN2(3)))()" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" },
+ { "do": "shot", "name": "critB-g2-1" },
+ { "do": "eval", "js": "window.__critB.waitS(25).then(r=>r+' '+JSON.stringify(window.__critB.brief()))" },
+ { "do": "eval", "js": "(async()=>JSON.stringify(await window.__GUN2(3)))()" },
+ { "do": "shot", "name": "critB-g2-2" },
+ { "do": "eval", "js": "window.__GU.setGully(true)" },
+ { "do": "eval", "js": "window.__critB.waitS(50).then(r=>r+' '+JSON.stringify(window.__GU.report()))" },
+ { "do": "eval", "js": "JSON.stringify(window.__GU.report())" },
+ { "do": "shot", "name": "critB-g2-gully" },
+ { "do": "eval", "js": "window.__GU.setGully(false)" },
+ { "do": "eval", "js": "window.__critB.waitS(50).then(r=>r)" },
+ { "do": "eval", "js": "window.__GU.setGully(true)" },
+ { "do": "eval", "js": "window.__critB.waitS(50).then(r=>r+' '+JSON.stringify(window.__GU.report()))" },
+ { "do": "eval", "js": "JSON.stringify(window.__GU.report())" },
+ { "do": "shot", "name": "critB-g2-gully2" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" }
+]

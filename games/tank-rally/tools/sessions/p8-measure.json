@@ -1,0 +1,14 @@
+[
+  {
+    "do": "wait",
+    "ms": 1500
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  const g = window.__tankRally; if (!g) return { booted: false };\n  const r = g.renderer;\n  // Draw the scene straight to the canvas, composer out of the way: the composer's final\n  // fullscreen quad resets info every frame, so the probe's own figure is meaningless.\n  r.renderer.render(r.scene, r.camera);\n  const info = r.renderer.info.render;\n  // per-script breakdown of draw groups\n  const byScript = {}; let groups = 0; let meshes = 0;\n  for (const obj of r.runtime.objects.values()) {\n    const three = r.meshes.get(obj.id); if (!three) continue;\n    const key = obj.primitive?.script ?? (\"primitive:\" + (obj.primitive?.kind ?? \"?\"));\n    let n = 0;\n    three.traverse((o) => { if (o.isMesh) { n += (o.geometry?.groups?.length || (o.material ? 1 : 0)); } });\n    byScript[key] = (byScript[key] || 0) + n; groups += n; meshes++;\n  }\n  return { calls: info.calls, triangles: info.triangles, drawGroups: groups, meshes,\n    render: (r.renderer.info.render.frame) | 0, memory: r.renderer.info.memory,\n    top: Object.entries(byScript).sort((a,b)=>b[1]-a[1]).slice(0, 16) };\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  let n = 0; const t0 = performance.now();\n  await new Promise((res) => { const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });\n  return { fps: +(n / ((performance.now() - t0) / 1000)).toFixed(1) };\n})()"
+  }
+]

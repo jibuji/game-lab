@@ -1,0 +1,116 @@
+[
+ {
+  "do": "eval",
+  "js": "// p23-pilot.js — an autopilot for the running game, for scouting and for the drive-past proof.\n// It steers with pure pursuit against the game's OWN track module (scripts/lib/race-track.js), so it\n// follows the real centreline and the real direction rather than a hand-copied list of points, and it\n// holds the throttle on unless the heading error is genuinely large. Dispatches the same window\n// keydown/keyup the harness's `hold` would, so the tank is driven through the ordinary input path.\n(async () => {\n  const { trackProgress } = await import(\"/scripts/lib/race-track.js\");\n  const down = new Set();\n  const key = (k, on) => {\n    if (on && !down.has(k)) { down.add(k); dispatchEvent(new KeyboardEvent(\"keydown\", { key: k, bubbles: true })); }\n    if (!on && down.has(k)) { down.delete(k); dispatchEvent(new KeyboardEvent(\"keyup\", { key: k, bubbles: true })); }\n  };\n  const wrap = (a) => { while (a > 180) a -= 360; while (a < -180) a += 360; return a; };\n  let stuck = 0, lastT = performance.now(), steer = 0, off = false, offX = null;\n  window.__pilot = {\n    off: () => { for (const k of [...down]) key(k, false); off = true; },\n    to: (x, z) => { offX = { x, z }; },\n    clear: () => { offX = null; },\n  };\n  const loop = () => {\n    const g = window.__tankRally;\n    if (!g || off) { requestAnimationFrame(loop); return; }\n    const me = [...g.runtime.objects.values()].find((o) => o.controller);\n    if (me) {\n      const p = me.feetPosition, yaw = ((me.rotation?.yaw ?? 0) * 180) / Math.PI;\n      const sp = Math.hypot(me.velocity?.x ?? 0, me.velocity?.z ?? 0);\n      let aim = null;\n      if (offX) aim = { x: offX.x, z: offX.z };\n      if (!aim) {\n        const n = trackProgress(p);\n        const L = 11 + sp * 0.95;\n        aim = { x: p.x + n.tx * L, z: p.z + n.tz * L };\n        const n2 = trackProgress(aim);                 // follow the curve, not the chord\n        aim = { x: p.x + n2.tx * L * 0.7 + n.tx * L * 0.3, z: p.z + n2.tz * L * 0.7 + n.tz * L * 0.3 };\n      }\n      const want = (Math.atan2(-(aim.x - p.x), -(aim.z - p.z)) * 180) / Math.PI;\n      const err = wrap(want - yaw);\n      // A wide hysteresis band: a tank that is turning hard bleeds all its speed, and a narrow band makes\n      // it saw. Let go once the heading is nearly right, and only take the wheel back when it drifts.\n      if (steer > 0 && err < 6) steer = 0;\n      if (steer < 0 && err > -6) steer = 0;\n      if (steer === 0 && err > 14) steer = 1;\n      if (steer === 0 && err < -14) steer = -1;\n      const now = performance.now(), dt = Math.min(0.2, (now - lastT) / 1000); lastT = now;\n      if (sp < 1) stuck += dt; else stuck = 0;\n      if (stuck > 3.5) { dispatchEvent(new KeyboardEvent(\"keydown\", { key: \"r\" })); dispatchEvent(new KeyboardEvent(\"keyup\", { key: \"r\" })); stuck = 0; }\n      key(\"w\", Math.abs(err) < 70 && sp < 19);\n      key(\"a\", steer > 0);\n      key(\"d\", steer < 0);\n    }\n    requestAnimationFrame(loop);\n  };\n  requestAnimationFrame(loop);\n  return \"pilot installed (race-track pure pursuit)\";\n})()"
+ },
+ {
+  "do": "wait",
+  "ms": 16500
+ },
+ {
+  "do": "shot",
+  "name": "L18"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "shot",
+  "name": "L26"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "shot",
+  "name": "L34"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "shot",
+  "name": "L42"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "shot",
+  "name": "L50"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "shot",
+  "name": "L58"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "shot",
+  "name": "L66"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "shot",
+  "name": "L74"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "shot",
+  "name": "L82"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "shot",
+  "name": "L90"
+ },
+ {
+  "do": "probe"
+ }
+]

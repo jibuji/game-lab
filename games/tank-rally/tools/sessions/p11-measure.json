@@ -1,0 +1,7 @@
+[
+  { "do": "wait", "ms": 400 },
+  { "do": "tap", "key": "h" },
+  { "do": "wait", "ms": 500 },
+  { "do": "eval", "js": "window.__tankRally.audio.debug = true; 'debug on'" },
+  { "do": "eval", "js": "(async () => { const a = window.__tankRally.audio; const r = await a.debugMeasure(a.paths, 2.2); const rows = r.measured.map(m => [m.clip.replace('.mp3',''), m.peakDb, m.rmsDb, m.fillPct, m.error ?? ''].join('\\t')); return 'CLIP\\tPEAK\\tRMS\\tFILL\\tNOTE\\n' + rows.join('\\n'); })()" }
+]

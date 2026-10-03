@@ -1,0 +1,262 @@
+[
+ {
+  "do": "wait",
+  "ms": 1000
+ },
+ {
+  "do": "tap",
+  "key": "h"
+ },
+ {
+  "do": "wait",
+  "ms": 700
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally;\n  if (!g) return \"no game\";\n  if (window.__p8bot) return \"already on\";\n  window.__p8bot = true;\n  const pts = g.world.place.terrain.marks.circuit.points;\n  const held = new Set();\n  const set = (k, on) => {\n    if (on && !held.has(k)) { held.add(k); dispatchEvent(new KeyboardEvent(\"keydown\", { key: k })); }\n    else if (!on && held.has(k)) { held.delete(k); dispatchEvent(new KeyboardEvent(\"keyup\", { key: k })); }\n  };\n  let i = 0;\n  const loop = () => {\n    const t = [...g.runtime.objects.values()].find((o) => o.controller);\n    if (t) {\n      const f = t.feetPosition;\n      while (i < pts.length && Math.hypot(f.x - pts[i][0], f.z - pts[i][1]) < 13) i++;\n      const tgt = pts[i % pts.length];\n      const want = Math.atan2(-(tgt[0] - f.x), -(tgt[1] - f.z));\n      let d = want - (t.rotation.yaw * Math.PI) / 180;\n      while (d > Math.PI) d -= 2 * Math.PI;\n      while (d < -Math.PI) d += 2 * Math.PI;\n      set(\"w\", true);\n      set(\"a\", d < -0.04);\n      set(\"d\", d > 0.04);\n    }\n    requestAnimationFrame(loop);\n  };\n  requestAnimationFrame(loop);\n  return \"bot on\";\n})()"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-01"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-02"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-03"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-04"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-05"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-06"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-07"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-08"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-09"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-10"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-11"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-12"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-13"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-14"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-15"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-16"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-17"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-18"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-19"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; const r = g.renderer;\n  const t = [...g.runtime.objects.values()].find((o) => o.controller);\n  const t2 = t ? { x: +t.feetPosition.x.toFixed(0), z: +t.feetPosition.z.toFixed(0), lap: t.state?.lap ?? null } : null;\n  return JSON.stringify({ at: t2, cam: { x: +r.camera.position.x.toFixed(1), y: +r.camera.position.y.toFixed(1), z: +r.camera.position.z.toFixed(1) } });\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "lap-20"
+ },
+ {
+  "do": "eval",
+  "js": "(async () => {\n  const g = window.__tankRally; const r = g.renderer;\n  r.renderer.render(r.scene, r.camera);\n  let n = 0; const t0 = performance.now();\n  await new Promise((res) => { const f = () => { n++; if (performance.now() - t0 < 2500) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });\n  return { fps: +(n / ((performance.now() - t0) / 1000)).toFixed(1), calls: r.renderer.info.render.calls,\n           triangles: r.renderer.info.render.triangles, drawGroups: r.drawGroups, materials: r.materialCache.size };\n})()"
+ }
+]

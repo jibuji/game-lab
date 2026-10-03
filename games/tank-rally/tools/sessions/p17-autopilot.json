@@ -1,0 +1,10 @@
+[
+  { "do": "wait", "ms": 300 },
+  { "do": "eval", "js": "(async()=>{const m=await import('/tools/p17-probe.js'); window.__p17=m; return m.install()})()" },
+  { "do": "wait", "ms": 4000 },
+  { "do": "eval", "js": "new Promise(async r=>{const G=()=>window.__tankRally; const R=()=>G()?.runtime?.place?.state?.race; const t0=Date.now(); while(!(R()?.phase==='racing')&&Date.now()-t0<40000) await new Promise(s=>setTimeout(s,300)); r('GO phase='+R()?.phase)})" },
+  { "do": "wait", "ms": 50000 },
+  { "do": "shot", "name": "autopilot-check" },
+  { "do": "eval", "js": "(()=>{const G=window.__tankRally; const me=[...G.runtime.objects.values()].find(o=>o.controller!=null); const R=G.runtime.place.state.race; return JSON.stringify({phase:R.phase, clock:Math.round(G.runtime.clock), rescues:me?.state.rescues, lap:R.lap, standings:R.standings.map(s=>s.name+':'+Math.round(s.prog||0))})})()" },
+  { "do": "eval", "js": "JSON.stringify(window.__p17?.report?.().trace ?? 'no probe')" }
+]

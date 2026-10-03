@@ -1,0 +1,154 @@
+[
+ {
+  "do": "wait",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; if (!g) return \"no game\";\n  const rt = g.runtime, R = g.renderer, IN = g.input;\n  if (window.__p25) return \"already installed\";\n  const tanks = () => [...rt.objects.values()].filter((o) => (o.tags ?? []).includes(\"tank\"));\n  const me = () => { const id = rt.place.players[0]?.state?.tankId; return (id && rt.objects.get(id)) || tanks().find((o) => o.controller); };\n  // NDC of a world point, done by hand against the two matrices the camera already holds (three.js keeps\n  // them column-major). The Input's pointer is raw NDC, which is what the camera raycast is built from.\n  const ndcOf = (p) => {\n    const cam = R.viewCamera || R.camera; cam.updateMatrixWorld();\n    const e = cam.matrixWorldInverse.elements, q = cam.projectionMatrix.elements;\n    const vx = e[0]*p.x + e[4]*p.y + e[8]*p.z + e[12];\n    const vy = e[1]*p.x + e[5]*p.y + e[9]*p.z + e[13];\n    const vz = e[2]*p.x + e[6]*p.y + e[10]*p.z + e[14];\n    const w = -vz; if (w <= 1e-6) return null;\n    return { x: (q[0]*vx)/w, y: (q[5]*vy)/w };\n  };\n  const orig = rt.frame.bind(rt);\n  const W = { phase: \"idle\", stand: null, bearing: null, mark: 0, cur: null, results: [], seq: 0 };\n  // long enough for a 160 m shell (2.3 s) to arrive and for a second and a half of its hit to play out\n  const WINDOW = 3600;\n  window.__p25 = W;\n\n  // Is this shot FAIR? Not \"is the ground flat\" — the real question is whether the shell has a road to\n  // fly over. The rig lays out the arc the gun's own sight asks for (theta = (dy + g t^2 / 2) / D) and\n  // walks it in 50 ms steps, and only takes the shot if that arc stays a little over the terrain all the\n  // way. Without this the numbers are a hillside's worth of misses rather than the cannon's. The test is\n  // the same before and after the fix, so both tables are measured on the same shots.\n  function arcClear(sx, sz, tx, tz) {\n    const S = T_SHELL, dx = tx - sx, dz = tz - sz, D = Math.hypot(dx, dz) || 1;\n    if (D < 12) return true;\n    const sy = rt.terrainHeightAt(sx, sz) + 1.8, ty = rt.terrainHeightAt(tx, tz) + 1.2;\n    const t = D / S, th = Math.atan2((ty - sy) + 0.5 * G_SHELL * t * t, D);\n    const vy = S * Math.sin(th), vh = S * Math.cos(th);\n    for (let u = 0.02; u < t; u += u < 1 ? 0.02 : 0.1) {\n      const x = sx + (dx / D) * vh * u, z = sz + (dz / D) * vh * u;\n      if (sy + vy * u - 0.5 * G_SHELL * u * u < rt.terrainHeightAt(x, z) + 0.5) return false;\n    }\n    return true;\n  }\n  const T_SHELL = 70, G_SHELL = 3.6;\n\n  // Is the cursor actually ON the tank? At 150 m a hull is about twenty pixels wide, and a pointer a few\n  // pixels out resolves to the road beside it — the drum then lays on the road and the shot goes into the\n  // tarmac. That is the rig's aiming, not the gun's, so the rig checks it with the same ray the game uses:\n  // the perpendicular distance from the hull's centre to the camera ray through the cursor.\n  function cursorOnTank(n, t) {\n    const ray = R.inputRay({ pointer: { x: n.x, y: n.y } });\n    if (!ray) return false;\n    const c = { x: t.feetPosition.x, y: t.feetPosition.y + 1.1, z: t.feetPosition.z };\n    const ax = c.x - ray.origin.x, ay = c.y - ray.origin.y, az = c.z - ray.origin.z;\n    const L = ax * ray.direction.x + ay * ray.direction.y + az * ray.direction.z;\n    if (L < 5) return false;\n    const px = ax - ray.direction.x * L, py = ay - ray.direction.y * L, pz = az - ray.direction.z * L;\n    return Math.hypot(px, py, pz) < 2.0;\n  }\n\n  W.begin = (range) => {\n    const m = me(); if (!m) return \"no player tank\";\n    const p = m.feetPosition;\n    const cands = tanks().filter((o) => o !== m && !o.dead && o.state)\n      .map((o) => ({ o, spd: Math.hypot(o.velocity?.x ?? 0, o.velocity?.z ?? 0) }))\n      .filter((c) => c.spd > 11)\n      .sort((a, b) => (a.o.state.hitsTaken ?? 0) - (b.o.state.hitsTaken ?? 0) || b.spd - a.spd);\n    if (!cands.length) return \"no rival moving\";\n    const { o: t, spd } = cands[0];\n    const fx = t.feetPosition.x - p.x, fz = t.feetPosition.z - p.z, L = Math.hypot(fx, fz) || 1;\n    W.target = t.id; W.range = range; W.me = m.id;\n    W.bearing = { fx: fx / L, fz: fz / L };\n    W.stand = { yaw: (Math.atan2(-fx / L, -fz / L) * 180) / Math.PI };\n    W.phase = \"aim\"; W.aimUntil = rt.clock + 6000; W.mark = rt.clock; W.last = null;\n    W.cur = { seq: ++W.seq, t0: rt.clock, want: range, tgtId: t.id, tgtSpeed: +spd.toFixed(1),\n              x0: +t.feetPosition.x.toFixed(2), z0: +t.feetPosition.z.toFixed(2), samples: [], hist: [] };\n    return { seq: W.cur.seq, target: t.id, want: range, tgtSpeed: +spd.toFixed(1) };\n  };\n  W.all = () => W.results;\n  W.raw = () => trace();\n  W.status = () => ({ phase: W.phase, target: W.target, want: W.range, seq: W.seq, taken: W.results.length, aborts: W.aborts ?? 0 });\n\n  const trace = () => rt.logLines.filter((l) => /shell|gun fire/.test(l) && Number(l.slice(1, l.indexOf(\"]\"))) >= W.mark);\n  const cut = (l) => (l ? l.slice(l.indexOf(\"]\") + 1) : null);\n\n  function finish() {\n    const c = W.cur; if (!c) return;\n    W.cur = null; W.stand = null; W.phase = \"idle\";\n    // the PLAYER's shell, picked out of a race in which five bots are firing too\n    const L = trace();\n    const gun = [...L].reverse().find((l) => l.includes(\"gun fire \" + W.me));\n    const sp = [...L].reverse().find((l) => l.includes(\"shell spawn\") && l.includes(\"from \" + W.me));\n    const shId = sp ? (/shell spawn (\\S+)/.exec(sp) || [])[1] : null;\n    const en = shId ? [...L].reverse().find((l) => l.includes(\"shell end \" + shId)) : null;\n    const t = rt.objects.get(c.tgtId);\n    const at = en ? Number(en.slice(1, en.indexOf(\"]\"))) : null;\n    const fired = gun ? Number(gun.slice(1, gun.indexOf(\"]\"))) : null;\n    // where the target actually was when the shell arrived\n    let near = c.samples[0];\n    if (at != null) for (const s of c.samples) if (s.ms <= at) near = s;\n    const hit = !!(en && en.includes(\"tank: \" + c.tgtId));      // on the tank it was laid on\n    const hitAny = !!(en && /tank: (?!no)\\b/.test(en));        // on any tank at all — a lucky hit on a\n                                                                 // third tank in the way is not a hit here\n    const im = en && / at (-?[\\d.]+) (-?[\\d.]+) (-?[\\d.]+)/.exec(en);\n    let miss = null;\n    if (!hit && im && near && W.bearing) {\n      const dx = +im[1] - near.x, dz = +im[3] - near.z, B = W.bearing;\n      miss = { along: +(dx * B.fx + dz * B.fz).toFixed(1), side: +(dx * -B.fz + dz * B.fx).toFixed(1),\n               d: +Math.hypot(dx, dz).toFixed(1) };\n    }\n    // 1.5 s after the shot, and 1.5 s after the shell actually arrived — the second is the one the\n    // cannon's work is judged on at range, where the shell itself takes two seconds to arrive\n    const at15 = c.samples.find((s) => s.t >= 1.5) || null;\n    const aft15 = at != null ? c.samples.find((s) => s.ms >= at + 1500) || null : null;\n    const ran = (s) => (s ? +Math.hypot(s.x - c.x0, s.z - c.z0).toFixed(1) : null);\n    // what the hit cost, measured from the moment the shell ARRIVED: the metres a rival at its pre-shot\n    // speed would have covered in the next 1.5 s, less the metres it actually did\n    const cost = aft15 && near ? +(c.tgtSpeed * 1.5 - Math.hypot(aft15.x - near.x, aft15.z - near.z)).toFixed(1) : null;\n    // how far the target had actually strayed from the point the gun was laid on, at the moment the shell\n    // arrived. This separates \"the gun's solution was wrong\" from \"the rival turned mid-flight\", which a\n    // gunner's sight cannot see coming and which is the game, not the cannon\n    const ap = gun && /aimPoint (-?[\\d.]+),(-?[\\d.]+),(-?[\\d.]+)/.exec(gun);\n    const predErr = ap && near ? +Math.hypot(+ap[1] - near.x, +ap[3] - near.z).toFixed(1) : null;\n    W.results.push({\n      seq: c.seq, want: c.want, aimDist: c.aimDist ?? null, tgtSpeed: c.tgtSpeed, hit, hitAny, miss, predErr,\n      turn: c.turn ?? null,\n      flight: at != null && fired != null ? +((at - fired) / 1000).toFixed(2) : null,\n      spd15: at15 ? at15.spd : null, lost15: at15 ? +(c.tgtSpeed * 1.5 - ran(at15)).toFixed(1) : null,\n      spdAfter: aft15 ? aft15.spd : null, lostAfter: cost,\n      stunMs: t ? Math.max(0, Math.round((t.state.stunUntil ?? 0) - c.t0)) : 0,\n      gun: cut(gun), spawn: cut(sp), end: cut(en),\n    });\n  }\n\n  function tick() {\n    const m = me(), c = W.cur;\n    // no incoming fire while a shot is being measured: a rival's shell would land on the target and the\n    // numbers would be the rig's accident, not the cannon's work. Only the player's gun goes off.\n    for (const o of tanks()) if (o.state.ai) { o.state.ai.fire = false; o.state.ai.item = false; }\n    const t = c ? rt.objects.get(c.tgtId) : null;\n    if (t && !t.dead && c) {\n      const h = Math.atan2(-(t.velocity?.x ?? 0), -(t.velocity?.z ?? 0)) * 180 / Math.PI;\n      if (c.hist.length > 40) c.hist.shift();\n      c.hist.push(Math.round(h));\n      c.samples.push({ ms: rt.clock, t: +((rt.clock - c.t0) / 1000).toFixed(2), x: +t.feetPosition.x.toFixed(2),\n                       z: +t.feetPosition.z.toFixed(2), spd: +Math.hypot(t.velocity?.x ?? 0, t.velocity?.z ?? 0).toFixed(1) });\n    }\n    if (W.stand && m && t && !t.dead) {                 // the shooting platform, held for the aiming second\n      const B = W.bearing;\n      const p = { x: t.feetPosition.x - B.fx * W.range, z: t.feetPosition.z - B.fz * W.range };\n      m.feetPosition = { x: p.x, y: rt.terrainHeightAt(p.x, p.z), z: p.z };\n      m.rotation = { yaw: W.stand.yaw, pitch: 0, roll: 0 };\n      const d = Math.hypot(t.feetPosition.x - p.x, t.feetPosition.z - p.z);\n      if (c && c.aimDist == null) c.aimDist = +d.toFixed(1);\n      const n = ndcOf({ x: t.feetPosition.x, y: t.feetPosition.y + 1.2, z: t.feetPosition.z });\n      if (n) IN.pointer = { x: Math.max(-0.97, Math.min(0.97, n.x)), y: Math.max(-0.9, Math.min(0.9, n.y)) };\n      m.velocity = { x: 0, y: 0, z: 0 }; m.angularVelocity = { x: 0, y: 0, z: 0 }; m.state.stunUntil = 0;\n      if (W.phase === \"aim\") {\n        // the drum has had half a second to come round; from then on the rig waits for a fair shot —\n        // an arc with clear air under it and a target on screen — and takes the first one it is offered\n        const ready = rt.clock >= (c.t0 + 500);\n        // and the rival has to be holding a course: at 160 m the shell is two and a half seconds in the\n        // air, and a bot that turns a corner inside that window is not a miss the gunner's sight could\n        // have seen coming. Straight-line shots only, so the number is the cannon's and not the circuit's.\n        const hist = c.hist, turn = hist.length > 12 ? Math.abs(hist[hist.length - 1] - hist[hist.length - 12]) : 99;\n        c.turn = turn;\n        const fair = arcClear(p.x, p.z, t.feetPosition.x, t.feetPosition.z) && n && Math.abs(n.x) < 0.95\n          && Math.abs(n.y) < 0.92 && turn < 12 && cursorOnTank(n, t);\n        if (ready && fair) { W.phase = \"fly\"; IN.pressed.add(\"fire\"); }\n        else if (rt.clock >= W.aimUntil) {           // no fair shot came: not taken, and not counted\n          W.aborts = (W.aborts ?? 0) + 1; W.cur = null; W.stand = null; W.phase = \"idle\";\n        }\n      }\n    }\n    if (c && rt.clock - c.t0 > WINDOW) finish();\n  }\n  rt.frame = (dt) => { try { tick(); } catch (e) { rt.log(\"p25 rig error\", String(e)); } orig(dt); };\n  return \"rig installed\";\n})()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__p25.begin(40))()"
+ },
+ {
+  "do": "wait",
+  "ms": 6400
+ },
+ {
+  "do": "wait",
+  "ms": 200
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const W = window.__p25; if (W.cur) W.cur.t0 = window.__tankRally.runtime.clock - 3601; return W.status(); })()"
+ },
+ {
+  "do": "wait",
+  "ms": 120
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const r = window.__p25.results, x = r[r.length - 1];\n      return x ? { seq: x.seq, want: x.want, aim: x.aimDist, v0: x.tgtSpeed, hit: x.hit, any: x.hitAny,\n                   flight: x.flight, miss: x.miss, predErr: x.predErr, spd15: x.spd15, lost15: x.lost15,\n                   spdAfter: x.spdAfter, lostAfter: x.lostAfter, stun: x.stunMs,\n                   end: (x.end || \"\").slice(0, 70) } : null; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__p25.begin(40))()"
+ },
+ {
+  "do": "wait",
+  "ms": 6400
+ },
+ {
+  "do": "wait",
+  "ms": 200
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const W = window.__p25; if (W.cur) W.cur.t0 = window.__tankRally.runtime.clock - 3601; return W.status(); })()"
+ },
+ {
+  "do": "wait",
+  "ms": 120
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const r = window.__p25.results, x = r[r.length - 1];\n      return x ? { seq: x.seq, want: x.want, aim: x.aimDist, v0: x.tgtSpeed, hit: x.hit, any: x.hitAny,\n                   flight: x.flight, miss: x.miss, predErr: x.predErr, spd15: x.spd15, lost15: x.lost15,\n                   spdAfter: x.spdAfter, lostAfter: x.lostAfter, stun: x.stunMs,\n                   end: (x.end || \"\").slice(0, 70) } : null; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__p25.begin(40))()"
+ },
+ {
+  "do": "wait",
+  "ms": 6400
+ },
+ {
+  "do": "wait",
+  "ms": 200
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const W = window.__p25; if (W.cur) W.cur.t0 = window.__tankRally.runtime.clock - 3601; return W.status(); })()"
+ },
+ {
+  "do": "wait",
+  "ms": 120
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const r = window.__p25.results, x = r[r.length - 1];\n      return x ? { seq: x.seq, want: x.want, aim: x.aimDist, v0: x.tgtSpeed, hit: x.hit, any: x.hitAny,\n                   flight: x.flight, miss: x.miss, predErr: x.predErr, spd15: x.spd15, lost15: x.lost15,\n                   spdAfter: x.spdAfter, lostAfter: x.lostAfter, stun: x.stunMs,\n                   end: (x.end || \"\").slice(0, 70) } : null; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__p25.begin(40))()"
+ },
+ {
+  "do": "wait",
+  "ms": 6400
+ },
+ {
+  "do": "wait",
+  "ms": 200
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const W = window.__p25; if (W.cur) W.cur.t0 = window.__tankRally.runtime.clock - 3601; return W.status(); })()"
+ },
+ {
+  "do": "wait",
+  "ms": 120
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const r = window.__p25.results, x = r[r.length - 1];\n      return x ? { seq: x.seq, want: x.want, aim: x.aimDist, v0: x.tgtSpeed, hit: x.hit, any: x.hitAny,\n                   flight: x.flight, miss: x.miss, predErr: x.predErr, spd15: x.spd15, lost15: x.lost15,\n                   spdAfter: x.spdAfter, lostAfter: x.lostAfter, stun: x.stunMs,\n                   end: (x.end || \"\").slice(0, 70) } : null; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__p25.begin(40))()"
+ },
+ {
+  "do": "wait",
+  "ms": 6400
+ },
+ {
+  "do": "wait",
+  "ms": 200
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const W = window.__p25; if (W.cur) W.cur.t0 = window.__tankRally.runtime.clock - 3601; return W.status(); })()"
+ },
+ {
+  "do": "wait",
+  "ms": 120
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const r = window.__p25.results, x = r[r.length - 1];\n      return x ? { seq: x.seq, want: x.want, aim: x.aimDist, v0: x.tgtSpeed, hit: x.hit, any: x.hitAny,\n                   flight: x.flight, miss: x.miss, predErr: x.predErr, spd15: x.spd15, lost15: x.lost15,\n                   spdAfter: x.spdAfter, lostAfter: x.lostAfter, stun: x.stunMs,\n                   end: (x.end || \"\").slice(0, 70) } : null; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__p25.all())()"
+ }
+]

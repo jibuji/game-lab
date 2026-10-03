@@ -1,0 +1,72 @@
+[
+  { "do": "wait", "ms": 400 },
+  { "do": "eval", "js": "JSON.stringify({booted: !!window.__tankRally, unlocked: window.__tankRally?.audio?.unlocked, hasCtx: !!window.__tankRally?.audio?.ctx, skipped: window.__tankRally?.audio?.skipped})" },
+  { "do": "shot", "name": "01-silent-before-first-input" },
+
+  { "do": "tap", "key": "h" },
+  { "do": "wait", "ms": 600 },
+  { "do": "eval", "js": "JSON.stringify({unlocked: window.__tankRally.audio.unlocked, state: window.__tankRally.audio.ctx?.state, faults: window.__tankRally.audio.faults ?? 0})" },
+  { "do": "eval", "js": "window.__tankRally.audio.debug = true; 'debug on'" },
+
+  { "do": "wait", "ms": 2500 },
+  { "do": "eval", "js": "JSON.stringify({phase: window.__tankRally.audio.debugState().phase, you: (() => { const e = window.__tankRally.audio.debugState().engines.find(x => x.you); return { speed: e?.speed, pitch: e?.pitch, gain: e?.gain, read: e?.read, age: e?.age, stops: e?.stops }; })(), recent: window.__tankRally.audio.debugState().recent.map(r => r.clip + ' @' + r.level)})" },
+
+  { "do": "wait", "ms": 2500 },
+  { "do": "eval", "js": "JSON.stringify({phase: window.__tankRally.audio.debugState().phase, recent: window.__tankRally.audio.debugState().recent.map(r => r.clip + ' @' + r.level)})" },
+  { "do": "shot", "name": "02-go" },
+
+  { "do": "hold", "key": "w", "ms": 6000 },
+  { "do": "shot", "name": "03-driving" },
+  { "do": "eval", "js": "JSON.stringify({you: (() => { const e = window.__tankRally.audio.debugState().engines.find(x => x.you); return { speed: e?.speed, pitch: e?.pitch, gain: e?.gain, read: e?.read, age: e?.age, stops: e?.stops }; })(), rivals: window.__tankRally.audio.debugState().engines.filter(x => !x.you).map(e => ({ speed: e.speed, pitch: e.pitch, rumble: e.read?.rumble, fire: e.read?.fire, gain: e.gain, pan: e.read?.pan }))})" },
+
+  { "do": "hold", "key": "w", "ms": 6000 },
+  { "do": "shot", "name": "04-fast" },
+  { "do": "eval", "js": "JSON.stringify({you: (() => { const e = window.__tankRally.audio.debugState().engines.find(x => x.you); return { speed: e?.speed, pitch: e?.pitch, gain: e?.gain, read: e?.read, age: e?.age, stops: e?.stops }; })()})" },
+
+  { "do": "mouse", "x": 720, "y": 300 },
+  { "do": "click", "x": 720, "y": 300 },
+  { "do": "wait", "ms": 120 },
+  { "do": "eval", "js": "JSON.stringify(window.__tankRally.audio.debugState().recent.filter(r => r.kind === 'one-shot' && r.level > 0).slice(-4).map(r => r.clip + ' @' + r.level + ' d=' + r.dist))" },
+  { "do": "shot", "name": "05-fired" },
+
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime, t = r.objects.get(r.place.players[0].state.tankId); t.state.item = 'boost'; t.state.itemAt = 0; return 'boost'; })()" },
+  { "do": "tap", "key": "e" },
+  { "do": "wait", "ms": 250 },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime, t = r.objects.get(r.place.players[0].state.tankId); t.state.item = 'shield'; t.state.itemAt = 0; return 'shield'; })()" },
+  { "do": "tap", "key": "e" },
+  { "do": "wait", "ms": 250 },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime, t = r.objects.get(r.place.players[0].state.tankId); t.state.item = 'shell'; t.state.itemAt = 0; return 'shell'; })()" },
+  { "do": "tap", "key": "e" },
+  { "do": "wait", "ms": 400 },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime, t = r.objects.get(r.place.players[0].state.tankId); t.state.item = 'smoke'; t.state.itemAt = 0; return 'smoke'; })()" },
+  { "do": "tap", "key": "e" },
+  { "do": "wait", "ms": 400 },
+  { "do": "shot", "name": "06-items" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime, t = r.objects.get(r.place.players[0].state.tankId); t.state.item = 'mine'; t.state.itemAt = 0; return 'mine'; })()" },
+  { "do": "tap", "key": "e" },
+  { "do": "wait", "ms": 250 },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime, t = r.objects.get(r.place.players[0].state.tankId); t.state.item = 'oil'; t.state.itemAt = 0; return 'oil'; })()" },
+  { "do": "tap", "key": "e" },
+  { "do": "wait", "ms": 600 },
+  { "do": "eval", "js": "JSON.stringify({loops: window.__tankRally.audio.loops.size, recent: window.__tankRally.audio.debugState().recent.filter(r => r.level > 0).slice(-9).map(r => r.clip + ' @' + r.level)})" },
+
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime, t = r.objects.get(r.place.players[0].state.tankId); for (const k of ['lap','finalLap','finish','win','rescue','beep','go']) { const c = { lap:'assets/audio/sfx-arcade-lap-complete-bright-two-note-chime.mp3', finalLap:'assets/audio/sfx-arcade-final-lap-alert-bell-triple-ring.mp3', finish:'assets/audio/sfx-arcade-race-finish-chequered-flag-short-brass-fanfare.mp3', win:'assets/audio/sfx-arcade-victory-jingle-brass-drums-first-place.mp3', rescue:'assets/audio/sfx-arcade-respawn-whoosh-bright-rising-chime.mp3', beep:'assets/audio/sfx-arcade-race-countdown-beep-short-square-wave-blip.mp3', go:'assets/audio/sfx-arcade-race-start-go-high-beep-long-bright.mp3' }[k]; r.emit('playSound', { clip: c, volume: 0.9 }); } return 'seven race clips emitted the way the referee does'; })()" },
+  { "do": "wait", "ms": 300 },
+  { "do": "eval", "js": "JSON.stringify(window.__tankRally.audio.debugState().recent.filter(r => r.level > 0).slice(-7).map(r => r.clip + ' @' + r.level))" },
+
+  { "do": "eval", "js": "(() => { const a = window.__tankRally.audio, r = a.runtime; const tanks = [...r.objects.values()].filter(o => (o.tags??[]).includes('tank')); for (const t of tanks) a.play('assets/audio/sfx-tank-shell-explosion-hitting-steel-armor-clang.mp3', { volume: 0.9, position: { x: t.feetPosition.x, y: t.feetPosition.y + 1, z: t.feetPosition.z }, maxDistance: 120 }); return 'clang at ' + tanks.length + ' tanks'; })()" },
+  { "do": "wait", "ms": 120 },
+  { "do": "eval", "js": "JSON.stringify(window.__tankRally.audio.debugState().recent.slice(-6).map(r => r.clip + ' level=' + r.level + ' dist=' + r.dist + ' pan=' + r.pan))" },
+  { "do": "eval", "js": "JSON.stringify([2,10,30,60,100,160].map(d => { const L = window.__tankRally.audio.listener; const p = window.__tankRally.audio.placeAt({ x: L.x - d, y: L.y, z: L.z }, 140); return { d, gain: +p.gain.toFixed(3), pan: +p.pan.toFixed(2), delay: +p.delay.toFixed(3) }; }))" },
+
+  { "do": "eval", "js": "(() => { const a = window.__tankRally.audio, r = a.runtime; const t = r.objects.get(r.place.players[0].state.tankId); a.play('assets/audio/sfx-landmine-explosion-big-deep-boom-with-debris.mp3', { volume: 1, position: t.feetPosition, maxDistance: 150 }); return 'boom'; })()" },
+  { "do": "wait", "ms": 150 },
+  { "do": "eval", "js": "JSON.stringify({out: window.__tankRally.audio.debugState().out, limiter: +window.__tankRally.audio.limiter.reduction.toFixed(2), duck: +window.__tankRally.audio.musicDuck.gain.value.toFixed(3)})" },
+  { "do": "wait", "ms": 1400 },
+  { "do": "eval", "js": "JSON.stringify({duckRecovered: +window.__tankRally.audio.musicDuck.gain.value.toFixed(3)})" },
+
+  { "do": "eval", "js": "(async () => { const a = window.__tankRally.audio; if (!a.analyser) return 'page reloaded, audio is locked again'; const p = a.probe, an = a.analyser; let peak = 0, sum = 0, n = 0; const t0 = performance.now(); while (performance.now() - t0 < 2500) { an.getFloatTimeDomainData(p); for (let i = 0; i < p.length; i++) { const v = Math.abs(p[i]); if (v > peak) peak = v; sum += p[i] * p[i]; n++; } await new Promise(r => setTimeout(r, 25)); } const rms = Math.sqrt(sum / n); const y = a.engines.get(a.runtime.place.players[0].state.tankId); return JSON.stringify({ window: '2.5 s, engine + music, at the limiter output', peakDb: +(20 * Math.log10(peak)).toFixed(1), rmsDb: +(20 * Math.log10(rms)).toFixed(1), atSpeakersDb: +(20 * Math.log10(peak * 0.9)).toFixed(1), musicLevel: +a.current.level().toFixed(3), youEngineGain: +y.level().toFixed(4), faults: a.faults ?? 0 }); })()" },
+
+  { "do": "eval", "js": "JSON.stringify(window.__tankRally.audio.debugState())" },
+  { "do": "probe" }
+]

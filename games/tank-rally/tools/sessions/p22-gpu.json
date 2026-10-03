@@ -1,0 +1,9 @@
+[
+  { "do": "wait", "ms": 800 },
+  { "do": "hold", "key": "w", "ms": 2600 },
+  { "do": "wait", "ms": 900 },
+  { "do": "gpu" },
+  { "do": "gpu" },
+  { "do": "gpu" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.renderer; let tris = 0, meshes = 0, mats = 0; const one = r.meshes.get('o-3'); if (one) { one.traverse(o => { if (!o.isMesh) return; meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (Array.isArray(o.material) ? o.material.length : 1) / Math.max(1, o.material.length); mats += Array.isArray(o.material) ? o.material.length : 1; }); } return { playerTankMeshes: meshes, playerTankDrawGroups: mats, note: 'geometry shared across groups; triangles counted once per mesh' }; })()" }
+]

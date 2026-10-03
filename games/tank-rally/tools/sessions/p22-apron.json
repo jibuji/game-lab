@@ -1,0 +1,9 @@
+[
+  { "do": "wait", "ms": 600 },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const t = [...r.objects.values()].find(o => o.controller); t.feetPosition.x = 150; t.feetPosition.z = -5; t.velocity.x = 0; t.velocity.z = 0; t.rotation.yaw = 120; return [t.feetPosition.x, t.feetPosition.z]; })()" },
+  { "do": "wait", "ms": 700 },
+  { "do": "shot", "name": "apron-1" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const t = [...r.objects.values()].find(o => o.controller); t.feetPosition.x = 175; t.feetPosition.z = -45; t.velocity.x = 0; t.velocity.z = 0; t.rotation.yaw = 20; return [t.feetPosition.x, t.feetPosition.z]; })()" },
+  { "do": "wait", "ms": 700 },
+  { "do": "shot", "name": "apron-2" }
+]

@@ -1,0 +1,19 @@
+[
+ { "do": "wait", "ms": 6000 },
+ { "do": "eval", "js": "(()=>{window.__critB.reset();window.__critB.start({skill:1});return 'pilot on, phase='+window.__tankRally.runtime.place.state.race.phase;})()" },
+ { "do": "wait", "ms": 12000 },
+ { "do": "shot", "name": "critB-02-lap1" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.report())" },
+ { "do": "wait", "ms": 20000 },
+ { "do": "shot", "name": "critB-03-lap1b" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.report())" },
+ { "do": "wait", "ms": 20000 },
+ { "do": "shot", "name": "critB-04-lap2" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.report())" },
+ { "do": "wait", "ms": 25000 },
+ { "do": "shot", "name": "critB-05-lap2b" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.report())" },
+ { "do": "wait", "ms": 25000 },
+ { "do": "shot", "name": "critB-06-lap3" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.report())" }
+]

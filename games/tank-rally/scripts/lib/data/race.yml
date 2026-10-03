@@ -1,0 +1,69 @@
+# Race referee tunables (race lane: places/main/sim.js reads every number here; scripts/ui.js reads the few it draws).
+racers: 6                 # grid filled to this many with bots
+countdownMs: 4500         # from countdown start to GO: 1.5 s "get ready", then 3-2-1
+graceMs: 20000            # after the winner crosses, others keep finishing this long
+resultsMs: 12000          # results screen, then everyone is parked on the grid and a new countdown starts
+checkpointRadius: 25      # m: a checkpoint point counts inside this
+shortcutRadius: 14        # m: passing this near an interior shortcut point marks the racer as "in the shortcut"
+lineHalfWidth: 14         # m: the start/finish line reaches this far each side of startLine
+leaveGraceMs: 15000       # a human's tank waits this long for a reconnect before it is removed
+idleMs: 8000              # 2026-10-02 P27: no longer read as "idle" — the bots' reading of it is gone (see
+                         # places/main/sim.js judge()); the number is kept so the lane still has one name for it
+wrongWayFrames: 8         # ticks (100 ms) of driving against the track before WRONG WAY shows
+rescue:                   # bots and humans: stuck is judged by progress along the track, not speed
+  gainM: 10               # m of track progress that counts as "still racing"
+  stuckMs: 5500           # no such gain this long (grinding a wall, beached, facing backwards) -> snap back
+  offTrackM: 20           # m off the centreline counts as off the road
+  offMs: 4500             # off the road this long -> snap back
+  nudgeM: 12              # 2026-10-02 P27. A snap may never set the hull back more than gainM, and may set it
+                         # forward at most this far beyond the furthest ground the racer has earned — once, ever,
+                         # because that bound is against `best`, not against the previous snap. A snap that bought
+                         # nothing is followed by another nudgeM along the line, so the snap point cannot stand
+                         # still. 12 m is 0.55 s of road at the 22 m/s top speed.
+  rollM: 20               # m ahead along the line the ground must still be road: the hull leaves at exitSpeed
+                         # with nobody steering it, so the lane it rolls onto has to be tarmac too
+  giftM: 40                # 2026-10-02 P32. The mark every ceiling above is measured against, `best`, must
+                          # wait out this much of the snap's OWN gift before it counts as driven. A rescue sets
+                          # a stalled hull rolling at exitSpeed and it coasts 30-47 m — twice rollM — and that
+                          # coast was raising `best`, so each rescue handed further forward than the last:
+                          # 13 rescues in 190 s with `back` reaching +10.6 and total progress +65 m. Now 2 in
+                          # 194 s, neither `back` positive. `m.bestAt` still moves on the old gainM test, so
+                          # the stuck detector itself is untouched by this.
+  laneRiseM: 3            # m a lane's ground may differ from the centreline's own ground and still count as road.
+                         # Measured along the whole centreline: the worst cross-slope between the two 8 m offsets
+                         # is 6.3 m, on the s=113..118 stretch off (0,-60), so this refuses both outer lanes there
+                         # and falls through to the centre — which is the point.
+  lanes: [0, -6, 6, -9, 9] # m across the road tried in turn for a clear spot
+  clearM: 4.5             # no other tank within this of the spot
+  exitSpeed: 14           # m/s it rolls away at, facing the race
+  dropM: 1.0              # m above the road it is set down
+  settleMs: 700           # after a snap, progress re-anchors to the new pose this long
+  creditM: 160            # checkpoints up to this far behind the spot are credited on a snap
+  humans:                 # a driven human tank: beached in the woods or grinding a verge -> set back on the road
+    offMs: 4000           # beyond offTrackM this long
+    stuckMs: 6000         # no gainM of progress this long AND past edgeM off the centreline
+    edgeM: 8              # m off the centreline (road half-width 9): idling on the tarmac never snaps
+    bannerMs: 2600        # the HUD's TRACK LIMITS — RESET flag; long enough to be seen at a glance
+gapSpeed: 20              # m/s used to turn a metre gap into the HUD's seconds
+humanSlots: [3, 2, 4, 1, 5, 0, 6, 7]   # grid slots humans take first: mid-pack, bots ahead to chase
+humanColors: ["#e8871e", "#3f7fd6", "#7fb069", "#b06fd6", "#35b5b0", "#f08a4b", "#d64f8f", "#9aa7b8"]
+bots:                     # saturated toy paint: each rival reads at 60 m against hedge and asphalt
+  - { name: "Ironside", color: "#ffd23f" }
+  - { name: "Rusty", color: "#6b7280" }
+  - { name: "Bulldog", color: "#2ec4b6" }
+  - { name: "Major Tom", color: "#7ae582" }
+  - { name: "Kettle", color: "#ff5d8f" }
+  - { name: "Sgt. Boom", color: "#ff3b3b" }
+  - { name: "Panzy", color: "#b86bff" }
+  - { name: "Gravel", color: "#f4f1e8" }
+sounds:
+  beep: "assets/audio/sfx-arcade-race-countdown-beep-short-square-wave-blip.mp3"
+  go: "assets/audio/sfx-arcade-race-start-go-high-beep-long-bright.mp3"
+  lap: "assets/audio/sfx-arcade-lap-complete-bright-two-note-chime.mp3"
+  finalLap: "assets/audio/sfx-arcade-final-lap-alert-bell-triple-ring.mp3"
+  finish: "assets/audio/sfx-arcade-race-finish-chequered-flag-short-brass-fanfare.mp3"
+  win: "assets/audio/sfx-arcade-victory-jingle-brass-drums-first-place.mp3"
+  rescue: "assets/audio/sfx-arcade-respawn-whoosh-bright-rising-chime.mp3"
+music:
+  race: "assets/audio/music-driving-retro-arcade-rock-electric-guitar-drums-race-loop.mp3"
+  results: "assets/audio/music-upbeat-arcade-victory-lap-synth-brass-loop.mp3"

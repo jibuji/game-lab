@@ -1,0 +1,22 @@
+[
+  {"do": "wait", "ms": 7500},
+  {"do": "eval", "js": "fetch('/tools/sessions/critB3-pilot.txt?v=9').then(r=>r.text()).then(t=>{(new Function(t))();return window.__pilot.start({waitPhase:'racing',alatt:9,vmax:21,look:0.55,lmax:20,look2:45,fire:true,useItem:true,gates:[['P6',165,-10,26],['P9',130,120,26],['P3',80,-165,26],['P0',0,40,26]]})})"},
+  {"do": "wait", "ms": 45000},
+  {"do": "shot", "name": "A-45s"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "A-75s"},
+  {"do": "eval", "js": "({onRoad:window.__rec.filter(q=>q.d<=10).length+'/'+window.__rec.length, sp:(window.__rec.slice(-600).map(q=>q.sp).reduce((a,b)=>a+b,0)/600).toFixed(1), max:Math.max(...window.__rec.map(q=>q.sp)), ev:window.__ev.filter(e=>e.k!=='calib')})"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "A-105s"},
+  {"do": "eval", "js": "({onRoad:window.__rec.filter(q=>q.d<=10).length+'/'+window.__rec.length, sp:(window.__rec.slice(-600).map(q=>q.sp).reduce((a,b)=>a+b,0)/600).toFixed(1), ev:window.__ev.filter(e=>e.k!=='calib'), gates:window.__gates})"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "A-135s"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "A-165s"},
+  {"do": "eval", "js": "({sp:(window.__rec.slice(-600).map(q=>q.sp).reduce((a,b)=>a+b,0)/600).toFixed(1), ev:window.__ev.filter(e=>e.k!=='calib'), gates:window.__gates})"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "A-195s"},
+  {"do": "wait", "ms": 25000},
+  {"do": "shot", "name": "A-220s"},
+  {"do": "eval", "js": "({sp:(window.__rec.slice(-600).map(q=>q.sp).reduce((a,b)=>a+b,0)/600).toFixed(1), onRoad:window.__rec.filter(q=>q.d<=10).length+'/'+window.__rec.length, ev:window.__ev.filter(e=>e.k!=='calib'), gates:window.__gates, sum:window.__pilot.sum(null)})"}
+]

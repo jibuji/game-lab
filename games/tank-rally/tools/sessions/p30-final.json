@@ -1,0 +1,16 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"(async () => { const t = await import('/runtime/loader/tree.js'); const T = (await t.loadModule('scripts/lib/data/tank.yml')).default; const I = (await t.loadModule('scripts/lib/data/items.yml')).default; const g = window.__tankRally.runtime; return { stamp: 'live modules', turboSeconds: T.turboSeconds, turboRefill: T.turboRefill, surfaceGrip: T.surface.grip, weightsBack: I.weights.back, phase: g.place.state.race?.phase, clockMs: Math.round(g.clock) }; })()"},
+  {"do":"hold","keys":["w"],"ms":9000},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w"],"ms":14000},
+  {"do":"shot","name":"p30-final-drive"},
+  {"do":"eval","js":"(() => { const s = window.__P30.s; return { drove_s: +((s.at(-1).sim - s[0].sim)/1000).toFixed(1), topSpeed: +Math.max(...s.map(x=>x.spd)).toFixed(2), offRoadSamples: s.filter(x=>x.lat>10).length, itemsTaken: window.__P30.items ?? [], rescues: s.at(-1).resc, unsticks: s.at(-1).unst }; })()"},
+  {"do":"sample","on":false},
+  {"do":"tap","key":"Escape"},
+  {"do":"wait","ms":900},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; return { escPhase: g.place.state.race?.phase, escCardOpen: !!document.querySelector('#rh .veil .card'), escQuitTag: !!document.querySelector('#rh .hb.quit') }; })()"},
+  {"do":"wait","ms":4000},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; return { afterQuit_phase: g.place.state.race?.phase, afterQuit_raceNo: g.place.state.race?.raceNo, afterQuit_cardOpen: !!document.querySelector('#rh .veil .card'), afterQuit_timer: document.querySelector('#rh .plate.timer')?.textContent?.replace(/\\s+/g,' ').trim() ?? null }; })()"},
+  {"do":"shot","name":"p30-final-esc"}
+]

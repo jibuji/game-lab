@@ -1,0 +1,19 @@
+[
+ { "do": "wait", "ms": 4000 },
+ { "do": "eval", "js": "(()=>{const C=window.__critB;C.reset();C.start({skill:1,gully:false});return 'pilot on, main road, len '+C.len().main;})()" },
+ { "do": "eval", "js": "window.__critB.waitLap(2,420).then(r=>'LAP1 MAIN DONE: '+r+' markers='+window.__critB.markers.length)" },
+ { "do": "eval", "js": "JSON.stringify({lap1:window.__critB.markers,gt:window.__critB._gt})" },
+ { "do": "shot", "name": "critB-h-main1" },
+ { "do": "eval", "js": "(()=>{const C=window.__critB;C.gully=true;C._gl=undefined;return 'gully ON';})()" },
+ { "do": "eval", "js": "window.__critB.waitLap(3,420).then(r=>'LAP2 GULLY DONE: '+r+' markers='+window.__critB.markers.length)" },
+ { "do": "eval", "js": "JSON.stringify({lap2:window.__critB.markers,gt:window.__critB._gt})" },
+ { "do": "shot", "name": "critB-h-gully" },
+ { "do": "eval", "js": "(()=>{const C=window.__critB;C.gully=false;C._gl=undefined;return 'gully OFF';})()" },
+ { "do": "eval", "js": "window.__critB.waitLap(4,420).then(r=>'LAP3 MAIN DONE: '+r)" },
+ { "do": "eval", "js": "JSON.stringify({lap3:window.__critB.markers,gt:window.__critB._gt,botGully:window.__critB.botGully,best:window.__critB.standings().map(s=>s.name+':'+(s.best?(s.best/1000).toFixed(2):'-'))})" },
+ { "do": "shot", "name": "critB-h-main2" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" },
+ { "do": "eval", "js": "(async()=>JSON.stringify(await window.__TURBO('mid-race')))()" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" },
+ { "do": "shot", "name": "critB-h-turbo" }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "do": "tap",
+    "key": "h"
+  },
+  {
+    "do": "wait",
+    "ms": 2500
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  const g = window.__tankRally; if (!g) return { booted: false };\n  const r = g.renderer;\n  r.renderer.info.autoReset = false;\n  r.renderer.info.reset();\n  r.renderer.render(r.scene, r.camera);\n  const info = r.renderer.info.render;\n  let groups = 0, meshes = 0;\n  for (const [id, m] of r.meshes) {\n    m.traverse((o) => { if (o.isMesh) { groups += (o.geometry?.groups?.length || (o.material ? 1 : 0)); meshes++; } });\n  }\n  let terrainChunks = 0, terrainTris = 0;\n  if (r.terrain) for (const c of r.terrain.children) { terrainChunks++; terrainTris += (c.geometry?.index?.count ?? 0) / 3; }\n  r.renderer.info.autoReset = true;\n  return {\n    drawCalls: info.calls, triangles: info.triangles,\n    drawGroups: groups, meshes, terrainChunks, terrainTris: Math.round(terrainTris),\n    programs: r.renderer.info.programs?.length ?? null,\n    skyDome: !!r.skyDome,\n  };\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  let n = 0; const t0 = performance.now();\n  await new Promise((res) => { const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });\n  return +(n / ((performance.now() - t0) / 1000)).toFixed(1);\n})()"
+  },
+  {
+    "do": "hold",
+    "key": "w",
+    "ms": 4000
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  let n = 0; const t0 = performance.now();\n  await new Promise((res) => { const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });\n  return +(n / ((performance.now() - t0) / 1000)).toFixed(1);\n})()"
+  }
+]

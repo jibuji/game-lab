@@ -1,0 +1,15 @@
+[
+  {"do": "wait", "ms": 7500},
+  {"do": "eval", "js": "fetch('/tools/sessions/critB3-pilot.txt?v=10').then(r=>r.text()).then(t=>{(new Function(t))();return window.__pilot.start({waitPhase:'racing',alatt:9,vmax:21,look:0.55,lmax:20,look2:45,turbo:true})})"},
+  {"do": "wait", "ms": 40000},
+  {"do": "eval", "js": "window.__rec.filter((q,i)=>i%10===0).map(q=>[q.t,+q.sp.toFixed(1),q.tu,q.d,q.meProg])"},
+  {"do": "shot", "name": "C-turbo-40s"},
+  {"do": "eval", "js": "window.__pilot.set({off:9})"},
+  {"do": "wait", "ms": 12000},
+  {"do": "shot", "name": "C-off-12s"},
+  {"do": "wait", "ms": 15000},
+  {"do": "shot", "name": "C-off-27s"},
+  {"do": "wait", "ms": 20000},
+  {"do": "shot", "name": "C-off-47s"},
+  {"do": "eval", "js": "({ev:window.__ev.filter(e=>['dive','R','jump','item','use'].includes(e.k)), trace:window.__rec.filter((q,i)=>i%8===0).map(q=>[q.t,+q.sp.toFixed(1),q.d,q.meProg,q.meLap])})"}
+]

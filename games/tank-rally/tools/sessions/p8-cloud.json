@@ -1,0 +1,22 @@
+[
+  {
+    "do": "tap",
+    "key": "h"
+  },
+  {
+    "do": "wait",
+    "ms": 600
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  const T = await import('/runtime/builtins/texture.js');\n  const t = T.cloudTexture();\n  const c = t.image;\n  const g = c.getContext('2d');\n  const d = g.getImageData(0, 0, c.width, c.height).data;\n  const hist = new Array(10).fill(0);\n  let sum = 0, mx = 0;\n  for (let i = 3; i < d.length; i += 4) {\n    const a = d[i] / 255;\n    hist[Math.min(9, Math.floor(a * 10))]++;\n    sum += a; if (a > mx) mx = a;\n  }\n  const n = d.length / 4;\n  // alpha by row band: row 0 is the zenith end after flipY, row H-1 the horizon end\n  const bands = [];\n  for (let b = 0; b < 8; b++) {\n    let s = 0, c2 = 0;\n    for (let y = Math.floor((b * c.height) / 8); y < Math.floor(((b + 1) * c.height) / 8); y++)\n      for (let x = 0; x < c.width; x += 4) { s += d[(y * c.width + x) * 4 + 3]; c2++; }\n    bands.push(+(s / c2 / 255).toFixed(3));\n  }\n  return { size: [c.width, c.height], meanAlpha: +(sum / n).toFixed(3), maxAlpha: +mx.toFixed(3),\n    hist: hist.map((v) => +(100 * v / n).toFixed(1)), meanAlphaByRowBandTopToBottom: bands };\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const R = window.__tankRally.renderer;\n  const cv = R.renderer.domElement;\n  const g = document.createElement('canvas');\n  g.width = cv.width; g.height = cv.height;\n  const c2 = g.getContext('2d');\n  c2.drawImage(cv, 0, 0);\n  const W = g.width, H = g.height;\n  const rows = [];\n  for (let i = 0; i < 12; i++) {\n    const y = Math.floor((i * H) / 12);\n    const d = c2.getImageData(Math.floor(W * 0.5), y, 1, 1).data;\n    rows.push({ yPct: Math.round(100 * y / H), rgb: [d[0], d[1], d[2]] });\n  }\n  // and a horizontal strip near the top, where the sky is widest\n  const top = [];\n  for (let i = 0; i < 8; i++) {\n    const x = Math.floor((i * W) / 8);\n    const d = c2.getImageData(x, Math.floor(H * 0.06), 1, 1).data;\n    top.push({ xPct: Math.round(100 * x / W), rgb: [d[0], d[1], d[2]] });\n  }\n  return { centreColumnTopToBottom: rows, topStrip: top, skyUniforms: {\n    amount: R.skyUniforms.uCloudAmount.value,\n    horizon: R.skyUniforms.uHorizon.value.getHexString(),\n    mid: R.skyUniforms.uMid.value.getHexString(),\n    zenith: R.skyUniforms.uZenith.value.getHexString() } };\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(async () => {\n  const R = window.__tankRally.renderer;\n  const meas = async () => {\n    let n = 0; const t0 = performance.now();\n    await new Promise((res) => { const f = () => { n++; if (performance.now() - t0 < 2500) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });\n    return +(n / ((performance.now() - t0) / 1000)).toFixed(1);\n  };\n  const withSky = await meas();\n  R.skyDome.visible = false;\n  const without = await meas();\n  R.skyDome.visible = true;\n  const back = await meas();\n  return { withSky, without, back, costPct: +(100 * (without - withSky) / without).toFixed(1) };\n})()"
+  }
+]

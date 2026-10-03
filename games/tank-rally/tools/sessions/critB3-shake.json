@@ -1,0 +1,13 @@
+[
+  {"do": "wait", "ms": 7500},
+  {"do": "eval", "js": "fetch('/tools/sessions/critB3-pilot.txt?v=3').then(r=>r.text()).then(t=>{(new Function(t))();return window.__pilot.start({waitPhase:'racing',alatt:6.5,vmax:21,look:0.45,lmax:13})})"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "sh-a"},
+  {"do": "eval", "js": "({onRoad:window.__rec.filter(q=>q.d<=11).length+'/'+window.__rec.length, d:window.__rec.slice(-1)[0], ev:window.__ev.slice(-4)})"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "sh-b"},
+  {"do": "eval", "js": "({onRoad:window.__rec.filter(q=>q.d<=11).length+'/'+window.__rec.length, d:window.__rec.slice(-1)[0], ev:window.__ev.slice(-4)})"},
+  {"do": "wait", "ms": 30000},
+  {"do": "shot", "name": "sh-c"},
+  {"do": "eval", "js": "window.__pilot.sum()"}
+]

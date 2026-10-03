@@ -1,0 +1,14 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"(async () => { const yp = await import('/runtime/loader/yaml-parse.js'); const t = await import('/runtime/loader/tree.js'); const raw = async (p) => yp.parseYaml(await (await fetch('/' + p, { cache: 'no-store' })).text()); const T = await raw('scripts/lib/data/tank.yml'); const TR = await raw('scripts/lib/data/track.yml'); const L = (await t.loadModule('scripts/lib/data/tank.yml')).default; const g = window.__tankRally.runtime; return { stamp: 'served modules @ ' + new Date().toISOString(), unstick: T.unstick, glanceVergeM: T.glance.vergeM, glanceVergeK: T.glance.vergeK, glanceMinSpeed: T.glance.minSpeed, glanceKeep: T.glance.keep, glanceSlowPin: T.glance.slowPin, surfaceGrip: T.surface.grip, surfaceRoadM: T.surface.roadM, roadWidth: TR.width, AGREE_RAW_VS_LIVE: T.unstick.push === L.unstick.push && T.unstick.centre === L.unstick.centre, phase: g.place.state.race?.phase, clockMs: Math.round(g.clock) }; })()"},
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"wait","ms":1500},
+  {"do":"rig","seg":1,"t":0.25,"lat":0,"speed":18},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","d"],"ms":2400},
+  {"do":"shot","name":"p32-control-1-off"},
+  {"do":"hold","keys":["w"],"ms":12000},
+  {"do":"shot","name":"p32-control-2-stuck"},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s = window.__P30.s; const lat = s.map(x=>x.lat).filter(Number.isFinite); const off = s.filter(x=>x.lat>10); return { case: 'CONTROL: leave the tarmac at 18 m/s, throttle buried 12 s', latMax: +Math.max(...lat).toFixed(2), latEnd: +lat.at(-1).toFixed(2), offRoadSamples: off.length, minSpeedOffRoad: +Math.min(...off.map(x=>x.spd)).toFixed(2), endSpeed: s.at(-1).spd, counters: { unsticks: s.at(-1).unst, glances: s.at(-1).gl, pins: s.at(-1).pins, rescues: s.at(-1).resc }, minGrounded: Math.min(...s.map(x=>x.grounded??9)), series: s.filter((_,i)=>i%6===0).map(x=>[x.sim,x.lat,x.spd,x.yaw,x.grounded,x.unst,x.gl]) }; })()"}
+]
