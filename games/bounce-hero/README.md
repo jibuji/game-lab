@@ -31,7 +31,8 @@ https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/bounce-hero/public/
 - **断网跑**：地址栏加 `?assets=local`，全部走 `local/public/` 里的本地副本（副本在本机磁盘，不入库）。
   取不到音效时 `audio.js` 的 `ensureBuf()` 还会退回程序合成，不会静默。
 
-`docs/shots/` 下约 1.1 GB 的取证截图 / 录音 / 视频**不入 git**，文件在本机磁盘上，抓帧脚本可重生成。
+`docs/shots/` 下曾有约 1.06 GB 取证截图 / 录音 / 视频（3819 png + 107 wav + 2 mp4 + 65 jsonl）：
+**不入 git，也已从磁盘删除**，只留 306 个取证脚本与 555 份测量清单。需要图就重跑抓帧脚本。
 
 ## 文档
 

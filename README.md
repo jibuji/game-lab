@@ -22,7 +22,7 @@
 - **bounce-hero**：34 个 SFX mp3 + 2 张立绘 + Silkscreen 字体在
   `https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/bounce-hero/public/`，
   上传用 `games/bounce-hero/deploy/upload-assets.sh`。BGM 是运行时合成的，不占 OSS。
-  它的 `docs/shots/` 里另有 1.1 GB 取证截图/录音/视频，同样不入库（抓帧脚本可重生成）。
+  它的 `docs/shots/` 里另有约 1.06 GB 取证截图/录音/视频，已从磁盘删除（只留抓帧脚本与测量清单）。
 - **zombie-attack**：一张图都没有。美术是运行时生成的，音效全部由 WebAudio 合成——所以这个游戏不需要 OSS。
 - **tank-rally**：树里写了 40 多个音频和贴图路径，但文件从不入库（README 里说清楚要你自己放）。
   `runtime/loader/asset.js` 是唯一的路径解析点，默认指向
