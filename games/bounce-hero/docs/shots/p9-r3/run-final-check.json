@@ -1,0 +1,133 @@
+{
+  "t": "2026-09-30T12:00:43.360Z",
+  "chrome": "existing-chrome:9444",
+  "viewport": {
+    "w": 2241,
+    "h": 1115,
+    "dsf": 1
+  },
+  "tag": "final-check",
+  "shots": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r3\\final-check_start.png",
+      "bytes": 755648,
+      "sha": "0c051335b906bb84637dc9db84aa3c4be1a769742368395e11bfc576446cd4bd",
+      "pngW": 2241,
+      "pngH": 1115,
+      "expectW": 2241,
+      "expectH": 1115,
+      "match": true,
+      "clip": null,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "coins": 0,
+        "monsters": 3,
+        "menu": null,
+        "cards": null
+      },
+      "note": {}
+    }
+  ],
+  "probes": [
+    {
+      "scene": "start",
+      "viewport": {
+        "W": 2241,
+        "H": 1115
+      },
+      "leafTextCount": 12,
+      "topRightLeaves": [
+        {
+          "tag": "span",
+          "id": "coins",
+          "cls": "stroke-s coinnum",
+          "text": "0",
+          "rect": {
+            "x": 2165.3,
+            "y": 29,
+            "w": 38,
+            "h": 20,
+            "right": 2203.3,
+            "bottom": 49
+          }
+        }
+      ],
+      "topRightLeafCount": 1,
+      "coin": {
+        "rect": {
+          "x": 2120.3,
+          "y": 20,
+          "w": 101,
+          "h": 38,
+          "right": 2221.3,
+          "bottom": 58
+        },
+        "visible": true,
+        "fullyOnScreen": true,
+        "icon": {
+          "rect": {
+            "x": 2130.3,
+            "y": 25,
+            "w": 28,
+            "h": 28,
+            "right": 2158.3,
+            "bottom": 53
+          },
+          "visible": true
+        },
+        "num": {
+          "text": "0",
+          "rect": {
+            "x": 2165.3,
+            "y": 29,
+            "w": 38,
+            "h": 20,
+            "right": 2203.3,
+            "bottom": 49
+          },
+          "visible": true,
+          "fullyOnScreen": true,
+          "color": "rgb(255, 255, 255)",
+          "fontSize": "20px"
+        }
+      },
+      "hint": {
+        "rect": {
+          "x": 1030,
+          "y": 1071.1,
+          "w": 181.4,
+          "h": 34.2,
+          "right": 1211.4,
+          "bottom": 1105.3
+        },
+        "visible": true,
+        "text": "按住拖动瞄准，松手发射"
+      },
+      "heroPlate": {
+        "rect": {
+          "x": 1019,
+          "y": 1024.3,
+          "w": 203,
+          "h": 29,
+          "right": 1222,
+          "bottom": 1053.3
+        },
+        "visible": true
+      },
+      "hintOverlaps": [],
+      "verdict": {
+        "coinCapsulePresent": true,
+        "coinNumberText": "0",
+        "coinNumberVisible": true,
+        "coinFullyOnScreen": true,
+        "topRightHasLeafText": true,
+        "hintVisible": true,
+        "hintOverlapsCount": 0
+      }
+    }
+  ],
+  "consoleErrors": []
+}

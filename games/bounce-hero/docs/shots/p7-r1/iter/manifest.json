@@ -1,0 +1,41 @@
+{
+  "note": "sha256 per shot; motionPairs = same-scene frames ~400ms apart (differs=true proves the frame is animating). 1713xx/1728xx = headless channel (capture-headless.mjs), 1737xx/1739xx = official channel (tools/capture.mjs)",
+  "files": [
+    {
+      "file": "20260930-172312_start-b.png",
+      "bytes": 298456,
+      "sha256": "0a1bb9680458351702da5052452704102d005c3e21deaf51e67fb6f5bfbc3e86"
+    },
+    {
+      "file": "20260930-172312_start.png",
+      "bytes": 297907,
+      "sha256": "6ce47c6bade12e883196249eb4cd5685ffbef96f86f550e5596b97072c46a875"
+    },
+    {
+      "file": "20260930-172522_start-b.png",
+      "bytes": 299355,
+      "sha256": "07c6f812d9ff7ae103adb86483151d6f6b4efb1a2e8ee0da2a767ab5466e997c"
+    },
+    {
+      "file": "20260930-172522_start.png",
+      "bytes": 298784,
+      "sha256": "cd483b972aa4f36252e5a62db056500fecfb03b391584190f8ddf766efe413f8"
+    }
+  ],
+  "motionPairs": [
+    {
+      "a": "20260930-172312_start.png",
+      "b": "20260930-172312_start-b.png",
+      "aSha": "6ce47c6bade12e88",
+      "bSha": "0a1bb96804583517",
+      "differs": true
+    },
+    {
+      "a": "20260930-172522_start.png",
+      "b": "20260930-172522_start-b.png",
+      "aSha": "cd483b972aa4f362",
+      "bSha": "07c6f812d9ff7ae1",
+      "differs": true
+    }
+  ]
+}

@@ -1,0 +1,722 @@
+{
+  "t": "2026-09-30T14:31:56.983Z",
+  "phase": "after",
+  "chrome": "existing-chrome:9448",
+  "viewport": {
+    "w": 2208,
+    "h": 968,
+    "dsf": 1
+  },
+  "tag": "errchk-after",
+  "shots": [
+    {
+      "scene": "wall",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r4\\errchk-after_wall.png",
+      "bytes": 526730,
+      "sha": "41e17c5c02ca451883020cd6fa3c7e7372c1ff9233fcfe629f5b6e7f9a99b3af",
+      "pngW": 2208,
+      "pngH": 968,
+      "expectW": 2208,
+      "expectH": 968,
+      "match": true,
+      "clip": null,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "coins": 0,
+        "monsters": 4,
+        "menu": null
+      },
+      "note": {
+        "moved": {
+          "x": -3
+        }
+      }
+    }
+  ],
+  "probes": [
+    {
+      "scene": "wall",
+      "viewport": {
+        "W": 2208,
+        "H": 968
+      },
+      "leafTextCount": 13,
+      "topRightLeaves": [
+        {
+          "tag": "span",
+          "id": "coins",
+          "cls": "stroke-s coinnum",
+          "text": "0",
+          "rect": {
+            "x": 2147,
+            "y": 28,
+            "w": 28,
+            "h": 20,
+            "right": 2175,
+            "bottom": 48
+          }
+        }
+      ],
+      "topRightLeafCount": 1,
+      "hint": {
+        "rect": {
+          "x": 1013.3,
+          "y": 923.8,
+          "w": 181.4,
+          "h": 34.2,
+          "right": 1194.7,
+          "bottom": 958
+        },
+        "visible": true,
+        "text": "按住拖动瞄准，松手发射"
+      },
+      "hintOverlaps": [],
+      "r4": {
+        "wave": {
+          "node": "div#round-1.waveplate",
+          "rect": {
+            "x": 140,
+            "y": 14,
+            "w": 101.5,
+            "h": 48,
+            "right": 241.5,
+            "bottom": 62
+          },
+          "parts": [
+            {
+              "el": "span.inkstroke.wave-now",
+              "text": "1",
+              "textRect": {
+                "x": 155,
+                "y": 17,
+                "w": 23.5,
+                "h": 41,
+                "right": 178.5,
+                "bottom": 58
+              },
+              "hostRect": {
+                "x": 155,
+                "y": 22,
+                "w": 23.5,
+                "h": 32,
+                "right": 178.5,
+                "bottom": 54
+              },
+              "family": "Silkscreen, \"Geist Pixel Square\", ui-sans-serif, system-ui, sans-serif",
+              "weight": "700",
+              "sizePx": 32,
+              "lineHeight": "32px",
+              "letterSpacing": "-0.5px",
+              "color": "rgb(255, 255, 255)",
+              "opacity": "1",
+              "strokePx": 2.4,
+              "strokePerEm": 0.075,
+              "shadowLayers": 8,
+              "baselineY": 50,
+              "glyphs": [
+                "1=Silkscreen+ui-sans-serif+sans-serif"
+              ]
+            },
+            {
+              "el": "span.inkstroke.wave-all",
+              "text": "/30",
+              "textRect": {
+                "x": 178.5,
+                "y": 30,
+                "w": 46,
+                "h": 25,
+                "right": 224.5,
+                "bottom": 55
+              },
+              "hostRect": {
+                "x": 178.5,
+                "y": 33,
+                "w": 46,
+                "h": 19,
+                "right": 224.5,
+                "bottom": 52
+              },
+              "family": "Silkscreen, \"Geist Pixel Square\", ui-sans-serif, system-ui, sans-serif",
+              "weight": "700",
+              "sizePx": 19,
+              "lineHeight": "19px",
+              "letterSpacing": "-0.5px",
+              "color": "rgb(255, 255, 255)",
+              "opacity": "1",
+              "strokePx": 1.43,
+              "strokePerEm": 0.0753,
+              "shadowLayers": 8,
+              "baselineY": 50,
+              "glyphs": [
+                "/=Silkscreen+ui-sans-serif+sans-serif",
+                "3=Silkscreen+ui-sans-serif+sans-serif",
+                "0=Silkscreen+ui-sans-serif+sans-serif"
+              ]
+            }
+          ],
+          "plate": {
+            "el": "div#round-1.waveplate",
+            "bg": "rgb(29, 35, 64)",
+            "alpha": 1,
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "radius": "999px",
+            "shadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px",
+            "padding": "6px 15px 6px 13px",
+            "rect": {
+              "x": 140,
+              "y": 14,
+              "w": 101.5,
+              "h": 48,
+              "right": 241.5,
+              "bottom": 62
+            }
+          },
+          "baselines": [
+            50,
+            50
+          ],
+          "baselineSpreadPx": 0,
+          "families": [
+            "Silkscreen, \"Geist Pixel Square\", ui-sans-serif, system-ui, sans-serif"
+          ],
+          "weights": [
+            "700"
+          ],
+          "familyCount": 1,
+          "weightCount": 1,
+          "strokePerEmSpread": 0.0003,
+          "strokeRatioMaxMin": 1.004
+        },
+        "keys": [
+          {
+            "i": 0,
+            "el": "div.rbtn.pointer-events-auto",
+            "label": "icon:0 0 18 18",
+            "rect": {
+              "x": 14,
+              "y": 14,
+              "w": 48,
+              "h": 48,
+              "right": 62,
+              "bottom": 62
+            },
+            "diameterX": 48,
+            "diameterY": 48,
+            "cssW": "48px",
+            "cssH": "48px",
+            "minW": "auto",
+            "minH": "auto",
+            "borderBox": "border-box",
+            "bgColor": "rgb(29, 35, 64)",
+            "bgAlpha": 1,
+            "bgImage": "none",
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "borderColor": "rgba(255, 255, 255, 0.82)",
+            "borderRadius": "999px",
+            "boxShadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px",
+            "glyphBox": {
+              "w": "18",
+              "h": "18"
+            }
+          },
+          {
+            "i": 1,
+            "el": "div.rbtn.spd.pointer-events-auto",
+            "label": "x1",
+            "rect": {
+              "x": 70,
+              "y": 14,
+              "w": 48,
+              "h": 48,
+              "right": 118,
+              "bottom": 62
+            },
+            "diameterX": 48,
+            "diameterY": 48,
+            "cssW": "48px",
+            "cssH": "48px",
+            "minW": "auto",
+            "minH": "auto",
+            "borderBox": "border-box",
+            "bgColor": "rgb(29, 35, 64)",
+            "bgAlpha": 1,
+            "bgImage": "none",
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "borderColor": "rgba(255, 255, 255, 0.82)",
+            "borderRadius": "999px",
+            "boxShadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px",
+            "glyphBox": {
+              "w": "13",
+              "h": "12"
+            }
+          },
+          {
+            "i": 2,
+            "el": "div.rbtn.pointer-events-auto",
+            "label": "icon:0 0 48 48",
+            "rect": {
+              "x": 170.1,
+              "y": 68,
+              "w": 48,
+              "h": 48,
+              "right": 218.1,
+              "bottom": 116
+            },
+            "diameterX": 48,
+            "diameterY": 48,
+            "cssW": "48px",
+            "cssH": "48px",
+            "minW": "auto",
+            "minH": "auto",
+            "borderBox": "border-box",
+            "bgColor": "rgb(29, 35, 64)",
+            "bgAlpha": 1,
+            "bgImage": "none",
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "borderColor": "rgba(255, 255, 255, 0.82)",
+            "borderRadius": "999px",
+            "boxShadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px",
+            "glyphBox": {
+              "w": "24",
+              "h": "24"
+            }
+          },
+          {
+            "i": 3,
+            "el": "div.rbtn.pointer-events-auto.helpbtn",
+            "label": "?",
+            "rect": {
+              "x": 226.1,
+              "y": 68,
+              "w": 48,
+              "h": 48,
+              "right": 274.1,
+              "bottom": 116
+            },
+            "diameterX": 48,
+            "diameterY": 48,
+            "cssW": "48px",
+            "cssH": "48px",
+            "minW": "auto",
+            "minH": "auto",
+            "borderBox": "border-box",
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgAlpha": 0,
+            "bgImage": "gradient",
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "borderColor": "rgba(255, 255, 255, 0.82)",
+            "borderRadius": "999px",
+            "boxShadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px",
+            "glyphBox": null
+          }
+        ],
+        "row1": [
+          {
+            "el": "div.rbtn.pointer-events-auto",
+            "rect": {
+              "x": 14,
+              "y": 14,
+              "w": 48,
+              "h": 48,
+              "right": 62,
+              "bottom": 62
+            },
+            "outer": 48,
+            "outerH": 48,
+            "cssH": "48px",
+            "cssW": "48px",
+            "boxSizing": "border-box",
+            "radius": "999px",
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "bgColor": "rgb(29, 35, 64)",
+            "bgAlpha": 1,
+            "bgImage": "none",
+            "shadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px"
+          },
+          {
+            "el": "div.rbtn.spd.pointer-events-auto",
+            "rect": {
+              "x": 70,
+              "y": 14,
+              "w": 48,
+              "h": 48,
+              "right": 118,
+              "bottom": 62
+            },
+            "outer": 48,
+            "outerH": 48,
+            "cssH": "48px",
+            "cssW": "48px",
+            "boxSizing": "border-box",
+            "radius": "999px",
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "bgColor": "rgb(29, 35, 64)",
+            "bgAlpha": 1,
+            "bgImage": "none",
+            "shadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px"
+          },
+          {
+            "el": "div#round-1.waveplate",
+            "rect": {
+              "x": 140,
+              "y": 14,
+              "w": 101.5,
+              "h": 48,
+              "right": 241.5,
+              "bottom": 62
+            },
+            "outer": 101.5,
+            "outerH": 48,
+            "cssH": "48px",
+            "cssW": "101.5px",
+            "boxSizing": "border-box",
+            "radius": "999px",
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "bgColor": "rgb(29, 35, 64)",
+            "bgAlpha": 1,
+            "bgImage": "none",
+            "shadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px"
+          }
+        ],
+        "row2": [
+          {
+            "el": "div.pointer-events-auto.lvchip",
+            "rect": {
+              "x": 14,
+              "y": 68,
+              "w": 148.1,
+              "h": 48,
+              "right": 162.1,
+              "bottom": 116
+            },
+            "outer": 148.1,
+            "outerH": 48,
+            "cssH": "48px",
+            "cssW": "148.141px",
+            "boxSizing": "border-box",
+            "radius": "999px",
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "bgColor": "rgb(29, 35, 64)",
+            "bgAlpha": 1,
+            "bgImage": "none",
+            "shadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px"
+          },
+          {
+            "el": "div.pointer-events-auto.langchip",
+            "rect": {
+              "x": 282.1,
+              "y": 68,
+              "w": 104,
+              "h": 48,
+              "right": 386.1,
+              "bottom": 116
+            },
+            "outer": 104,
+            "outerH": 48,
+            "cssH": "48px",
+            "cssW": "104px",
+            "boxSizing": "border-box",
+            "radius": "999px",
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "bgColor": "rgb(29, 35, 64)",
+            "bgAlpha": 1,
+            "bgImage": "none",
+            "shadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px"
+          },
+          {
+            "el": "div.rbtn.pointer-events-auto",
+            "rect": {
+              "x": 170.1,
+              "y": 68,
+              "w": 48,
+              "h": 48,
+              "right": 218.1,
+              "bottom": 116
+            },
+            "outer": 48,
+            "outerH": 48,
+            "cssH": "48px",
+            "cssW": "48px",
+            "boxSizing": "border-box",
+            "radius": "999px",
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "bgColor": "rgb(29, 35, 64)",
+            "bgAlpha": 1,
+            "bgImage": "none",
+            "shadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px"
+          },
+          {
+            "el": "div.rbtn.pointer-events-auto.helpbtn",
+            "rect": {
+              "x": 226.1,
+              "y": 68,
+              "w": 48,
+              "h": 48,
+              "right": 274.1,
+              "bottom": 116
+            },
+            "outer": 48,
+            "outerH": 48,
+            "cssH": "48px",
+            "cssW": "48px",
+            "boxSizing": "border-box",
+            "radius": "999px",
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "bgColor": "rgba(0, 0, 0, 0)",
+            "bgAlpha": 0,
+            "bgImage": "gradient",
+            "shadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px"
+          }
+        ],
+        "ctlHeights": [
+          48,
+          48,
+          48,
+          48,
+          48,
+          48,
+          48
+        ],
+        "ctlHeightSpreadPx": 0,
+        "row2HeightSpreadPx": 0,
+        "keyDiameters": [
+          48,
+          48,
+          48,
+          48
+        ],
+        "keyDiameterSpreadPx": 0,
+        "keyAlphaSpread": 0,
+        "keyMinAlpha": 1,
+        "ctlMinAlpha": 1,
+        "ctlRadiusUniq": [
+          "999px"
+        ],
+        "ctlBorderUniq": [
+          "2px solid rgba(255, 255, 255, 0.82)"
+        ],
+        "ctlShadowUniq": [
+          "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px"
+        ],
+        "coin": {
+          "rect": {
+            "x": 2104,
+            "y": 14,
+            "w": 84,
+            "h": 48,
+            "right": 2188,
+            "bottom": 62
+          },
+          "height": "48px",
+          "padding": "0px 11px 0px 7px",
+          "gap": "6px",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "bg": "rgb(29, 35, 64)",
+          "bgAlpha": 1,
+          "border": "2px solid rgba(255, 255, 255, 0.82)",
+          "radius": "999px",
+          "shadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px",
+          "icon": {
+            "rect": {
+              "x": 2113,
+              "y": 24,
+              "w": 28,
+              "h": 28,
+              "right": 2141,
+              "bottom": 52
+            },
+            "w": "24px",
+            "h": "24px"
+          },
+          "num": {
+            "text": "0",
+            "rect": {
+              "x": 2147,
+              "y": 28,
+              "w": 28,
+              "h": 20,
+              "right": 2175,
+              "bottom": 48
+            },
+            "textRect": {
+              "x": 2157,
+              "y": 25,
+              "w": 18,
+              "h": 26,
+              "right": 2175,
+              "bottom": 51
+            },
+            "fontSize": "20px",
+            "minWidth": "28px",
+            "textAlign": "right",
+            "letterSpacing": "0.5px",
+            "strokePx": 1.5
+          },
+          "deadGapPx": 6,
+          "deadInkGapPx": 16,
+          "deadInNumPx": 0,
+          "fillRatio": 1.83,
+          "iconLayout": {
+            "w": 28,
+            "h": 28,
+            "leftInPlate": -2097
+          },
+          "iconScaleNow": 1,
+          "iconInside": true,
+          "iconInsideLayout": true
+        },
+        "footer": {
+          "group": {
+            "x": 802.5,
+            "y": 884.8,
+            "w": 204,
+            "h": 29,
+            "right": 1006.5,
+            "bottom": 913.8
+          },
+          "alignItems": "center",
+          "justifyContent": "center",
+          "gap": "6px",
+          "hp": {
+            "el": "div.hpchip",
+            "rect": {
+              "x": 878.5,
+              "y": 884.8,
+              "w": 128,
+              "h": 29,
+              "right": 1006.5,
+              "bottom": 913.8
+            },
+            "heightCss": "29px",
+            "heightPx": 29,
+            "boxSizing": "border-box",
+            "padding": "0px",
+            "bg": "rgb(29, 35, 64)",
+            "bgAlpha": 1,
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "radius": "999px",
+            "shadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px",
+            "contentH": 25
+          },
+          "ball": {
+            "el": "div.ballchip",
+            "rect": {
+              "x": 802.5,
+              "y": 884.8,
+              "w": 70,
+              "h": 29,
+              "right": 872.5,
+              "bottom": 913.8
+            },
+            "heightCss": "29px",
+            "heightPx": 29,
+            "boxSizing": "border-box",
+            "padding": "0px 11px 0px 7px",
+            "bg": "rgb(29, 35, 64)",
+            "bgAlpha": 1,
+            "border": "2px solid rgba(255, 255, 255, 0.82)",
+            "radius": "999px",
+            "shadow": "rgba(11, 16, 48, 0.627) 0px 3px 0px 0px",
+            "contentH": 25
+          },
+          "heroAnchorRect": {
+            "x": 802.5,
+            "y": 884.8,
+            "w": 204,
+            "h": 29,
+            "right": 1006.5,
+            "bottom": 913.8
+          },
+          "heightDeltaPx": 0,
+          "centerYDeltaPx": 0,
+          "groupCenterX": 904.5,
+          "heroCenterX": 904.5,
+          "groupOffCenterPx": 0,
+          "sameRadius": true,
+          "sameBorder": true,
+          "sameShadow": true,
+          "sameBg": true
+        },
+        "backdrop": {
+          "rect": {
+            "x": 140,
+            "y": 14,
+            "w": 102,
+            "h": 48
+          },
+          "world": {
+            "px": 4896,
+            "w": 102,
+            "h": 48,
+            "p05": 100.8,
+            "p25": 100.8,
+            "p50": 107,
+            "p75": 107.2,
+            "p95": 107.2,
+            "yellowPct": 0,
+            "nearWhitePct": 0,
+            "nearBlackPct": 0,
+            "spread": 6.4
+          },
+          "composited": {
+            "px": 4896,
+            "w": 102,
+            "h": 48,
+            "p05": 35.8,
+            "p25": 35.8,
+            "p50": 35.8,
+            "p75": 107,
+            "p95": 255,
+            "yellowPct": 0,
+            "nearWhitePct": 8.4,
+            "nearBlackPct": 67.4,
+            "spread": 219.2
+          }
+        },
+        "rowFit": {
+          "x": 14,
+          "y": 68,
+          "w": 372.1,
+          "h": 48,
+          "right": 386.1,
+          "bottom": 116,
+          "viewportW": 2208,
+          "overflowPx": -1817.9,
+          "fitsOnScreen": true
+        },
+        "lvWrap": {
+          "w": 148.1,
+          "scrollW": 144,
+          "clientW": 144,
+          "wrapped": false,
+          "nameShown": true
+        }
+      },
+      "verdict": {
+        "coinNumberText": "0",
+        "coinNumberVisible": true,
+        "coinFullyOnScreen": true,
+        "coinIconInside": true,
+        "topRightHasLeafText": true,
+        "hintVisible": true,
+        "hintOverlapsCount": 0,
+        "waveFontFamilies": 1,
+        "waveBaselineSpreadPx": 0,
+        "waveStrokeRatio": 1.004,
+        "waveHasPlate": true,
+        "wavePlateAlpha": 1,
+        "keyDiameterSpreadPx": 0,
+        "row2HeightSpreadPx": 0,
+        "keyMinAlpha": 1,
+        "footerHeightDeltaPx": 0,
+        "coinDeadInkGapPx": 16,
+        "row2OverflowPx": -1817.9,
+        "lvChipWrapped": false
+      }
+    }
+  ],
+  "consoleErrors": []
+}

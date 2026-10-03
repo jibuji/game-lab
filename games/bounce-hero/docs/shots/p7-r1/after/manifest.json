@@ -1,0 +1,90 @@
+{
+  "note": "sha256 per shot; motionPairs = same-scene frames ~400ms apart (differs=true proves the frame is animating). 1713xx/1728xx = headless channel (capture-headless.mjs), 1737xx/1739xx = official channel (tools/capture.mjs)",
+  "files": [
+    {
+      "file": "20260930-172822_aim-b.png",
+      "bytes": 308240,
+      "sha256": "e6969db5003261c7f6f2aece7278f861669dd4ac96c8c29270dc12763218d0db"
+    },
+    {
+      "file": "20260930-172822_aim.png",
+      "bytes": 307424,
+      "sha256": "920e17262f6fe0af51da60fcea75dd437f37247dec4455981b98beaa4d8a599e"
+    },
+    {
+      "file": "20260930-172822_start-b.png",
+      "bytes": 289561,
+      "sha256": "861a2905dc1bd281cc424ac04aeb57f5c9df4493cb654d831a18083ce405081d"
+    },
+    {
+      "file": "20260930-172822_start.png",
+      "bytes": 289038,
+      "sha256": "d1597012180ec277064e43a4171cc58e037ccee4b6a348cd9e4e656a4f3b3e37"
+    },
+    {
+      "file": "20260930-172822_volley-b.png",
+      "bytes": 294492,
+      "sha256": "6036da45215c6e418c256eaed390c8bd261fccf4f14ae5620940c90726da9094"
+    },
+    {
+      "file": "20260930-172822_volley.png",
+      "bytes": 288711,
+      "sha256": "7643eaee5c837d8d139ece656f4dcfb16c0b4695017c467e01de57a40e36efdd"
+    },
+    {
+      "file": "20260930-172842_start-b.png",
+      "bytes": 201313,
+      "sha256": "e2f2b201ea90b0c0f5640dd32554356a3b3fd42cf5da5b412b8027c6f867cac4"
+    },
+    {
+      "file": "20260930-172842_start.png",
+      "bytes": 200871,
+      "sha256": "3da96c0f7747c162fccf34795a1944666add1ab3c769808b74c0e5cde8294883"
+    },
+    {
+      "file": "20260930-173912_aim.png",
+      "bytes": 112918,
+      "sha256": "8dfbe88b86544119e7103b7843037983759b4528fb3919bdc553bc545242bb56"
+    },
+    {
+      "file": "20260930-173912_start.png",
+      "bytes": 103896,
+      "sha256": "0fffa8c222c811245eb07f7e3332a0e11b0f4826cbf8e893ddf3ce00dda0409f"
+    },
+    {
+      "file": "20260930-173912_volley.png",
+      "bytes": 105663,
+      "sha256": "f85acac53fd81bfb9137820831f53bbb6c84faa75c5c164939634588ba092456"
+    }
+  ],
+  "motionPairs": [
+    {
+      "a": "20260930-172822_aim.png",
+      "b": "20260930-172822_aim-b.png",
+      "aSha": "920e17262f6fe0af",
+      "bSha": "e6969db5003261c7",
+      "differs": true
+    },
+    {
+      "a": "20260930-172822_start.png",
+      "b": "20260930-172822_start-b.png",
+      "aSha": "d1597012180ec277",
+      "bSha": "861a2905dc1bd281",
+      "differs": true
+    },
+    {
+      "a": "20260930-172822_volley.png",
+      "b": "20260930-172822_volley-b.png",
+      "aSha": "7643eaee5c837d8d",
+      "bSha": "6036da45215c6e41",
+      "differs": true
+    },
+    {
+      "a": "20260930-172842_start.png",
+      "b": "20260930-172842_start-b.png",
+      "aSha": "3da96c0f7747c162",
+      "bSha": "e2f2b201ea90b0c0",
+      "differs": true
+    }
+  ]
+}

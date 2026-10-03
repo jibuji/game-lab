@@ -1,0 +1,536 @@
+{
+  "note": "P4-R6 靶子④验收。L1=对象存在 / L2=贴图画布非零 alpha 像素数 / L3=材质 depthTest + 投影外接框 / L4=按外接框裁剪后画面上真的有多少角标颜色的像素。**验收口径是 L4 的 tight 档（M=8px 余量 = 投影框本身）：白牌面像素 > 0 且红字像素 > 0。** loose 档（M=150px）只作旁证。L4_depthOnProbe 是反向对照（把 depthTest 开回去再拍一张）。测屏上像素前 screenShake 已在 emit 钩子里掐掉。",
+  "results": [
+    {
+      "view": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "dsf": 2,
+      "mobile": true,
+      "fired": 2,
+      "stateAtProbe": {
+        "phase": "fire",
+        "combo": 3,
+        "kills": 3,
+        "dmg": 8163,
+        "cards": false
+      },
+      "trace": [
+        {
+          "objFound": true,
+          "id": "o296",
+          "viewFound": true,
+          "t": "4",
+          "tex": {
+            "has": true,
+            "w": 512,
+            "h": 256,
+            "nonzeroAlpha": 0,
+            "totalAlpha": 0,
+            "opaquePx": 0,
+            "meanRGB": null,
+            "hist": {}
+          },
+          "node": {
+            "isSprite": true,
+            "visible": true,
+            "scale": [
+              0.759,
+              0.3795
+            ],
+            "center": [
+              0.5,
+              0
+            ],
+            "renderOrder": 999,
+            "depthTest": false,
+            "depthWrite": false,
+            "opacity": 1,
+            "matType": "SpriteMaterial",
+            "mapUuid": "da50d885-f9cc-4173-95e1-77db8c312ce6",
+            "hasLabel": true,
+            "labelAspect": 0.5
+          },
+          "group": {
+            "visible": true,
+            "pos": [
+              1.966,
+              2.2,
+              -5.501
+            ],
+            "scale": [
+              1.2157327905462447,
+              1.2157327905462447
+            ],
+            "parent": "Group",
+            "parentName": null
+          },
+          "feet": [
+            1.9655768706732475,
+            2.2,
+            -5.500839353681934
+          ],
+          "objScale": 1.2157327905462447
+        },
+        {
+          "objFound": true,
+          "id": "o296",
+          "viewFound": true,
+          "t": "5",
+          "tex": {
+            "has": true,
+            "w": 512,
+            "h": 256,
+            "nonzeroAlpha": 110268,
+            "totalAlpha": 0,
+            "opaquePx": 108944,
+            "meanRGB": [
+              241.6,
+              195,
+              191.6
+            ],
+            "hist": {}
+          },
+          "node": {
+            "isSprite": true,
+            "visible": true,
+            "scale": [
+              0.759,
+              0.3795
+            ],
+            "center": [
+              0.5,
+              0
+            ],
+            "renderOrder": 999,
+            "depthTest": false,
+            "depthWrite": false,
+            "opacity": 1,
+            "matType": "SpriteMaterial",
+            "mapUuid": "938a9c70-0b4b-44a5-bcab-367621473137",
+            "hasLabel": true,
+            "labelAspect": 0.5
+          },
+          "group": {
+            "visible": true,
+            "pos": [
+              1.966,
+              2.2,
+              -5.501
+            ],
+            "scale": [
+              1,
+              1
+            ],
+            "parent": "Group",
+            "parentName": null
+          },
+          "feet": [
+            1.9655768706732475,
+            2.2,
+            -5.500839353681934
+          ],
+          "objScale": 1
+        }
+      ],
+      "L1_object": {
+        "found": true,
+        "id": "o296",
+        "t": "5",
+        "viewFound": true
+      },
+      "L2_texture": {
+        "has": true,
+        "w": 512,
+        "h": 256,
+        "nonzeroAlpha": 110268,
+        "totalAlpha": 0,
+        "opaquePx": 108944,
+        "meanRGB": [
+          241.6,
+          195,
+          191.6
+        ],
+        "hist": {}
+      },
+      "L3_node": {
+        "node": {
+          "isSprite": true,
+          "visible": true,
+          "scale": [
+            0.759,
+            0.3795
+          ],
+          "center": [
+            0.5,
+            0
+          ],
+          "renderOrder": 999,
+          "depthTest": false,
+          "depthWrite": false,
+          "opacity": 1,
+          "matType": "SpriteMaterial",
+          "mapUuid": "938a9c70-0b4b-44a5-bcab-367621473137",
+          "hasLabel": true,
+          "labelAspect": 0.5
+        },
+        "group": {
+          "visible": true,
+          "pos": [
+            1.966,
+            2.2,
+            -5.501
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "parent": "Group",
+          "parentName": null
+        },
+        "feet": [
+          1.9655768706732475,
+          2.2,
+          -5.500839353681934
+        ],
+        "objScale": 1
+      },
+      "L2_inkedFrames": 1,
+      "cssAnimationsPaused": 4,
+      "timeScaleAfterFreeze": 0,
+      "L3_box": {
+        "W": 390,
+        "H": 844,
+        "dpr": 2.0000000596046448,
+        "pts": [
+          {
+            "wx": 1.595,
+            "wy": 1.969,
+            "wz": -5.501,
+            "u": 0.6773112451342815,
+            "v": 0.15643587432157718,
+            "px": 264.15138560236977,
+            "py": 132.03187792741113
+          },
+          {
+            "wx": 2.518,
+            "wy": 1.969,
+            "wz": -5.501,
+            "u": 0.7798871773740974,
+            "v": 0.15643587432157718,
+            "px": 304.155999175898,
+            "py": 132.03187792741113
+          },
+          {
+            "wx": 2.518,
+            "wy": 2.431,
+            "wz": -5.501,
+            "u": 0.7837511144898729,
+            "v": 0.14347527625739237,
+            "px": 305.6629346510504,
+            "py": 121.09313316123917
+          },
+          {
+            "wx": 1.595,
+            "wy": 2.431,
+            "wz": -5.501,
+            "u": 0.6797590868237311,
+            "v": 0.14347527625739237,
+            "px": 265.1060438612551,
+            "py": 121.09313316123917
+          }
+        ],
+        "u0": 0.6773112451342815,
+        "u1": 0.7837511144898729,
+        "v0": 0.14347527625739237,
+        "v1": 0.15643587432157718,
+        "center": [
+          0.5,
+          0
+        ],
+        "scaleW": 0.9227411880246117,
+        "scaleH": 0.46137059401230585,
+        "groupPos": [
+          2.0564074161277985,
+          2.2,
+          -5.500839353681934
+        ],
+        "worldPos": [
+          2.056,
+          2.2,
+          -5.501
+        ]
+      },
+      "L3_anchorCheck": {
+        "note": "screenToWorld 用默认平面 y=0.35，仅 u/v 往返自检",
+        "uv": {
+          "u": 0.72,
+          "v": 0.1500000000000002,
+          "a": 0.46208530805687204
+        }
+      },
+      "badgeId": "o306",
+      "visCheckA": {
+        "objVisible": true,
+        "groupVisible": true,
+        "nodeVisible": true
+      },
+      "visCheckB": {
+        "objVisible": false,
+        "groupVisible": false,
+        "nodeVisible": true
+      },
+      "badgeStateAtGrab": {
+        "A": {
+          "t": "6",
+          "scale": 1.2157327905462605,
+          "ts": 0
+        },
+        "D": {
+          "t": "6",
+          "scale": 1.2157327905462605,
+          "ts": 0
+        },
+        "sameText": true
+      },
+      "L4_screen": {
+        "maskPx": 39,
+        "maskPxPlain": 39,
+        "clusters": [
+          {
+            "px": 39,
+            "white": 0,
+            "red": 0,
+            "plate": 22,
+            "ink": 11,
+            "bbox": [
+              595,
+              228,
+              13,
+              8
+            ],
+            "cx": 603,
+            "cy": 230
+          }
+        ],
+        "top": [
+          {
+            "px": 39,
+            "white": 0,
+            "red": 0,
+            "plate": 22,
+            "ink": 11,
+            "bbox": [
+              595,
+              228,
+              13,
+              8
+            ],
+            "cx": 603,
+            "cy": 230
+          }
+        ],
+        "badge": {
+          "px": 39,
+          "white": 0,
+          "red": 0,
+          "plate": 22,
+          "ink": 11,
+          "bbox": [
+            595,
+            228,
+            13,
+            8
+          ],
+          "cx": 603,
+          "cy": 230
+        },
+        "caliber": "稳态 (A−B)∧(D−B)∧¬(A−D抖)"
+      },
+      "L4_depthOn": {
+        "maskPx": 39,
+        "clusters": 1,
+        "top": [
+          {
+            "px": 39,
+            "white": 0,
+            "red": 0,
+            "plate": 22,
+            "ink": 11,
+            "bbox": [
+              595,
+              228,
+              13,
+              8
+            ],
+            "cx": 603,
+            "cy": 230
+          }
+        ],
+        "badge": {
+          "px": 39,
+          "white": 0,
+          "red": 0,
+          "plate": 22,
+          "ink": 11,
+          "bbox": [
+            595,
+            228,
+            13,
+            8
+          ],
+          "cx": 603,
+          "cy": 230
+        },
+        "caliber": "纯 C−B（反向对照，不套稳态条件）"
+      },
+      "L4_repeatAA": {
+        "maskPx": 0
+      },
+      "domComboProbe": [
+        {
+          "tag": "SPAN",
+          "cls": "wave-n",
+          "text": "10",
+          "rect": [
+            141,
+            13,
+            52,
+            41
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "absolute coinplate",
+          "text": "55",
+          "rect": [
+            278,
+            10,
+            92,
+            48
+          ]
+        },
+        {
+          "tag": "SPAN",
+          "cls": "stroke-s coinnum",
+          "text": "55",
+          "rect": [
+            321,
+            24,
+            36,
+            20
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "",
+          "text": "6",
+          "rect": [
+            289,
+            41,
+            105,
+            107
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "",
+          "text": "连击",
+          "rect": [
+            313,
+            134,
+            94,
+            63
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "absolute skilltray",
+          "text": "406",
+          "rect": [
+            12,
+            781,
+            142,
+            51
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "",
+          "text": "40",
+          "rect": [
+            21,
+            788,
+            37,
+            37
+          ]
+        },
+        {
+          "tag": "SPAN",
+          "cls": "stroke-s",
+          "text": "40",
+          "rect": [
+            40,
+            813,
+            21,
+            16
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "",
+          "text": "6",
+          "rect": [
+            64,
+            788,
+            37,
+            37
+          ]
+        },
+        {
+          "tag": "SPAN",
+          "cls": "stroke-s",
+          "text": "6",
+          "rect": [
+            94,
+            813,
+            11,
+            16
+          ]
+        }
+      ],
+      "diffPng": {
+        "A-B": 39,
+        "C-B(depthOn)": 39,
+        "A-A(抖动)": 0
+      },
+      "fogProbe": {
+        "plate": 39,
+        "white": 0,
+        "red": 0,
+        "plateRel": 22,
+        "inkRel": 11,
+        "bbox": [
+          595,
+          228,
+          13,
+          8
+        ]
+      },
+      "verdict": true,
+      "verdictLiteralWhite": false,
+      "verdictStrong": false,
+      "badgeScreenSize": [
+        595,
+        228,
+        13,
+        8
+      ],
+      "depthTestFlag": false,
+      "renderOrder": 999,
+      "consoleErrors": 0
+    }
+  ]
+}

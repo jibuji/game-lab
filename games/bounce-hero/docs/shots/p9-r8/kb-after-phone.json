@@ -1,0 +1,1843 @@
+{
+  "t": "2026-09-30T22:22:46.636Z",
+  "tag": "after-phone",
+  "viewport": {
+    "w": 390,
+    "h": 844
+  },
+  "rerenderEachTab": true,
+  "chrome": "existing",
+  "scenes": [
+    {
+      "scene": "levels",
+      "state": {
+        "phase": "aim",
+        "menu": "levels",
+        "paused": false,
+        "hp": 3700
+      },
+      "bareTopbar": [
+        "pause",
+        "speed",
+        "lvchip",
+        "board",
+        "help",
+        "lang"
+      ],
+      "bareMenu": [],
+      "all": [
+        {
+          "label": "pause",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Pause",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "speed",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Turn on 2x speed",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lvchip",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Choose level: Lv 1 Boot Camp",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "board",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Leaderboard",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "help",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "How to play",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lang",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Switch language, currently English",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "x-levels",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Close the level map",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-1",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 1",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-2",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 2",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-3",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 3",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-4",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 4",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-5",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 5",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-6",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 6",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-7",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 7",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-8",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 8",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-9",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 9",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-10",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 10",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-11",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 11",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-12",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 12",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-13",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 13",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-14",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 14",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-15",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 15",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-16",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 16",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-17",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 17",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-18",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 18",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-19",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 19",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tile-20",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Go to level Lv 20",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        }
+      ],
+      "targets": 21,
+      "stops": [
+        {
+          "i": 0,
+          "want": "x-levels",
+          "got": "x-levels",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "want": "tile-1",
+          "got": "tile-1",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "want": "tile-2",
+          "got": "tile-2",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "want": "tile-3",
+          "got": "tile-3",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "want": "tile-4",
+          "got": "tile-4",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 5,
+          "want": "tile-5",
+          "got": "tile-5",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 6,
+          "want": "tile-6",
+          "got": "tile-6",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 7,
+          "want": "tile-7",
+          "got": "tile-7",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 8,
+          "want": "tile-8",
+          "got": "tile-8",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 9,
+          "want": "tile-9",
+          "got": "tile-9",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 10,
+          "want": "tile-10",
+          "got": "tile-10",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 11,
+          "want": "tile-11",
+          "got": "tile-11",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 12,
+          "want": "tile-12",
+          "got": "tile-12",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 13,
+          "want": "tile-13",
+          "got": "tile-13",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 14,
+          "want": "tile-14",
+          "got": "tile-14",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 15,
+          "want": "tile-15",
+          "got": "tile-15",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 16,
+          "want": "tile-16",
+          "got": "tile-16",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 17,
+          "want": "tile-17",
+          "got": "tile-17",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 18,
+          "want": "tile-18",
+          "got": "tile-18",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 19,
+          "want": "tile-19",
+          "got": "tile-19",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 20,
+          "want": "tile-20",
+          "got": "tile-20",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        }
+      ],
+      "rewrites": 21,
+      "missedRewrites": 0,
+      "bodyStops": [],
+      "mismatches": [],
+      "reachable": 21,
+      "of": 21,
+      "nameless": [],
+      "notKeyboard": [],
+      "activation": {
+        "checks": 42,
+        "silent": [],
+        "stubRestored": "restored",
+        "detail": [
+          {
+            "label": "x-levels",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:x-levels",
+              "sendAction:menu"
+            ]
+          },
+          {
+            "label": "x-levels",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:x-levels",
+              "sendAction:menu"
+            ]
+          },
+          {
+            "label": "tile-1",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-1",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-1",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-1",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-2",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-2",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-2",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-2",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-3",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-3",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-3",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-3",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-4",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-4",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-5",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-5",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-6",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-6",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-7",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-7",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-8",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-8",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-9",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-9",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-10",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-10",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-11",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-11",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-12",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-12",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-13",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-13",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-14",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-14",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-15",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-15",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-16",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-16",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-17",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-17",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-18",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-18",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-19",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-19",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-20",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          },
+          {
+            "label": "tile-20",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tile-4",
+              "sendAction:level"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "board",
+      "state": {
+        "phase": "aim",
+        "menu": "board",
+        "paused": false,
+        "hp": 3700
+      },
+      "bareTopbar": [
+        "pause",
+        "speed",
+        "lvchip",
+        "board",
+        "help",
+        "lang"
+      ],
+      "bareMenu": [],
+      "all": [
+        {
+          "label": "pause",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Pause",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "speed",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Turn on 2x speed",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lvchip",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Choose level: Lv 1 Boot Camp",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "board",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Leaderboard",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "help",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "How to play",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lang",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Switch language, currently English",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "x-board",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Close the leaderboard",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tab-level",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Leaderboard for Lv 1",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "tab-stars",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Total stars board",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "board-next",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Next level board",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        }
+      ],
+      "targets": 4,
+      "stops": [
+        {
+          "i": 0,
+          "want": "x-board",
+          "got": "x-board",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "want": "tab-level",
+          "got": "tab-level",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "want": "tab-stars",
+          "got": "tab-stars",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "want": "board-next",
+          "got": "board-next",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        }
+      ],
+      "rewrites": 4,
+      "missedRewrites": 0,
+      "bodyStops": [],
+      "mismatches": [],
+      "reachable": 4,
+      "of": 4,
+      "nameless": [],
+      "notKeyboard": [],
+      "activation": {
+        "checks": 8,
+        "silent": [],
+        "stubRestored": "restored",
+        "detail": [
+          {
+            "label": "x-board",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:x-board",
+              "sendAction:menu"
+            ]
+          },
+          {
+            "label": "x-board",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:x-board",
+              "sendAction:menu"
+            ]
+          },
+          {
+            "label": "tab-level",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tab-level",
+              "sendAction:menu"
+            ]
+          },
+          {
+            "label": "tab-level",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tab-level",
+              "sendAction:menu"
+            ]
+          },
+          {
+            "label": "tab-stars",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:tab-stars",
+              "sendAction:menu"
+            ]
+          },
+          {
+            "label": "tab-stars",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:tab-stars",
+              "sendAction:menu"
+            ]
+          },
+          {
+            "label": "board-next",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:board-next",
+              "sendAction:menu"
+            ]
+          },
+          {
+            "label": "board-next",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:board-next",
+              "sendAction:menu"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "help",
+      "state": {
+        "phase": "aim",
+        "menu": "help",
+        "paused": false,
+        "hp": 3700
+      },
+      "bareTopbar": [
+        "pause",
+        "speed",
+        "lvchip",
+        "board",
+        "help",
+        "lang"
+      ],
+      "bareMenu": [],
+      "all": [
+        {
+          "label": "pause",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Pause",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "speed",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Turn on 2x speed",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lvchip",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Choose level: Lv 1 Boot Camp",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "board",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Leaderboard",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "help",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "How to play",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lang",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Switch language, currently English",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "x-help",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Close how to play",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        }
+      ],
+      "targets": 1,
+      "stops": [
+        {
+          "i": 0,
+          "want": "x-help",
+          "got": "x-help",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        }
+      ],
+      "rewrites": 1,
+      "missedRewrites": 0,
+      "bodyStops": [],
+      "mismatches": [],
+      "reachable": 1,
+      "of": 1,
+      "nameless": [],
+      "notKeyboard": [],
+      "activation": {
+        "checks": 2,
+        "silent": [],
+        "stubRestored": "restored",
+        "detail": [
+          {
+            "label": "x-help",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:x-help",
+              "sendAction:menu"
+            ]
+          },
+          {
+            "label": "x-help",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:x-help",
+              "sendAction:menu"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "paused",
+      "state": {
+        "phase": "aim",
+        "menu": null,
+        "paused": true,
+        "hp": 3700
+      },
+      "bareTopbar": [
+        "pause",
+        "speed",
+        "lvchip",
+        "board",
+        "help",
+        "lang"
+      ],
+      "bareMenu": [],
+      "all": [
+        {
+          "label": "pause",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Resume",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "speed",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Turn on 2x speed",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lvchip",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Choose level: Lv 1 Boot Camp",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "board",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Leaderboard",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "help",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "How to play",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lang",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Switch language, currently English",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "resume",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Resume",
+          "tabindex": null,
+          "onclick": false,
+          "ariaDisabled": null
+        }
+      ],
+      "targets": 1,
+      "stops": [
+        {
+          "i": 0,
+          "want": "resume",
+          "got": "resume",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        }
+      ],
+      "rewrites": 1,
+      "missedRewrites": 0,
+      "bodyStops": [],
+      "mismatches": [],
+      "reachable": 1,
+      "of": 1,
+      "nameless": [],
+      "notKeyboard": [],
+      "activation": {
+        "checks": 2,
+        "silent": [],
+        "stubRestored": "restored",
+        "detail": [
+          {
+            "label": "resume",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:resume",
+              "sendAction:pause"
+            ]
+          },
+          {
+            "label": "resume",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:resume",
+              "sendAction:pause"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "cards",
+      "state": {
+        "phase": "cards",
+        "menu": null,
+        "paused": false,
+        "hp": 3700
+      },
+      "bareTopbar": [
+        "pause",
+        "speed",
+        "lvchip",
+        "board",
+        "help",
+        "lang"
+      ],
+      "bareMenu": [],
+      "all": [
+        {
+          "label": "pause",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Pause",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "speed",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Turn on 2x speed",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lvchip",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Choose level: Lv 1 Boot Camp",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "board",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Leaderboard",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "help",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "How to play",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lang",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Switch language, currently English",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "card-0",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Choose skill card: Critical",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "card-1",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Choose skill card: Tough",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "card-2",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Choose skill card: Death Rocket",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "reroll-free",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Free reroll x1",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "reroll-paid",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Reroll with coins 60",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        }
+      ],
+      "targets": 5,
+      "stops": [
+        {
+          "i": 0,
+          "want": "card-0",
+          "got": "card-0",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "want": "card-1",
+          "got": "card-1",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "want": "card-2",
+          "got": "card-2",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 3,
+          "want": "reroll-free",
+          "got": "reroll-free",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 4,
+          "want": "reroll-paid",
+          "got": "reroll-paid",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        }
+      ],
+      "rewrites": 5,
+      "missedRewrites": 0,
+      "bodyStops": [],
+      "mismatches": [],
+      "reachable": 5,
+      "of": 5,
+      "nameless": [],
+      "notKeyboard": [],
+      "activation": {
+        "checks": 4,
+        "silent": [],
+        "stubRestored": "restored",
+        "detail": [
+          {
+            "label": "reroll-free",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:reroll-paid",
+              "sendAction:reroll"
+            ]
+          },
+          {
+            "label": "reroll-free",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:reroll-paid",
+              "sendAction:reroll"
+            ]
+          },
+          {
+            "label": "reroll-paid",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:reroll-paid",
+              "sendAction:reroll"
+            ]
+          },
+          {
+            "label": "reroll-paid",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:reroll-paid",
+              "sendAction:reroll"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "over",
+      "state": {
+        "phase": "over",
+        "menu": null,
+        "paused": false,
+        "hp": 0
+      },
+      "bareTopbar": [
+        "pause",
+        "speed",
+        "lvchip",
+        "board",
+        "help",
+        "lang"
+      ],
+      "bareMenu": [],
+      "all": [
+        {
+          "label": "pause",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Pause",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "speed",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Turn on 2x speed",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lvchip",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Choose level: Lv 1 Boot Camp",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "board",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Leaderboard",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "help",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "How to play",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "lang",
+          "tag": "div",
+          "zone": "topbar",
+          "role": "button",
+          "name": "Switch language, currently English",
+          "tabindex": "0",
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "x-revive",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Give up the revive",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "revive",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "Free Revive",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        },
+        {
+          "label": "no-thanks",
+          "tag": "button",
+          "zone": "menu",
+          "role": "button(UA)",
+          "name": "No thanks",
+          "tabindex": null,
+          "onclick": true,
+          "ariaDisabled": null
+        }
+      ],
+      "targets": 3,
+      "stops": [
+        {
+          "i": 0,
+          "want": "x-revive",
+          "got": "x-revive",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "want": "revive",
+          "got": "revive",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "want": "no-thanks",
+          "got": "no-thanks",
+          "gotTag": "button",
+          "role": "button(UA)",
+          "connected": true,
+          "ok": true
+        }
+      ],
+      "rewrites": 3,
+      "missedRewrites": 0,
+      "bodyStops": [],
+      "mismatches": [],
+      "reachable": 3,
+      "of": 3,
+      "nameless": [],
+      "notKeyboard": [],
+      "activation": {
+        "checks": 6,
+        "silent": [],
+        "stubRestored": "restored",
+        "detail": [
+          {
+            "label": "x-revive",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:x-revive",
+              "declineRevive"
+            ]
+          },
+          {
+            "label": "x-revive",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:x-revive",
+              "declineRevive"
+            ]
+          },
+          {
+            "label": "revive",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:revive",
+              "sendAction:revive"
+            ]
+          },
+          {
+            "label": "revive",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:revive",
+              "sendAction:revive"
+            ]
+          },
+          {
+            "label": "no-thanks",
+            "key": "Enter",
+            "fired": true,
+            "log": [
+              "click:no-thanks",
+              "declineRevive"
+            ]
+          },
+          {
+            "label": "no-thanks",
+            "key": "Space",
+            "fired": true,
+            "log": [
+              "click:no-thanks",
+              "declineRevive"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "fail": [],
+  "consoleErrors": []
+}

@@ -1,0 +1,5621 @@
+{
+  "note": "P4-LEAD-PEAK 峰值帧交付。峰值由**像素统计**选（_rank.mjs 同一把尺子：接触点邻域 170x130 CSS px 内 white+gold+magenta 最大），不靠文件名、不靠肉眼。两把尺子：roiA=特写图固定分数位（p4-r3/_rank.mjs 原版口径），roiB/fullRoi=以 game.js onHit 的真实接触点 cp 为心。整帧交付物已当场解码校验必须 2208x968。",
+  "capturedAt": "2026-10-01T04:52:17.483Z",
+  "srcHash": {
+    "deliveredFramesBoundTo": "25d3292a3082a07e505a",
+    "passBPre": "25d3292a3082a07e505a",
+    "passBPost": "25d3292a3082a07e505a",
+    "stableForDeliveredFrames": true,
+    "passAWindowPre": "25d3292a3082a07e505a",
+    "passAWindowPost": "25d3292a3082a07e505a",
+    "stableDuringPassA": true,
+    "neverWentQuiet": false
+  },
+  "viewport": {
+    "width": 2208,
+    "height": 968,
+    "deviceScaleFactor": 1
+  },
+  "verdict": {
+    "kind": "语义命中帧",
+    "why": "峰值帧的 age=80ms（接触后约 4.8 帧 @60fps），不是接触的那一瞬间。这一帧是冲击环完全张开、金色核心与白色环带把接触点 ROI 填满、跳字/伤害读数满亮的时刻 —— 也就是「打中了、掉了多少伤害」这件事在画面上最好读的一帧。真正的撞击瞬间是同目录 passB/a000.png（age=0ms），它的 ROI 热度反而更低。",
+    "trueImpactFrame": "docs/shots/p4-lead-peak/passB/a000.png",
+    "trueImpactFrameAgeMs": 0,
+    "trueImpactFrameRoiHeat": 5842
+  },
+  "cdp": {
+    "port": 9499,
+    "profile": ".chrome-headless-lead",
+    "note": "直连 GUID 版 browser WS，全程未经过 web-access CDP 代理(3456)，未碰用户浏览器"
+  },
+  "peak": {
+    "pass": "B",
+    "name": "a080",
+    "ageMs": 80,
+    "file": "peak-full.png",
+    "zoomFile": "peak-zoom.png",
+    "actualPixelWidth": 2208,
+    "actualPixelHeight": 968,
+    "verifiedViewport": "2208x968",
+    "pixelSizeGate": "PASS",
+    "tileGate": {
+      "minMad": 18.47,
+      "minMadH": 19.15,
+      "periodPx": {
+        "dx": 2174,
+        "dy": 106
+      },
+      "hPeriodPx": 2070,
+      "tiled": false
+    },
+    "bytes": 561308,
+    "zoomPixelWidth": 1248,
+    "zoomPixelHeight": 792,
+    "contactWorld": {
+      "x": 0.0012444938733406144,
+      "y": 0.35,
+      "z": -4.08
+    },
+    "contactPx": [
+      1104,
+      208
+    ],
+    "contactLocalInZoom": [
+      260,
+      165
+    ],
+    "roiFull": {
+      "x": 1019,
+      "y": 143,
+      "w": 170,
+      "h": 130
+    },
+    "roiHeat": 10721,
+    "roiHeatPct": 48.511,
+    "roiWhite": 10272,
+    "roiGold": 449,
+    "roiMagenta": 0,
+    "roiCentroid": {
+      "hotPx": 10721,
+      "cx": 1102,
+      "cy": 199.1,
+      "densest": {
+        "x": 1051,
+        "y": 175,
+        "w": 64,
+        "h": 64,
+        "heat": 3359
+      }
+    },
+    "state": {
+      "ts": 0,
+      "dmg": 330,
+      "combo": 1,
+      "kills": 1,
+      "coins": 20,
+      "fly": 1,
+      "fx": {
+        "add": 23,
+        "alpha": 74,
+        "rings": 1,
+        "drawAdd": 23,
+        "drawAlpha": 74
+      }
+    }
+  },
+  "ageBuckets": {
+    "a000": {
+      "ageMs": 0,
+      "noFlash": true,
+      "name": "a000-noflash",
+      "full": "docs/shots/p4-lead-peak/passB/a000-noflash.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a000-noflash-zoom.png",
+      "fullRoiHeat": 5840,
+      "fullRoiHeatPct": 26.425,
+      "white": 4458,
+      "gold": 1382,
+      "magenta": 0,
+      "roiBHeat": 32576,
+      "roiAHeat": 33289,
+      "fx": {
+        "add": 28,
+        "alpha": 93,
+        "rings": 1,
+        "drawAdd": 28,
+        "drawAlpha": 93
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    "a016": {
+      "ageMs": 16,
+      "noFlash": true,
+      "name": "a016",
+      "full": "docs/shots/p4-lead-peak/passB/a016.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a016-zoom.png",
+      "fullRoiHeat": 6275,
+      "fullRoiHeatPct": 28.394,
+      "white": 5528,
+      "gold": 747,
+      "magenta": 0,
+      "roiBHeat": 34943,
+      "roiAHeat": 32761,
+      "fx": {
+        "add": 26,
+        "alpha": 86,
+        "rings": 1,
+        "drawAdd": 26,
+        "drawAlpha": 86
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    "a032": {
+      "ageMs": 32,
+      "noFlash": true,
+      "name": "a032",
+      "full": "docs/shots/p4-lead-peak/passB/a032.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a032-zoom.png",
+      "fullRoiHeat": 6861,
+      "fullRoiHeatPct": 31.045,
+      "white": 6268,
+      "gold": 593,
+      "magenta": 0,
+      "roiBHeat": 38436,
+      "roiAHeat": 32070,
+      "fx": {
+        "add": 24,
+        "alpha": 82,
+        "rings": 1,
+        "drawAdd": 24,
+        "drawAlpha": 82
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    "a048": {
+      "ageMs": 48,
+      "noFlash": true,
+      "name": "a048",
+      "full": "docs/shots/p4-lead-peak/passB/a048.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a048-zoom.png",
+      "fullRoiHeat": 7880,
+      "fullRoiHeatPct": 35.656,
+      "white": 7336,
+      "gold": 544,
+      "magenta": 0,
+      "roiBHeat": 44218,
+      "roiAHeat": 37124,
+      "fx": {
+        "add": 24,
+        "alpha": 79,
+        "rings": 1,
+        "drawAdd": 24,
+        "drawAlpha": 79
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    "a080": {
+      "ageMs": 80,
+      "noFlash": true,
+      "name": "a080",
+      "full": "docs/shots/p4-lead-peak/passB/a080.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a080-zoom.png",
+      "fullRoiHeat": 10721,
+      "fullRoiHeatPct": 48.511,
+      "white": 10272,
+      "gold": 449,
+      "magenta": 0,
+      "roiBHeat": 60857,
+      "roiAHeat": 51213,
+      "fx": {
+        "add": 23,
+        "alpha": 74,
+        "rings": 1,
+        "drawAdd": 23,
+        "drawAlpha": 74
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    "a112": {
+      "ageMs": 112,
+      "noFlash": true,
+      "name": "a112",
+      "full": "docs/shots/p4-lead-peak/passB/a112.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a112-zoom.png",
+      "fullRoiHeat": 10420,
+      "fullRoiHeatPct": 47.149,
+      "white": 10056,
+      "gold": 364,
+      "magenta": 0,
+      "roiBHeat": 59019,
+      "roiAHeat": 48822,
+      "fx": {
+        "add": 21,
+        "alpha": 64,
+        "rings": 1,
+        "drawAdd": 21,
+        "drawAlpha": 64
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    "a144": {
+      "ageMs": 144,
+      "noFlash": true,
+      "name": "a144",
+      "full": "docs/shots/p4-lead-peak/passB/a144.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a144-zoom.png",
+      "fullRoiHeat": 3544,
+      "fullRoiHeatPct": 16.036,
+      "white": 3322,
+      "gold": 222,
+      "magenta": 0,
+      "roiBHeat": 19441,
+      "roiAHeat": 15282,
+      "fx": {
+        "add": 18,
+        "alpha": 61,
+        "rings": 1,
+        "drawAdd": 18,
+        "drawAlpha": 61
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    "a176": {
+      "ageMs": 176,
+      "noFlash": true,
+      "name": "a176",
+      "full": "docs/shots/p4-lead-peak/passB/a176.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a176-zoom.png",
+      "fullRoiHeat": 3701,
+      "fullRoiHeatPct": 16.747,
+      "white": 3569,
+      "gold": 132,
+      "magenta": 0,
+      "roiBHeat": 20440,
+      "roiAHeat": 16253,
+      "fx": {
+        "add": 16,
+        "alpha": 60,
+        "rings": 1,
+        "drawAdd": 16,
+        "drawAlpha": 60
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    "a208": {
+      "ageMs": 208,
+      "noFlash": true,
+      "name": "a208",
+      "full": "docs/shots/p4-lead-peak/passB/a208.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a208-zoom.png",
+      "fullRoiHeat": 3757,
+      "fullRoiHeatPct": 17,
+      "white": 3700,
+      "gold": 57,
+      "magenta": 0,
+      "roiBHeat": 20682,
+      "roiAHeat": 16461,
+      "fx": {
+        "add": 16,
+        "alpha": 58,
+        "rings": 1,
+        "drawAdd": 16,
+        "drawAlpha": 58
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    "a256": {
+      "ageMs": 256,
+      "noFlash": true,
+      "name": "a256",
+      "full": "docs/shots/p4-lead-peak/passB/a256.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a256-zoom.png",
+      "fullRoiHeat": 3546,
+      "fullRoiHeatPct": 16.045,
+      "white": 3527,
+      "gold": 19,
+      "magenta": 0,
+      "roiBHeat": 19447,
+      "roiAHeat": 15380,
+      "fx": {
+        "add": 12,
+        "alpha": 53,
+        "rings": 0,
+        "drawAdd": 12,
+        "drawAlpha": 53
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    "a320": {
+      "ageMs": 320,
+      "noFlash": true,
+      "name": "a320",
+      "full": "docs/shots/p4-lead-peak/passB/a320.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a320-zoom.png",
+      "fullRoiHeat": 3448,
+      "fullRoiHeatPct": 15.602,
+      "white": 3448,
+      "gold": 0,
+      "magenta": 0,
+      "roiBHeat": 19130,
+      "roiAHeat": 15075,
+      "fx": {
+        "add": 6,
+        "alpha": 41,
+        "rings": 0,
+        "drawAdd": 6,
+        "drawAlpha": 41
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    }
+  },
+  "fourAgeBuckets": [
+    {
+      "ageMs": 16,
+      "noFlash": true,
+      "name": "a016",
+      "full": "docs/shots/p4-lead-peak/passB/a016.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a016-zoom.png",
+      "fullRoiHeat": 6275,
+      "fullRoiHeatPct": 28.394,
+      "white": 5528,
+      "gold": 747,
+      "magenta": 0,
+      "roiBHeat": 34943,
+      "roiAHeat": 32761,
+      "fx": {
+        "add": 26,
+        "alpha": 86,
+        "rings": 1,
+        "drawAdd": 26,
+        "drawAlpha": 86
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    {
+      "ageMs": 32,
+      "noFlash": true,
+      "name": "a032",
+      "full": "docs/shots/p4-lead-peak/passB/a032.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a032-zoom.png",
+      "fullRoiHeat": 6861,
+      "fullRoiHeatPct": 31.045,
+      "white": 6268,
+      "gold": 593,
+      "magenta": 0,
+      "roiBHeat": 38436,
+      "roiAHeat": 32070,
+      "fx": {
+        "add": 24,
+        "alpha": 82,
+        "rings": 1,
+        "drawAdd": 24,
+        "drawAlpha": 82
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    {
+      "ageMs": 48,
+      "noFlash": true,
+      "name": "a048",
+      "full": "docs/shots/p4-lead-peak/passB/a048.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a048-zoom.png",
+      "fullRoiHeat": 7880,
+      "fullRoiHeatPct": 35.656,
+      "white": 7336,
+      "gold": 544,
+      "magenta": 0,
+      "roiBHeat": 44218,
+      "roiAHeat": 37124,
+      "fx": {
+        "add": 24,
+        "alpha": 79,
+        "rings": 1,
+        "drawAdd": 24,
+        "drawAlpha": 79
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    },
+    {
+      "ageMs": 80,
+      "noFlash": true,
+      "name": "a080",
+      "full": "docs/shots/p4-lead-peak/passB/a080.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a080-zoom.png",
+      "fullRoiHeat": 10721,
+      "fullRoiHeatPct": 48.511,
+      "white": 10272,
+      "gold": 449,
+      "magenta": 0,
+      "roiBHeat": 60857,
+      "roiAHeat": 51213,
+      "fx": {
+        "add": 23,
+        "alpha": 74,
+        "rings": 1,
+        "drawAdd": 23,
+        "drawAlpha": 74
+      },
+      "ts": 0,
+      "combo": 1,
+      "dmg": 330
+    }
+  ],
+  "fullLadder": [
+    {
+      "ageMs": 0,
+      "noFlash": false,
+      "name": "a000",
+      "heat": 5842,
+      "heatPct": 26.434,
+      "fx": {
+        "add": 28,
+        "alpha": 93,
+        "rings": 1,
+        "drawAdd": 28,
+        "drawAlpha": 93
+      }
+    },
+    {
+      "ageMs": 0,
+      "noFlash": true,
+      "name": "a000-noflash",
+      "heat": 5840,
+      "heatPct": 26.425,
+      "fx": {
+        "add": 28,
+        "alpha": 93,
+        "rings": 1,
+        "drawAdd": 28,
+        "drawAlpha": 93
+      }
+    },
+    {
+      "ageMs": 16,
+      "noFlash": true,
+      "name": "a016",
+      "heat": 6275,
+      "heatPct": 28.394,
+      "fx": {
+        "add": 26,
+        "alpha": 86,
+        "rings": 1,
+        "drawAdd": 26,
+        "drawAlpha": 86
+      }
+    },
+    {
+      "ageMs": 32,
+      "noFlash": true,
+      "name": "a032",
+      "heat": 6861,
+      "heatPct": 31.045,
+      "fx": {
+        "add": 24,
+        "alpha": 82,
+        "rings": 1,
+        "drawAdd": 24,
+        "drawAlpha": 82
+      }
+    },
+    {
+      "ageMs": 48,
+      "noFlash": true,
+      "name": "a048",
+      "heat": 7880,
+      "heatPct": 35.656,
+      "fx": {
+        "add": 24,
+        "alpha": 79,
+        "rings": 1,
+        "drawAdd": 24,
+        "drawAlpha": 79
+      }
+    },
+    {
+      "ageMs": 80,
+      "noFlash": true,
+      "name": "a080",
+      "heat": 10721,
+      "heatPct": 48.511,
+      "fx": {
+        "add": 23,
+        "alpha": 74,
+        "rings": 1,
+        "drawAdd": 23,
+        "drawAlpha": 74
+      }
+    },
+    {
+      "ageMs": 112,
+      "noFlash": true,
+      "name": "a112",
+      "heat": 10420,
+      "heatPct": 47.149,
+      "fx": {
+        "add": 21,
+        "alpha": 64,
+        "rings": 1,
+        "drawAdd": 21,
+        "drawAlpha": 64
+      }
+    },
+    {
+      "ageMs": 144,
+      "noFlash": true,
+      "name": "a144",
+      "heat": 3544,
+      "heatPct": 16.036,
+      "fx": {
+        "add": 18,
+        "alpha": 61,
+        "rings": 1,
+        "drawAdd": 18,
+        "drawAlpha": 61
+      }
+    },
+    {
+      "ageMs": 176,
+      "noFlash": true,
+      "name": "a176",
+      "heat": 3701,
+      "heatPct": 16.747,
+      "fx": {
+        "add": 16,
+        "alpha": 60,
+        "rings": 1,
+        "drawAdd": 16,
+        "drawAlpha": 60
+      }
+    },
+    {
+      "ageMs": 208,
+      "noFlash": true,
+      "name": "a208",
+      "heat": 3757,
+      "heatPct": 17,
+      "fx": {
+        "add": 16,
+        "alpha": 58,
+        "rings": 1,
+        "drawAdd": 16,
+        "drawAlpha": 58
+      }
+    },
+    {
+      "ageMs": 256,
+      "noFlash": true,
+      "name": "a256",
+      "heat": 3546,
+      "heatPct": 16.045,
+      "fx": {
+        "add": 12,
+        "alpha": 53,
+        "rings": 0,
+        "drawAdd": 12,
+        "drawAlpha": 53
+      }
+    },
+    {
+      "ageMs": 320,
+      "noFlash": true,
+      "name": "a320",
+      "heat": 3448,
+      "heatPct": 15.602,
+      "fx": {
+        "add": 6,
+        "alpha": 41,
+        "rings": 0,
+        "drawAdd": 6,
+        "drawAlpha": 41
+      }
+    }
+  ],
+  "ladderPeak": {
+    "ageMs": 80,
+    "noFlash": true,
+    "name": "a080",
+    "heat": 10721,
+    "heatPct": 48.511,
+    "fx": {
+      "add": 23,
+      "alpha": 74,
+      "rings": 1,
+      "drawAdd": 23,
+      "drawAlpha": 74
+    }
+  },
+  "ladderPeakIsInterior": true,
+  "ladderNote": "阶梯铺到 320ms 是为了证明峰值是**内部**极大值而不是收尾边界。age 0 那档额外把 50ms 的怪物白剪影重挂住（= 玩家真正看到的那一帧）；age>0 的档按 P4-R7 的 NOFLASH 纪律清掉剪影，所以 0 与 >0 之间不可直接比大小，各档内部可比。",
+  "crossCheck": {
+    "passA_peak": {
+      "name": "burst-07",
+      "ageMs": 133.20000000000002,
+      "roiAHeat": 34464,
+      "roiAHeatPct": 27.074,
+      "white": 18704,
+      "gold": 15760,
+      "magenta": 0,
+      "fullRoiHeat": 6112,
+      "full": "docs/shots/p4-lead-peak/passA/burst-07.png"
+    },
+    "passB_peak": {
+      "name": "a080",
+      "ageMs": 80,
+      "roiBHeat": 60857,
+      "roiBHeatPct": 47.807,
+      "white": 58324,
+      "gold": 2533,
+      "magenta": 0,
+      "fullRoiHeat": 10721,
+      "full": "docs/shots/p4-lead-peak/passB/a080.png"
+    },
+    "note": "A=慢放连拍（有 P4-R5 的拖尾灌池假象），B=1x 原速命中即冻（主证据）。两路各自按同尺排名。"
+  },
+  "passA": {
+    "ok": true,
+    "frames": 10,
+    "hitGc": 5.241100272324363,
+    "contact": {
+      "x": 2.891,
+      "y": 0.35,
+      "z": -4.08,
+      "atGc": 5.2398
+    },
+    "contactPx": [
+      1270,
+      208
+    ],
+    "contactLocalInZoom": [
+      254,
+      186
+    ],
+    "errors": [],
+    "error": null
+  },
+  "passB": {
+    "ok": true,
+    "frames": 12,
+    "contact": {
+      "x": 0.0012444938733406144,
+      "y": 0.35,
+      "z": -4.08
+    },
+    "contactPx": [
+      1104,
+      208
+    ],
+    "contactLocalInZoom": [
+      260,
+      165
+    ],
+    "clip": {
+      "x": 844,
+      "y": 43,
+      "width": 520,
+      "height": 330,
+      "scale": 2.4
+    },
+    "errors": [],
+    "error": null,
+    "fxDump": {
+      "tiles": {
+        "0": "soft-disc",
+        "1": "ember",
+        "2": "flame-wisp",
+        "3": "smoke-puff",
+        "4": "shard",
+        "5": "chip",
+        "6": "star",
+        "7": "ring",
+        "8": "heat-core",
+        "9": "scorch"
+      },
+      "add": {
+        "add#4": {
+          "n": 6,
+          "sizeMin": 0.109,
+          "sizeMax": 0.155,
+          "ageMin": 0.49,
+          "ageMax": 0.49,
+          "col0": [
+            3,
+            1.5,
+            0.4
+          ]
+        }
+      },
+      "alpha": {
+        "alpha#0": {
+          "n": 26,
+          "sizeMin": 0.138,
+          "sizeMax": 0.214,
+          "ageMin": 0.49,
+          "ageMax": 0.49,
+          "col0": [
+            0.45,
+            0.9,
+            0.35
+          ]
+        },
+        "alpha#5": {
+          "n": 3,
+          "sizeMin": 0.07,
+          "sizeMax": 0.074,
+          "ageMin": 0.49,
+          "ageMax": 0.49,
+          "col0": [
+            0.66,
+            0.28,
+            0.09
+          ]
+        },
+        "alpha#3": {
+          "n": 12,
+          "sizeMin": 0.29,
+          "sizeMax": 0.478,
+          "ageMin": 0.49,
+          "ageMax": 0.49,
+          "col0": [
+            0.68,
+            0.58,
+            0.46
+          ]
+        }
+      },
+      "pops": {
+        "shards": {
+          "n": 6,
+          "sizeMin": 0.109,
+          "sizeMax": 0.155,
+          "ageMin": 0.49,
+          "ageMax": 0.49,
+          "tex": 4,
+          "add": true,
+          "stretch": 1
+        },
+        "chunks": {
+          "n": 11,
+          "sizeMin": 0.138,
+          "sizeMax": 0.214,
+          "ageMin": 0.49,
+          "ageMax": 0.49,
+          "tex": 0,
+          "add": false,
+          "stretch": 1
+        },
+        "emberd": {
+          "n": 3,
+          "sizeMin": 0.07,
+          "sizeMax": 0.074,
+          "ageMin": 0.49,
+          "ageMax": 0.49,
+          "tex": 5,
+          "add": false,
+          "stretch": 1
+        },
+        "dust": {
+          "n": 9,
+          "sizeMin": 0.321,
+          "sizeMax": 0.478,
+          "ageMin": 0.49,
+          "ageMax": 0.49,
+          "tex": 3,
+          "add": false,
+          "stretch": 1
+        },
+        "smoke": {
+          "n": 3,
+          "sizeMin": 0.29,
+          "sizeMax": 0.396,
+          "ageMin": 0.49,
+          "ageMax": 0.49,
+          "tex": 3,
+          "add": false,
+          "stretch": 1
+        },
+        "coin": {
+          "n": 15,
+          "sizeMin": 0.15,
+          "sizeMax": 0.15,
+          "ageMin": 0.49,
+          "ageMax": 0.49,
+          "tex": 0,
+          "add": false,
+          "stretch": 0.21
+        }
+      },
+      "popTotal": 47,
+      "particles": [
+        {
+          "pop": "shards",
+          "x": -0.3638,
+          "y": -0.1655,
+          "z": -5.1025,
+          "size": 0.1086,
+          "age": 0.4899,
+          "life": 0.6498,
+          "u": 0.754,
+          "add": 1,
+          "tex": 4,
+          "stretch": 1
+        },
+        {
+          "pop": "shards",
+          "x": 0.8675,
+          "y": 0.0003,
+          "z": -3.6,
+          "size": 0.1548,
+          "age": 0.4899,
+          "life": 0.5034,
+          "u": 0.973,
+          "add": 1,
+          "tex": 4,
+          "stretch": 1
+        },
+        {
+          "pop": "shards",
+          "x": -0.8066,
+          "y": 0.0142,
+          "z": -5.9172,
+          "size": 0.1333,
+          "age": 0.4899,
+          "life": 0.49,
+          "u": 1,
+          "add": 1,
+          "tex": 4,
+          "stretch": 1
+        },
+        {
+          "pop": "shards",
+          "x": 0.3672,
+          "y": 0.0538,
+          "z": -5.9155,
+          "size": 0.1104,
+          "age": 0.4899,
+          "life": 0.6192,
+          "u": 0.791,
+          "add": 1,
+          "tex": 4,
+          "stretch": 1
+        },
+        {
+          "pop": "shards",
+          "x": -1.3672,
+          "y": 0.0526,
+          "z": -4.0734,
+          "size": 0.1485,
+          "age": 0.4899,
+          "life": 0.5489,
+          "u": 0.892,
+          "add": 1,
+          "tex": 4,
+          "stretch": 1
+        },
+        {
+          "pop": "shards",
+          "x": -0.9665,
+          "y": 0.0673,
+          "z": -4.037,
+          "size": 0.1246,
+          "age": 0.4899,
+          "life": 0.6635,
+          "u": 0.738,
+          "add": 1,
+          "tex": 4,
+          "stretch": 1
+        },
+        {
+          "pop": "chunks",
+          "x": 0.9659,
+          "y": 0.023,
+          "z": -6.0135,
+          "size": 0.1382,
+          "age": 0.4899,
+          "life": 0.6301,
+          "u": 0.778,
+          "add": 0,
+          "tex": 0,
+          "stretch": 1
+        },
+        {
+          "pop": "chunks",
+          "x": 0.0063,
+          "y": 0.0824,
+          "z": -5.7665,
+          "size": 0.1586,
+          "age": 0.4899,
+          "life": 0.4938,
+          "u": 0.992,
+          "add": 0,
+          "tex": 0,
+          "stretch": 1
+        },
+        {
+          "pop": "chunks",
+          "x": -0.7353,
+          "y": 0.4062,
+          "z": -4.2497,
+          "size": 0.1845,
+          "age": 0.4899,
+          "life": 0.6398,
+          "u": 0.766,
+          "add": 0,
+          "tex": 0,
+          "stretch": 1
+        },
+        {
+          "pop": "chunks",
+          "x": -0.9935,
+          "y": -0.001,
+          "z": -4.0696,
+          "size": 0.1562,
+          "age": 0.4899,
+          "life": 0.6443,
+          "u": 0.76,
+          "add": 0,
+          "tex": 0,
+          "stretch": 1
+        },
+        {
+          "pop": "chunks",
+          "x": -0.0661,
+          "y": 0.9877,
+          "z": -4.0164,
+          "size": 0.1869,
+          "age": 0.4899,
+          "life": 0.5086,
+          "u": 0.963,
+          "add": 0,
+          "tex": 0,
+          "stretch": 1
+        },
+        {
+          "pop": "chunks",
+          "x": -0.5158,
+          "y": 0.0335,
+          "z": -5.1326,
+          "size": 0.1835,
+          "age": 0.4899,
+          "life": 0.6835,
+          "u": 0.717,
+          "add": 0,
+          "tex": 0,
+          "stretch": 1
+        },
+        {
+          "pop": "chunks",
+          "x": -0.3432,
+          "y": 0.3532,
+          "z": -4.657,
+          "size": 0.2138,
+          "age": 0.4899,
+          "life": 0.5088,
+          "u": 0.963,
+          "add": 0,
+          "tex": 0,
+          "stretch": 1
+        },
+        {
+          "pop": "chunks",
+          "x": -0.924,
+          "y": 0.0397,
+          "z": -3.8493,
+          "size": 0.1897,
+          "age": 0.4899,
+          "life": 0.6485,
+          "u": 0.755,
+          "add": 0,
+          "tex": 0,
+          "stretch": 1
+        },
+        {
+          "pop": "chunks",
+          "x": 0.2111,
+          "y": -0.1655,
+          "z": -5.1084,
+          "size": 0.1657,
+          "age": 0.4899,
+          "life": 0.4934,
+          "u": 0.993,
+          "add": 0,
+          "tex": 0,
+          "stretch": 1
+        },
+        {
+          "pop": "chunks",
+          "x": -0.0236,
+          "y": 0.0258,
+          "z": -3.4155,
+          "size": 0.1999,
+          "age": 0.4899,
+          "life": 0.5077,
+          "u": 0.965,
+          "add": 0,
+          "tex": 0,
+          "stretch": 1
+        },
+        {
+          "pop": "chunks",
+          "x": -0.9737,
+          "y": 0.1645,
+          "z": -5.9613,
+          "size": 0.2009,
+          "age": 0.4899,
+          "life": 0.6972,
+          "u": 0.703,
+          "add": 0,
+          "tex": 0,
+          "stretch": 1
+        },
+        {
+          "pop": "emberd",
+          "x": -0.7842,
+          "y": -0.2396,
+          "z": -4.6252,
+          "size": 0.0703,
+          "age": 0.4899,
+          "life": 0.6823,
+          "u": 0.718,
+          "add": 0,
+          "tex": 5,
+          "stretch": 1
+        },
+        {
+          "pop": "emberd",
+          "x": 1.1966,
+          "y": -0.3122,
+          "z": -4.7965,
+          "size": 0.0718,
+          "age": 0.4899,
+          "life": 0.5437,
+          "u": 0.901,
+          "add": 0,
+          "tex": 5,
+          "stretch": 1
+        },
+        {
+          "pop": "emberd",
+          "x": -0.6131,
+          "y": 0.0202,
+          "z": -4.9921,
+          "size": 0.0739,
+          "age": 0.4899,
+          "life": 0.4984,
+          "u": 0.983,
+          "add": 0,
+          "tex": 5,
+          "stretch": 1
+        },
+        {
+          "pop": "dust",
+          "x": -0.0618,
+          "y": 0.569,
+          "z": -4.2832,
+          "size": 0.323,
+          "age": 0.4899,
+          "life": 0.6825,
+          "u": 0.718,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "dust",
+          "x": 0.0569,
+          "y": 0.6348,
+          "z": -4.2787,
+          "size": 0.3653,
+          "age": 0.4899,
+          "life": 0.6653,
+          "u": 0.736,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "dust",
+          "x": 0.065,
+          "y": 0.6359,
+          "z": -4.2931,
+          "size": 0.3583,
+          "age": 0.4899,
+          "life": 0.5625,
+          "u": 0.871,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "dust",
+          "x": -0.1286,
+          "y": 0.5514,
+          "z": -4.4819,
+          "size": 0.4413,
+          "age": 0.4899,
+          "life": 0.8855,
+          "u": 0.553,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "dust",
+          "x": 0.1367,
+          "y": 0.7563,
+          "z": -4.5446,
+          "size": 0.4775,
+          "age": 0.4899,
+          "life": 0.6462,
+          "u": 0.758,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "dust",
+          "x": -0.021,
+          "y": 0.696,
+          "z": -4.6305,
+          "size": 0.3209,
+          "age": 0.4899,
+          "life": 0.608,
+          "u": 0.806,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "dust",
+          "x": 0.122,
+          "y": 0.6191,
+          "z": -4.683,
+          "size": 0.4525,
+          "age": 0.4899,
+          "life": 0.7699,
+          "u": 0.636,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "dust",
+          "x": -0.2037,
+          "y": 0.7043,
+          "z": -4.7068,
+          "size": 0.4572,
+          "age": 0.4899,
+          "life": 0.5876,
+          "u": 0.834,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "dust",
+          "x": -0.189,
+          "y": 0.613,
+          "z": -4.6155,
+          "size": 0.4402,
+          "age": 0.4899,
+          "life": 0.5427,
+          "u": 0.903,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "smoke",
+          "x": 0.2271,
+          "y": 0.7,
+          "z": -4.4262,
+          "size": 0.3963,
+          "age": 0.4899,
+          "life": 0.7248,
+          "u": 0.676,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "smoke",
+          "x": 0.1513,
+          "y": 0.3866,
+          "z": -4.4256,
+          "size": 0.334,
+          "age": 0.4899,
+          "life": 0.5677,
+          "u": 0.863,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "smoke",
+          "x": -0.1886,
+          "y": 0.2882,
+          "z": -4.4054,
+          "size": 0.2902,
+          "age": 0.4899,
+          "life": 0.5335,
+          "u": 0.918,
+          "add": 0,
+          "tex": 3,
+          "stretch": 1
+        },
+        {
+          "pop": "coin",
+          "x": 0.4626,
+          "y": 0.067,
+          "z": -3.7513,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.7026,
+          "u": 0.697,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": -0.7221,
+          "y": 0.3613,
+          "z": -3.7845,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.871,
+          "u": 0.562,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": -0.3047,
+          "y": 0.0281,
+          "z": -4.8516,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.6738,
+          "u": 0.727,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": 0.4807,
+          "y": 0.0731,
+          "z": -3.8628,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.7333,
+          "u": 0.668,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": 0.4137,
+          "y": 0.1119,
+          "z": -3.4795,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.8214,
+          "u": 0.596,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": 0.4108,
+          "y": 0.5613,
+          "z": -4.9608,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.816,
+          "u": 0.6,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": 0.4327,
+          "y": 0.1719,
+          "z": -4.1428,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.8988,
+          "u": 0.545,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": 0.232,
+          "y": 0.3908,
+          "z": -3.3798,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.6776,
+          "u": 0.723,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": 0.9971,
+          "y": 0.2232,
+          "z": -4.9275,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.714,
+          "u": 0.686,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": 0.1732,
+          "y": 0.1112,
+          "z": -3.5293,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.8606,
+          "u": 0.569,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": -0.4928,
+          "y": 0.2245,
+          "z": -4.8234,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.7593,
+          "u": 0.645,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": 0.2874,
+          "y": 0.1111,
+          "z": -3.7221,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.6922,
+          "u": 0.708,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": 0.0694,
+          "y": 0.5667,
+          "z": -5.0653,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.6053,
+          "u": 0.809,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": 0.5388,
+          "y": 0.7518,
+          "z": -3.9285,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.7697,
+          "u": 0.636,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        },
+        {
+          "pop": "coin",
+          "x": 0.338,
+          "y": 0.032,
+          "z": -3.8457,
+          "size": 0.15,
+          "age": 0.4899,
+          "life": 0.6289,
+          "u": 0.779,
+          "add": 0,
+          "tex": 0,
+          "stretch": 0.21
+        }
+      ],
+      "rings": []
+    }
+  },
+  "ranking": {
+    "byFullContactRoi": [
+      {
+        "pass": "B",
+        "name": "a080",
+        "ageMs": 80,
+        "heat": 10721,
+        "heatPct": 48.511,
+        "white": 10272,
+        "gold": 449,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 23,
+          "alpha": 74,
+          "rings": 1,
+          "drawAdd": 23,
+          "drawAlpha": 74
+        }
+      },
+      {
+        "pass": "B",
+        "name": "a112",
+        "ageMs": 112,
+        "heat": 10420,
+        "heatPct": 47.149,
+        "white": 10056,
+        "gold": 364,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 21,
+          "alpha": 64,
+          "rings": 1,
+          "drawAdd": 21,
+          "drawAlpha": 64
+        }
+      },
+      {
+        "pass": "B",
+        "name": "a048",
+        "ageMs": 48,
+        "heat": 7880,
+        "heatPct": 35.656,
+        "white": 7336,
+        "gold": 544,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 24,
+          "alpha": 79,
+          "rings": 1,
+          "drawAdd": 24,
+          "drawAlpha": 79
+        }
+      },
+      {
+        "pass": "B",
+        "name": "a032",
+        "ageMs": 32,
+        "heat": 6861,
+        "heatPct": 31.045,
+        "white": 6268,
+        "gold": 593,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 24,
+          "alpha": 82,
+          "rings": 1,
+          "drawAdd": 24,
+          "drawAlpha": 82
+        }
+      },
+      {
+        "pass": "A",
+        "name": "burst-08",
+        "ageMs": 145.8,
+        "heat": 6281,
+        "heatPct": 28.421,
+        "white": 3563,
+        "gold": 2718,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 128,
+          "alpha": 416,
+          "rings": 1,
+          "drawAdd": 128,
+          "drawAlpha": 416
+        }
+      },
+      {
+        "pass": "B",
+        "name": "a016",
+        "ageMs": 16,
+        "heat": 6275,
+        "heatPct": 28.394,
+        "white": 5528,
+        "gold": 747,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 26,
+          "alpha": 86,
+          "rings": 1,
+          "drawAdd": 26,
+          "drawAlpha": 86
+        }
+      },
+      {
+        "pass": "A",
+        "name": "burst-09",
+        "ageMs": 158.1,
+        "heat": 6122,
+        "heatPct": 27.701,
+        "white": 3789,
+        "gold": 2333,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 126,
+          "alpha": 419,
+          "rings": 1,
+          "drawAdd": 126,
+          "drawAlpha": 419
+        }
+      },
+      {
+        "pass": "A",
+        "name": "burst-07",
+        "ageMs": 133.20000000000002,
+        "heat": 6112,
+        "heatPct": 27.656,
+        "white": 3576,
+        "gold": 2536,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 132,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 132,
+          "drawAlpha": 420
+        }
+      },
+      {
+        "pass": "B",
+        "name": "a000",
+        "ageMs": 0,
+        "heat": 5842,
+        "heatPct": 26.434,
+        "white": 4457,
+        "gold": 1385,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 28,
+          "alpha": 93,
+          "rings": 1,
+          "drawAdd": 28,
+          "drawAlpha": 93
+        }
+      },
+      {
+        "pass": "B",
+        "name": "a000-noflash",
+        "ageMs": 0,
+        "heat": 5840,
+        "heatPct": 26.425,
+        "white": 4458,
+        "gold": 1382,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 28,
+          "alpha": 93,
+          "rings": 1,
+          "drawAdd": 28,
+          "drawAlpha": 93
+        }
+      },
+      {
+        "pass": "A",
+        "name": "burst-06",
+        "ageMs": 116.9,
+        "heat": 5769,
+        "heatPct": 26.104,
+        "white": 3308,
+        "gold": 2461,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 130,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 130,
+          "drawAlpha": 420
+        }
+      },
+      {
+        "pass": "A",
+        "name": "burst-03",
+        "ageMs": 59.2,
+        "heat": 5431,
+        "heatPct": 24.575,
+        "white": 3098,
+        "gold": 2333,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 137,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 137,
+          "drawAlpha": 420
+        }
+      },
+      {
+        "pass": "A",
+        "name": "burst-05",
+        "ageMs": 99.9,
+        "heat": 5299,
+        "heatPct": 23.977,
+        "white": 3186,
+        "gold": 2113,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 128,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 128,
+          "drawAlpha": 420
+        }
+      },
+      {
+        "pass": "A",
+        "name": "burst-02",
+        "ageMs": 39.699999999999996,
+        "heat": 5120,
+        "heatPct": 23.167,
+        "white": 2524,
+        "gold": 2596,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 137,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 137,
+          "drawAlpha": 420
+        }
+      },
+      {
+        "pass": "A",
+        "name": "burst-04",
+        "ageMs": 81,
+        "heat": 5012,
+        "heatPct": 22.679,
+        "white": 3112,
+        "gold": 1900,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 131,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 131,
+          "drawAlpha": 420
+        }
+      },
+      {
+        "pass": "A",
+        "name": "burst-01",
+        "ageMs": 23.8,
+        "heat": 4094,
+        "heatPct": 18.525,
+        "white": 1918,
+        "gold": 2176,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 135,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 135,
+          "drawAlpha": 420
+        }
+      },
+      {
+        "pass": "B",
+        "name": "a208",
+        "ageMs": 208,
+        "heat": 3757,
+        "heatPct": 17,
+        "white": 3700,
+        "gold": 57,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 16,
+          "alpha": 58,
+          "rings": 1,
+          "drawAdd": 16,
+          "drawAlpha": 58
+        }
+      },
+      {
+        "pass": "B",
+        "name": "a176",
+        "ageMs": 176,
+        "heat": 3701,
+        "heatPct": 16.747,
+        "white": 3569,
+        "gold": 132,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 16,
+          "alpha": 60,
+          "rings": 1,
+          "drawAdd": 16,
+          "drawAlpha": 60
+        }
+      },
+      {
+        "pass": "B",
+        "name": "a256",
+        "ageMs": 256,
+        "heat": 3546,
+        "heatPct": 16.045,
+        "white": 3527,
+        "gold": 19,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 12,
+          "alpha": 53,
+          "rings": 0,
+          "drawAdd": 12,
+          "drawAlpha": 53
+        }
+      },
+      {
+        "pass": "B",
+        "name": "a144",
+        "ageMs": 144,
+        "heat": 3544,
+        "heatPct": 16.036,
+        "white": 3322,
+        "gold": 222,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 18,
+          "alpha": 61,
+          "rings": 1,
+          "drawAdd": 18,
+          "drawAlpha": 61
+        }
+      },
+      {
+        "pass": "B",
+        "name": "a320",
+        "ageMs": 320,
+        "heat": 3448,
+        "heatPct": 15.602,
+        "white": 3448,
+        "gold": 0,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 6,
+          "alpha": 41,
+          "rings": 0,
+          "drawAdd": 6,
+          "drawAlpha": 41
+        }
+      },
+      {
+        "pass": "A",
+        "name": "burst-00",
+        "ageMs": 8.200000000000001,
+        "heat": 3191,
+        "heatPct": 14.439,
+        "white": 1476,
+        "gold": 1715,
+        "magenta": 0,
+        "combo": 1,
+        "dmg": 330,
+        "fx": {
+          "add": 139,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 139,
+          "drawAlpha": 420
+        }
+      }
+    ],
+    "passA_byRoiA": [
+      {
+        "name": "burst-07",
+        "ageMs": 133.20000000000002,
+        "heat": 34464,
+        "heatPct": 27.074,
+        "isBaseline": false
+      },
+      {
+        "name": "burst-09",
+        "ageMs": 158.1,
+        "heat": 34195,
+        "heatPct": 26.863,
+        "isBaseline": false
+      },
+      {
+        "name": "burst-08",
+        "ageMs": 145.8,
+        "heat": 33580,
+        "heatPct": 26.379,
+        "isBaseline": false
+      },
+      {
+        "name": "burst-06",
+        "ageMs": 116.9,
+        "heat": 33221,
+        "heatPct": 26.097,
+        "isBaseline": false
+      },
+      {
+        "name": "burst-05",
+        "ageMs": 99.9,
+        "heat": 30053,
+        "heatPct": 23.609,
+        "isBaseline": false
+      },
+      {
+        "name": "burst-02",
+        "ageMs": 39.699999999999996,
+        "heat": 29101,
+        "heatPct": 22.861,
+        "isBaseline": false
+      },
+      {
+        "name": "burst-04",
+        "ageMs": 81,
+        "heat": 28446,
+        "heatPct": 22.346,
+        "isBaseline": false
+      },
+      {
+        "name": "burst-03",
+        "ageMs": 59.2,
+        "heat": 26620,
+        "heatPct": 20.912,
+        "isBaseline": false
+      },
+      {
+        "name": "burst-01",
+        "ageMs": 23.8,
+        "heat": 25753,
+        "heatPct": 20.231,
+        "isBaseline": false
+      },
+      {
+        "name": "burst-00",
+        "ageMs": 8.200000000000001,
+        "heat": 20168,
+        "heatPct": 15.843,
+        "isBaseline": false
+      },
+      {
+        "name": "base",
+        "ageMs": null,
+        "heat": 7326,
+        "heatPct": 5.755,
+        "isBaseline": true
+      }
+    ],
+    "passB_byRoiB": [
+      {
+        "name": "a080",
+        "ageMs": 80,
+        "heat": 60857,
+        "heatPct": 47.807,
+        "isBaseline": false
+      },
+      {
+        "name": "a112",
+        "ageMs": 112,
+        "heat": 59019,
+        "heatPct": 46.364,
+        "isBaseline": false
+      },
+      {
+        "name": "a048",
+        "ageMs": 48,
+        "heat": 44218,
+        "heatPct": 34.736,
+        "isBaseline": false
+      },
+      {
+        "name": "a032",
+        "ageMs": 32,
+        "heat": 38436,
+        "heatPct": 30.194,
+        "isBaseline": false
+      },
+      {
+        "name": "a016",
+        "ageMs": 16,
+        "heat": 34943,
+        "heatPct": 27.45,
+        "isBaseline": false
+      },
+      {
+        "name": "a000-noflash",
+        "ageMs": 0,
+        "heat": 32576,
+        "heatPct": 25.591,
+        "isBaseline": false
+      },
+      {
+        "name": "a000",
+        "ageMs": 0,
+        "heat": 32574,
+        "heatPct": 25.589,
+        "isBaseline": false
+      },
+      {
+        "name": "a208",
+        "ageMs": 208,
+        "heat": 20682,
+        "heatPct": 16.247,
+        "isBaseline": false
+      },
+      {
+        "name": "a176",
+        "ageMs": 176,
+        "heat": 20440,
+        "heatPct": 16.057,
+        "isBaseline": false
+      },
+      {
+        "name": "a256",
+        "ageMs": 256,
+        "heat": 19447,
+        "heatPct": 15.277,
+        "isBaseline": false
+      },
+      {
+        "name": "a144",
+        "ageMs": 144,
+        "heat": 19441,
+        "heatPct": 15.272,
+        "isBaseline": false
+      },
+      {
+        "name": "a320",
+        "ageMs": 320,
+        "heat": 19130,
+        "heatPct": 15.028,
+        "isBaseline": false
+      },
+      {
+        "name": "base",
+        "ageMs": null,
+        "heat": 213,
+        "heatPct": 0.167,
+        "isBaseline": true
+      }
+    ]
+  },
+  "rows": [
+    {
+      "pass": "A",
+      "name": "burst-00",
+      "full": "docs/shots/p4-lead-peak/passA/burst-00.png",
+      "zoom": "docs/shots/p4-lead-peak/passA/burst-00-zoom.png",
+      "ageMs": 8.200000000000001,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": 0,
+      "snapMs": 1124,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.57,
+        "minMadH": 19.1,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0.02,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 139,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 139,
+          "drawAlpha": 420
+        }
+      },
+      "fullRoi": {
+        "x": 1185,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 1476,
+        "gold": 1715,
+        "magenta": 0,
+        "red": 437,
+        "total": 22100,
+        "box": {
+          "x": 1185,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 3191,
+        "heatPct": 14.439,
+        "whitePct": 6.679,
+        "goldPct": 7.76,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 3191,
+        "cx": 1292.3,
+        "cy": 203.2,
+        "densest": {
+          "x": 1265,
+          "y": 143,
+          "w": 64,
+          "h": 64,
+          "heat": 1202
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 8703,
+        "gold": 11465,
+        "magenta": 0,
+        "red": 2351,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 20168,
+        "heatPct": 15.843,
+        "whitePct": 6.837,
+        "goldPct": 9.007,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 20168,
+        "cx": 664.5,
+        "cy": 446.9,
+        "densest": {
+          "x": 596,
+          "y": 383,
+          "w": 64,
+          "h": 64,
+          "heat": 2818
+        }
+      },
+      "roiB": {
+        "x": 406,
+        "y": 290,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 8697,
+        "gold": 11405,
+        "magenta": 0,
+        "red": 2351,
+        "total": 127296,
+        "box": {
+          "x": 406,
+          "y": 290,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 20102,
+        "heatPct": 15.792,
+        "whitePct": 6.832,
+        "goldPct": 8.959,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 20102,
+        "cx": 666.6,
+        "cy": 437.9,
+        "densest": {
+          "x": 598,
+          "y": 386,
+          "w": 64,
+          "h": 64,
+          "heat": 3000
+        }
+      }
+    },
+    {
+      "pass": "A",
+      "name": "burst-01",
+      "full": "docs/shots/p4-lead-peak/passA/burst-01.png",
+      "zoom": "docs/shots/p4-lead-peak/passA/burst-01-zoom.png",
+      "ageMs": 23.8,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": 1,
+      "snapMs": 1161,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.69,
+        "minMadH": 19.01,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 91
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0.02,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 135,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 135,
+          "drawAlpha": 420
+        }
+      },
+      "fullRoi": {
+        "x": 1185,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 1918,
+        "gold": 2176,
+        "magenta": 0,
+        "red": 441,
+        "total": 22100,
+        "box": {
+          "x": 1185,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 4094,
+        "heatPct": 18.525,
+        "whitePct": 8.679,
+        "goldPct": 9.846,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 4094,
+        "cx": 1286.8,
+        "cy": 203.9,
+        "densest": {
+          "x": 1233,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 1778
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 11786,
+        "gold": 13967,
+        "magenta": 0,
+        "red": 1927,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 25753,
+        "heatPct": 20.231,
+        "whitePct": 9.259,
+        "goldPct": 10.972,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 25753,
+        "cx": 646.2,
+        "cy": 448.8,
+        "densest": {
+          "x": 596,
+          "y": 383,
+          "w": 64,
+          "h": 64,
+          "heat": 2984
+        }
+      },
+      "roiB": {
+        "x": 406,
+        "y": 290,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 12121,
+        "gold": 13905,
+        "magenta": 0,
+        "red": 1927,
+        "total": 127296,
+        "box": {
+          "x": 406,
+          "y": 290,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 26026,
+        "heatPct": 20.445,
+        "whitePct": 9.522,
+        "goldPct": 10.923,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 26026,
+        "cx": 647.4,
+        "cy": 440.9,
+        "densest": {
+          "x": 598,
+          "y": 386,
+          "w": 64,
+          "h": 64,
+          "heat": 3047
+        }
+      }
+    },
+    {
+      "pass": "A",
+      "name": "burst-02",
+      "full": "docs/shots/p4-lead-peak/passA/burst-02.png",
+      "zoom": "docs/shots/p4-lead-peak/passA/burst-02-zoom.png",
+      "ageMs": 39.699999999999996,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": 2,
+      "snapMs": 1206,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.17,
+        "minMadH": 19.08,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0.02,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 137,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 137,
+          "drawAlpha": 420
+        }
+      },
+      "fullRoi": {
+        "x": 1185,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 2524,
+        "gold": 2596,
+        "magenta": 0,
+        "red": 366,
+        "total": 22100,
+        "box": {
+          "x": 1185,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 5120,
+        "heatPct": 23.167,
+        "whitePct": 11.421,
+        "goldPct": 11.747,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 5120,
+        "cx": 1285.5,
+        "cy": 207.2,
+        "densest": {
+          "x": 1233,
+          "y": 191,
+          "w": 64,
+          "h": 64,
+          "heat": 2001
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 14473,
+        "gold": 14628,
+        "magenta": 0,
+        "red": 1780,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 29101,
+        "heatPct": 22.861,
+        "whitePct": 11.37,
+        "goldPct": 11.491,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 29101,
+        "cx": 634.9,
+        "cy": 459.6,
+        "densest": {
+          "x": 596,
+          "y": 495,
+          "w": 64,
+          "h": 64,
+          "heat": 3695
+        }
+      },
+      "roiB": {
+        "x": 406,
+        "y": 290,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 15200,
+        "gold": 14566,
+        "magenta": 0,
+        "red": 1780,
+        "total": 127296,
+        "box": {
+          "x": 406,
+          "y": 290,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 29766,
+        "heatPct": 23.383,
+        "whitePct": 11.941,
+        "goldPct": 11.443,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 29766,
+        "cx": 636.1,
+        "cy": 451.2,
+        "densest": {
+          "x": 598,
+          "y": 498,
+          "w": 64,
+          "h": 64,
+          "heat": 3662
+        }
+      }
+    },
+    {
+      "pass": "A",
+      "name": "burst-03",
+      "full": "docs/shots/p4-lead-peak/passA/burst-03.png",
+      "zoom": "docs/shots/p4-lead-peak/passA/burst-03-zoom.png",
+      "ageMs": 59.2,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": 3,
+      "snapMs": 2029,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.25,
+        "minMadH": 19,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0.02,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 137,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 137,
+          "drawAlpha": 420
+        }
+      },
+      "fullRoi": {
+        "x": 1185,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3098,
+        "gold": 2333,
+        "magenta": 0,
+        "red": 309,
+        "total": 22100,
+        "box": {
+          "x": 1185,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 5431,
+        "heatPct": 24.575,
+        "whitePct": 14.018,
+        "goldPct": 10.557,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 5431,
+        "cx": 1284.4,
+        "cy": 209.5,
+        "densest": {
+          "x": 1249,
+          "y": 207,
+          "w": 64,
+          "h": 64,
+          "heat": 1726
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 16354,
+        "gold": 10266,
+        "magenta": 0,
+        "red": 1763,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 26620,
+        "heatPct": 20.912,
+        "whitePct": 12.847,
+        "goldPct": 8.065,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 26620,
+        "cx": 655.4,
+        "cy": 464.1,
+        "densest": {
+          "x": 612,
+          "y": 527,
+          "w": 64,
+          "h": 64,
+          "heat": 3640
+        }
+      },
+      "roiB": {
+        "x": 406,
+        "y": 290,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 17035,
+        "gold": 10203,
+        "magenta": 0,
+        "red": 1763,
+        "total": 127296,
+        "box": {
+          "x": 406,
+          "y": 290,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 27238,
+        "heatPct": 21.397,
+        "whitePct": 13.382,
+        "goldPct": 8.015,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 27238,
+        "cx": 654.8,
+        "cy": 449.7,
+        "densest": {
+          "x": 614,
+          "y": 530,
+          "w": 64,
+          "h": 64,
+          "heat": 3659
+        }
+      }
+    },
+    {
+      "pass": "A",
+      "name": "burst-04",
+      "full": "docs/shots/p4-lead-peak/passA/burst-04.png",
+      "zoom": "docs/shots/p4-lead-peak/passA/burst-04-zoom.png",
+      "ageMs": 81,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": 4,
+      "snapMs": 1513,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.44,
+        "minMadH": 18.94,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0.02,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 131,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 131,
+          "drawAlpha": 420
+        }
+      },
+      "fullRoi": {
+        "x": 1185,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3112,
+        "gold": 1900,
+        "magenta": 0,
+        "red": 371,
+        "total": 22100,
+        "box": {
+          "x": 1185,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 5012,
+        "heatPct": 22.679,
+        "whitePct": 14.081,
+        "goldPct": 8.597,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 5012,
+        "cx": 1288.1,
+        "cy": 207.5,
+        "densest": {
+          "x": 1233,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 1692
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 16420,
+        "gold": 12026,
+        "magenta": 0,
+        "red": 1674,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 28446,
+        "heatPct": 22.346,
+        "whitePct": 12.899,
+        "goldPct": 9.447,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 28446,
+        "cx": 652.3,
+        "cy": 456.3,
+        "densest": {
+          "x": 596,
+          "y": 479,
+          "w": 64,
+          "h": 64,
+          "heat": 3391
+        }
+      },
+      "roiB": {
+        "x": 406,
+        "y": 290,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 16800,
+        "gold": 11964,
+        "magenta": 0,
+        "red": 1674,
+        "total": 127296,
+        "box": {
+          "x": 406,
+          "y": 290,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 28764,
+        "heatPct": 22.596,
+        "whitePct": 13.198,
+        "goldPct": 9.399,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 28764,
+        "cx": 652.1,
+        "cy": 444.9,
+        "densest": {
+          "x": 582,
+          "y": 482,
+          "w": 64,
+          "h": 64,
+          "heat": 3335
+        }
+      }
+    },
+    {
+      "pass": "A",
+      "name": "burst-05",
+      "full": "docs/shots/p4-lead-peak/passA/burst-05.png",
+      "zoom": "docs/shots/p4-lead-peak/passA/burst-05-zoom.png",
+      "ageMs": 99.9,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": 5,
+      "snapMs": 1228,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.57,
+        "minMadH": 19.12,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0.02,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 128,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 128,
+          "drawAlpha": 420
+        }
+      },
+      "fullRoi": {
+        "x": 1185,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3186,
+        "gold": 2113,
+        "magenta": 0,
+        "red": 311,
+        "total": 22100,
+        "box": {
+          "x": 1185,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 5299,
+        "heatPct": 23.977,
+        "whitePct": 14.416,
+        "goldPct": 9.561,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 5299,
+        "cx": 1286.1,
+        "cy": 205.8,
+        "densest": {
+          "x": 1233,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 1966
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 17492,
+        "gold": 12561,
+        "magenta": 0,
+        "red": 1426,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 30053,
+        "heatPct": 23.609,
+        "whitePct": 13.741,
+        "goldPct": 9.868,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 30053,
+        "cx": 645.2,
+        "cy": 454.4,
+        "densest": {
+          "x": 596,
+          "y": 463,
+          "w": 64,
+          "h": 64,
+          "heat": 3323
+        }
+      },
+      "roiB": {
+        "x": 406,
+        "y": 290,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 17508,
+        "gold": 12497,
+        "magenta": 0,
+        "red": 1426,
+        "total": 127296,
+        "box": {
+          "x": 406,
+          "y": 290,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 30005,
+        "heatPct": 23.571,
+        "whitePct": 13.754,
+        "goldPct": 9.817,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 30005,
+        "cx": 646.4,
+        "cy": 443.5,
+        "densest": {
+          "x": 582,
+          "y": 466,
+          "w": 64,
+          "h": 64,
+          "heat": 3337
+        }
+      }
+    },
+    {
+      "pass": "A",
+      "name": "burst-06",
+      "full": "docs/shots/p4-lead-peak/passA/burst-06.png",
+      "zoom": "docs/shots/p4-lead-peak/passA/burst-06-zoom.png",
+      "ageMs": 116.9,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": 6,
+      "snapMs": 1260,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.47,
+        "minMadH": 19.13,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0.02,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 130,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 130,
+          "drawAlpha": 420
+        }
+      },
+      "fullRoi": {
+        "x": 1185,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3308,
+        "gold": 2461,
+        "magenta": 0,
+        "red": 248,
+        "total": 22100,
+        "box": {
+          "x": 1185,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 5769,
+        "heatPct": 26.104,
+        "whitePct": 14.968,
+        "goldPct": 11.136,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 5769,
+        "cx": 1282.6,
+        "cy": 205.9,
+        "densest": {
+          "x": 1233,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 2281
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 19011,
+        "gold": 14210,
+        "magenta": 0,
+        "red": 954,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 33221,
+        "heatPct": 26.097,
+        "whitePct": 14.934,
+        "goldPct": 11.163,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 33221,
+        "cx": 631.2,
+        "cy": 455.7,
+        "densest": {
+          "x": 580,
+          "y": 447,
+          "w": 64,
+          "h": 64,
+          "heat": 3395
+        }
+      },
+      "roiB": {
+        "x": 406,
+        "y": 290,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 19065,
+        "gold": 14147,
+        "magenta": 0,
+        "red": 954,
+        "total": 127296,
+        "box": {
+          "x": 406,
+          "y": 290,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 33212,
+        "heatPct": 26.09,
+        "whitePct": 14.977,
+        "goldPct": 11.113,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 33212,
+        "cx": 631.3,
+        "cy": 446.4,
+        "densest": {
+          "x": 582,
+          "y": 450,
+          "w": 64,
+          "h": 64,
+          "heat": 3422
+        }
+      }
+    },
+    {
+      "pass": "A",
+      "name": "burst-07",
+      "full": "docs/shots/p4-lead-peak/passA/burst-07.png",
+      "zoom": "docs/shots/p4-lead-peak/passA/burst-07-zoom.png",
+      "ageMs": 133.20000000000002,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": 7,
+      "snapMs": 991,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.44,
+        "minMadH": 19.08,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0.02,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 132,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 132,
+          "drawAlpha": 420
+        }
+      },
+      "fullRoi": {
+        "x": 1185,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3576,
+        "gold": 2536,
+        "magenta": 0,
+        "red": 178,
+        "total": 22100,
+        "box": {
+          "x": 1185,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 6112,
+        "heatPct": 27.656,
+        "whitePct": 16.181,
+        "goldPct": 11.475,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 6112,
+        "cx": 1278.1,
+        "cy": 206.3,
+        "densest": {
+          "x": 1233,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 2570
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 18704,
+        "gold": 15760,
+        "magenta": 0,
+        "red": 777,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 34464,
+        "heatPct": 27.074,
+        "whitePct": 14.693,
+        "goldPct": 12.381,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 34464,
+        "cx": 631.2,
+        "cy": 449.6,
+        "densest": {
+          "x": 580,
+          "y": 447,
+          "w": 64,
+          "h": 64,
+          "heat": 3512
+        }
+      },
+      "roiB": {
+        "x": 406,
+        "y": 290,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 18978,
+        "gold": 15718,
+        "magenta": 0,
+        "red": 777,
+        "total": 127296,
+        "box": {
+          "x": 406,
+          "y": 290,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 34696,
+        "heatPct": 27.256,
+        "whitePct": 14.909,
+        "goldPct": 12.348,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 34696,
+        "cx": 631.4,
+        "cy": 442.1,
+        "densest": {
+          "x": 582,
+          "y": 450,
+          "w": 64,
+          "h": 64,
+          "heat": 3575
+        }
+      }
+    },
+    {
+      "pass": "A",
+      "name": "burst-08",
+      "full": "docs/shots/p4-lead-peak/passA/burst-08.png",
+      "zoom": "docs/shots/p4-lead-peak/passA/burst-08-zoom.png",
+      "ageMs": 145.8,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": 8,
+      "snapMs": 1191,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.48,
+        "minMadH": 19.08,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0.02,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 128,
+          "alpha": 416,
+          "rings": 1,
+          "drawAdd": 128,
+          "drawAlpha": 416
+        }
+      },
+      "fullRoi": {
+        "x": 1185,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3563,
+        "gold": 2718,
+        "magenta": 0,
+        "red": 161,
+        "total": 22100,
+        "box": {
+          "x": 1185,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 6281,
+        "heatPct": 28.421,
+        "whitePct": 16.122,
+        "goldPct": 12.299,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 6281,
+        "cx": 1278.7,
+        "cy": 205.3,
+        "densest": {
+          "x": 1233,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 2746
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 19933,
+        "gold": 13647,
+        "magenta": 0,
+        "red": 730,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 33580,
+        "heatPct": 26.379,
+        "whitePct": 15.659,
+        "goldPct": 10.721,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 33580,
+        "cx": 635.2,
+        "cy": 448.9,
+        "densest": {
+          "x": 580,
+          "y": 463,
+          "w": 64,
+          "h": 64,
+          "heat": 3757
+        }
+      },
+      "roiB": {
+        "x": 406,
+        "y": 290,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 20360,
+        "gold": 13595,
+        "magenta": 0,
+        "red": 730,
+        "total": 127296,
+        "box": {
+          "x": 406,
+          "y": 290,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 33955,
+        "heatPct": 26.674,
+        "whitePct": 15.994,
+        "goldPct": 10.68,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 33955,
+        "cx": 635.3,
+        "cy": 441.9,
+        "densest": {
+          "x": 582,
+          "y": 466,
+          "w": 64,
+          "h": 64,
+          "heat": 3690
+        }
+      }
+    },
+    {
+      "pass": "A",
+      "name": "burst-09",
+      "full": "docs/shots/p4-lead-peak/passA/burst-09.png",
+      "zoom": "docs/shots/p4-lead-peak/passA/burst-09-zoom.png",
+      "ageMs": 158.1,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": 9,
+      "snapMs": 1265,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.46,
+        "minMadH": 19.04,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0.02,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 126,
+          "alpha": 419,
+          "rings": 1,
+          "drawAdd": 126,
+          "drawAlpha": 419
+        }
+      },
+      "fullRoi": {
+        "x": 1185,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3789,
+        "gold": 2333,
+        "magenta": 0,
+        "red": 159,
+        "total": 22100,
+        "box": {
+          "x": 1185,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 6122,
+        "heatPct": 27.701,
+        "whitePct": 17.145,
+        "goldPct": 10.557,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 6122,
+        "cx": 1280.1,
+        "cy": 205.5,
+        "densest": {
+          "x": 1233,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 2448
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 21182,
+        "gold": 13013,
+        "magenta": 0,
+        "red": 746,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 34195,
+        "heatPct": 26.863,
+        "whitePct": 16.64,
+        "goldPct": 10.223,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 34195,
+        "cx": 632.6,
+        "cy": 449.7,
+        "densest": {
+          "x": 596,
+          "y": 463,
+          "w": 64,
+          "h": 64,
+          "heat": 3755
+        }
+      },
+      "roiB": {
+        "x": 406,
+        "y": 290,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 21814,
+        "gold": 12957,
+        "magenta": 0,
+        "red": 746,
+        "total": 127296,
+        "box": {
+          "x": 406,
+          "y": 290,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 34771,
+        "heatPct": 27.315,
+        "whitePct": 17.136,
+        "goldPct": 10.179,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 34771,
+        "cx": 632.5,
+        "cy": 442.8,
+        "densest": {
+          "x": 598,
+          "y": 466,
+          "w": 64,
+          "h": 64,
+          "heat": 3775
+        }
+      }
+    },
+    {
+      "pass": "A",
+      "name": "base",
+      "full": "docs/shots/p4-lead-peak/passA/base.png",
+      "zoom": "docs/shots/p4-lead-peak/passA/base-zoom.png",
+      "ageMs": null,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": null,
+      "snapMs": 6153,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.47,
+        "minMadH": 19.03,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 1,
+        "dmg": 0,
+        "combo": 0,
+        "kills": 0,
+        "coins": 0,
+        "fly": 0,
+        "fx": {
+          "add": 0,
+          "alpha": 0,
+          "rings": 0,
+          "drawAdd": 0,
+          "drawAlpha": 0
+        }
+      },
+      "fullRoi": {
+        "x": 1185,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 36,
+        "gold": 1284,
+        "magenta": 0,
+        "red": 253,
+        "total": 22100,
+        "box": {
+          "x": 1185,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 1320,
+        "heatPct": 5.973,
+        "whitePct": 0.163,
+        "goldPct": 5.81,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 1320,
+        "cx": 1323.5,
+        "cy": 212.6,
+        "densest": {
+          "x": 1281,
+          "y": 159,
+          "w": 64,
+          "h": 64,
+          "heat": 678
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 1,
+        "gold": 7325,
+        "magenta": 0,
+        "red": 1213,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 7326,
+        "heatPct": 5.755,
+        "whitePct": 0.001,
+        "goldPct": 5.754,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 7326,
+        "cx": 744.2,
+        "cy": 461.4,
+        "densest": {
+          "x": 724,
+          "y": 527,
+          "w": 64,
+          "h": 64,
+          "heat": 1723
+        }
+      },
+      "roiB": {
+        "x": 406,
+        "y": 290,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 1,
+        "gold": 7261,
+        "magenta": 0,
+        "red": 1213,
+        "total": 127296,
+        "box": {
+          "x": 406,
+          "y": 290,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 7262,
+        "heatPct": 5.705,
+        "whitePct": 0.001,
+        "goldPct": 5.704,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 7262,
+        "cx": 744,
+        "cy": 460.2,
+        "densest": {
+          "x": 726,
+          "y": 530,
+          "w": 64,
+          "h": 64,
+          "heat": 1716
+        }
+      },
+      "isBaseline": true
+    },
+    {
+      "pass": "B",
+      "name": "a000",
+      "full": "docs/shots/p4-lead-peak/passB/a000.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a000-zoom.png",
+      "ageMs": 0,
+      "stepsMs": 0,
+      "noFlash": false,
+      "i": null,
+      "snapMs": 3364,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.46,
+        "minMadH": 18.92,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 28,
+          "alpha": 93,
+          "rings": 1,
+          "drawAdd": 28,
+          "drawAlpha": 93
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 4457,
+        "gold": 1385,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 5842,
+        "heatPct": 26.434,
+        "whitePct": 20.167,
+        "goldPct": 6.267,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 5842,
+        "cx": 1103.2,
+        "cy": 196,
+        "densest": {
+          "x": 1083,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 2419
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 25886,
+        "gold": 7398,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 33284,
+        "heatPct": 26.147,
+        "whitePct": 20.335,
+        "goldPct": 5.812,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 33284,
+        "cx": 625,
+        "cy": 427.6,
+        "densest": {
+          "x": 692,
+          "y": 303,
+          "w": 64,
+          "h": 64,
+          "heat": 3418
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 24880,
+        "gold": 7694,
+        "magenta": 0,
+        "red": 96,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 32574,
+        "heatPct": 25.589,
+        "whitePct": 19.545,
+        "goldPct": 6.044,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 32574,
+        "cx": 622.2,
+        "cy": 368.9,
+        "densest": {
+          "x": 692,
+          "y": 304,
+          "w": 64,
+          "h": 64,
+          "heat": 3452
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "a000-noflash",
+      "full": "docs/shots/p4-lead-peak/passB/a000-noflash.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a000-noflash-zoom.png",
+      "ageMs": 0,
+      "stepsMs": 0,
+      "noFlash": true,
+      "i": null,
+      "snapMs": 3066,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.43,
+        "minMadH": 19.05,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 28,
+          "alpha": 93,
+          "rings": 1,
+          "drawAdd": 28,
+          "drawAlpha": 93
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 4458,
+        "gold": 1382,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 5840,
+        "heatPct": 26.425,
+        "whitePct": 20.172,
+        "goldPct": 6.253,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 5840,
+        "cx": 1103.2,
+        "cy": 196,
+        "densest": {
+          "x": 1083,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 2418
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 25885,
+        "gold": 7404,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 33289,
+        "heatPct": 26.151,
+        "whitePct": 20.334,
+        "goldPct": 5.816,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 33289,
+        "cx": 625,
+        "cy": 427.6,
+        "densest": {
+          "x": 692,
+          "y": 303,
+          "w": 64,
+          "h": 64,
+          "heat": 3418
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 24880,
+        "gold": 7696,
+        "magenta": 0,
+        "red": 95,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 32576,
+        "heatPct": 25.591,
+        "whitePct": 19.545,
+        "goldPct": 6.046,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 32576,
+        "cx": 622.2,
+        "cy": 368.9,
+        "densest": {
+          "x": 692,
+          "y": 304,
+          "w": 64,
+          "h": 64,
+          "heat": 3452
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "a016",
+      "full": "docs/shots/p4-lead-peak/passB/a016.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a016-zoom.png",
+      "ageMs": 16,
+      "stepsMs": 16,
+      "noFlash": true,
+      "i": null,
+      "snapMs": 3465,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.52,
+        "minMadH": 19.19,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 26,
+          "alpha": 86,
+          "rings": 1,
+          "drawAdd": 26,
+          "drawAlpha": 86
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 5528,
+        "gold": 747,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 6275,
+        "heatPct": 28.394,
+        "whitePct": 25.014,
+        "goldPct": 3.38,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 6275,
+        "cx": 1102.3,
+        "cy": 199.9,
+        "densest": {
+          "x": 1099,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 2304
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 28700,
+        "gold": 4061,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 32761,
+        "heatPct": 25.736,
+        "whitePct": 22.546,
+        "goldPct": 3.19,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 32761,
+        "cx": 624.7,
+        "cy": 423.3,
+        "densest": {
+          "x": 644,
+          "y": 415,
+          "w": 64,
+          "h": 64,
+          "heat": 3211
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 30720,
+        "gold": 4223,
+        "magenta": 0,
+        "red": 95,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 34943,
+        "heatPct": 27.45,
+        "whitePct": 24.133,
+        "goldPct": 3.317,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 34943,
+        "cx": 619.9,
+        "cy": 377.4,
+        "densest": {
+          "x": 644,
+          "y": 416,
+          "w": 64,
+          "h": 64,
+          "heat": 3227
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "a032",
+      "full": "docs/shots/p4-lead-peak/passB/a032.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a032-zoom.png",
+      "ageMs": 32,
+      "stepsMs": 32,
+      "noFlash": true,
+      "i": null,
+      "snapMs": 2892,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.45,
+        "minMadH": 19.06,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 24,
+          "alpha": 82,
+          "rings": 1,
+          "drawAdd": 24,
+          "drawAlpha": 82
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 6268,
+        "gold": 593,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 6861,
+        "heatPct": 31.045,
+        "whitePct": 28.362,
+        "goldPct": 2.683,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 6861,
+        "cx": 1101.7,
+        "cy": 199,
+        "densest": {
+          "x": 1099,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 2419
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 28714,
+        "gold": 3356,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 32070,
+        "heatPct": 25.193,
+        "whitePct": 22.557,
+        "goldPct": 2.636,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 32070,
+        "cx": 623.9,
+        "cy": 398.5,
+        "densest": {
+          "x": 660,
+          "y": 415,
+          "w": 64,
+          "h": 64,
+          "heat": 3593
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 35034,
+        "gold": 3402,
+        "magenta": 0,
+        "red": 94,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 38436,
+        "heatPct": 30.194,
+        "whitePct": 27.522,
+        "goldPct": 2.673,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 38436,
+        "cx": 618.2,
+        "cy": 376,
+        "densest": {
+          "x": 660,
+          "y": 416,
+          "w": 64,
+          "h": 64,
+          "heat": 3583
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "a048",
+      "full": "docs/shots/p4-lead-peak/passB/a048.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a048-zoom.png",
+      "ageMs": 48,
+      "stepsMs": 48,
+      "noFlash": true,
+      "i": null,
+      "snapMs": 2460,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.48,
+        "minMadH": 19.14,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 24,
+          "alpha": 79,
+          "rings": 1,
+          "drawAdd": 24,
+          "drawAlpha": 79
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 7336,
+        "gold": 544,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 7880,
+        "heatPct": 35.656,
+        "whitePct": 33.195,
+        "goldPct": 2.462,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 7880,
+        "cx": 1101.4,
+        "cy": 200.2,
+        "densest": {
+          "x": 1099,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 2595
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 34063,
+        "gold": 3061,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 37124,
+        "heatPct": 29.164,
+        "whitePct": 26.759,
+        "goldPct": 2.405,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 37124,
+        "cx": 623,
+        "cy": 400.4,
+        "densest": {
+          "x": 468,
+          "y": 335,
+          "w": 64,
+          "h": 64,
+          "heat": 3885
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 41157,
+        "gold": 3061,
+        "magenta": 0,
+        "red": 96,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 44218,
+        "heatPct": 34.736,
+        "whitePct": 32.332,
+        "goldPct": 2.405,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 44218,
+        "cx": 617.4,
+        "cy": 379,
+        "densest": {
+          "x": 724,
+          "y": 304,
+          "w": 64,
+          "h": 64,
+          "heat": 3893
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "a080",
+      "full": "docs/shots/p4-lead-peak/passB/a080.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a080-zoom.png",
+      "ageMs": 80,
+      "stepsMs": 80,
+      "noFlash": true,
+      "i": null,
+      "snapMs": 1771,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.47,
+        "minMadH": 19.15,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 23,
+          "alpha": 74,
+          "rings": 1,
+          "drawAdd": 23,
+          "drawAlpha": 74
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 10272,
+        "gold": 449,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 10721,
+        "heatPct": 48.511,
+        "whitePct": 46.48,
+        "goldPct": 2.032,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 10721,
+        "cx": 1102,
+        "cy": 199.1,
+        "densest": {
+          "x": 1051,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 3359
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 48680,
+        "gold": 2533,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 51213,
+        "heatPct": 40.231,
+        "whitePct": 38.242,
+        "goldPct": 1.99,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 51213,
+        "cx": 623.5,
+        "cy": 395.8,
+        "densest": {
+          "x": 676,
+          "y": 383,
+          "w": 64,
+          "h": 64,
+          "heat": 4014
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 58324,
+        "gold": 2533,
+        "magenta": 0,
+        "red": 97,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 60857,
+        "heatPct": 47.807,
+        "whitePct": 45.818,
+        "goldPct": 1.99,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 60857,
+        "cx": 619.1,
+        "cy": 376,
+        "densest": {
+          "x": 676,
+          "y": 368,
+          "w": 64,
+          "h": 64,
+          "heat": 4016
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "a112",
+      "full": "docs/shots/p4-lead-peak/passB/a112.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a112-zoom.png",
+      "ageMs": 112,
+      "stepsMs": 112,
+      "noFlash": true,
+      "i": null,
+      "snapMs": 2434,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.44,
+        "minMadH": 19.06,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 21,
+          "alpha": 64,
+          "rings": 1,
+          "drawAdd": 21,
+          "drawAlpha": 64
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 10056,
+        "gold": 364,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 10420,
+        "heatPct": 47.149,
+        "whitePct": 45.502,
+        "goldPct": 1.647,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 10420,
+        "cx": 1102.6,
+        "cy": 197.4,
+        "densest": {
+          "x": 1051,
+          "y": 175,
+          "w": 64,
+          "h": 64,
+          "heat": 3234
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 46813,
+        "gold": 2009,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 48822,
+        "heatPct": 38.353,
+        "whitePct": 36.775,
+        "goldPct": 1.578,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 48822,
+        "cx": 623.1,
+        "cy": 393.1,
+        "densest": {
+          "x": 564,
+          "y": 367,
+          "w": 64,
+          "h": 64,
+          "heat": 3922
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 57010,
+        "gold": 2009,
+        "magenta": 0,
+        "red": 97,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 59019,
+        "heatPct": 46.364,
+        "whitePct": 44.785,
+        "goldPct": 1.578,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 59019,
+        "cx": 620.7,
+        "cy": 371.9,
+        "densest": {
+          "x": 564,
+          "y": 368,
+          "w": 64,
+          "h": 64,
+          "heat": 3922
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "a144",
+      "full": "docs/shots/p4-lead-peak/passB/a144.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a144-zoom.png",
+      "ageMs": 144,
+      "stepsMs": 144,
+      "noFlash": true,
+      "i": null,
+      "snapMs": 2573,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.47,
+        "minMadH": 19.16,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 18,
+          "alpha": 61,
+          "rings": 1,
+          "drawAdd": 18,
+          "drawAlpha": 61
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3322,
+        "gold": 222,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 3544,
+        "heatPct": 16.036,
+        "whitePct": 15.032,
+        "goldPct": 1.005,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 3544,
+        "cx": 1104.5,
+        "cy": 192.2,
+        "densest": {
+          "x": 1067,
+          "y": 143,
+          "w": 64,
+          "h": 64,
+          "heat": 1908
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 14059,
+        "gold": 1223,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 15282,
+        "heatPct": 12.005,
+        "whitePct": 11.044,
+        "goldPct": 0.961,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 15282,
+        "cx": 622.1,
+        "cy": 385.3,
+        "densest": {
+          "x": 580,
+          "y": 319,
+          "w": 64,
+          "h": 64,
+          "heat": 3437
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 18218,
+        "gold": 1223,
+        "magenta": 0,
+        "red": 95,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 19441,
+        "heatPct": 15.272,
+        "whitePct": 14.312,
+        "goldPct": 0.961,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 19441,
+        "cx": 624.9,
+        "cy": 359.8,
+        "densest": {
+          "x": 580,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "heat": 3430
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "a176",
+      "full": "docs/shots/p4-lead-peak/passB/a176.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a176-zoom.png",
+      "ageMs": 176,
+      "stepsMs": 176,
+      "noFlash": true,
+      "i": null,
+      "snapMs": 1241,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.43,
+        "minMadH": 19.05,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 16,
+          "alpha": 60,
+          "rings": 1,
+          "drawAdd": 16,
+          "drawAlpha": 60
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3569,
+        "gold": 132,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 3701,
+        "heatPct": 16.747,
+        "whitePct": 16.149,
+        "goldPct": 0.597,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 3701,
+        "cx": 1105.9,
+        "cy": 193.3,
+        "densest": {
+          "x": 1067,
+          "y": 143,
+          "w": 64,
+          "h": 64,
+          "heat": 2018
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 15509,
+        "gold": 744,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 16253,
+        "heatPct": 12.768,
+        "whitePct": 12.183,
+        "goldPct": 0.584,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 16253,
+        "cx": 627,
+        "cy": 387.4,
+        "densest": {
+          "x": 596,
+          "y": 319,
+          "w": 64,
+          "h": 64,
+          "heat": 3690
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 19696,
+        "gold": 744,
+        "magenta": 0,
+        "red": 95,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 20440,
+        "heatPct": 16.057,
+        "whitePct": 15.473,
+        "goldPct": 0.584,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 20440,
+        "cx": 628.2,
+        "cy": 362.6,
+        "densest": {
+          "x": 596,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "heat": 3683
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "a208",
+      "full": "docs/shots/p4-lead-peak/passB/a208.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a208-zoom.png",
+      "ageMs": 208,
+      "stepsMs": 208,
+      "noFlash": true,
+      "i": null,
+      "snapMs": 1355,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.43,
+        "minMadH": 19.06,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 16,
+          "alpha": 58,
+          "rings": 1,
+          "drawAdd": 16,
+          "drawAlpha": 58
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3700,
+        "gold": 57,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 3757,
+        "heatPct": 17,
+        "whitePct": 16.742,
+        "goldPct": 0.258,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 3757,
+        "cx": 1105.6,
+        "cy": 193.9,
+        "densest": {
+          "x": 1067,
+          "y": 143,
+          "w": 64,
+          "h": 64,
+          "heat": 2079
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 16156,
+        "gold": 305,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 16461,
+        "heatPct": 12.931,
+        "whitePct": 12.692,
+        "goldPct": 0.24,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 16461,
+        "cx": 627.2,
+        "cy": 388.8,
+        "densest": {
+          "x": 596,
+          "y": 319,
+          "w": 64,
+          "h": 64,
+          "heat": 3851
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 20377,
+        "gold": 305,
+        "magenta": 0,
+        "red": 95,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 20682,
+        "heatPct": 16.247,
+        "whitePct": 16.008,
+        "goldPct": 0.24,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 20682,
+        "cx": 627.8,
+        "cy": 363.9,
+        "densest": {
+          "x": 596,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "heat": 3850
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "a256",
+      "full": "docs/shots/p4-lead-peak/passB/a256.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a256-zoom.png",
+      "ageMs": 256,
+      "stepsMs": 256,
+      "noFlash": true,
+      "i": null,
+      "snapMs": 1727,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.52,
+        "minMadH": 19.18,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 12,
+          "alpha": 53,
+          "rings": 0,
+          "drawAdd": 12,
+          "drawAlpha": 53
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3527,
+        "gold": 19,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 3546,
+        "heatPct": 16.045,
+        "whitePct": 15.959,
+        "goldPct": 0.086,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 3546,
+        "cx": 1103.6,
+        "cy": 190,
+        "densest": {
+          "x": 1067,
+          "y": 143,
+          "w": 64,
+          "h": 64,
+          "heat": 2189
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 15278,
+        "gold": 102,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 15380,
+        "heatPct": 12.082,
+        "whitePct": 12.002,
+        "goldPct": 0.08,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 15380,
+        "cx": 619.7,
+        "cy": 377.6,
+        "densest": {
+          "x": 596,
+          "y": 319,
+          "w": 64,
+          "h": 64,
+          "heat": 4077
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 19345,
+        "gold": 102,
+        "magenta": 0,
+        "red": 96,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 19447,
+        "heatPct": 15.277,
+        "whitePct": 15.197,
+        "goldPct": 0.08,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 19447,
+        "cx": 623.4,
+        "cy": 354.4,
+        "densest": {
+          "x": 596,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "heat": 4075
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "a320",
+      "full": "docs/shots/p4-lead-peak/passB/a320.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/a320-zoom.png",
+      "ageMs": 320,
+      "stepsMs": 320,
+      "noFlash": true,
+      "i": null,
+      "snapMs": 1587,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.5,
+        "minMadH": 19.17,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 0,
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 6,
+          "alpha": 41,
+          "rings": 0,
+          "drawAdd": 6,
+          "drawAlpha": 41
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 3448,
+        "gold": 0,
+        "magenta": 0,
+        "red": 24,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 3448,
+        "heatPct": 15.602,
+        "whitePct": 15.602,
+        "goldPct": 0,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 3448,
+        "cx": 1104.4,
+        "cy": 188.4,
+        "densest": {
+          "x": 1067,
+          "y": 143,
+          "w": 64,
+          "h": 64,
+          "heat": 2273
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 15075,
+        "gold": 0,
+        "magenta": 0,
+        "red": 0,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 15075,
+        "heatPct": 11.842,
+        "whitePct": 11.842,
+        "goldPct": 0,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 15075,
+        "cx": 619.8,
+        "cy": 373.9,
+        "densest": {
+          "x": 596,
+          "y": 319,
+          "w": 64,
+          "h": 64,
+          "heat": 4088
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 19130,
+        "gold": 0,
+        "magenta": 0,
+        "red": 95,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 19130,
+        "heatPct": 15.028,
+        "whitePct": 15.028,
+        "goldPct": 0,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 19130,
+        "cx": 626.2,
+        "cy": 351,
+        "densest": {
+          "x": 596,
+          "y": 320,
+          "w": 64,
+          "h": 64,
+          "heat": 4088
+        }
+      }
+    },
+    {
+      "pass": "B",
+      "name": "base",
+      "full": "docs/shots/p4-lead-peak/passB/base.png",
+      "zoom": "docs/shots/p4-lead-peak/passB/base-zoom.png",
+      "ageMs": null,
+      "stepsMs": null,
+      "noFlash": false,
+      "i": null,
+      "snapMs": 2449,
+      "fullW": 2208,
+      "fullH": 968,
+      "tile": {
+        "minMad": 18.47,
+        "minMadH": 19.03,
+        "periodPx": {
+          "dx": 2174,
+          "dy": 106
+        },
+        "hPeriodPx": 2070,
+        "tiled": false
+      },
+      "st": {
+        "ts": 1,
+        "dmg": 0,
+        "combo": 0,
+        "kills": 0,
+        "coins": 0,
+        "fly": 0,
+        "fx": {
+          "add": 0,
+          "alpha": 0,
+          "rings": 0,
+          "drawAdd": 0,
+          "drawAlpha": 0
+        }
+      },
+      "fullRoi": {
+        "x": 1019,
+        "y": 143,
+        "w": 170,
+        "h": 130
+      },
+      "fullRoiPix": {
+        "white": 32,
+        "gold": 42,
+        "magenta": 0,
+        "red": 132,
+        "total": 22100,
+        "box": {
+          "x": 1019,
+          "y": 143,
+          "w": 170,
+          "h": 130
+        },
+        "heat": 74,
+        "heatPct": 0.335,
+        "whitePct": 0.145,
+        "goldPct": 0.19,
+        "magentaPct": 0
+      },
+      "fullCentroid": {
+        "hotPx": 74,
+        "cx": 1093.9,
+        "cy": 196.7,
+        "densest": {
+          "x": 1067,
+          "y": 159,
+          "w": 64,
+          "h": 64,
+          "heat": 74
+        }
+      },
+      "zoomW": 1248,
+      "zoomH": 792,
+      "roiA": {
+        "x": 420,
+        "y": 303,
+        "w": 408,
+        "h": 312
+      },
+      "roiAPix": {
+        "white": 0,
+        "gold": 213,
+        "magenta": 0,
+        "red": 613,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 303,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 213,
+        "heatPct": 0.167,
+        "whitePct": 0,
+        "goldPct": 0.167,
+        "magentaPct": 0
+      },
+      "roiACentroid": {
+        "hotPx": 213,
+        "cx": 582.3,
+        "cy": 447.8,
+        "densest": {
+          "x": 532,
+          "y": 399,
+          "w": 64,
+          "h": 64,
+          "heat": 213
+        }
+      },
+      "roiB": {
+        "x": 420,
+        "y": 240,
+        "w": 408,
+        "h": 312
+      },
+      "roiBPix": {
+        "white": 0,
+        "gold": 213,
+        "magenta": 0,
+        "red": 613,
+        "total": 127296,
+        "box": {
+          "x": 420,
+          "y": 240,
+          "w": 408,
+          "h": 312
+        },
+        "heat": 213,
+        "heatPct": 0.167,
+        "whitePct": 0,
+        "goldPct": 0.167,
+        "magentaPct": 0
+      },
+      "roiBCentroid": {
+        "hotPx": 213,
+        "cx": 582.3,
+        "cy": 447.8,
+        "densest": {
+          "x": 532,
+          "y": 400,
+          "w": 64,
+          "h": 64,
+          "heat": 213
+        }
+      },
+      "isBaseline": true
+    }
+  ]
+}

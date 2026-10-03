@@ -1,0 +1,89 @@
+[peak] tree BEFORE = 937e8a7198122198895c (61 files)
+[peak] quiet 3s / 30s  (waited 3s)
+[peak] quiet 6s / 30s  (waited 6s)
+[peak] quiet 9s / 30s  (waited 9s)
+[peak] quiet 12s / 30s  (waited 12s)
+[peak] quiet 16s / 30s  (waited 16s)
+[peak] quiet 19s / 30s  (waited 19s)
+[peak] quiet 22s / 30s  (waited 22s)
+[peak] quiet 26s / 30s  (waited 26s)
+[peak] quiet 29s / 30s  (waited 29s)
+[peak] quiet 33s / 30s  (waited 33s)
+[peak:A] burst-00 age=13.899999999999999ms ts=0.02 dmg=330 combo=1 fx={"add":133,"alpha":420,"rings":1,"drawAdd":133,"drawAlpha":420} snapMs=4331
+[peak:A] burst-01 age=49.5ms ts=0.02 dmg=330 combo=1 fx={"add":140,"alpha":420,"rings":1,"drawAdd":140,"drawAlpha":420} snapMs=5304
+[peak:A] burst-02 age=94.8ms ts=0.02 dmg=330 combo=1 fx={"add":152,"alpha":420,"rings":1,"drawAdd":152,"drawAlpha":420} snapMs=5929
+[peak:A] burst-03 age=139.9ms ts=0.02 dmg=330 combo=1 fx={"add":154,"alpha":420,"rings":1,"drawAdd":154,"drawAlpha":420} snapMs=5115
+[peak:A] burst-04 age=187.29999999999998ms ts=0.02 dmg=330 combo=1 fx={"add":155,"alpha":420,"rings":1,"drawAdd":155,"drawAlpha":420} snapMs=4889
+[peak:A] burst-05 age=263.40000000000003ms ts=0.02 dmg=330 combo=1 fx={"add":151,"alpha":417,"rings":1,"drawAdd":151,"drawAlpha":417} snapMs=10407
+[peak:A] burst-06 age=349.9ms ts=0.02 dmg=330 combo=1 fx={"add":134,"alpha":418,"rings":1,"drawAdd":134,"drawAlpha":418} snapMs=6264
+[peak:A] burst-07 age=395.6ms ts=0.02 dmg=330 combo=1 fx={"add":120,"alpha":413,"rings":0,"drawAdd":120,"drawAlpha":413} snapMs=3867
+[peak:A] burst-08 age=430.9ms ts=0.02 dmg=330 combo=1 fx={"add":121,"alpha":413,"rings":0,"drawAdd":121,"drawAlpha":413} snapMs=4187
+[peak:A] burst-09 age=465.4ms ts=0.02 dmg=330 combo=1 fx={"add":118,"alpha":418,"rings":0,"drawAdd":118,"drawAlpha":418} snapMs=3384
+[peak:B] a000 age=0ms ts=0 fx={"add":27,"alpha":78,"rings":1,"drawAdd":27,"drawAlpha":78} snapMs=3031
+[peak:B] a000-noflash fx={"add":27,"alpha":78,"rings":1,"drawAdd":27,"drawAlpha":78}
+[peak:B] a016 age=16ms fx={"add":25,"alpha":76,"rings":1,"drawAdd":25,"drawAlpha":76} snapMs=2978
+[peak:B] a032 age=32ms fx={"add":23,"alpha":74,"rings":1,"drawAdd":23,"drawAlpha":74} snapMs=2870
+[peak:B] a048 age=48ms fx={"add":23,"alpha":73,"rings":1,"drawAdd":23,"drawAlpha":73} snapMs=2666
+[peak:B] a080 age=80ms fx={"add":22,"alpha":63,"rings":1,"drawAdd":22,"drawAlpha":63} snapMs=3708
+[peak] tree AFTER PASS B = 937e8a7198122198895c
+[peak] attempt 1/4 ACCEPTED (passB tree stable)
+[peak] {
+  "capturedAt": "2026-10-01T04:30:25.375Z",
+  "viewport": {
+    "width": 2208,
+    "height": 968,
+    "deviceScaleFactor": 1
+  },
+  "cdp": {
+    "port": 9499,
+    "profile": ".chrome-headless-lead"
+  },
+  "quietWaitMs": 32670,
+  "sourceTreeNeverWentQuiet": false,
+  "srcHashPassBPre": "937e8a7198122198895c",
+  "srcHashPassBPost": "937e8a7198122198895c",
+  "srcTreeStableForDeliveredFrames": true,
+  "srcHashPre": "937e8a7198122198895c",
+  "srcHashPassAPost": "937e8a7198122198895c",
+  "srcTreeStableDuringPassA": true,
+  "A": {
+    "ok": true,
+    "frames": 10,
+    "error": null,
+    "contact": {
+      "x": 2.891,
+      "y": 0.35,
+      "z": -4.08,
+      "atGc": 5.221
+    },
+    "contactPx": [
+      1270,
+      208
+    ],
+    "hitGc": 5.22339999992257,
+    "errors": 0
+  },
+  "B": {
+    "ok": true,
+    "frames": 6,
+    "error": null,
+    "contact": {
+      "x": -2.8772100062088346,
+      "y": 0.35,
+      "z": -4.08
+    },
+    "contactPx": [
+      938,
+      208
+    ],
+    "clip": {
+      "x": 678,
+      "y": 43,
+      "width": 520,
+      "height": 330,
+      "scale": 2.4
+    },
+    "errors": 0
+  }
+}
+[peak] WATCHDOG hard timeout

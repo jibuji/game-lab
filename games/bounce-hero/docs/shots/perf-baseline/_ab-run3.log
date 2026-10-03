@@ -1,0 +1,82 @@
+[ab] browser=existing-chrome droppedTabs=0 A=dev(http://localhost:5173/) B=dist(http://127.0.0.1:5187/) sec=12 reps=4 warmup=1 vps=phone-portrait,phone-landscape,tablet-portrait,desktop-ref
+[ab] === phone-portrait 390x844@2 cpu4x ===
+[ab]   warmup1 dev: mean=104.45ms fps=9.6 n=78 sysCpu=23.9%
+[ab]   warmup1 dist: mean=102.25ms fps=9.8 n=80 sysCpu=24.4%
+[ab] rep1 dev: n=102 mean=118.59ms fps=8.4 p95=349.8 p99=416.5 max=433.1 >33ms=94.12% >50ms=72.55% sysCpu=23.5% load=3354ms view=60.2ms calls=220 reloaded=false
+[ab] rep1 dist: n=106 mean=115.06ms fps=8.7 p95=333.1 p99=399.7 max=416.5 >33ms=89.62% >50ms=68.87% sysCpu=22.4% load=3188ms view=54.1ms calls=208 reloaded=false
+[ab] rep1 delta(dev/dist)=1.031x
+[ab] rep2 dist: n=112 mean=107.4ms fps=9.3 p95=299.9 p99=433.3 max=466.5 >33ms=90.18% >50ms=64.29% sysCpu=24.4% load=2155ms view=50.65ms calls=193 reloaded=false
+[ab] rep2 dev: n=92 mean=132.74ms fps=7.5 p95=366.6 p99=566.3 max=566.3 >33ms=84.78% >50ms=58.7% sysCpu=23% load=3390ms view=65.5ms calls=230 reloaded=false
+[ab] rep2 delta(dev/dist)=1.236x
+[ab] rep3 dev: n=69 mean=174.58ms fps=5.7 p95=416.6 p99=449.9 max=449.9 >33ms=94.2% >50ms=85.51% sysCpu=24.8% load=2920ms view=84.76ms calls=244 reloaded=false
+[ab] rep3 dist: n=73 mean=165.47ms fps=6 p95=433 p99=550 max=550 >33ms=89.04% >50ms=73.97% sysCpu=22.1% load=3945ms view=77.86ms calls=244 reloaded=false
+[ab] rep3 delta(dev/dist)=1.055x
+[ab] rep4 dist: n=107 mean=114.29ms fps=8.7 p95=333.3 p99=399.7 max=416.6 >33ms=84.11% >50ms=58.88% sysCpu=25.4% load=2257ms view=54.55ms calls=207 reloaded=false
+[ab] rep4 dev: n=87 mean=138.84ms fps=7.2 p95=383.5 p99=632.9 max=632.9 >33ms=95.4% >50ms=72.41% sysCpu=25.4% load=3578ms view=65.56ms calls=226 reloaded=false
+[ab] rep4 delta(dev/dist)=1.215x
+[ab] shot C:\code\projects\empty\game-2\docs\shots\perf-baseline\shot-phone-portrait-dev.png 780x1688 match=true
+[ab] shot C:\code\projects\empty\game-2\docs\shots\perf-baseline\shot-phone-portrait-dist.png 780x1688 match=true
+[ab] === phone-landscape 844x390@2 cpu4x ===
+[ab]   warmup1 dev: mean=134.38ms fps=7.4 n=61 sysCpu=28%
+[ab]   warmup1 dist: mean=126.62ms fps=7.9 n=65 sysCpu=25.1%
+[ab] rep1 dev: n=97 mean=126.07ms fps=7.9 p95=349.9 p99=449.7 max=449.7 >33ms=94.85% >50ms=74.23% sysCpu=30.3% load=3031ms view=59.53ms calls=238 reloaded=false
+[ab] rep1 dist: n=105 mean=114.72ms fps=8.7 p95=349.9 p99=433.1 max=449.9 >33ms=89.52% >50ms=63.81% sysCpu=28.1% load=3284ms view=53.5ms calls=233 reloaded=false
+[ab] rep1 delta(dev/dist)=1.099x
+[ab] rep2 dist: n=97 mean=135.69ms fps=7.4 p95=366.5 p99=566.6 max=566.6 >33ms=94.85% >50ms=73.2% sysCpu=28.6% load=2060ms view=60.92ms calls=242 reloaded=false
+[ab] rep2 dev: n=104 mean=124ms fps=8.1 p95=383.3 p99=499.6 max=549.9 >33ms=92.31% >50ms=68.27% sysCpu=27.4% load=3772ms view=60.98ms calls=239 reloaded=false
+[ab] rep2 delta(dev/dist)=0.914x
+[ab] rep3 dev: n=113 mean=109.25ms fps=9.2 p95=333.2 p99=366.5 max=516.6 >33ms=84.96% >50ms=55.75% sysCpu=27.7% load=2443ms view=50.52ms calls=227 reloaded=false
+[ab] rep3 dist: n=108 mean=112.93ms fps=8.9 p95=283.1 p99=466.6 max=516.4 >33ms=89.81% >50ms=64.81% sysCpu=27.4% load=3494ms view=52.81ms calls=201 reloaded=false
+[ab] rep3 delta(dev/dist)=0.967x
+[ab] rep4 dist: n=81 mean=150.77ms fps=6.6 p95=383.4 p99=499.7 max=499.7 >33ms=95.06% >50ms=75.31% sysCpu=22.2% load=2026ms view=66.73ms calls=232 reloaded=false
+[ab] rep4 dev: n=76 mean=159.59ms fps=6.3 p95=466.4 p99=616.4 max=616.4 >33ms=89.47% >50ms=76.32% sysCpu=24.1% load=3871ms view=78.09ms calls=257 reloaded=false
+[ab] rep4 delta(dev/dist)=1.058x
+[ab] shot C:\code\projects\empty\game-2\docs\shots\perf-baseline\shot-phone-landscape-dev.png 1688x780 match=true
+[ab] shot C:\code\projects\empty\game-2\docs\shots\perf-baseline\shot-phone-landscape-dist.png 1688x780 match=true
+[ab] === tablet-portrait 768x1024@2 cpu4x ===
+[ab]   warmup1 dev: mean=166.27ms fps=6 n=50 sysCpu=22.2%
+[ab]   warmup1 dist: mean=159.69ms fps=6.3 n=53 sysCpu=22.5%
+[ab] rep1 dev: n=92 mean=130.75ms fps=7.6 p95=399.8 p99=433.2 max=433.2 >33ms=90.22% >50ms=71.74% sysCpu=23.2% load=4168ms view=63.8ms calls=221 reloaded=false
+[ab] rep1 dist: n=68 mean=176.66ms fps=5.7 p95=450 p99=699.7 max=699.7 >33ms=92.65% >50ms=69.12% sysCpu=22.8% load=4184ms view=76.14ms calls=188 reloaded=false
+[ab] rep1 delta(dev/dist)=0.740x
+[ab] rep2 dist: n=99 mean=123.52ms fps=8.1 p95=349.8 p99=500 max=500 >33ms=86.87% >50ms=56.57% sysCpu=23.2% load=2891ms view=62.05ms calls=214 reloaded=false
+[ab] rep2 dev: n=97 mean=126.07ms fps=7.9 p95=350 p99=483.2 max=483.2 >33ms=86.6% >50ms=62.89% sysCpu=22.4% load=3447ms view=60.67ms calls=241 reloaded=false
+[ab] rep2 delta(dev/dist)=1.021x
+[ab] rep3 dev: n=98 mean=127ms fps=7.9 p95=349.8 p99=449.9 max=449.9 >33ms=94.9% >50ms=75.51% sysCpu=23.3% load=2360ms view=58.64ms calls=224 reloaded=false
+[ab] rep3 dist: n=118 mean=103.92ms fps=9.6 p95=316.4 p99=399.8 max=400 >33ms=83.9% >50ms=63.56% sysCpu=26.9% load=3266ms view=50.43ms calls=233 reloaded=false
+[ab] rep3 delta(dev/dist)=1.222x
+[ab] rep4 dist: n=115 mean=106.05ms fps=9.4 p95=249.8 p99=350.2 max=416.6 >33ms=83.48% >50ms=64.35% sysCpu=29.4% load=1979ms view=51.73ms calls=216 reloaded=false
+[ab] rep4 dev: n=117 mean=105.94ms fps=9.4 p95=300 p99=383.3 max=450 >33ms=83.76% >50ms=53.85% sysCpu=23% load=3568ms view=51.45ms calls=180 reloaded=false
+[ab] rep4 delta(dev/dist)=0.999x
+[ab] shot C:\code\projects\empty\game-2\docs\shots\perf-baseline\shot-tablet-portrait-dev.png 1536x2048 match=true
+[ab] shot C:\code\projects\empty\game-2\docs\shots\perf-baseline\shot-tablet-portrait-dist.png 1536x2048 match=true
+[ab] === desktop-ref 1280x720@1 cpu1x ===
+[ab]   warmup1 dev: mean=21.15ms fps=47.3 n=386 sysCpu=27.7%
+[ab]   warmup1 dist: mean=21.26ms fps=47 n=384 sysCpu=25.3%
+[ab] rep1 dev: n=553 mean=21.69ms fps=46.1 p95=66.3 p99=99.9 max=133.4 >33ms=8.32% >50ms=5.79% sysCpu=26.2% load=719ms view=8.33ms calls=223 reloaded=false
+[ab] rep1 dist: n=571 mean=21.36ms fps=46.8 p95=50.1 p99=99.9 max=116.6 >33ms=7.88% >50ms=5.78% sysCpu=29.6% load=650ms view=8.28ms calls=276 reloaded=false
+[ab] rep1 delta(dev/dist)=1.015x
+[ab] rep2 dist: n=566 mean=21.28ms fps=47 p95=66.3 p99=99.9 max=116.3 >33ms=7.42% >50ms=5.12% sysCpu=26.6% load=482ms view=8.08ms calls=243 reloaded=false
+[ab] rep2 dev: n=547 mean=22.3ms fps=44.9 p95=66.7 p99=100 max=149.9 >33ms=8.41% >50ms=6.95% sysCpu=24.7% load=691ms view=8.39ms calls=232 reloaded=false
+[ab] rep2 delta(dev/dist)=1.048x
+[ab] rep3 dev: n=543 mean=22.43ms fps=44.6 p95=83.1 p99=100.2 max=116.6 >33ms=8.29% >50ms=6.63% sysCpu=25.9% load=625ms view=7.58ms calls=149 reloaded=false
+[ab] rep3 dist: n=551 mean=22.1ms fps=45.2 p95=50.1 p99=116.2 max=133.2 >33ms=9.07% >50ms=5.08% sysCpu=27.8% load=658ms view=8.45ms calls=224 reloaded=false
+[ab] rep3 delta(dev/dist)=1.015x
+[ab] rep4 dist: n=570 mean=21.34ms fps=46.9 p95=50.3 p99=99.9 max=133.3 >33ms=7.19% >50ms=5.26% sysCpu=26.3% load=502ms view=7.4ms calls=202 reloaded=false
+[ab] rep4 dev: n=544 mean=22.2ms fps=45 p95=66.8 p99=100.1 max=116.7 >33ms=8.82% >50ms=7.17% sysCpu=27% load=661ms view=8.1ms calls=185 reloaded=false
+[ab] rep4 delta(dev/dist)=1.040x
+[ab] shot C:\code\projects\empty\game-2\docs\shots\perf-baseline\shot-desktop-ref-dev.png 1280x720 match=true
+[ab] shot C:\code\projects\empty\game-2\docs\shots\perf-baseline\shot-desktop-ref-dist.png 1280x720 match=true
+[ab] SUMMARY phone-portrait dev: medianMean=135.79ms worstMean=174.58ms medianFps=7.3 medianP95=375.05 median>33=94.16% median>50=72.48% spread=47.2% sysCpu~24.15%
+[ab] SUMMARY phone-portrait dist: medianMean=114.68ms worstMean=165.47ms medianFps=8.7 medianP95=333.2 median>33=89.33% median>50=66.58% spread=54.1% sysCpu~23.4%
+[ab] VERDICT phone-portrait: {"medianFrameTimeRatioDevOverDist":1.184,"worstFrameTimeRatioDevOverDist":1.055,"medianFpsRatioDistOverDev":1.192,"medianP95RatioDevOverDist":1.126}
+[ab] SUMMARY phone-landscape dev: medianMean=125.03ms worstMean=159.59ms medianFps=8 medianP95=366.6 median>33=90.89% median>50=71.25% spread=46.1% sysCpu~27.549999999999997%
+[ab] SUMMARY phone-landscape dist: medianMean=125.2ms worstMean=150.77ms medianFps=8.1 medianP95=358.2 median>33=92.33% median>50=69% spread=33.5% sysCpu~27.75%
+[ab] VERDICT phone-landscape: {"medianFrameTimeRatioDevOverDist":0.999,"worstFrameTimeRatioDevOverDist":1.058,"medianFpsRatioDistOverDev":1.012,"medianP95RatioDevOverDist":1.023}
+[ab] SUMMARY tablet-portrait dev: medianMean=126.53ms worstMean=130.75ms medianFps=7.9 medianP95=349.9 median>33=88.41% median>50=67.31% spread=23.4% sysCpu~23.1%
+[ab] SUMMARY tablet-portrait dist: medianMean=114.78ms worstMean=176.66ms medianFps=8.8 medianP95=333.1 median>33=85.39% median>50=63.95% spread=70% sysCpu~25.049999999999997%
+[ab] VERDICT tablet-portrait: {"medianFrameTimeRatioDevOverDist":1.102,"worstFrameTimeRatioDevOverDist":0.74,"medianFpsRatioDistOverDev":1.114,"medianP95RatioDevOverDist":1.05}
+[ab] SUMMARY desktop-ref dev: medianMean=22.25ms worstMean=22.43ms medianFps=45 medianP95=66.75 median>33=8.37% median>50=6.79% spread=3.4% sysCpu~26.049999999999997%
+[ab] SUMMARY desktop-ref dist: medianMean=21.35ms worstMean=22.1ms medianFps=46.8 medianP95=50.2 median>33=7.65% median>50=5.19% spread=3.9% sysCpu~27.200000000000003%
+[ab] VERDICT desktop-ref: {"medianFrameTimeRatioDevOverDist":1.042,"worstFrameTimeRatioDevOverDist":1.015,"medianFpsRatioDistOverDev":1.04,"medianP95RatioDevOverDist":1.33}
+[ab] -> C:\code\projects\empty\game-2\docs\shots\perf-baseline\ab-all.json

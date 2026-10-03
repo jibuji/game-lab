@@ -1,0 +1,14 @@
+argv = ["C:\\nvm4w\\nodejs\\node.exe","C:\\code\\projects\\empty\\game-2\\docs\\shots\\p10-r5\\render-r5.mjs","--tag=fin2","--only=loop","--port=9416"]
+tag=fin2 only=["loop"] repeat=1 port=9416 0.0s
+audio.js BEFORE = 8a78ac55e4ddfe4f375b7c3008a87e29c2ff12b792971e83a23fcf9ce230efb4 0.0s
+dev server ok 0.3s
+chrome up pid=169564 port=9416 1.4s
+page opened 3.7s
+scenarios = ["volley10","mixedBurst","short4","bgmUnderFire"] 4.2s
+todo = ["loop"] 4.2s
+-> render loop start 4.2s
+<- render loop returned ["stats","wav"] 343.6s
+   saved bgmOnly 343.6s
+audio.js AFTER  = 8a78ac55e4ddfe4f375b7c3008a87e29c2ff12b792971e83a23fcf9ce230efb4 343.6s
+done, rows = 1 343.6s
+cleanup done (chrome pid 169564) 343.6s

@@ -1,0 +1,927 @@
+{
+  "note": "靶子①根因探针。1× 正常速度逐 rAF 记账。nums=场上跳字对象（SVG 字号 82 的大号跳字），capPx=该跳字字身在屏幕上的高度(CSS px)，boxWpx=跳字外框宽(CSS px)。inked=svgTexture 画布第一次真的画出像素（world.js 走 Image.onload 异步，出场那几帧贴图是空白的）。ts=ctx.timeScale()，0=顿帧冻结。",
+  "viewport": {
+    "w": 1472,
+    "h": 645,
+    "dpr": 1.5
+  },
+  "hitIdx": 19,
+  "windowFrames": [
+    7,
+    35
+  ],
+  "summary": {
+    "framesInWindow": 28,
+    "medFrameMs": 17,
+    "framesWithNumber": 16,
+    "maxCapPx": 15.8,
+    "capPxAtHitFrame": [
+      14.4
+    ],
+    "scaleAtHitFrame": [
+      1.35
+    ],
+    "fxAtHitFrame": {
+      "add": 16,
+      "alpha": 72,
+      "rings": 1,
+      "drawAdd": 16,
+      "drawAlpha": 72
+    },
+    "tsAtHitFrame": 0,
+    "texturePaints": [
+      {
+        "msToPaint": 193.7,
+        "samples": 1198
+      },
+      {
+        "msToPaint": 258,
+        "samples": 1218
+      }
+    ]
+  },
+  "emit": [
+    {
+      "n": "fx",
+      "t": 10737.6,
+      "dur": null,
+      "intensity": null,
+      "name": null,
+      "firstLine": "fx"
+    },
+    {
+      "n": "fx",
+      "t": 11697.4,
+      "dur": null,
+      "intensity": null,
+      "name": null,
+      "firstLine": "fx"
+    },
+    {
+      "n": "shockwave",
+      "t": 11697.4,
+      "dur": null,
+      "intensity": 0.26,
+      "name": null,
+      "firstLine": ""
+    },
+    {
+      "n": "hitstop",
+      "t": 11698.9,
+      "dur": 0.018,
+      "intensity": null,
+      "name": null,
+      "firstLine": ""
+    },
+    {
+      "n": "screenShake",
+      "t": 11699,
+      "dur": 0.12,
+      "intensity": 0.06,
+      "name": null,
+      "firstLine": ""
+    },
+    {
+      "n": "hitstop",
+      "t": 11699.4,
+      "dur": 0.042,
+      "intensity": null,
+      "name": null,
+      "firstLine": ""
+    },
+    {
+      "n": "screenShake",
+      "t": 11699.5,
+      "dur": 0.2,
+      "intensity": 0.12,
+      "name": null,
+      "firstLine": ""
+    },
+    {
+      "n": "fx",
+      "t": 11699.6,
+      "dur": null,
+      "intensity": null,
+      "name": null,
+      "firstLine": "fx"
+    },
+    {
+      "n": "shockwave",
+      "t": 11704.1,
+      "dur": null,
+      "intensity": 0.3,
+      "name": null,
+      "firstLine": ""
+    },
+    {
+      "n": "fx",
+      "t": 11991.3,
+      "dur": null,
+      "intensity": null,
+      "name": null,
+      "firstLine": "fx"
+    },
+    {
+      "n": "uiEvent",
+      "t": 11991.3,
+      "dur": null,
+      "intensity": null,
+      "name": "coins",
+      "firstLine": ""
+    }
+  ],
+  "frames": [
+    {
+      "f": 7,
+      "t": 10957.8,
+      "dt": 5.8,
+      "ts": 1,
+      "fx": {
+        "add": 7,
+        "alpha": 7,
+        "rings": 0,
+        "drawAdd": 7,
+        "drawAlpha": 7
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 8,
+      "t": 11097,
+      "dt": 139.2,
+      "ts": 1,
+      "fx": {
+        "add": 7,
+        "alpha": 9,
+        "rings": 0,
+        "drawAdd": 7,
+        "drawAlpha": 9
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 9,
+      "t": 11102.8,
+      "dt": 5.8,
+      "ts": 1,
+      "fx": {
+        "add": 3,
+        "alpha": 11,
+        "rings": 0,
+        "drawAdd": 3,
+        "drawAlpha": 11
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 10,
+      "t": 11306.3,
+      "dt": 203.5,
+      "ts": 1,
+      "fx": {
+        "add": 1,
+        "alpha": 10,
+        "rings": 0,
+        "drawAdd": 1,
+        "drawAlpha": 10
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 11,
+      "t": 11312.1,
+      "dt": 5.8,
+      "ts": 1,
+      "fx": {
+        "add": 1,
+        "alpha": 7,
+        "rings": 0,
+        "drawAdd": 1,
+        "drawAlpha": 7
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 12,
+      "t": 11324.2,
+      "dt": 12.1,
+      "ts": 1,
+      "fx": {
+        "add": 1,
+        "alpha": 8,
+        "rings": 0,
+        "drawAdd": 1,
+        "drawAlpha": 8
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 13,
+      "t": 11337.3,
+      "dt": 13.1,
+      "ts": 1,
+      "fx": {
+        "add": 2,
+        "alpha": 8,
+        "rings": 0,
+        "drawAdd": 2,
+        "drawAlpha": 8
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 14,
+      "t": 11353.9,
+      "dt": 16.6,
+      "ts": 1,
+      "fx": {
+        "add": 2,
+        "alpha": 7,
+        "rings": 0,
+        "drawAdd": 2,
+        "drawAlpha": 7
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 15,
+      "t": 11512.6,
+      "dt": 158.7,
+      "ts": 1,
+      "fx": {
+        "add": 2,
+        "alpha": 8,
+        "rings": 0,
+        "drawAdd": 2,
+        "drawAlpha": 8
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 16,
+      "t": 11526,
+      "dt": 13.4,
+      "ts": 1,
+      "fx": {
+        "add": 2,
+        "alpha": 9,
+        "rings": 0,
+        "drawAdd": 2,
+        "drawAlpha": 9
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 17,
+      "t": 11529.3,
+      "dt": 3.3,
+      "ts": 1,
+      "fx": {
+        "add": 2,
+        "alpha": 8,
+        "rings": 0,
+        "drawAdd": 2,
+        "drawAlpha": 8
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 18,
+      "t": 11537.8,
+      "dt": 8.5,
+      "ts": 1,
+      "fx": {
+        "add": 2,
+        "alpha": 9,
+        "rings": 0,
+        "drawAdd": 2,
+        "drawAlpha": 9
+      },
+      "nums": [],
+      "inked": null,
+      "dmg": 0,
+      "kills": 0,
+      "combo": 0,
+      "coins": 0,
+      "phase": "fire"
+    },
+    {
+      "f": 19,
+      "t": 11738.4,
+      "dt": 200.6,
+      "ts": 0,
+      "fx": {
+        "add": 16,
+        "alpha": 72,
+        "rings": 1,
+        "drawAdd": 16,
+        "drawAlpha": 72
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 1.35,
+          "worldW": 2.44,
+          "worldH": 1.06,
+          "capPx": 14.4,
+          "boxWpx": 95.5,
+          "feet": {
+            "x": 0.88,
+            "y": 1.07,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 20,
+      "t": 11755.4,
+      "dt": 17,
+      "ts": 1,
+      "fx": {
+        "add": 17,
+        "alpha": 74,
+        "rings": 1,
+        "drawAdd": 17,
+        "drawAlpha": 74
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 1.35,
+          "worldW": 2.44,
+          "worldH": 1.06,
+          "capPx": 14.4,
+          "boxWpx": 95.5,
+          "feet": {
+            "x": 0.88,
+            "y": 1.07,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 21,
+      "t": 11932.1,
+      "dt": 176.7,
+      "ts": 1,
+      "fx": {
+        "add": 17,
+        "alpha": 75,
+        "rings": 1,
+        "drawAdd": 17,
+        "drawAlpha": 75
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 1.481,
+          "worldW": 2.67,
+          "worldH": 1.16,
+          "capPx": 15.8,
+          "boxWpx": 104.9,
+          "feet": {
+            "x": 0.88,
+            "y": 1.1,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": {
+        "framesToPaint": 21,
+        "tries": 3,
+        "msToPaint": 193.7
+      },
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 22,
+      "t": 11996.4,
+      "dt": 64.3,
+      "ts": 1,
+      "fx": {
+        "add": 39,
+        "alpha": 73,
+        "rings": 1,
+        "drawAdd": 39,
+        "drawAlpha": 73
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 1.261,
+          "worldW": 2.28,
+          "worldH": 0.99,
+          "capPx": 13.5,
+          "boxWpx": 89.6,
+          "feet": {
+            "x": 0.88,
+            "y": 1.17,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": {
+        "framesToPaint": 22,
+        "tries": 1,
+        "msToPaint": 258
+      },
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 23,
+      "t": 12163.7,
+      "dt": 167.3,
+      "ts": 1,
+      "fx": {
+        "add": 38,
+        "alpha": 72,
+        "rings": 1,
+        "drawAdd": 38,
+        "drawAlpha": 72
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 1.105,
+          "worldW": 1.99,
+          "worldH": 0.86,
+          "capPx": 11.8,
+          "boxWpx": 78.7,
+          "feet": {
+            "x": 0.88,
+            "y": 1.23,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 24,
+      "t": 12180.9,
+      "dt": 17.2,
+      "ts": 1,
+      "fx": {
+        "add": 37,
+        "alpha": 71,
+        "rings": 1,
+        "drawAdd": 37,
+        "drawAlpha": 71
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 1.094,
+          "worldW": 1.97,
+          "worldH": 0.86,
+          "capPx": 11.7,
+          "boxWpx": 77.9,
+          "feet": {
+            "x": 0.88,
+            "y": 1.25,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 25,
+      "t": 12188.6,
+      "dt": 7.7,
+      "ts": 1,
+      "fx": {
+        "add": 34,
+        "alpha": 69,
+        "rings": 1,
+        "drawAdd": 34,
+        "drawAlpha": 69
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 1.071,
+          "worldW": 1.93,
+          "worldH": 0.84,
+          "capPx": 11.5,
+          "boxWpx": 76.4,
+          "feet": {
+            "x": 0.88,
+            "y": 1.29,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 26,
+      "t": 12206.6,
+      "dt": 18,
+      "ts": 1,
+      "fx": {
+        "add": 28,
+        "alpha": 66,
+        "rings": 1,
+        "drawAdd": 28,
+        "drawAlpha": 66
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 1.06,
+          "worldW": 1.91,
+          "worldH": 0.83,
+          "capPx": 11.4,
+          "boxWpx": 75.7,
+          "feet": {
+            "x": 0.88,
+            "y": 1.3,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 27,
+      "t": 12363.9,
+      "dt": 157.3,
+      "ts": 1,
+      "fx": {
+        "add": 24,
+        "alpha": 60,
+        "rings": 1,
+        "drawAdd": 24,
+        "drawAlpha": 60
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 1.04,
+          "worldW": 1.88,
+          "worldH": 0.81,
+          "capPx": 11.2,
+          "boxWpx": 74.3,
+          "feet": {
+            "x": 0.88,
+            "y": 1.35,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 28,
+      "t": 12380,
+      "dt": 16.1,
+      "ts": 1,
+      "fx": {
+        "add": 24,
+        "alpha": 52,
+        "rings": 1,
+        "drawAdd": 24,
+        "drawAlpha": 52
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 1.024,
+          "worldW": 1.85,
+          "worldH": 0.8,
+          "capPx": 11,
+          "boxWpx": 73.3,
+          "feet": {
+            "x": 0.88,
+            "y": 1.38,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 29,
+      "t": 12546.2,
+      "dt": 166.2,
+      "ts": 1,
+      "fx": {
+        "add": 20,
+        "alpha": 43,
+        "rings": 1,
+        "drawAdd": 20,
+        "drawAlpha": 43
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 0.995,
+          "worldW": 1.8,
+          "worldH": 0.78,
+          "capPx": 10.7,
+          "boxWpx": 71.2,
+          "feet": {
+            "x": 0.88,
+            "y": 1.41,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 30,
+      "t": 12550,
+      "dt": 3.8,
+      "ts": 1,
+      "fx": {
+        "add": 18,
+        "alpha": 41,
+        "rings": 1,
+        "drawAdd": 18,
+        "drawAlpha": 41
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 0.965,
+          "worldW": 1.74,
+          "worldH": 0.75,
+          "capPx": 10.4,
+          "boxWpx": 69.1,
+          "feet": {
+            "x": 0.88,
+            "y": 1.43,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 31,
+      "t": 12591.1,
+      "dt": 41.1,
+      "ts": 1,
+      "fx": {
+        "add": 16,
+        "alpha": 39,
+        "rings": 0,
+        "drawAdd": 16,
+        "drawAlpha": 39
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 0.955,
+          "worldW": 1.72,
+          "worldH": 0.75,
+          "capPx": 10.3,
+          "boxWpx": 68.5,
+          "feet": {
+            "x": 0.88,
+            "y": 1.44,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 32,
+      "t": 12595.7,
+      "dt": 4.6,
+      "ts": 1,
+      "fx": {
+        "add": 14,
+        "alpha": 37,
+        "rings": 0,
+        "drawAdd": 14,
+        "drawAlpha": 37
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 0.927,
+          "worldW": 1.67,
+          "worldH": 0.72,
+          "capPx": 10,
+          "boxWpx": 66.5,
+          "feet": {
+            "x": 0.88,
+            "y": 1.45,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 33,
+      "t": 12603.4,
+      "dt": 7.7,
+      "ts": 1,
+      "fx": {
+        "add": 14,
+        "alpha": 37,
+        "rings": 0,
+        "drawAdd": 14,
+        "drawAlpha": 37
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 0.838,
+          "worldW": 1.51,
+          "worldH": 0.66,
+          "capPx": 9,
+          "boxWpx": 60.1,
+          "feet": {
+            "x": 0.88,
+            "y": 1.45,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    },
+    {
+      "f": 34,
+      "t": 12765.4,
+      "dt": 162,
+      "ts": 1,
+      "fx": {
+        "add": 14,
+        "alpha": 33,
+        "rings": 0,
+        "drawAdd": 14,
+        "drawAlpha": 33
+      },
+      "nums": [
+        {
+          "id": "o207",
+          "scale": 0.588,
+          "worldW": 1.06,
+          "worldH": 0.46,
+          "capPx": 6.3,
+          "boxWpx": 42.2,
+          "feet": {
+            "x": 0.88,
+            "y": 1.46,
+            "z": -4.3
+          }
+        }
+      ],
+      "inked": null,
+      "dmg": 330,
+      "kills": 1,
+      "combo": 1,
+      "coins": 20,
+      "phase": "fire"
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "t": "2026-09-30T12:58:17.892Z",
+  "viewport": "phone-portrait",
+  "size": "390x844@2",
+  "cpuThrottle": 4,
+  "cases": [
+    {
+      "name": "A-baseline",
+      "note": "as shipped",
+      "js": "null",
+      "frames": {
+        "n": 74,
+        "spanS": 8.26,
+        "meanMs": 111.66,
+        "fpsMean": 9,
+        "p50": 80.8,
+        "p95": 317.5,
+        "p99": 583.2,
+        "max": 583.2,
+        "longOver50": 46,
+        "longOver33": 56,
+        "longOver50Pct": 62.16,
+        "longOver33Pct": 75.68
+      },
+      "viewMs": 114.97,
+      "hudMs": 2.84,
+      "state": {
+        "phase": "step",
+        "round": 2,
+        "kills": 2,
+        "steps": 42,
+        "err": null,
+        "objects": 101
+      },
+      "shot": {
+        "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p11-r1\\ab-phone-portrait-A-baseline.png",
+        "bytes": 410256,
+        "sha": "2bbd83a369d099006022b88ade622e48ed72cb1d6c6e10d1b61e853acb0c345b",
+        "pngW": 780,
+        "pngH": 1688,
+        "expectW": 780,
+        "expectH": 1688,
+        "match": true
+      }
+    },
+    {
+      "name": "B-no-shadow",
+      "note": "shadowMap.enabled = false (isolates the shadow pass)",
+      "js": "__bh.view.renderer.shadowMap.enabled = false; __bh.view.scene.traverse(n=>{if(n.isDirectionalLight)n.castShadow=false;});",
+      "frames": {
+        "n": 107,
+        "spanS": 8.01,
+        "meanMs": 74.86,
+        "fpsMean": 13.4,
+        "p50": 50,
+        "p95": 199.5,
+        "p99": 316.6,
+        "max": 500.1,
+        "longOver50": 53,
+        "longOver33": 76,
+        "longOver50Pct": 49.53,
+        "longOver33Pct": 71.03
+      },
+      "viewMs": 87.01,
+      "hudMs": 1.92,
+      "state": {
+        "phase": "fire",
+        "round": 3,
+        "kills": 4,
+        "steps": 105,
+        "err": null,
+        "objects": 106
+      },
+      "shot": {
+        "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p11-r1\\ab-phone-portrait-B-no-shadow.png",
+        "bytes": 371689,
+        "sha": "8401899144efdd7a91c35986036053837dcc887b30148d87b62ddd60dbf7ac4f",
+        "pngW": 780,
+        "pngH": 1688,
+        "expectW": 780,
+        "expectH": 1688,
+        "match": true
+      }
+    },
+    {
+      "name": "C-dpr1",
+      "note": "setPixelRatio(1) (isolates fill rate)",
+      "js": "__bh.view.renderer.setPixelRatio(1); __bh.view.syncSize(true);",
+      "frames": {
+        "n": 82,
+        "spanS": 7.91,
+        "meanMs": 96.51,
+        "fpsMean": 10.4,
+        "p50": 33.6,
+        "p95": 449.7,
+        "p99": 851,
+        "max": 851,
+        "longOver50": 36,
+        "longOver33": 43,
+        "longOver50Pct": 43.9,
+        "longOver33Pct": 52.44
+      },
+      "viewMs": 80.79,
+      "hudMs": 1.69,
+      "state": {
+        "phase": "fire",
+        "round": 2,
+        "kills": 2,
+        "steps": 110,
+        "err": null,
+        "objects": 102
+      },
+      "shot": {
+        "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p11-r1\\ab-phone-portrait-C-dpr1.png",
+        "bytes": 341402,
+        "sha": "8d6491c592773f93163168527b3377f9a083bebfdc92a10ff1128b2d9a82c84a",
+        "pngW": 780,
+        "pngH": 1688,
+        "expectW": 780,
+        "expectH": 1688,
+        "match": true
+      }
+    },
+    {
+      "name": "D-dpr1-no-shadow",
+      "note": "both",
+      "js": "__bh.view.renderer.shadowMap.enabled=false; __bh.view.scene.traverse(n=>{if(n.isDirectionalLight)n.castShadow=false;}); __bh.view.renderer.setPixelRatio(1); __bh.view.syncSize(true);",
+      "frames": {
+        "n": 93,
+        "spanS": 7.9,
+        "meanMs": 84.92,
+        "fpsMean": 11.8,
+        "p50": 33.3,
+        "p95": 397.1,
+        "p99": 1036.4,
+        "max": 1036.4,
+        "longOver50": 35,
+        "longOver33": 42,
+        "longOver50Pct": 37.63,
+        "longOver33Pct": 45.16
+      },
+      "viewMs": 77.07,
+      "hudMs": 5.91,
+      "state": {
+        "phase": "fire",
+        "round": 2,
+        "kills": 3,
+        "steps": 46,
+        "err": null,
+        "objects": 102
+      },
+      "shot": {
+        "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p11-r1\\ab-phone-portrait-D-dpr1-no-shadow.png",
+        "bytes": 340935,
+        "sha": "d991bd9e5db22eae1c9ae899a65508801a03c82a241e0963c73a660c7e6d8bf0",
+        "pngW": 780,
+        "pngH": 1688,
+        "expectW": 780,
+        "expectH": 1688,
+        "match": true
+      }
+    },
+    {
+      "name": "E-shadow-on-dpr1",
+      "error": "eval: Uncaught \"ReferenceError: __p11autoStart is not defined\\n    at <anonymous>:1:14\""
+    },
+    {
+      "name": "F-fx-off",
+      "note": "hide every fx object (isolates particle cost)",
+      "js": "window.__p11noFx = true; const m = __bh.ctx.objects.values(); for (const o of m) if (o.fx?.script) o.visible = false;",
+      "frames": {
+        "n": 89,
+        "spanS": 7.9,
+        "meanMs": 88.73,
+        "fpsMean": 11.3,
+        "p50": 50,
+        "p95": 250,
+        "p99": 549.4,
+        "max": 549.4,
+        "longOver50": 44,
+        "longOver33": 55,
+        "longOver50Pct": 49.44,
+        "longOver33Pct": 61.8
+      },
+      "viewMs": 90.58,
+      "hudMs": 1.26,
+      "state": {
+        "phase": "step",
+        "round": 2,
+        "kills": 3,
+        "steps": 45,
+        "err": null,
+        "objects": 106
+      },
+      "shot": {
+        "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p11-r1\\ab-phone-portrait-F-fx-off.png",
+        "bytes": 411081,
+        "sha": "791a8c2149295db6cf50da2a5b9a06a133f3289b2605e10dab41295f877edd19",
+        "pngW": 780,
+        "pngH": 1688,
+        "expectW": 780,
+        "expectH": 1688,
+        "match": true
+      }
+    }
+  ],
+  "consoleErrors": []
+}

@@ -1,0 +1,29 @@
+# 20 levels x 30 waves. One row per level: game.js reads it by S.level; every per-level difficulty number lives here.
+# hp0/hpStep: a green's HP at wave 1 and added per wave; grow: x per wave after wave 10 (compounding)
+# rowMin/rowMax: monsters in a new row; blue: robot share; superFrom/superMul: first wave of 超级怪 and x on tuning superChance
+# ram/orb: x on the bottom-row ram and the 超级怪 orb damage
+# heal/myst: x on the 补血怪 / 问号怪 spawn chance (myst also shortens the gap between two ?s): how a hard level gets kinder
+# retuned 2026-09-29 (buji: 可以调难度；降难度用补血怪/问号怪；残怪行为不动) against the offline tester (picks cards, hunts heal/? monsters, no revive, 20 seeds):
+#   L1-6 100%, L7-8 90%, L9-10 70%, L11-13 65%, L15 55%, L16 45%, L18 40%, L19-20 30-35%
+waves: 30
+levels:
+  - { n: 1, name: 新兵训练, hp0: 350, hpStep: 300, grow: 1, rowMin: 2, rowMax: 4, blue: 0.08, superFrom: 14, superMul: 0.5, ram: 0.6, orb: 0.6, heal: 1, myst: 1 }
+  - { n: 2, name: 街角初战, hp0: 390, hpStep: 350, grow: 1.003, rowMin: 2, rowMax: 4, blue: 0.09, superFrom: 13, superMul: 0.56, ram: 0.65, orb: 0.64, heal: 1, myst: 1 }
+  - { n: 3, name: 机器人来了, hp0: 440, hpStep: 410, grow: 1.005, rowMin: 2, rowMax: 4, blue: 0.11, superFrom: 13, superMul: 0.62, ram: 0.71, orb: 0.68, heal: 1, myst: 1 }
+  - { n: 4, name: 红灯路口, hp0: 564, hpStep: 540, grow: 1.0081, rowMin: 2, rowMax: 5, blue: 0.12, superFrom: 12, superMul: 0.67, ram: 0.76, orb: 0.73, heal: 1, myst: 1 }
+  - { n: 5, name: 双车道, hp0: 662, hpStep: 650, grow: 1.0113, rowMin: 3, rowMax: 5, blue: 0.14, superFrom: 12, superMul: 0.73, ram: 0.81, orb: 0.77, heal: 1, myst: 1 }
+  - { n: 6, name: 晚高峰, hp0: 782, hpStep: 782, grow: 1.0134, rowMin: 3, rowMax: 5, blue: 0.15, superFrom: 11, superMul: 0.79, ram: 0.86, orb: 0.81, heal: 1, myst: 1 }
+  - { n: 7, name: 超级怪现身, hp0: 911, hpStep: 925, grow: 1.0166, rowMin: 3, rowMax: 5, blue: 0.17, superFrom: 11, superMul: 0.85, ram: 0.92, orb: 0.85, heal: 1, myst: 1 }
+  - { n: 8, name: 立交桥, hp0: 978, hpStep: 1005, grow: 1.0187, rowMin: 3, rowMax: 5, blue: 0.18, superFrom: 10, superMul: 0.91, ram: 0.97, orb: 0.89, heal: 1.05, myst: 1.03 }
+  - { n: 9, name: 隧道口, hp0: 1050, hpStep: 1068, grow: 1.0206, rowMin: 3, rowMax: 5, blue: 0.2, superFrom: 10, superMul: 0.98, ram: 1.02, orb: 0.94, heal: 1.1, myst: 1.07 }
+  - { n: 10, name: 十字要塞, hp0: 1032, hpStep: 1040, grow: 1.0214, rowMin: 3, rowMax: 5, blue: 0.21, superFrom: 9, superMul: 1.01, ram: 1.04, orb: 0.95, heal: 1.15, myst: 1.1 }
+  - { n: 11, name: 暴雨街区, hp0: 1057, hpStep: 1055, grow: 1.0221, rowMin: 3, rowMax: 5, blue: 0.22, superFrom: 9, superMul: 1.03, ram: 1.07, orb: 0.97, heal: 1.22, myst: 1.15 }
+  - { n: 12, name: 钢铁车队, hp0: 1081, hpStep: 1071, grow: 1.0228, rowMin: 3, rowMax: 5, blue: 0.23, superFrom: 8, superMul: 1.06, ram: 1.09, orb: 0.99, heal: 1.3, myst: 1.2 }
+  - { n: 13, name: 夜巡, hp0: 1105, hpStep: 1086, grow: 1.0235, rowMin: 3, rowMax: 5, blue: 0.24, superFrom: 8, superMul: 1.09, ram: 1.11, orb: 1.01, heal: 1.38, myst: 1.25 }
+  - { n: 14, name: 废弃工厂, hp0: 1129, hpStep: 1101, grow: 1.0242, rowMin: 3, rowMax: 5, blue: 0.25, superFrom: 8, superMul: 1.12, ram: 1.13, orb: 1.02, heal: 1.45, myst: 1.3 }
+  - { n: 15, name: 紫色风暴, hp0: 1145, hpStep: 1108, grow: 1.0249, rowMin: 3, rowMax: 5, blue: 0.26, superFrom: 7, superMul: 1.15, ram: 1.15, orb: 1.04, heal: 1.53, myst: 1.35 }
+  - { n: 16, name: 高速封锁, hp0: 1161, hpStep: 1115, grow: 1.0256, rowMin: 3, rowMax: 5, blue: 0.27, superFrom: 7, superMul: 1.17, ram: 1.18, orb: 1.06, heal: 1.62, myst: 1.4 }
+  - { n: 17, name: 城市心脏, hp0: 1176, hpStep: 1122, grow: 1.0263, rowMin: 3, rowMax: 5, blue: 0.28, superFrom: 6, superMul: 1.2, ram: 1.2, orb: 1.07, heal: 1.7, myst: 1.45 }
+  - { n: 18, name: 最后防线, hp0: 1190, hpStep: 1129, grow: 1.027, rowMin: 3, rowMax: 5, blue: 0.29, superFrom: 6, superMul: 1.23, ram: 1.22, orb: 1.09, heal: 1.73, myst: 1.5 }
+  - { n: 19, name: 钢铁洪流, hp0: 1204, hpStep: 1134, grow: 1.0277, rowMin: 3, rowMax: 5, blue: 0.3, superFrom: 6, superMul: 1.26, ram: 1.24, orb: 1.11, heal: 1.77, myst: 1.55 }
+  - { n: 20, name: 终极决战, hp0: 1217, hpStep: 1140, grow: 1.0284, rowMin: 3, rowMax: 5, blue: 0.31, superFrom: 5, superMul: 1.29, ram: 1.26, orb: 1.12, heal: 1.8, myst: 1.6 }

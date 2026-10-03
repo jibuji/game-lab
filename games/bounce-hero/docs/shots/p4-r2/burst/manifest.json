@@ -1,0 +1,667 @@
+{
+  "note": "慢动作逐帧连拍：setSpeed(0.02) 把整局拉长后普通截图取样，相邻两帧只差约 1% 动画进度。hit-NN=全帧，zoom-hit-NN=命中点 clip@2.4x。ts=ctx.timeScale()，fx=window.__fx.stats() 活体粒子/冲击环数。",
+  "speed": 0.02,
+  "target": {
+    "id": "o197",
+    "kind": "green",
+    "x": 2,
+    "z": -4.5,
+    "hpText": "330",
+    "visible": true
+  },
+  "clip": {
+    "x": 552,
+    "y": 0,
+    "width": 520,
+    "height": 330,
+    "scale": 2.4
+  },
+  "hitSample": -1,
+  "events": [
+    {
+      "n": "fx",
+      "t": 4987,
+      "dur": null,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": [
+        0.66,
+        4.11
+      ],
+      "kind": "fx"
+    },
+    {
+      "n": "fx",
+      "t": 32913,
+      "dur": null,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": [
+        1.92,
+        -4.08
+      ],
+      "kind": "fx"
+    },
+    {
+      "n": "hitstop",
+      "t": 32914,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "screenShake",
+      "t": 32914,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "hitstop",
+      "t": 32914,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "screenShake",
+      "t": 32914,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "fx",
+      "t": 32914,
+      "dur": null,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": [
+        2,
+        -4.5
+      ],
+      "kind": "fx"
+    },
+    {
+      "n": "shockwave",
+      "t": 32914,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "name": null,
+      "pos": [
+        2,
+        -4.5
+      ],
+      "kind": null
+    },
+    {
+      "n": "fx",
+      "t": 36254,
+      "dur": null,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": [
+        2,
+        -4.5
+      ],
+      "kind": "fx"
+    },
+    {
+      "n": "uiEvent",
+      "t": 36254,
+      "dur": null,
+      "scale": null,
+      "intensity": null,
+      "name": "coins",
+      "pos": null,
+      "kind": null
+    }
+  ],
+  "frames": [
+    {
+      "i": 401,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 0,
+        "combo": 0,
+        "kills": 0,
+        "coins": 0,
+        "fly": 1,
+        "fx": {
+          "add": 1,
+          "alpha": 7,
+          "rings": 0,
+          "drawAdd": 1,
+          "drawAlpha": 7
+        },
+        "ms": 31432
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-401.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-401.png",
+      "fullBytes": 628356,
+      "zoomBytes": 583422
+    },
+    {
+      "i": 402,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 3,
+          "alpha": 41,
+          "rings": 0,
+          "drawAdd": 3,
+          "drawAlpha": 41
+        },
+        "ms": 33766
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-402.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-402.png",
+      "fullBytes": 628175,
+      "zoomBytes": 585177
+    },
+    {
+      "i": 403,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 3,
+          "alpha": 6,
+          "rings": 0,
+          "drawAdd": 3,
+          "drawAlpha": 6
+        },
+        "ms": 35357
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-403.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-403.png",
+      "fullBytes": 628667,
+      "zoomBytes": 582671
+    },
+    {
+      "i": 404,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 10,
+          "alpha": 8,
+          "rings": 0,
+          "drawAdd": 10,
+          "drawAlpha": 8
+        },
+        "ms": 36325
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-404.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-404.png",
+      "fullBytes": 634221,
+      "zoomBytes": 621143
+    },
+    {
+      "i": 405,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 4,
+          "alpha": 8,
+          "rings": 0,
+          "drawAdd": 4,
+          "drawAlpha": 8
+        },
+        "ms": 37218
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-405.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-405.png",
+      "fullBytes": 624121,
+      "zoomBytes": 565354
+    },
+    {
+      "i": 406,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 2,
+          "alpha": 8,
+          "rings": 0,
+          "drawAdd": 2,
+          "drawAlpha": 8
+        },
+        "ms": 38763
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-406.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-406.png",
+      "fullBytes": 624161,
+      "zoomBytes": 565734
+    },
+    {
+      "i": 407,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 1,
+          "alpha": 7,
+          "rings": 0,
+          "drawAdd": 1,
+          "drawAlpha": 7
+        },
+        "ms": 41124
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-407.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-407.png",
+      "fullBytes": 624100,
+      "zoomBytes": 565432
+    },
+    {
+      "i": 408,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 0,
+          "alpha": 6,
+          "rings": 0,
+          "drawAdd": 0,
+          "drawAlpha": 6
+        },
+        "ms": 42031
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-408.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-408.png",
+      "fullBytes": 624114,
+      "zoomBytes": 565542
+    },
+    {
+      "i": 409,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 0,
+          "alpha": 9,
+          "rings": 0,
+          "drawAdd": 0,
+          "drawAlpha": 9
+        },
+        "ms": 42979
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-409.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-409.png",
+      "fullBytes": 624223,
+      "zoomBytes": 565747
+    },
+    {
+      "i": 410,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 1,
+          "alpha": 6,
+          "rings": 0,
+          "drawAdd": 1,
+          "drawAlpha": 6
+        },
+        "ms": 43942
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-410.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-410.png",
+      "fullBytes": 624188,
+      "zoomBytes": 565365
+    },
+    {
+      "i": 411,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 1,
+          "alpha": 7,
+          "rings": 0,
+          "drawAdd": 1,
+          "drawAlpha": 7
+        },
+        "ms": 44963
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-411.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-411.png",
+      "fullBytes": 624173,
+      "zoomBytes": 565461
+    },
+    {
+      "i": 412,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 1,
+          "alpha": 8,
+          "rings": 0,
+          "drawAdd": 1,
+          "drawAlpha": 8
+        },
+        "ms": 47064
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-412.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-412.png",
+      "fullBytes": 624139,
+      "zoomBytes": 565621
+    },
+    {
+      "i": 413,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 3,
+          "alpha": 7,
+          "rings": 0,
+          "drawAdd": 3,
+          "drawAlpha": 7
+        },
+        "ms": 48525
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-413.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-413.png",
+      "fullBytes": 624214,
+      "zoomBytes": 565327
+    },
+    {
+      "i": 414,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 2,
+          "alpha": 8,
+          "rings": 0,
+          "drawAdd": 2,
+          "drawAlpha": 8
+        },
+        "ms": 49478
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-414.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-414.png",
+      "fullBytes": 624104,
+      "zoomBytes": 565686
+    },
+    {
+      "i": 415,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 2,
+          "alpha": 7,
+          "rings": 0,
+          "drawAdd": 2,
+          "drawAlpha": 7
+        },
+        "ms": 50466
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-415.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-415.png",
+      "fullBytes": 624100,
+      "zoomBytes": 564857
+    },
+    {
+      "i": 416,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 3,
+          "alpha": 9,
+          "rings": 0,
+          "drawAdd": 3,
+          "drawAlpha": 9
+        },
+        "ms": 51436
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-416.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-416.png",
+      "fullBytes": 623959,
+      "zoomBytes": 562711
+    },
+    {
+      "i": 417,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 2,
+          "alpha": 6,
+          "rings": 0,
+          "drawAdd": 2,
+          "drawAlpha": 6
+        },
+        "ms": 53187
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-417.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-417.png",
+      "fullBytes": 623792,
+      "zoomBytes": 560504
+    },
+    {
+      "i": 418,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 1,
+          "alpha": 8,
+          "rings": 0,
+          "drawAdd": 1,
+          "drawAlpha": 8
+        },
+        "ms": 55273
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-418.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-418.png",
+      "fullBytes": 623833,
+      "zoomBytes": 557989
+    },
+    {
+      "i": 419,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 2,
+          "alpha": 8,
+          "rings": 0,
+          "drawAdd": 2,
+          "drawAlpha": 8
+        },
+        "ms": 56215
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-419.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-419.png",
+      "fullBytes": 623696,
+      "zoomBytes": 557491
+    },
+    {
+      "i": 420,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 2,
+          "alpha": 9,
+          "rings": 0,
+          "drawAdd": 2,
+          "drawAlpha": 9
+        },
+        "ms": 57454
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-420.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-420.png",
+      "fullBytes": 623695,
+      "zoomBytes": 557449
+    },
+    {
+      "i": 421,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 4,
+          "alpha": 7,
+          "rings": 0,
+          "drawAdd": 4,
+          "drawAlpha": 7
+        },
+        "ms": 58725
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-421.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-421.png",
+      "fullBytes": 623405,
+      "zoomBytes": 557449
+    },
+    {
+      "i": 422,
+      "state": {
+        "ts": 1,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 4,
+          "alpha": 6,
+          "rings": 0,
+          "drawAdd": 4,
+          "drawAlpha": 6
+        },
+        "ms": 59788
+      },
+      "hit": "docs/shots/p4-r2/burst/hit-422.png",
+      "zoom": "docs/shots/p4-r2/burst/zoom-hit-422.png",
+      "fullBytes": 623169,
+      "zoomBytes": 557449
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "t": "2026-09-30T10:59:45.810Z",
+  "chrome": "existing-chrome:9333",
+  "viewport": {
+    "w": 390,
+    "h": 844,
+    "dsf": 1
+  },
+  "tag": "phone",
+  "shots": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r2\\phone_start.png",
+      "bytes": 130201,
+      "sha": "24bae25f12a9edc00ef821649f06a5bf2bafde9a1cbc595dd2a6d604a173b998",
+      "pngW": 390,
+      "pngH": 844,
+      "expectW": 390,
+      "expectH": 844,
+      "match": true,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "monsters": 5,
+        "boss": null,
+        "menu": null,
+        "cards": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "aim",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r2\\phone_aim.png",
+      "bytes": 138905,
+      "sha": "b1eed529fec6ce65467e915b650b0ca605303e75e2b5fdeacdbab814ff611025",
+      "pngW": 390,
+      "pngH": 844,
+      "expectW": 390,
+      "expectH": 844,
+      "match": true,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "monsters": 3,
+        "boss": null,
+        "menu": null,
+        "cards": null
+      },
+      "note": {
+        "target": {
+          "id": "o299",
+          "kind": "green",
+          "x": 3,
+          "z": -4.5,
+          "hpText": "330",
+          "visible": true
+        }
+      }
+    }
+  ],
+  "consoleErrors": []
+}

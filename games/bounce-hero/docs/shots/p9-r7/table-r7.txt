@@ -1,0 +1,255 @@
+P9-r7 evidence tables
+generated from: run-after-2208.json, run-after-2241.json, run-after-phone.json, run-noadapt-2208.json
+
+== 1 · bottom pair, ring vs the road — CONTROLLED pair (same build, same probe, only --ring pinned) ==
+noadapt-* pins --ring to the light candidate everywhere: that is R6's state on this build, so the
+delta is the rule and nothing else. R6's own numbers (docs/critic-trials/P9-r6-blind.md §B.3) were
+dE 0.0 and 6.2; measured here, in the probe's own words:
+
+| run | viewport | scene | chip | ring (measured) | nearestMinDE | p05 | p50 | share<10 | share<20 |
+|---|---|---|---|---|---|---|---|---|---|
+| after-2208 | 2208x968 | start | .ballchip | 46,51,112 | 45.24 | 59.69 | 73.74 | 0.0% | 0.0% |
+| after-2208 | 2208x968 | start | .hpchip | 46,51,112 | 45.24 | 67.17 | 73.74 | 0.0% | 0.0% |
+| after-2208 | 2208x968 | aim | .ballchip | 46,51,112 | 30.20 | 46.30 | 75.21 | 0.0% | 0.0% |
+| after-2208 | 2208x968 | aim | .hpchip | 46,51,112 | 30.20 | 67.17 | 75.22 | 0.0% | 0.0% |
+| after-2208 | 2208x968 | boss | .ballchip | 46,51,112 | 30.20 | 60.63 | 75.22 | 0.0% | 0.0% |
+| after-2208 | 2208x968 | boss | .hpchip | 46,51,112 | 10.82 | 46.74 | 72.59 | 0.0% | 3.2% |
+| after-2208 | 2208x968 | lv3 | .ballchip | 46,51,112 | 30.20 | 46.30 | 75.21 | 0.0% | 0.0% |
+| after-2208 | 2208x968 | lv3 | .hpchip | 46,51,112 | 30.20 | 67.17 | 75.22 | 0.0% | 0.0% |
+| after-2208 | 2208x968 | lv8 | .ballchip | 46,51,112 | 30.20 | 46.30 | 75.21 | 0.0% | 0.0% |
+| after-2208 | 2208x968 | lv8 | .hpchip | 46,51,112 | 30.20 | 67.17 | 75.22 | 0.0% | 0.0% |
+| after-2208 | 2208x968 | lv15 | .ballchip | 46,51,112 | 45.24 | 59.69 | 73.74 | 0.0% | 0.0% |
+| after-2208 | 2208x968 | lv15 | .hpchip | 46,51,112 | 45.24 | 67.17 | 73.74 | 0.0% | 0.0% |
+| after-2241 | 2241x1115 | start | .ballchip | 46,51,112 | 67.17 | 67.17 | 75.22 | 0.0% | 0.0% |
+| after-2241 | 2241x1115 | start | .hpchip | 46,51,112 | 67.17 | 72.04 | 75.22 | 0.0% | 0.0% |
+| after-2241 | 2241x1115 | aim | .ballchip | 46,51,112 | 67.17 | 67.17 | 75.22 | 0.0% | 0.0% |
+| after-2241 | 2241x1115 | aim | .hpchip | 46,51,112 | 67.17 | 72.04 | 75.22 | 0.0% | 0.0% |
+| after-2241 | 2241x1115 | boss | .ballchip | 46,51,112 | 30.00 | 50.17 | 74.18 | 0.0% | 0.0% |
+| after-2241 | 2241x1115 | boss | .hpchip | 46,51,112 | 59.56 | 71.32 | 75.22 | 0.0% | 0.0% |
+| after-phone | 390x844 | start | .ballchip | 46,51,112 | 49.72 | 67.52 | 76.36 | 0.0% | 0.0% |
+| after-phone | 390x844 | start | .hpchip | 46,51,112 | 32.22 | 48.67 | 76.36 | 0.0% | 0.0% |
+| after-phone | 390x844 | aim | .ballchip | 46,51,112 | 49.72 | 67.53 | 76.36 | 0.0% | 0.0% |
+| after-phone | 390x844 | aim | .hpchip | 46,51,112 | 39.44 | 48.67 | 76.36 | 0.0% | 0.0% |
+| after-phone | 390x844 | boss | .ballchip | 46,51,112 | 21.19 | 46.42 | 72.04 | 0.0% | 0.0% |
+| after-phone | 390x844 | boss | .hpchip | 46,51,112 | 38.61 | 72.04 | 76.36 | 0.0% | 0.0% |
+| noadapt-2208 | 2208x968 | start | .ballchip | 214,215,221 | 6.19 | 6.19 | 6.99 | 87.8% | 97.3% |
+| noadapt-2208 | 2208x968 | start | .hpchip | 214,215,221 | 6.19 | 6.19 | 6.99 | 92.7% | 98.4% |
+| noadapt-2208 | 2208x968 | aim | .ballchip | 214,215,221 | 6.19 | 6.19 | 6.99 | 89.9% | 94.3% |
+| noadapt-2208 | 2208x968 | aim | .hpchip | 214,215,221 | 6.19 | 6.19 | 6.99 | 94.0% | 96.6% |
+| noadapt-2208 | 2208x968 | boss | .ballchip | 214,215,221 | 6.19 | 6.19 | 7.69 | 94.8% | 96.5% |
+| noadapt-2208 | 2208x968 | boss | .hpchip | 214,215,221 | 6.19 | 6.19 | 6.99 | 95.1% | 97.6% |
+| noadapt-2208 | 2208x968 | lv3 | .ballchip | 214,215,221 | 6.19 | 6.19 | 6.99 | 89.9% | 94.3% |
+| noadapt-2208 | 2208x968 | lv3 | .hpchip | 214,215,221 | 6.19 | 6.19 | 6.99 | 94.0% | 96.6% |
+| noadapt-2208 | 2208x968 | lv8 | .ballchip | 214,215,221 | 6.19 | 6.19 | 6.99 | 89.9% | 94.3% |
+| noadapt-2208 | 2208x968 | lv8 | .hpchip | 214,215,221 | 6.19 | 6.19 | 6.99 | 94.0% | 96.6% |
+| noadapt-2208 | 2208x968 | lv15 | .ballchip | 214,215,221 | 6.19 | 6.19 | 6.99 | 87.8% | 97.3% |
+| noadapt-2208 | 2208x968 | lv15 | .hpchip | 214,215,221 | 6.19 | 6.19 | 6.99 | 92.7% | 98.4% |
+
+== 1b · the same band, described (mean L* is what the rule switches on) ==
+| run | viewport | scene | group | band px | meanL | minL | maxL | dE(light) | dE(dark) | live ring |
+|---|---|---|---|---|---|---|---|---|---|---|
+| after-2208 | 2208x968 | start | topbar | 54299 | 31.0 | 12.7 | 60.3 | 27.11 | 15.29 | rgba(255, 255, 255, 0.82) |
+| after-2208 | 2208x968 | start | footer | 23626 | 88.4 | 3.8 | 90.6 | 6.06 | 30.20 | rgb(46, 51, 112) |
+| after-2208 | 2208x968 | aim | topbar | 54299 | 31.0 | 12.7 | 60.3 | 27.11 | 15.29 | rgba(255, 255, 255, 0.82) |
+| after-2208 | 2208x968 | aim | footer | 23626 | 88.4 | 3.8 | 90.6 | 6.06 | 30.20 | rgb(46, 51, 112) |
+| after-2208 | 2208x968 | boss | topbar | 54886 | 30.8 | 12.7 | 58.5 | 28.78 | 15.29 | rgba(255, 255, 255, 0.82) |
+| after-2208 | 2208x968 | boss | footer | 25008 | 85.1 | 21.3 | 93.5 | 3.57 | 5.47 | rgb(46, 51, 112) |
+| after-2208 | 2208x968 | lv3 | topbar | 55060 | 32.0 | 12.7 | 60.3 | 27.11 | 15.29 | rgba(255, 255, 255, 0.82) |
+| after-2208 | 2208x968 | lv3 | footer | 23626 | 88.4 | 3.8 | 90.6 | 6.06 | 30.20 | rgb(46, 51, 112) |
+| after-2208 | 2208x968 | lv8 | topbar | 53526 | 30.6 | 14.7 | 60.3 | 27.11 | 15.29 | rgba(255, 255, 255, 0.82) |
+| after-2208 | 2208x968 | lv8 | footer | 23626 | 88.4 | 3.8 | 90.6 | 6.06 | 30.20 | rgb(46, 51, 112) |
+| after-2208 | 2208x968 | lv15 | topbar | 54947 | 31.9 | 12.7 | 58.5 | 28.78 | 15.29 | rgba(255, 255, 255, 0.82) |
+| after-2208 | 2208x968 | lv15 | footer | 23626 | 88.4 | 3.8 | 90.6 | 6.06 | 30.20 | rgb(46, 51, 112) |
+| after-2241 | 2241x1115 | start | topbar | 54299 | 35.1 | 9.7 | 65.6 | 21.91 | 15.29 | rgba(255, 255, 255, 0.82) |
+| after-2241 | 2241x1115 | start | footer | 23622 | 87.6 | 3.8 | 90.6 | 6.06 | 30.20 | rgb(46, 51, 112) |
+| after-2241 | 2241x1115 | aim | topbar | 54299 | 35.1 | 9.7 | 65.6 | 21.91 | 15.29 | rgba(255, 255, 255, 0.82) |
+| after-2241 | 2241x1115 | aim | footer | 23622 | 87.6 | 3.8 | 90.6 | 6.06 | 30.20 | rgb(46, 51, 112) |
+| after-2241 | 2241x1115 | boss | topbar | 54886 | 35.3 | 4.6 | 65.6 | 21.91 | 9.71 | rgba(255, 255, 255, 0.82) |
+| after-2241 | 2241x1115 | boss | footer | 25012 | 85.7 | 21.3 | 93.9 | 3.32 | 5.47 | rgb(46, 51, 112) |
+| after-phone | 390x844 | start | topbar | 49296 | 23.0 | 4.9 | 61.7 | 29.79 | 7.26 | rgba(255, 255, 255, 0.82) |
+| after-phone | 390x844 | start | footer | 23622 | 86.0 | 28.1 | 93.9 | 3.05 | 8.00 | rgb(46, 51, 112) |
+| after-phone | 390x844 | aim | topbar | 49296 | 23.0 | 4.5 | 61.7 | 29.95 | 6.85 | rgba(255, 255, 255, 0.82) |
+| after-phone | 390x844 | aim | footer | 23622 | 86.0 | 28.1 | 93.9 | 3.05 | 8.00 | rgb(46, 51, 112) |
+| after-phone | 390x844 | boss | topbar | 38872 | 22.9 | 4.2 | 60.1 | 30.38 | 6.85 | rgba(255, 255, 255, 0.82) |
+| after-phone | 390x844 | boss | footer | 24649 | 87.9 | 27.7 | 93.9 | 3.00 | 11.67 | rgb(46, 51, 112) |
+| noadapt-2208 | 2208x968 | start | topbar | 54299 | 31.0 | 12.7 | 60.3 | 27.11 | 15.29 | rgba(255, 255, 255, 0.82) |
+| noadapt-2208 | 2208x968 | start | footer | 23626 | 88.4 | 3.8 | 90.6 | 6.06 | 30.20 | rgba(255, 255, 255, 0.82) |
+| noadapt-2208 | 2208x968 | aim | topbar | 54299 | 31.0 | 12.7 | 60.3 | 27.11 | 15.29 | rgba(255, 255, 255, 0.82) |
+| noadapt-2208 | 2208x968 | aim | footer | 23626 | 88.4 | 3.8 | 90.6 | 6.06 | 30.20 | rgba(255, 255, 255, 0.82) |
+| noadapt-2208 | 2208x968 | boss | topbar | 54886 | 30.8 | 12.7 | 58.5 | 28.78 | 15.29 | rgba(255, 255, 255, 0.82) |
+| noadapt-2208 | 2208x968 | boss | footer | 25018 | 87.6 | 3.8 | 93.9 | 3.32 | 10.68 | rgba(255, 255, 255, 0.82) |
+| noadapt-2208 | 2208x968 | lv3 | topbar | 55060 | 32.0 | 12.7 | 60.3 | 27.11 | 15.29 | rgba(255, 255, 255, 0.82) |
+| noadapt-2208 | 2208x968 | lv3 | footer | 23626 | 88.4 | 3.8 | 90.6 | 6.06 | 30.20 | rgba(255, 255, 255, 0.82) |
+| noadapt-2208 | 2208x968 | lv8 | topbar | 53526 | 30.6 | 14.7 | 60.3 | 27.11 | 15.29 | rgba(255, 255, 255, 0.82) |
+| noadapt-2208 | 2208x968 | lv8 | footer | 23626 | 88.4 | 3.8 | 90.6 | 6.06 | 30.20 | rgba(255, 255, 255, 0.82) |
+| noadapt-2208 | 2208x968 | lv15 | topbar | 54947 | 31.9 | 12.7 | 58.5 | 28.78 | 15.29 | rgba(255, 255, 255, 0.82) |
+| noadapt-2208 | 2208x968 | lv15 | footer | 23626 | 88.4 | 3.8 | 90.6 | 6.06 | 30.20 | rgba(255, 255, 255, 0.82) |
+
+== 2 · bottom pair, GROUP centre vs viewport centre (the acceptance) and the right-hand chip's own cx ==
+| run | viewport | scene | viewport cx | group cx | off by | hero world x | hero on centre column | ballchip cx | hpchip cx | right member off |
+|---|---|---|---|---|---|---|---|---|---|---|
+| after-2208 | 2208x968 | start | 1104.00 | 1104.00 | 0.00 | 0.000 | true | 1032.00 | 1147.00 | 43.00 |
+| after-2208 | 2208x968 | aim | 1104.00 | 1104.00 | 0.00 | 0.000 | true | 1032.00 | 1147.00 | 43.00 |
+| after-2208 | 2208x968 | boss | 1104.00 | 1153.52 | 49.52 | 0.745 | false | 1081.52 | 1204.52 | 100.52 |
+| after-2208 | 2208x968 | lv3 | 1104.00 | 1104.00 | 0.00 | 0.000 | true | 1032.00 | 1147.00 | 43.00 |
+| after-2208 | 2208x968 | lv8 | 1104.00 | 1104.00 | 0.00 | 0.000 | true | 1032.00 | 1147.00 | 43.00 |
+| after-2208 | 2208x968 | lv15 | 1104.00 | 1104.00 | 0.00 | 0.000 | true | 1032.00 | 1147.00 | 43.00 |
+| after-2241 | 2241x1115 | start | 1120.50 | 1120.50 | 0.00 | 0.000 | true | 1048.50 | 1163.50 | 43.00 |
+| after-2241 | 2241x1115 | aim | 1120.50 | 1120.50 | 0.00 | 0.000 | true | 1048.50 | 1163.50 | 43.00 |
+| after-2241 | 2241x1115 | boss | 1120.50 | 1018.53 | -101.97 | -1.331 | false | 946.53 | 1069.53 | -50.97 |
+| after-phone | 390x844 | start | 195.00 | 195.00 | 0.00 | 0.000 | true | 123.00 | 238.00 | 43.00 |
+| after-phone | 390x844 | aim | 195.00 | 195.00 | 0.00 | 0.000 | true | 123.00 | 238.00 | 43.00 |
+| after-phone | 390x844 | boss | 195.00 | 125.00 | -70.00 | -1.778 | false | 53.00 | 176.00 | -19.00 |
+| noadapt-2208 | 2208x968 | start | 1104.00 | 1104.00 | 0.00 | 0.000 | true | 1032.00 | 1147.00 | 43.00 |
+| noadapt-2208 | 2208x968 | aim | 1104.00 | 1104.00 | 0.00 | 0.000 | true | 1032.00 | 1147.00 | 43.00 |
+| noadapt-2208 | 2208x968 | boss | 1104.00 | 1066.39 | -37.61 | -0.565 | false | 994.39 | 1117.39 | 13.39 |
+| noadapt-2208 | 2208x968 | lv3 | 1104.00 | 1104.00 | 0.00 | 0.000 | true | 1032.00 | 1147.00 | 43.00 |
+| noadapt-2208 | 2208x968 | lv8 | 1104.00 | 1104.00 | 0.00 | 0.000 | true | 1032.00 | 1147.00 | 43.00 |
+| noadapt-2208 | 2208x968 | lv15 | 1104.00 | 1104.00 | 0.00 | 0.000 | true | 1032.00 | 1147.00 | 43.00 |
+
+== 3 · trophy vs the '?' as two marks, 4x on the real frame ==
+| run | viewport | scene | mark | declared box | measured mark box | coverage | mean L* | mean dE vs own key |
+|---|---|---|---|---|---|---|---|---|
+| after-2208 | 2208x968 | start | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-2208 | 2208x968 | start | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| after-2208 | 2208x968 | aim | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-2208 | 2208x968 | aim | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| after-2208 | 2208x968 | boss | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-2208 | 2208x968 | boss | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| after-2208 | 2208x968 | lv3 | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-2208 | 2208x968 | lv3 | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.0 |
+| after-2208 | 2208x968 | lv8 | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-2208 | 2208x968 | lv8 | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.0 |
+| after-2208 | 2208x968 | lv15 | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-2208 | 2208x968 | lv15 | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| after-2241 | 2241x1115 | start | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-2241 | 2241x1115 | start | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| after-2241 | 2241x1115 | aim | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-2241 | 2241x1115 | aim | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| after-2241 | 2241x1115 | boss | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-2241 | 2241x1115 | boss | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| after-phone | 390x844 | start | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-phone | 390x844 | start | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| after-phone | 390x844 | aim | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-phone | 390x844 | aim | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| after-phone | 390x844 | boss | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| after-phone | 390x844 | boss | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| noadapt-2208 | 2208x968 | start | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| noadapt-2208 | 2208x968 | start | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| noadapt-2208 | 2208x968 | aim | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| noadapt-2208 | 2208x968 | aim | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| noadapt-2208 | 2208x968 | boss | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| noadapt-2208 | 2208x968 | boss | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+| noadapt-2208 | 2208x968 | lv3 | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| noadapt-2208 | 2208x968 | lv3 | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.0 |
+| noadapt-2208 | 2208x968 | lv8 | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| noadapt-2208 | 2208x968 | lv8 | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.0 |
+| noadapt-2208 | 2208x968 | lv15 | trophy | 26x26 | 13.00x16.50 | 19.1% | 81.7 | 108.2 |
+| noadapt-2208 | 2208x968 | lv15 | help | 26x26 | 13.25x18.50 | 18.1% | 44.1 | 96.1 |
+
+== 4 · top bar edge distances (R6's probe, unchanged) — the language chip is the acceptance ==
+| run | viewport | scene | pause | speed | wavePlate | levelChip | helpQuestion | langChip | coinPlate | worst |
+|---|---|---|---|---|---|---|---|---|---|---|
+| after-2208 | 2208x968 | start | 60.29 | 60.29 | 60.29 | 60.29 | 58.12 | 36.27 | 41.19 | 36.27 |
+| after-2208 | 2208x968 | aim | 60.29 | 60.29 | 60.29 | 60.29 | 58.12 | 36.27 | 41.19 | 36.27 |
+| after-2208 | 2208x968 | boss | 60.29 | 60.29 | 59.05 | 60.29 | 58.12 | 36.27 | 41.19 | 36.27 |
+| after-2208 | 2208x968 | lv3 | 60.29 | 60.29 | 60.29 | 60.29 | 57.56 | 36.55 | 41.19 | 36.55 |
+| after-2208 | 2208x968 | lv8 | 60.29 | 60.29 | 60.29 | 60.29 | 58.73 | 36.55 | 41.19 | 36.55 |
+| after-2208 | 2208x968 | lv15 | 60.29 | 60.29 | 60.29 | 60.29 | 55.83 | 36.27 | 41.19 | 36.27 |
+| after-2241 | 2241x1115 | start | 60.29 | 60.29 | 42.96 | 42.96 | 51.98 | 36.27 | 59.85 | 36.27 |
+| after-2241 | 2241x1115 | aim | 60.29 | 60.29 | 42.96 | 42.96 | 51.98 | 36.27 | 59.85 | 36.27 |
+| after-2241 | 2241x1115 | boss | 60.29 | 60.29 | 36.27 | 42.96 | 51.98 | 36.27 | 59.85 | 36.27 |
+| after-phone | 390x844 | start | 57.38 | 57.38 | 57.38 | 36.83 | 65.51 | 50.80 | 59.00 | 36.83 |
+| after-phone | 390x844 | aim | 57.66 | 57.66 | 57.66 | 36.83 | 65.51 | 50.80 | 59.70 | 36.83 |
+| after-phone | 390x844 | boss | 45.87 | 47.91 | 45.87 | 37.34 | 65.51 | 50.80 | 59.00 | 37.34 |
+| noadapt-2208 | 2208x968 | start | 60.29 | 60.29 | 60.29 | 60.29 | 58.12 | 36.27 | 41.19 | 36.27 |
+| noadapt-2208 | 2208x968 | aim | 60.29 | 60.29 | 60.29 | 60.29 | 58.12 | 36.27 | 41.19 | 36.27 |
+| noadapt-2208 | 2208x968 | boss | 60.29 | 60.29 | 59.05 | 60.29 | 58.12 | 36.27 | 41.19 | 36.27 |
+| noadapt-2208 | 2208x968 | lv3 | 60.29 | 60.29 | 60.29 | 60.29 | 58.12 | 36.55 | 41.19 | 36.55 |
+| noadapt-2208 | 2208x968 | lv8 | 60.29 | 60.29 | 60.29 | 60.29 | 58.73 | 36.55 | 41.19 | 36.55 |
+| noadapt-2208 | 2208x968 | lv15 | 60.29 | 60.29 | 60.29 | 60.29 | 55.83 | 36.27 | 41.19 | 36.27 |
+
+== 5 · the wave readout: one stroke, a visible size step ==
+| run | viewport | scene | font sizes | size ratio | stroke px (big/small) | stroke spread | baseline spread | white-ink boxes | ink ratio |
+|---|---|---|---|---|---|---|---|---|---|
+| after-2208 | 2208x968 | start | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| after-2208 | 2208x968 | aim | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| after-2208 | 2208x968 | boss | 20:32px /30:20px | 1.600 | 20:2 /30:2 | 0.000 | 0.00 | n 48.25x33.00 s 45.50x12.50 | 2.64 |
+| after-2208 | 2208x968 | lv3 | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| after-2208 | 2208x968 | lv8 | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| after-2208 | 2208x968 | lv15 | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| after-2241 | 2241x1115 | start | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| after-2241 | 2241x1115 | aim | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| after-2241 | 2241x1115 | boss | 21:32px /30:20px | 1.600 | 21:2 /30:2 | 0.000 | 0.00 | n 48.25x33.00 s 45.50x12.50 | 2.64 |
+| after-phone | 390x844 | start | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| after-phone | 390x844 | aim | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| after-phone | 390x844 | boss | 20:32px /30:20px | 1.600 | 20:2 /30:2 | 0.000 | 0.00 | n 48.25x33.00 s 45.50x12.50 | 2.64 |
+| noadapt-2208 | 2208x968 | start | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| noadapt-2208 | 2208x968 | aim | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| noadapt-2208 | 2208x968 | boss | 20:32px /30:20px | 1.600 | 20:2 /30:2 | 0.000 | 0.00 | n 48.25x33.00 s 45.50x12.50 | 2.64 |
+| noadapt-2208 | 2208x968 | lv3 | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| noadapt-2208 | 2208x968 | lv8 | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+| noadapt-2208 | 2208x968 | lv15 | 1:32px /30:20px | 1.600 | 1:2 /30:2 | 0.000 | 0.00 | n 20.25x33.00 s 45.50x12.50 | 2.64 |
+
+== 6 · R3/R4/R5/R6 regression (same probe, same fields) ==
+| metric | limit | after-2208 | after-2241 | after-phone | noadapt-2208 |
+|---|---|---|---|---|---|
+| wave font families | = 1 | 1 | 1 | 1 | 1 |
+| wave font weights | = 1 | 1 | 1 | 1 | 1 |
+| wave baseline spread px | <= 0.5 | 0 | 0 | 0 | 0 |
+| wave ink stroke spread px | <= 0.01 | 0 | 0 | 0 | 0 |
+| wave plate occluded by world % | <= 0.5 | 0 | 0 | 0 | 0 |
+| hit-test grid in-HUD % | >= 99.99 | 100 | 100 | 100 | 100 |
+| round-key diameter spread px | <= 0.5 | 0 | 0 | 0 | 0 |
+| row-2 control height spread px | <= 0.5 | 0 | 0 | 0 | 0 |
+| currency coin inside capsule | = true | true | true | true | true |
+| currency dead ink gap px | = 16 | 16/6 | 16/6 | 16/-12.2 | 16/6 |
+| bottom chip height delta px | <= 0.5 | 0 | 0 | 0 | 0 |
+| bottom pair off the hero anchor px | <= 0.5 | 0 | 0 | 0 | 0 |
+| hint strip overlaps | = 0 | 0 | 0 | 0 | 0 |
+| top-bar gap tiers | = 1 | 1 | 1 | 1 | 1 |
+| row-to-row gap px | = 8 | 8 | 8 | 8 | 8 |
+| bottom chips inter/intra ratio | >= 3.2 | 3.2/3.21 | 3.2/3.22 | 3.2 | 3.2/3.19 |
+| help mark is a vector svg | = true | true | true | true | true |
+| top-bar controls without role/name/tabindex/key | = 0/0/0/0 | 0/0/0/0 | 0/0/0/0 | 0/0/0/0 | 0/0/0/0 |
+| scrim present | = true | true | true | true | true |
+| #hud-host z-index | = 5 | 5 | 5 | 5 | 5 |
+| vignette/flash z-index | = 4 | 4 | 4 | 4 | 4 |
+| damage vignette excess over noise | <= 3 | 0.64/0.48 | 0.51/0.39 | 0.4/0.3 | 0.64/0.48 |
+
+== 7 · BOSS bar vs the second control row (local/index.html pins the bar at safeTop+114 !important) ==
+| run | viewport | scene | boss top | row-2 bottom | overlapX | overlapY | verdict |
+|---|---|---|---|---|---|---|---|
+| after-2208 | 2208x968 | start | 58.00 | 114.00 | -497.90 | 56.00 | clear |
+| after-2208 | 2208x968 | aim | 58.00 | 114.00 | -497.90 | 56.00 | clear |
+| after-2208 | 2208x968 | boss | 58.00 | 114.00 | -497.90 | 30.00 | clear |
+| after-2208 | 2208x968 | lv3 | 58.00 | 114.00 | -483.00 | 56.00 | clear |
+| after-2208 | 2208x968 | lv8 | 58.00 | 114.00 | -509.00 | 56.00 | clear |
+| after-2208 | 2208x968 | lv15 | 58.00 | 114.00 | -484.70 | 56.00 | clear |
+| after-2241 | 2241x1115 | start | 58.00 | 114.00 | -514.40 | 56.00 | clear |
+| after-2241 | 2241x1115 | aim | 58.00 | 114.00 | -514.40 | 56.00 | clear |
+| after-2241 | 2241x1115 | boss | 58.00 | 114.00 | -514.40 | 30.00 | clear |
+| after-phone | 390x844 | start | 114.00 | 114.00 | 226.20 | 0.00 | clear |
+| after-phone | 390x844 | aim | 114.00 | 114.00 | 226.20 | 0.00 | clear |
+| after-phone | 390x844 | boss | 114.00 | 114.00 | 226.20 | 0.00 | clear |
+| noadapt-2208 | 2208x968 | start | 58.00 | 114.00 | -497.90 | 56.00 | clear |
+| noadapt-2208 | 2208x968 | aim | 58.00 | 114.00 | -497.90 | 56.00 | clear |
+| noadapt-2208 | 2208x968 | boss | 58.00 | 114.00 | -497.90 | 30.00 | clear |
+| noadapt-2208 | 2208x968 | lv3 | 58.00 | 114.00 | -483.00 | 56.00 | clear |
+| noadapt-2208 | 2208x968 | lv8 | 58.00 | 114.00 | -509.00 | 56.00 | clear |
+| noadapt-2208 | 2208x968 | lv15 | 58.00 | 114.00 | -484.70 | 56.00 | clear |
+
+== 8 · run health ==
+| run | shots | failed | wrong-tab | gate failures | console errors | probe leaks | adapt-off | scrim-off |
+|---|---|---|---|---|---|---|---|---|
+| after-2208 | 66 | 0 | 0 | 1 | [] | [] | false | false |
+|   ^ boss | | | | R7: bottom chip #hud .hpchip ring is dE 10.82 from the road (want >= 18; it was 0.0 and 6.2 in R6) | | | | |
+| after-2241 | 33 | 0 | 0 | 0 | [] | [] | false | false |
+| after-phone | 33 | 0 | 0 | 0 | [] | [] | false | false |
+| noadapt-2208 | 6 | 0 | 0 | 6 | [] | ["p9-r7-adapt-off"] | true | false |
+|   ^ start | | | | R7: bottom chip #hud .ballchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) ; R7: bottom chip #hud .hpchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) | | | | |
+|   ^ aim | | | | R7: bottom chip #hud .ballchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) ; R7: bottom chip #hud .hpchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) | | | | |
+|   ^ boss | | | | R7: bottom chip #hud .ballchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) ; R7: bottom chip #hud .hpchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) | | | | |
+|   ^ lv3 | | | | R7: bottom chip #hud .ballchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) ; R7: bottom chip #hud .hpchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) | | | | |
+|   ^ lv8 | | | | R7: bottom chip #hud .ballchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) ; R7: bottom chip #hud .hpchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) | | | | |
+|   ^ lv15 | | | | R7: bottom chip #hud .ballchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) ; R7: bottom chip #hud .hpchip ring is dE 6.19 from the road (want >= 18; it was 0.0 and 6.2 in R6) | | | | |

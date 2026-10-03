@@ -1,0 +1,440 @@
+{
+  "t": "2026-09-30T11:36:05.590Z",
+  "chrome": "existing-chrome:9444",
+  "viewport": {
+    "w": 2241,
+    "h": 1115,
+    "dsf": 1
+  },
+  "tag": "before-2241",
+  "shots": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r3\\before-2241_start.png",
+      "bytes": 768172,
+      "sha": "787bb904cd35d4ee87e88142efa3bf6acf2ab142b7d950295641661b3dc02d57",
+      "pngW": 2241,
+      "pngH": 1115,
+      "expectW": 2241,
+      "expectH": 1115,
+      "match": true,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "coins": 0,
+        "monsters": 5,
+        "menu": null,
+        "cards": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "aim",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r3\\before-2241_aim.png",
+      "bytes": 786240,
+      "sha": "3516aaa62fd7f25d996ef44d3d91acbbb6fe6d9b10a49fe4272085839ababcd3",
+      "pngW": 2241,
+      "pngH": 1115,
+      "expectW": 2241,
+      "expectH": 1115,
+      "match": true,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "coins": 0,
+        "monsters": 4,
+        "menu": null,
+        "cards": null
+      },
+      "note": {
+        "target": {
+          "id": "o299",
+          "kind": "green",
+          "x": 3,
+          "z": -4.5,
+          "hpText": "330",
+          "visible": true
+        }
+      }
+    }
+  ],
+  "probes": [
+    {
+      "scene": "start",
+      "viewport": {
+        "W": 2241,
+        "H": 1115
+      },
+      "leafTextCount": 12,
+      "topRightLeaves": [
+        {
+          "tag": "span",
+          "id": "coins",
+          "cls": "stroke-s",
+          "text": "0",
+          "rect": {
+            "x": 2167.3,
+            "y": 26,
+            "w": 34,
+            "h": 26,
+            "right": 2201.3,
+            "bottom": 52
+          }
+        }
+      ],
+      "topRightLeafCount": 1,
+      "coin": {
+        "rect": {
+          "x": 2137.3,
+          "y": 20,
+          "w": 80,
+          "h": 38,
+          "right": 2217.3,
+          "bottom": 58
+        },
+        "visible": true,
+        "fullyOnScreen": true,
+        "icon": {
+          "rect": {
+            "x": 2129.3,
+            "y": 23,
+            "w": 32,
+            "h": 32,
+            "right": 2161.3,
+            "bottom": 55
+          },
+          "visible": true
+        },
+        "num": {
+          "text": "0",
+          "rect": {
+            "x": 2167.3,
+            "y": 26,
+            "w": 34,
+            "h": 26,
+            "right": 2201.3,
+            "bottom": 52
+          },
+          "visible": true,
+          "fullyOnScreen": true,
+          "color": "rgb(255, 255, 255)",
+          "fontSize": "20px"
+        }
+      },
+      "hint": {
+        "rect": {
+          "x": 1030,
+          "y": 1035.1,
+          "w": 181.4,
+          "h": 34.2,
+          "right": 1211.4,
+          "bottom": 1069.3
+        },
+        "visible": true,
+        "text": "按住拖动瞄准，松手发射"
+      },
+      "heroPlate": {
+        "rect": {
+          "x": 1019,
+          "y": 1024.3,
+          "w": 203,
+          "h": 29,
+          "right": 1222,
+          "bottom": 1053.3
+        },
+        "visible": true
+      },
+      "hintOverlaps": [
+        {
+          "tag": "span",
+          "id": null,
+          "cls": "balldot",
+          "text": "",
+          "rect": {
+            "x": 1027,
+            "y": 1029.3,
+            "w": 19,
+            "h": 19,
+            "right": 1046,
+            "bottom": 1048.3
+          },
+          "overlap": {
+            "x": 16,
+            "y": 13.2
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "cls": "stroke-s",
+          "text": "×1",
+          "rect": {
+            "x": 1051,
+            "y": 1029.6,
+            "w": 24,
+            "h": 18.4,
+            "right": 1075,
+            "bottom": 1048
+          },
+          "overlap": {
+            "x": 24,
+            "y": 12.9
+          }
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "cls": "hplag",
+          "text": "",
+          "rect": {
+            "x": 1096,
+            "y": 1026.3,
+            "w": 124,
+            "h": 25,
+            "right": 1220,
+            "bottom": 1051.3
+          },
+          "overlap": {
+            "x": 115.4,
+            "y": 16.2
+          }
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "cls": "hpfill",
+          "text": "",
+          "rect": {
+            "x": 1096,
+            "y": 1026.3,
+            "w": 124,
+            "h": 25,
+            "right": 1220,
+            "bottom": 1051.3
+          },
+          "overlap": {
+            "x": 115.4,
+            "y": 16.2
+          }
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "cls": "hpnum stroke-s",
+          "text": "3,700",
+          "rect": {
+            "x": 1096,
+            "y": 1026.3,
+            "w": 124,
+            "h": 25,
+            "right": 1220,
+            "bottom": 1051.3
+          },
+          "overlap": {
+            "x": 115.4,
+            "y": 16.2
+          }
+        }
+      ],
+      "verdict": {
+        "coinCapsulePresent": true,
+        "coinNumberText": "0",
+        "coinNumberVisible": true,
+        "coinFullyOnScreen": true,
+        "topRightHasLeafText": true,
+        "hintVisible": true,
+        "hintOverlapsCount": 5
+      }
+    },
+    {
+      "scene": "aim",
+      "viewport": {
+        "W": 2241,
+        "H": 1115
+      },
+      "leafTextCount": 12,
+      "topRightLeaves": [
+        {
+          "tag": "span",
+          "id": "coins",
+          "cls": "stroke-s",
+          "text": "0",
+          "rect": {
+            "x": 2167.3,
+            "y": 26,
+            "w": 34,
+            "h": 26,
+            "right": 2201.3,
+            "bottom": 52
+          }
+        }
+      ],
+      "topRightLeafCount": 1,
+      "coin": {
+        "rect": {
+          "x": 2137.3,
+          "y": 20,
+          "w": 80,
+          "h": 38,
+          "right": 2217.3,
+          "bottom": 58
+        },
+        "visible": true,
+        "fullyOnScreen": true,
+        "icon": {
+          "rect": {
+            "x": 2129.3,
+            "y": 23,
+            "w": 32,
+            "h": 32,
+            "right": 2161.3,
+            "bottom": 55
+          },
+          "visible": true
+        },
+        "num": {
+          "text": "0",
+          "rect": {
+            "x": 2167.3,
+            "y": 26,
+            "w": 34,
+            "h": 26,
+            "right": 2201.3,
+            "bottom": 52
+          },
+          "visible": true,
+          "fullyOnScreen": true,
+          "color": "rgb(255, 255, 255)",
+          "fontSize": "20px"
+        }
+      },
+      "hint": {
+        "rect": {
+          "x": 1030,
+          "y": 1035.1,
+          "w": 181.4,
+          "h": 34.2,
+          "right": 1211.4,
+          "bottom": 1069.3
+        },
+        "visible": true,
+        "text": "按住拖动瞄准，松手发射"
+      },
+      "heroPlate": {
+        "rect": {
+          "x": 1019,
+          "y": 1024.3,
+          "w": 203,
+          "h": 29,
+          "right": 1222,
+          "bottom": 1053.3
+        },
+        "visible": true
+      },
+      "hintOverlaps": [
+        {
+          "tag": "span",
+          "id": null,
+          "cls": "balldot",
+          "text": "",
+          "rect": {
+            "x": 1027,
+            "y": 1029.3,
+            "w": 19,
+            "h": 19,
+            "right": 1046,
+            "bottom": 1048.3
+          },
+          "overlap": {
+            "x": 16,
+            "y": 13.2
+          }
+        },
+        {
+          "tag": "span",
+          "id": null,
+          "cls": "stroke-s",
+          "text": "×1",
+          "rect": {
+            "x": 1051,
+            "y": 1029.6,
+            "w": 24,
+            "h": 18.4,
+            "right": 1075,
+            "bottom": 1048
+          },
+          "overlap": {
+            "x": 24,
+            "y": 12.9
+          }
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "cls": "hplag",
+          "text": "",
+          "rect": {
+            "x": 1096,
+            "y": 1026.3,
+            "w": 124,
+            "h": 25,
+            "right": 1220,
+            "bottom": 1051.3
+          },
+          "overlap": {
+            "x": 115.4,
+            "y": 16.2
+          }
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "cls": "hpfill",
+          "text": "",
+          "rect": {
+            "x": 1096,
+            "y": 1026.3,
+            "w": 124,
+            "h": 25,
+            "right": 1220,
+            "bottom": 1051.3
+          },
+          "overlap": {
+            "x": 115.4,
+            "y": 16.2
+          }
+        },
+        {
+          "tag": "div",
+          "id": null,
+          "cls": "hpnum stroke-s",
+          "text": "3,700",
+          "rect": {
+            "x": 1096,
+            "y": 1026.3,
+            "w": 124,
+            "h": 25,
+            "right": 1220,
+            "bottom": 1051.3
+          },
+          "overlap": {
+            "x": 115.4,
+            "y": 16.2
+          }
+        }
+      ],
+      "verdict": {
+        "coinCapsulePresent": true,
+        "coinNumberText": "0",
+        "coinNumberVisible": true,
+        "coinFullyOnScreen": true,
+        "topRightHasLeafText": true,
+        "hintVisible": true,
+        "hintOverlapsCount": 5
+      }
+    }
+  ],
+  "consoleErrors": []
+}

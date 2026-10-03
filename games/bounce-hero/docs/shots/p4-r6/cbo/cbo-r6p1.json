@@ -1,0 +1,813 @@
+{
+  "note": "P4-R6 靶子④验收。L1=对象存在 / L2=贴图画布非零 alpha 像素数 / L3=材质 depthTest + 投影外接框 / L4=按外接框裁剪后画面上真的有多少角标颜色的像素。**验收口径是 L4 的 tight 档（M=8px 余量 = 投影框本身）：白牌面像素 > 0 且红字像素 > 0。** loose 档（M=150px）只作旁证。L4_depthOnProbe 是反向对照（把 depthTest 开回去再拍一张）。测屏上像素前 screenShake 已在 emit 钩子里掐掉。",
+  "results": [
+    {
+      "view": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "dsf": 2,
+      "mobile": true,
+      "fired": 2,
+      "stateAtProbe": {
+        "phase": "fire",
+        "combo": 3,
+        "kills": 2,
+        "dmg": 15216,
+        "cards": false
+      },
+      "trace": [
+        {
+          "objFound": true,
+          "id": "o292",
+          "viewFound": true,
+          "t": "3",
+          "tex": {
+            "has": true,
+            "w": 512,
+            "h": 256,
+            "nonzeroAlpha": 110268,
+            "totalAlpha": 0,
+            "opaquePx": 108944,
+            "meanRGB": [
+              241.6,
+              195.4,
+              192.2
+            ],
+            "hist": {}
+          },
+          "node": {
+            "isSprite": true,
+            "visible": true,
+            "scale": [
+              0.759,
+              0.3795
+            ],
+            "center": [
+              0.5,
+              0
+            ],
+            "renderOrder": 999,
+            "depthTest": false,
+            "depthWrite": false,
+            "opacity": 1,
+            "matType": "SpriteMaterial",
+            "mapUuid": "2413b9fd-fb7d-4505-a3c4-ab56fa8a9647",
+            "hasLabel": true,
+            "labelAspect": 0.5
+          },
+          "group": {
+            "visible": true,
+            "pos": [
+              1.966,
+              2.2,
+              -5.501
+            ],
+            "scale": [
+              1.2131716383765125,
+              1.2131716383765125
+            ],
+            "parent": "Group",
+            "parentName": null
+          },
+          "feet": [
+            1.9655768706732475,
+            2.2,
+            -5.500839353681934
+          ],
+          "objScale": 1.2131716383765125
+        }
+      ],
+      "L1_object": {
+        "found": true,
+        "id": "o292",
+        "t": "3",
+        "viewFound": true
+      },
+      "L2_texture": {
+        "has": true,
+        "w": 512,
+        "h": 256,
+        "nonzeroAlpha": 110268,
+        "totalAlpha": 0,
+        "opaquePx": 108944,
+        "meanRGB": [
+          241.6,
+          195.4,
+          192.2
+        ],
+        "hist": {}
+      },
+      "L3_node": {
+        "node": {
+          "isSprite": true,
+          "visible": true,
+          "scale": [
+            0.759,
+            0.3795
+          ],
+          "center": [
+            0.5,
+            0
+          ],
+          "renderOrder": 999,
+          "depthTest": false,
+          "depthWrite": false,
+          "opacity": 1,
+          "matType": "SpriteMaterial",
+          "mapUuid": "2413b9fd-fb7d-4505-a3c4-ab56fa8a9647",
+          "hasLabel": true,
+          "labelAspect": 0.5
+        },
+        "group": {
+          "visible": true,
+          "pos": [
+            1.966,
+            2.2,
+            -5.501
+          ],
+          "scale": [
+            1.2131716383765125,
+            1.2131716383765125
+          ],
+          "parent": "Group",
+          "parentName": null
+        },
+        "feet": [
+          1.9655768706732475,
+          2.2,
+          -5.500839353681934
+        ],
+        "objScale": 1.2131716383765125
+      },
+      "L2_inkedFrames": 0,
+      "cssAnimationsPaused": 9,
+      "timeScaleAfterFreeze": 0,
+      "L3_box": {
+        "W": 390,
+        "H": 844,
+        "dpr": 2.0000000596046448,
+        "pts": [
+          {
+            "wx": 1.55,
+            "wy": 1.992,
+            "wz": -5.501,
+            "u": 0.6724084070943127,
+            "v": 0.15580256584619623,
+            "px": 262.239278766782,
+            "py": 131.49736557418962
+          },
+          {
+            "wx": 2.381,
+            "wy": 1.992,
+            "wz": -5.501,
+            "u": 0.7648905736681659,
+            "v": 0.15580256584619623,
+            "px": 298.3073237305847,
+            "py": 131.49736557418962
+          },
+          {
+            "wx": 2.381,
+            "wy": 2.408,
+            "wz": -5.501,
+            "u": 0.768183154851958,
+            "v": 0.14412530844975074,
+            "px": 299.5914303922636,
+            "py": 121.64176033158962
+          },
+          {
+            "wx": 1.55,
+            "wy": 2.408,
+            "wz": -5.501,
+            "u": 0.6745514379665152,
+            "v": 0.14412530844975074,
+            "px": 263.07506080694094,
+            "py": 121.64176033158962
+          }
+        ],
+        "u0": 0.6724084070943127,
+        "u1": 0.768183154851958,
+        "v0": 0.14412530844975074,
+        "v1": 0.15580256584619623,
+        "center": [
+          0.5,
+          0
+        ],
+        "scaleW": 0.8313799737212353,
+        "scaleH": 0.41568998686061764,
+        "groupPos": [
+          1.9655768706732475,
+          2.2,
+          -5.500839353681934
+        ],
+        "worldPos": [
+          1.966,
+          2.2,
+          -5.501
+        ]
+      },
+      "L3_anchorCheck": {
+        "note": "screenToWorld 用默认平面 y=0.35，仅 u/v 往返自检",
+        "uv": {
+          "u": 0.72,
+          "v": 0.1500000000000002,
+          "a": 0.46208530805687204
+        }
+      },
+      "badgeId": "o292",
+      "visCheckA": {
+        "objVisible": true,
+        "groupVisible": true,
+        "nodeVisible": true
+      },
+      "visCheckB": {
+        "objVisible": false,
+        "groupVisible": false,
+        "nodeVisible": true
+      },
+      "badgeStateAtGrab": {
+        "A": {
+          "t": "4",
+          "scale": 1.0953622842177013,
+          "ts": 0
+        },
+        "D": {
+          "t": "4",
+          "scale": 1.0953622842177013,
+          "ts": 0
+        },
+        "sameText": true
+      },
+      "L4_screen": {
+        "maskPx": 0,
+        "maskPxPlain": 51301,
+        "clusters": [
+          {
+            "px": 27429,
+            "white": 2522,
+            "red": 11,
+            "plate": 7598,
+            "ink": 1384,
+            "bbox": [
+              598,
+              119,
+              182,
+              268
+            ],
+            "cx": 697,
+            "cy": 251
+          },
+          {
+            "px": 18083,
+            "white": 0,
+            "red": 692,
+            "plate": 1539,
+            "ink": 322,
+            "bbox": [
+              195,
+              302,
+              390,
+              49
+            ],
+            "cx": 389,
+            "cy": 326
+          },
+          {
+            "px": 4736,
+            "white": 0,
+            "red": 0,
+            "plate": 735,
+            "ink": 356,
+            "bbox": [
+              199,
+              212,
+              383,
+              16
+            ],
+            "cx": 399,
+            "cy": 220
+          },
+          {
+            "px": 322,
+            "white": 321,
+            "red": 0,
+            "plate": 644,
+            "ink": 87,
+            "bbox": [
+              165,
+              602,
+              20,
+              21
+            ],
+            "cx": 174,
+            "cy": 612
+          },
+          {
+            "px": 198,
+            "white": 196,
+            "red": 0,
+            "plate": 394,
+            "ink": 35,
+            "bbox": [
+              250,
+              844,
+              18,
+              18
+            ],
+            "cx": 258,
+            "cy": 852
+          },
+          {
+            "px": 88,
+            "white": 87,
+            "red": 0,
+            "plate": 176,
+            "ink": 0,
+            "bbox": [
+              200,
+              711,
+              11,
+              17
+            ],
+            "cx": 204,
+            "cy": 720
+          },
+          {
+            "px": 81,
+            "white": 79,
+            "red": 0,
+            "plate": 150,
+            "ink": 69,
+            "bbox": [
+              232,
+              800,
+              11,
+              16
+            ],
+            "cx": 236,
+            "cy": 808
+          },
+          {
+            "px": 74,
+            "white": 74,
+            "red": 0,
+            "plate": 148,
+            "ink": 0,
+            "bbox": [
+              214,
+              707,
+              8,
+              19
+            ],
+            "cx": 218,
+            "cy": 714
+          },
+          {
+            "px": 61,
+            "white": 61,
+            "red": 0,
+            "plate": 112,
+            "ink": 51,
+            "bbox": [
+              244,
+              797,
+              8,
+              17
+            ],
+            "cx": 248,
+            "cy": 805
+          },
+          {
+            "px": 60,
+            "white": 60,
+            "red": 0,
+            "plate": 120,
+            "ink": 0,
+            "bbox": [
+              187,
+              879,
+              8,
+              15
+            ],
+            "cx": 191,
+            "cy": 885
+          },
+          {
+            "px": 59,
+            "white": 59,
+            "red": 0,
+            "plate": 118,
+            "ink": 0,
+            "bbox": [
+              177,
+              881,
+              7,
+              16
+            ],
+            "cx": 179,
+            "cy": 889
+          },
+          {
+            "px": 50,
+            "white": 3,
+            "red": 0,
+            "plate": 3,
+            "ink": 0,
+            "bbox": [
+              114,
+              335,
+              28,
+              6
+            ],
+            "cx": 128,
+            "cy": 337
+          },
+          {
+            "px": 27,
+            "white": 1,
+            "red": 0,
+            "plate": 12,
+            "ink": 11,
+            "bbox": [
+              122,
+              359,
+              8,
+              5
+            ],
+            "cx": 126,
+            "cy": 361
+          },
+          {
+            "px": 9,
+            "white": 8,
+            "red": 0,
+            "plate": 8,
+            "ink": 0,
+            "bbox": [
+              101,
+              342,
+              3,
+              4
+            ],
+            "cx": 102,
+            "cy": 343
+          },
+          {
+            "px": 8,
+            "white": 6,
+            "red": 0,
+            "plate": 8,
+            "ink": 0,
+            "bbox": [
+              120,
+              319,
+              1,
+              8
+            ],
+            "cx": 120,
+            "cy": 323
+          },
+          {
+            "px": 6,
+            "white": 1,
+            "red": 1,
+            "plate": 3,
+            "ink": 3,
+            "bbox": [
+              131,
+              361,
+              3,
+              2
+            ],
+            "cx": 132,
+            "cy": 362
+          },
+          {
+            "px": 3,
+            "white": 0,
+            "red": 0,
+            "plate": 3,
+            "ink": 0,
+            "bbox": [
+              422,
+              306,
+              3,
+              1
+            ],
+            "cx": 423,
+            "cy": 306
+          },
+          {
+            "px": 3,
+            "white": 3,
+            "red": 0,
+            "plate": 3,
+            "ink": 0,
+            "bbox": [
+              167,
+              339,
+              2,
+              3
+            ],
+            "cx": 167,
+            "cy": 340
+          },
+          {
+            "px": 2,
+            "white": 2,
+            "red": 0,
+            "plate": 2,
+            "ink": 0,
+            "bbox": [
+              166,
+              344,
+              1,
+              2
+            ],
+            "cx": 166,
+            "cy": 345
+          },
+          {
+            "px": 1,
+            "white": 0,
+            "red": 0,
+            "plate": 0,
+            "ink": 0,
+            "bbox": [
+              143,
+              340,
+              1,
+              1
+            ],
+            "cx": 143,
+            "cy": 340
+          },
+          {
+            "px": 1,
+            "white": 1,
+            "red": 0,
+            "plate": 2,
+            "ink": 0,
+            "bbox": [
+              172,
+              522,
+              1,
+              1
+            ],
+            "cx": 172,
+            "cy": 522
+          }
+        ],
+        "top": [
+          {
+            "px": 27429,
+            "white": 2522,
+            "red": 11,
+            "plate": 7598,
+            "ink": 1384,
+            "bbox": [
+              598,
+              119,
+              182,
+              268
+            ],
+            "cx": 697,
+            "cy": 251
+          },
+          {
+            "px": 18083,
+            "white": 0,
+            "red": 692,
+            "plate": 1539,
+            "ink": 322,
+            "bbox": [
+              195,
+              302,
+              390,
+              49
+            ],
+            "cx": 389,
+            "cy": 326
+          },
+          {
+            "px": 4736,
+            "white": 0,
+            "red": 0,
+            "plate": 735,
+            "ink": 356,
+            "bbox": [
+              199,
+              212,
+              383,
+              16
+            ],
+            "cx": 399,
+            "cy": 220
+          },
+          {
+            "px": 322,
+            "white": 321,
+            "red": 0,
+            "plate": 644,
+            "ink": 87,
+            "bbox": [
+              165,
+              602,
+              20,
+              21
+            ],
+            "cx": 174,
+            "cy": 612
+          },
+          {
+            "px": 198,
+            "white": 196,
+            "red": 0,
+            "plate": 394,
+            "ink": 35,
+            "bbox": [
+              250,
+              844,
+              18,
+              18
+            ],
+            "cx": 258,
+            "cy": 852
+          },
+          {
+            "px": 88,
+            "white": 87,
+            "red": 0,
+            "plate": 176,
+            "ink": 0,
+            "bbox": [
+              200,
+              711,
+              11,
+              17
+            ],
+            "cx": 204,
+            "cy": 720
+          }
+        ],
+        "badge": {
+          "px": 27429,
+          "white": 2522,
+          "red": 11,
+          "plate": 7598,
+          "ink": 1384,
+          "bbox": [
+            598,
+            119,
+            182,
+            268
+          ],
+          "cx": 697,
+          "cy": 251
+        },
+        "caliber": "兜底 纯 A−B（稳态条件没落进角标）"
+      },
+      "L4_depthOn": {
+        "maskPx": 0,
+        "clusters": 0,
+        "top": [],
+        "badge": null,
+        "caliber": "纯 C−B（反向对照，不套稳态条件）"
+      },
+      "L4_repeatAA": {
+        "maskPx": 51301
+      },
+      "domComboProbe": [
+        {
+          "tag": "SPAN",
+          "cls": "wave-n",
+          "text": "10",
+          "rect": [
+            141,
+            13,
+            52,
+            41
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "absolute coinplate",
+          "text": "20",
+          "rect": [
+            278,
+            10,
+            92,
+            48
+          ]
+        },
+        {
+          "tag": "SPAN",
+          "cls": "stroke-s coinnum",
+          "text": "20",
+          "rect": [
+            321,
+            24,
+            36,
+            20
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "",
+          "text": "4",
+          "rect": [
+            292,
+            42,
+            102,
+            104
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "",
+          "text": "连击",
+          "rect": [
+            314,
+            132,
+            92,
+            62
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "absolute skilltray",
+          "text": "406",
+          "rect": [
+            12,
+            781,
+            142,
+            51
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "",
+          "text": "40",
+          "rect": [
+            21,
+            788,
+            37,
+            37
+          ]
+        },
+        {
+          "tag": "SPAN",
+          "cls": "stroke-s",
+          "text": "40",
+          "rect": [
+            40,
+            813,
+            21,
+            16
+          ]
+        },
+        {
+          "tag": "DIV",
+          "cls": "",
+          "text": "6",
+          "rect": [
+            64,
+            788,
+            37,
+            37
+          ]
+        },
+        {
+          "tag": "SPAN",
+          "cls": "stroke-s",
+          "text": "6",
+          "rect": [
+            94,
+            813,
+            11,
+            16
+          ]
+        }
+      ],
+      "diffPng": {
+        "A-B": 51301,
+        "C-B(depthOn)": 0,
+        "A-A(抖动)": 51301
+      },
+      "fogProbe": null,
+      "verdict": true,
+      "verdictLiteralWhite": true,
+      "verdictStrong": true,
+      "badgeScreenSize": [
+        598,
+        119,
+        182,
+        268
+      ],
+      "depthTestFlag": false,
+      "renderOrder": 999,
+      "consoleErrors": 0
+    }
+  ]
+}

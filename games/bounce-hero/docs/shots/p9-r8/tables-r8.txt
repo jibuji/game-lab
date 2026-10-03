@@ -1,0 +1,207 @@
+=== 1 · the bottom pair, all scenes, all three viewports (headline: nearestMinDE, the brief's metric) ===
+run            scene   ammo chip   HP chip   live ring             ring decision
+after-2208     start   30.2        30.2      rgb(46, 51, 112) rgb(46, 51, 112)band meanL 88.4 · candidates [light 6.06, dark 30.2, gold 65.82]
+after-2208     aim     30.2        30.2      rgb(46, 51, 112) rgb(46, 51, 112)band meanL 88.3 · candidates [light 6.06, dark 42.08, gold 65.05]
+after-2208     boss    60.04       66.66     rgb(192, 138, 46) rgb(192, 138, 46)band meanL 86.6 · candidates [light 3.32, dark 5.47, gold 60.04]
+after-2208     lv3     45.24       45.24     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 88.4 · candidates [light 6.06, dark 30.2, gold 65.82]
+after-2208     lv8     45.24       45.24     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 88.4 · candidates [light 6.06, dark 30.2, gold 65.82]
+after-2208     lv15    45.24       45.24     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 88.4 · candidates [light 6.06, dark 30.2, gold 65.82]
+after-2241     start   67.17       67.17     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 87.6 · candidates [light 6.06, dark 30.2, gold 65.66]
+after-2241     aim     63.5        59.56     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 87.6 · candidates [light 6.06, dark 30.2, gold 65.66]
+after-2241     boss    67.54       60.01     rgb(192, 138, 46) rgb(192, 138, 46)band meanL 83.2 · candidates [light 3.41, dark 5.47, gold 59.66]
+after-phone    start   49.72       32.22     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 86 · candidates [light 3.05, dark 8, gold 59.72]
+after-phone    aim     49.72       32.22     rgb(192, 138, 46) rgb(192, 138, 46)band meanL 86 · candidates [light 3.05, dark 8, gold 59.72]
+after-phone    boss    66.52       59.6      rgb(192, 138, 46) rgb(192, 138, 46)band meanL 86.3 · candidates [light 2.87, dark 6.92, gold 59.69]
+scrimoff-2208  start   30.2        30.2      rgb(46, 51, 112) rgb(46, 51, 112)band meanL 88.4 · candidates [light 6.06, dark 30.2, gold 65.82]
+scrimoff-2208  aim     45.24       45.24     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 88.4 · candidates [light 6.06, dark 30.2, gold 65.82]
+scrimoff-2208  boss    30.2        30.2      rgb(46, 51, 112) rgb(46, 51, 112)band meanL 88.4 · candidates [light 5.66, dark 30.2, gold 65.82]
+scrimoff-2208  lv3     45.24       45.24     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 88.4 · candidates [light 6.06, dark 30.2, gold 65.82]
+scrimoff-2208  lv8     30.2        30.2      rgb(46, 51, 112) rgb(46, 51, 112)band meanL 88.4 · candidates [light 6.06, dark 30.2, gold 65.82]
+scrimoff-2208  lv15    30.2        30.2      rgb(46, 51, 112) rgb(46, 51, 112)band meanL 88.4 · candidates [light 6.06, dark 30.2, gold 65.82]
+scrimoff-2241  start   63.5        59.56     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 87.6 · candidates [light 6.06, dark 30.2, gold 65.66]
+scrimoff-2241  aim     67.17       67.17     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 87.6 · candidates [light 6.06, dark 30.2, gold 65.66]
+scrimoff-2241  boss    67.17       67.17     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 87.6 · candidates [light 6.06, dark 30.2, gold 65.66]
+scrimoff-phone start   49.72       32.22     rgb(46, 51, 112) rgb(46, 51, 112)band meanL 86 · candidates [light 3.05, dark 8, gold 59.72]
+scrimoff-phone aim     65.64       64.76     rgb(192, 138, 46) rgb(192, 138, 46)band meanL 86 · candidates [light 3.05, dark 8, gold 59.72]
+scrimoff-phone boss    59.98       66.52     rgb(192, 138, 46) rgb(192, 138, 46)band meanL 88.1 · candidates [light 2.94, dark 7.06, gold 59.78]
+
+=== 2 · the worst crossing the R8 rule acted on, per scene (nearestMinDE + the neighbour) ===
+run            scene   chip  dE      p50     neighbour rgb       at            share<10
+after-2208     start   ammo  30.2    75.21   rgb(47,61,78)       5.9px         0%
+after-2208     start   HP    30.2    75.22   rgb(47,61,78)       5.5px         0%
+after-2208     aim     ammo  30.2    75.21   rgb(47,61,78)       5.9px         0%
+after-2208     aim     HP    30.2    75.22   rgb(47,61,78)       5.5px         0%
+after-2208     boss    ammo  60.04   67.73   rgb(196,201,201)    4.5px         0%
+after-2208     boss    HP    66.66   67.73   rgb(112,134,147)    5.4px         0%
+after-2208     lv3     ammo  45.24   73.74   rgb(111,133,148)    5.7px         0%
+after-2208     lv3     HP    45.24   73.74   rgb(111,133,148)    5.5px         0%
+after-2208     lv8     ammo  45.24   73.74   rgb(111,133,148)    5.7px         0%
+after-2208     lv8     HP    45.24   73.74   rgb(111,133,148)    5.5px         0%
+after-2208     lv15    ammo  45.24   73.74   rgb(111,133,148)    5.7px         0%
+after-2208     lv15    HP    45.24   73.74   rgb(111,133,148)    5.5px         0%
+after-2241     start   ammo  67.17   75.22   rgb(175,205,218)    5.4px         0%
+after-2241     start   HP    67.17   75.22   rgb(175,205,218)    4.7px         0%
+after-2241     aim     ammo  63.5    75.22   rgb(164,193,206)    4.3px         0%
+after-2241     aim     HP    59.56   75.22   rgb(154,181,195)    4.3px         0%
+after-2241     boss    ammo  67.54   67.73   rgb(209,226,232)    5.5px         0%
+after-2241     boss    HP    60.01   67.73   rgb(180,186,189)    5.5px         0%
+after-phone    start   ammo  49.72   76.36   rgb(128,147,160)    4.3px         0%
+after-phone    start   HP    32.22   76.36   rgb(62,79,96)       4.3px         0%
+after-phone    aim     ammo  49.72   76.36   rgb(128,147,160)    4.3px         0%
+after-phone    aim     HP    32.22   76.36   rgb(62,79,96)       4.3px         0%
+after-phone    boss    ammo  66.52   67.88   rgb(190,209,217)    5.2px         0%
+after-phone    boss    HP    59.6    66.91   rgb(171,178,181)    4.5px         0%
+scrimoff-2208  start   ammo  30.2    75.21   rgb(47,61,78)       5.9px         0%
+scrimoff-2208  start   HP    30.2    75.22   rgb(47,61,78)       5.5px         0%
+scrimoff-2208  aim     ammo  45.24   73.74   rgb(111,133,148)    5.7px         0%
+scrimoff-2208  aim     HP    45.24   73.74   rgb(111,133,148)    5.5px         0%
+scrimoff-2208  boss    ammo  30.2    75.21   rgb(47,61,78)       5.5px         0%
+scrimoff-2208  boss    HP    30.2    75.22   rgb(47,61,78)       5px           0%
+scrimoff-2208  lv3     ammo  45.24   73.74   rgb(111,133,148)    5.7px         0%
+scrimoff-2208  lv3     HP    45.24   73.74   rgb(111,133,148)    5.5px         0%
+scrimoff-2208  lv8     ammo  30.2    75.21   rgb(47,61,78)       5.9px         0%
+scrimoff-2208  lv8     HP    30.2    75.22   rgb(47,61,78)       5.5px         0%
+scrimoff-2208  lv15    ammo  30.2    75.21   rgb(47,61,78)       5.9px         0%
+scrimoff-2208  lv15    HP    30.2    75.22   rgb(47,61,78)       5.5px         0%
+scrimoff-2241  start   ammo  63.5    75.22   rgb(164,193,206)    4.3px         0%
+scrimoff-2241  start   HP    59.56   75.22   rgb(154,181,195)    4.3px         0%
+scrimoff-2241  aim     ammo  67.17   75.22   rgb(175,205,218)    5.4px         0%
+scrimoff-2241  aim     HP    67.17   75.22   rgb(175,205,218)    4.7px         0%
+scrimoff-2241  boss    ammo  67.17   75.22   rgb(175,205,218)    5.7px         0%
+scrimoff-2241  boss    HP    67.17   75.22   rgb(175,205,218)    5.2px         0%
+scrimoff-phone start   ammo  49.72   76.36   rgb(128,147,160)    4.3px         0%
+scrimoff-phone start   HP    32.22   76.36   rgb(62,79,96)       4.3px         0%
+scrimoff-phone aim     ammo  65.64   67.73   rgb(128,147,160)    5.6px         0%
+scrimoff-phone aim     HP    64.76   67.73   rgb(162,180,190)    5.6px         0%
+scrimoff-phone boss    ammo  59.98   67.35   rgb(189,195,196)    5.9px         0%
+scrimoff-phone boss    HP    66.52   67.73   rgb(190,209,217)    5.7px         0%
+
+=== 3 · top bar (must stay #D6D7DD) and the language chip ===
+run            scene   topbar rings                                                                                        langChip dE
+after-2208     start   rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  36.27   | all: pause:60.29 speed:60.29 wavePlate:60.29 levelChip:60.29 helpQuestion:58.12 langChip:36.27 coinPlate:41.19
+after-2208     aim     rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  36.27   | all: pause:60.29 speed:60.29 wavePlate:60.29 levelChip:60.29 helpQuestion:58.12 langChip:36.27 coinPlate:41.19
+after-2208     boss    rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  36.27   | all: pause:60.29 speed:60.29 wavePlate:59.05 levelChip:60.29 helpQuestion:58.12 langChip:36.27 coinPlate:41.19
+after-2208     lv3     rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  36.55   | all: pause:60.29 speed:60.29 wavePlate:60.29 levelChip:60.29 helpQuestion:57.56 langChip:36.55 coinPlate:41.19
+after-2208     lv8     rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  36.55   | all: pause:60.29 speed:60.29 wavePlate:60.29 levelChip:60.29 helpQuestion:58.12 langChip:36.55 coinPlate:41.19
+after-2208     lv15    rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  36.27   | all: pause:60.29 speed:60.29 wavePlate:60.29 levelChip:60.29 helpQuestion:55.83 langChip:36.27 coinPlate:41.19
+after-2241     start   rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  36.27   | all: pause:60.29 speed:60.29 wavePlate:42.96 levelChip:42.96 helpQuestion:51.98 langChip:36.27 coinPlate:59.85
+after-2241     aim     rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  36.27   | all: pause:60.29 speed:60.29 wavePlate:42.96 levelChip:42.96 helpQuestion:51.98 langChip:36.27 coinPlate:59.85
+after-2241     boss    rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  36.27   | all: pause:60.29 speed:60.29 wavePlate:36.27 levelChip:42.96 helpQuestion:51.98 langChip:36.27 coinPlate:59.85
+after-phone    start   rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  50.8   | all: pause:57.38 speed:57.38 wavePlate:57.38 levelChip:36.83 helpQuestion:65.51 langChip:50.8 coinPlate:59
+after-phone    aim     rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  50.8   | all: pause:57.66 speed:57.66 wavePlate:57.66 levelChip:36.83 helpQuestion:65.51 langChip:50.8 coinPlate:59.7
+after-phone    boss    rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  50.8   | all: pause:45.87 speed:47.91 wavePlate:45.87 levelChip:37.34 helpQuestion:65.51 langChip:50.8 coinPlate:59
+scrimoff-2208  start   rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  6.78   | all: pause:45.4 speed:45.4 wavePlate:45.37 levelChip:45.4 helpQuestion:27.43 langChip:6.78 coinPlate:7.82
+scrimoff-2208  aim     rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  6.78   | all: pause:45.4 speed:45.4 wavePlate:45.37 levelChip:45.4 helpQuestion:27.43 langChip:6.78 coinPlate:7.82
+scrimoff-2208  boss    rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  6.63   | all: pause:45.4 speed:45.4 wavePlate:43.26 levelChip:45.4 helpQuestion:27.43 langChip:6.63 coinPlate:7.82
+scrimoff-2208  lv3     rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  6.78   | all: pause:45.4 speed:45.4 wavePlate:45.37 levelChip:45.4 helpQuestion:27.43 langChip:6.78 coinPlate:7.82
+scrimoff-2208  lv8     rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  6.63   | all: pause:45.4 speed:45.4 wavePlate:45.37 levelChip:45.4 helpQuestion:28.13 langChip:6.63 coinPlate:7.82
+scrimoff-2208  lv15    rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  6.63   | all: pause:45.4 speed:45.4 wavePlate:45.37 levelChip:45.4 helpQuestion:22.89 langChip:6.63 coinPlate:7.82
+scrimoff-2241  start   rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  6.62   | all: pause:45.37 speed:45.37 wavePlate:11.18 levelChip:11.18 helpQuestion:20.73 langChip:6.62 coinPlate:39.88
+scrimoff-2241  aim     rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  6.62   | all: pause:45.37 speed:45.37 wavePlate:11.18 levelChip:11.18 helpQuestion:20.73 langChip:6.62 coinPlate:39.88
+scrimoff-2241  boss    rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  6.62   | all: pause:45.37 speed:45.37 wavePlate:6.89 levelChip:11.18 helpQuestion:20.73 langChip:6.62 coinPlate:39.88
+scrimoff-phone start   rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  23.41   | all: pause:37.55 speed:37.55 wavePlate:37.55 levelChip:12.17 helpQuestion:38.4 langChip:23.41 coinPlate:40.11
+scrimoff-phone aim     rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  23.41   | all: pause:38.53 speed:38.53 wavePlate:38.53 levelChip:9.78 helpQuestion:38.4 langChip:23.41 coinPlate:44.44
+scrimoff-phone boss    rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(255, 255, 255, 0.82) rgba(2  23.41   | all: pause:38.53 speed:38.53 wavePlate:31.67 levelChip:9.78 helpQuestion:27.37 langChip:23.41 coinPlate:44.44
+
+=== 4 · menu accessibility, straight off the live DOM ===
+run            scene   controls  menu   topbar   <button>  bare onclick nameless  unfocusable
+after-2208     start   6         0      6        0         0            0         0
+after-2208     aim     6         0      6        0         0            0         0
+after-2208     boss    6         0      6        0         0            0         0
+after-2208     lv3     6         0      6        0         0            0         0
+after-2208     lv8     6         0      6        0         0            0         0
+after-2208     lv15    6         0      6        0         0            0         0
+after-2241     start   6         0      6        0         0            0         0
+after-2241     aim     6         0      6        0         0            0         0
+after-2241     boss    6         0      6        0         0            0         0
+after-phone    start   6         0      6        0         0            0         0
+after-phone    aim     6         0      6        0         0            0         0
+after-phone    boss    6         0      6        0         0            0         0
+scrimoff-2208  start   6         0      6        0         0            0         0
+scrimoff-2208  aim     6         0      6        0         0            0         0
+scrimoff-2208  boss    6         0      6        0         0            0         0
+scrimoff-2208  lv3     6         0      6        0         0            0         0
+scrimoff-2208  lv8     6         0      6        0         0            0         0
+scrimoff-2208  lv15    6         0      6        0         0            0         0
+scrimoff-2241  start   6         0      6        0         0            0         0
+scrimoff-2241  aim     6         0      6        0         0            0         0
+scrimoff-2241  boss    6         0      6        0         0            0         0
+scrimoff-phone start   6         0      6        0         0            0         0
+scrimoff-phone aim     6         0      6        0         0            0         0
+scrimoff-phone boss    6         0      6        0         0            0         0
+
+=== 5 · R3-R7 regression (the lines that must not move) ===
+-- after-2208
+   waveFontFamilies        = 1           [1]
+   waveWeights             = 1           [1]
+   waveBaselineSpreadPx    <= 0.5        [0]
+   waveStrokePxSpread      <= 0.01       [0]
+   waveSizeRatio           >= 1.5        [1.6]
+   footerHeightDeltaPx     <= 0.5        [0]
+   footerOffCenterPx       |.| <= 0.5    [0]
+   hintOverlapsCount       = 0           [0]
+   coinDeadInkGapPx        report        [16, 6]
+   r6GapTierCount          = 1           [1]
+   r6RowGapPx              >= 6          [8]
+   r6FooterTierRatio       >= 2          [3.2, 3.22]
+   occluded%               <= 0.5        [0]
+   hitTest inHud%          >= 99.99      [100]
+   vignette excess         <= 3          [0.64, 0.48]
+   bossVsRow2              no overlap    top ? row2 114 X -497.9 Y 56 | top ? row2 114 X -497.9 Y 56 | top 58 row2 114 X -497.9 Y 30 | top ? row2 114 X -483 Y 56 | top ? row2 114 X -509 Y 56 | top ? row2 114 X -484.7 Y 56
+   consoleErrors           []            []
+   leftoverProbeStyles     []            []
+   shots failed            0             0
+   wrong-tab suspect       0             0
+   gate failures           0             0
+-- after-2241
+   waveFontFamilies        = 1           [1]
+   waveWeights             = 1           [1]
+   waveBaselineSpreadPx    <= 0.5        [0]
+   waveStrokePxSpread      <= 0.01       [0]
+   waveSizeRatio           >= 1.5        [1.6]
+   footerHeightDeltaPx     <= 0.5        [0]
+   footerOffCenterPx       |.| <= 0.5    [0]
+   hintOverlapsCount       = 0           [0]
+   coinDeadInkGapPx        report        [16, 6]
+   r6GapTierCount          = 1           [1]
+   r6RowGapPx              >= 6          [8]
+   r6FooterTierRatio       >= 2          [3.2, 3.21]
+   occluded%               <= 0.5        [0]
+   hitTest inHud%          >= 99.99      [100]
+   vignette excess         <= 3          [0.51, 0.38]
+   bossVsRow2              no overlap    top ? row2 114 X -514.4 Y 56 | top ? row2 114 X -514.4 Y 56 | top 58 row2 114 X -514.4 Y 30
+   consoleErrors           []            []
+   leftoverProbeStyles     []            []
+   shots failed            0             0
+   wrong-tab suspect       0             0
+   gate failures           0             0
+-- after-phone
+   waveFontFamilies        = 1           [1]
+   waveWeights             = 1           [1]
+   waveBaselineSpreadPx    <= 0.5        [0]
+   waveStrokePxSpread      <= 0.01       [0]
+   waveSizeRatio           >= 1.5        [1.6]
+   footerHeightDeltaPx     <= 0.5        [0]
+   footerOffCenterPx       |.| <= 0.5    [0]
+   hintOverlapsCount       = 0           [0]
+   coinDeadInkGapPx        report        [16, 6]
+   r6GapTierCount          = 1           [1]
+   r6RowGapPx              >= 6          [8]
+   r6FooterTierRatio       >= 2          [3.2]
+   occluded%               <= 0.5        [0]
+   hitTest inHud%          >= 99.99      [100]
+   vignette excess         <= 3          [0.4, 0.3]
+   bossVsRow2              no overlap    top ? row2 114 X 226.2 Y 0 | top ? row2 114 X 226.2 Y 0 | top 114 row2 114 X 226.2 Y 0
+   consoleErrors           []            []
+   leftoverProbeStyles     []            []
+   shots failed            0             0
+   wrong-tab suspect       0             0
+   gate failures           0             0
+
+=== 6 · run health ===
+after-2208      2208x968    shots 6  console []  leak []  scrimOff=false
+after-2241      2241x1115   shots 3  console []  leak []  scrimOff=false
+after-phone     390x844     shots 3  console []  leak []  scrimOff=false
+scrimoff-2208   2208x968    shots 6  console []  leak ["p9-r6-scrim-off"]  scrimOff=true
+scrimoff-2241   2241x1115   shots 3  console []  leak ["p9-r6-scrim-off"]  scrimOff=true
+scrimoff-phone  390x844     shots 3  console []  leak ["p9-r6-scrim-off"]  scrimOff=true

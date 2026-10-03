@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="refresh" content="4" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>弹射小英雄 · 本地打磨</title>
+  <style>
+    body { margin: 0; font: 16px/1.45 "Segoe UI", sans-serif; background: #10182c; color: #f4f7ff; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 18px 60px; }
+    h1 { font-size: 28px; margin: 0 0 6px; }
+    h2 { font-size: 20px; margin: 30px 0 8px; }
+    p { color: #b7c3e0; }
+    a { color: #ffd23f; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid #2a3558; vertical-align: top; }
+    th { color: #8ea0cc; font-weight: 600; font-size: 12px; }
+    .run { color: #7dffa0; } .work { color: #ffd23f; } .wait { color: #9aa6c8; } .win { color: #7dffa0; } .lose { color: #ff8a8a; }
+    li { margin: 6px 0; }
+    .stage { display: inline-block; background: #1d2a4d; border: 1px solid #33477e; border-radius: 999px; padding: 3px 14px; color: #ffd23f; font-weight: 600; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>弹射小英雄 · 本地版</h1>
+  <p>对标 <a href="https://www.spawn.co/@buji/bounce-hero/play">spawn.co/@buji/bounce-hero/play</a>（不含右侧平台栏）。Three.js，浏览器 + 手机可玩，完全本地、零 spawn.co 依赖。</p>
+  <p>玩游戏：<a href="/">打开本地对局</a>　·　当前阶段：<span class="stage" id="stage">Wave 0 · 基建与基线</span></p>
+  <table>
+    <thead><tr><th>piece</th><th>轮次</th><th>盲评判定</th><th>最大差距 / 状态</th></tr></thead>
+    <tbody id="pieces">
+      <tr><td>P1 瞄准与弹道预览</td><td>0</td><td class="wait">待评</td><td>Wave 0 基建中</td></tr>
+      <tr><td>P2 弹球物理与连弹</td><td>0</td><td class="wait">待评</td><td>Wave 0 基建中</td></tr>
+      <tr><td>P3 怪物与网格节奏</td><td>0</td><td class="wait">待评</td><td>Wave 0 基建中</td></tr>
+      <tr><td>P4 命中反馈</td><td>0</td><td class="wait">待评</td><td>Wave 0 基建中</td></tr>
+      <tr><td>P5 成长卡与数值</td><td>0</td><td class="wait">待评</td><td>Wave 0 基建中</td></tr>
+      <tr><td>P6 结束/复活/关卡流转</td><td>0</td><td class="wait">待评</td><td>Wave 0 基建中</td></tr>
+      <tr><td>P7 场景美术与镜头</td><td>0</td><td class="wait">待评</td><td>Wave 0 基建中</td></tr>
+      <tr><td>P8 英雄表现</td><td>0</td><td class="wait">待评</td><td>Wave 0 基建中</td></tr>
+      <tr><td>P9 HUD 与界面</td><td>0</td><td class="wait">待评</td><td>Wave 0 基建中</td></tr>
+      <tr><td>P10 音效与音乐</td><td>0</td><td class="wait">待评</td><td>Wave 0 基建中</td></tr>
+      <tr><td>P11 手机适配与性能</td><td>0</td><td class="wait">待评</td><td>Wave 0 基建中</td></tr>
+    </tbody>
+  </table>
+  <h2>记录</h2>
+  <ul id="log">
+    <li>W1 盲评战报（截至 03:35）：P7 场景 <b>8.5:5.5 胜</b>｜P9 UI <b>7.5:5.5 胜</b>（R5 翻盘，R6 复评中）｜P10 音效 <b>7:4 胜</b>（独立代理指标评审 5.5/10，只覆盖可测维度）｜P1 瞄准 <b>7.5:5.5 胜</b>（R3 复评 5.5:7.0，见下）｜<b>P4 命中反馈 7:4.5 胜</b>（双 critic 独立一致，从最初的 3.5 一路翻上来）。<b>对标品自身在 UI/命中维度只 4.5~7 分——目标是超越，不是追上。</b></li>
+    <li><b>每个 critic 都判了「未 wowed」并指名短板</b>，所以返修轮一直在跑。当前待收：冲击核明度层级（ΔV 14~18，环 24~30「明度隐形」）与核内 71% 削顶在纯白、无色温跌落；<b>场内连击角标三处独立证据都确认不渲染</b>；瞄准线左偏 11px 的「幽灵线」；顶栏语言胶囊底边仍未归零。</li>
+    <li><b>本波最硬的一个发现是一次独立交叉验证</b>：P1-R3 用差分法查出瞄准线旁那条 10~14px 宽暗带的真凶是 <b>world.js 把所有 mesh 当投影体</b>（VSM 下 receiveShadow 也被当 caster），偏移与太阳方向逐位吻合；而独立 critic 从另一端把它读成「一条与线等长的幽灵线」并判为我们最大缺陷。<b>两个人从两个方向撞上同一件事，修复路径不用再猜。</b></li>
+    <li><b>本波抓到的真缺陷（多数此前一直被误判）</b>：全场粒子一直是黑的（读错颜色通道→NaN）；静态合批读顶点用错偏移导致整批街景被静默剔除；金币用加色混合画在浅跑道上被钳成白点；暗角 z-index 压在 HUD 上把底板乘暗；空气床包络步进快 4 倍致每循环空气层淡 12~20dB；Haas 低频总线增益写反致全曲偏左 8dB。</li>
+    <li><b>方法论也打了硬仗（三次栽在同一条，已写进规约）</b>：取证产物必须晚于改码时间——critic 用旧帧、lead 用非峰值帧、builder 先渲 after 再改码，三次都导致误判；「量某端点」必须先目视确认阈值选中的物体——<b>本波三次把细枪尖量成头盔、把整幅金色量成静态布景</b>；遮挡用哨兵色不用两帧相减；指标的物理含义要先自证（argmax 八度跳变、分析窗主瓣伪影都被识破并改正）。</li>
+    <li><b>待办预警</b>：移动端性能仍无干净基线（<b>需所有 agent 停手的空闲窗口</b>）；发布构建已验证可跑（724KB / gzip 206KB、0 错）；触屏/安全区/横竖屏/发热泄漏五项已交付实测，<b>但真机复核缺失，不能写成「已验证」</b>。</li>
+  </ul>
+</main>
+</body>
+</html>

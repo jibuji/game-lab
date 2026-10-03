@@ -1,0 +1,65 @@
+{
+  "t": "2026-09-30T10:59:42.548Z",
+  "url": "http://localhost:5173/",
+  "scenes": [
+    "start",
+    "aim"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r2\\after\\20260930-185934_start.png",
+      "bytes": 635295,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 5,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "aim",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p9-r2\\after\\20260930-185934_aim.png",
+      "bytes": 651606,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "target": {
+          "id": "o299",
+          "kind": "green",
+          "x": 2,
+          "z": -4.5,
+          "hpText": "330",
+          "visible": true
+        },
+        "aim": {
+          "ok": true,
+          "u": 0.5518463930681611,
+          "v": 0.19271416577863948,
+          "a": 2.282170542635659,
+          "aimedAt": {
+            "x": 2,
+            "z": -4.5
+          }
+        }
+      }
+    },
+    {
+      "consoleErrors": []
+    }
+  ]
+}

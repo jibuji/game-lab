@@ -1,0 +1,65 @@
+[lib] openTab failed: CDP POST /new -> HTTP 500: {"error":"本次指定的浏览器是 \"chrome\"，但没连上。Agent 处理顺序：(1) 先用系统命令打开 chrome（按平台选择，如 macOS 的 open -a），稍
+[lib] shared browser ws failed: browser ws error
+
+[iso:final] ===== 2208x968x1 =====  seed=12345 目标年龄=96ms 实到=50ms 补=46ms clip={"x":944,"y":50,"width":320,"height":240,"scale":1} roiScale=1
+ 默认路径零变化: 指纹 before/afterSweep/afterDrain=3229752464/3229752464/3229752464 同=YES | 像素差=0/0px A/A噪声地板=0px(最大通道0) 扫后-扫前=0px | 隔离起点=null 扫描后=null | none时drawAdd/Alpha=0/0  PASS
+ 层: core, dust, emberd, fire, fire2, glint, heat, ring, ring2, scorch, shard, shock:corona, shock:echo, shock:inner, shock:mesh, shock:scorch, shock:shade, shock:star, trail
+ 目标层归因（iso=只画它 / all=全开）:
+   core           活  6 ROI  6 | iso 可辨4/6(0.667) 中位ΔE=34.8 d=3.71px ΔV=0.29 H=60 S=0.26 V=1 rgb=255,255,208 落屏156px | all 可辨4/6(0.667) | 埋0 自身不可辨2 被盖色差中位ΔE76=7.11
+   dust           活  5 ROI  5 | iso 可辨1/5(0.2) 中位ΔE=4.18 d=12.07px ΔV=0 H=0 S=0 V=1 rgb=255,255,255 落屏513px | all 可辨4/5(0.8) | 埋0 自身不可辨4 被盖色差中位ΔE76=53.09
+   emberd         活  3 ROI  3 | iso 可辨1/3(0.333) 中位ΔE=50.99 d=4.42px ΔV=0.32 H=10 S=0.45 V=0.89 rgb=228,190,104 落屏23px | all 可辨2/3(0.667) | 埋0 自身不可辨2 被盖色差中位ΔE76=44.02
+   fire           活 14 ROI 14 | iso 可辨14/14(1) 中位ΔE=27.24 d=3.88px ΔV=0.06 H=60 S=0.27 V=1 rgb=255,255,187 落屏287px | all 可辨13/14(0.929) | 埋1 自身不可辨0 被盖色差中位ΔE76=25.6
+   fire2          活  7 ROI  7 | iso 可辨5/7(0.714) 中位ΔE=21.15 d=2.7px ΔV=0.07 H=60 S=0.09 V=1 rgb=255,255,234 落屏98px | all 可辨7/7(1) | 埋0 自身不可辨2 被盖色差中位ΔE76=43.4
+   glint          活  3 ROI  3 | iso 可辨1/3(0.333) 中位ΔE=2.6 d=2.94px ΔV=0.02 H=52 S=0.06 V=0.99 rgb=253,251,237 落屏9px | all 可辨1/3(0.333) | 埋0 自身不可辨2 被盖色差中位ΔE76=0
+   heat           活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=39.05 d=28.78px ΔV=0.07 H=60 S=0.06 V=1 rgb=255,255,239 落屏997px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=2.54
+   ring           活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=41.06 d=86.35px ΔV=0.43 H=348 S=0.02 V=0.96 rgb=246,241,242 落屏1771px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=7.61
+   ring2          活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=41.06 d=60.45px ΔV=0.43 H=348 S=0.02 V=0.96 rgb=246,241,242 落屏1846px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=7.61
+   scorch         活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=41.06 d=138.16px ΔV=0.43 H=348 S=0.02 V=0.96 rgb=246,241,242 落屏20524px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=7.61
+   shard          活  9 ROI  9 | iso 可辨6/9(0.667) 中位ΔE=52.63 d=3.4px ΔV=0.25 H=60 S=0.48 V=0.92 rgb=216,234,121 落屏71px | all 可辨6/9(0.667) | 埋1 自身不可辨3 被盖色差中位ΔE76=19.36
+   trail          活  4 ROI  4 | iso 可辨0/4(0) 中位ΔE=7.2 d=15.23px ΔV=0 H=180 S=0.06 V=0.99 rgb=253,251,237 落屏38px | all 可辨2/4(0.5) | 埋0 自身不可辨4 被盖色差中位ΔE76=19.37
+ 留一法 fire: 全开可辨率=0.929 隔离可辨率=1 ⇒ 关掉哪层能救回来：glint→1  core→0.929  dust→0.929  emberd→0.929  fire2→0.929  heat→0.929  ring→0.929  ring2→0.929
+   组合: T+scorchPool→1(ΔV=0.24 ΔE=39.55)  T+allShockMesh→1(ΔV=0.24 ΔE=39.55)  T+shockMeshNoPool→1(ΔV=0.06 ΔE=27.24)
+ errors=0
+[lib] openTab failed: CDP POST /new -> HTTP 500: {"error":"本次指定的浏览器是 \"chrome\"，但没连上。Agent 处理顺序：(1) 先用系统命令打开 chrome（按平台选择，如 macOS 的 open -a），稍
+[lib] shared browser ws failed: browser ws error
+
+[iso:final] ===== 2241x1115x1 =====  seed=12345 目标年龄=96ms 实到=0ms 补=96ms clip={"x":961,"y":76,"width":320,"height":240,"scale":1} roiScale=1
+ 默认路径零变化: 指纹 before/afterSweep/afterDrain=1229959884/1229959884/1229959884 同=YES | 像素差=0/0px A/A噪声地板=0px(最大通道0) 扫后-扫前=0px | 隔离起点=null 扫描后=null | none时drawAdd/Alpha=0/0  PASS
+ 层: core, dust, emberd, fire, fire2, heat, ring, ring2, scorch, shard, shock:corona, shock:echo, shock:inner, shock:mesh, shock:scorch, shock:shade, shock:star, trail
+ 目标层归因（iso=只画它 / all=全开）:
+   core           活  5 ROI  5 | iso 可辨4/5(0.8) 中位ΔE=32.95 d=4.86px ΔV=0.26 H=60 S=0.34 V=1 rgb=255,255,169 落屏221px | all 可辨5/5(1) | 埋0 自身不可辨1 被盖色差中位ΔE76=20.32
+   dust           活  5 ROI  5 | iso 可辨0/5(0) 中位ΔE=8.35 d=13.35px ΔV=0 H=0 S=0 V=1 rgb=255,255,255 落屏123px | all 可辨2/5(0.4) | 埋0 自身不可辨5 被盖色差中位ΔE76=18.23
+   emberd         活  5 ROI  5 | iso 可辨3/5(0.6) 中位ΔE=44.89 d=4.71px ΔV=0.23 H=22 S=0.76 V=0.73 rgb=159,110,61 落屏61px | all 可辨4/5(0.8) | 埋0 自身不可辨2 被盖色差中位ΔE76=27.63
+   fire           活 12 ROI 12 | iso 可辨11/12(0.917) 中位ΔE=35.23 d=4.04px ΔV=0.09 H=54 S=0.3 V=1 rgb=255,247,179 落屏434px | all 可辨11/12(0.917) | 埋0 自身不可辨1 被盖色差中位ΔE76=26.65
+   fire2          活  6 ROI  6 | iso 可辨4/6(0.667) 中位ΔE=27.75 d=3.28px ΔV=0.07 H=60 S=0.24 V=1 rgb=255,255,219 落屏117px | all 可辨6/6(1) | 埋0 自身不可辨2 被盖色差中位ΔE76=36.25
+   heat           活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=18.87 d=33.15px ΔV=0.11 H=60 S=0.06 V=1 rgb=255,255,239 落屏1095px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=2.54
+   ring           活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=9.52 d=99.46px ΔV=0.1 H=0 S=0.02 V=0.96 rgb=246,241,241 落屏2341px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=7.22
+   ring2          活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=9.52 d=69.62px ΔV=0.1 H=0 S=0.02 V=0.96 rgb=246,241,241 落屏2522px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=7.22
+   scorch         活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=9.52 d=159.14px ΔV=0.1 H=0 S=0.02 V=0.96 rgb=246,241,241 落屏27678px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=7.22
+   shard          活  9 ROI  9 | iso 可辨5/9(0.556) 中位ΔE=38.09 d=4.13px ΔV=0.09 H=60 S=0.5 V=0.94 rgb=234,239,120 落屏91px | all 可辨6/9(0.667) | 埋0 自身不可辨4 被盖色差中位ΔE76=5.92
+   trail          活  2 ROI  2 | iso 可辨0/2(0) 中位ΔE=1.52 d=16.48px ΔV=0.01 H=52 S=0.06 V=1 rgb=255,255,255 落屏119px | all 可辨1/2(0.5) | 埋0 自身不可辨2 被盖色差中位ΔE76=31.51
+ 留一法 fire: 全开可辨率=0.917 隔离可辨率=0.917 ⇒ 关掉哪层能救回来：ring→1  ring2→1  core→0.917  dust→0.917  emberd→0.917  fire2→0.917  heat→0.917  scorch→0.917
+   组合: T+scorchPool→1(ΔV=0.3 ΔE=42.27)  T+allShockMesh→1(ΔV=0.3 ΔE=42.27)  T+shockMeshNoPool→0.917(ΔV=0.09 ΔE=35.23)
+ errors=0
+[lib] openTab failed: CDP POST /new -> HTTP 500: {"error":"本次指定的浏览器是 \"chrome\"，但没连上。Agent 处理顺序：(1) 先用系统命令打开 chrome（按平台选择，如 macOS 的 open -a），稍
+[lib] shared browser ws failed: browser ws error
+
+[iso:final] ===== 390x844x2 =====  seed=12345 目标年龄=96ms 实到=0ms 补=96ms clip={"x":35,"y":73,"width":320,"height":240,"scale":1} roiScale=2
+ 默认路径零变化: 指纹 before/afterSweep/afterDrain=4246148301/4246148301/4246148301 同=YES | 像素差=5126/0px A/A噪声地板=0px(最大通道0) 扫后-扫前=0px | 隔离起点=null 扫描后=null | none时drawAdd/Alpha=0/0  FAIL
+ 层: core, dust, emberd, fire, fire2, glint, heat, ring, ring2, scorch, shard, shock:corona, shock:echo, shock:inner, shock:mesh, shock:scorch, shock:shade, shock:star, trail
+ 目标层归因（iso=只画它 / all=全开）:
+   core           活  5 ROI  5 | iso 可辨2/5(0.4) 中位ΔE=47.11 d=5.45px ΔV=0.22 H=60 S=0.42 V=0.94 rgb=240,239,149 落屏47px | all 可辨2/5(0.4) | 埋0 自身不可辨3 被盖色差中位ΔE76=0
+   dust           活  5 ROI  5 | iso 可辨3/5(0.6) 中位ΔE=21.88 d=18.9px ΔV=0.03 H=17 S=0.33 V=1 rgb=255,188,171 落屏243px | all 可辨3/5(0.6) | 埋0 自身不可辨2 被盖色差中位ΔE76=1.39
+   emberd         活  4 ROI  4 | iso 可辨3/4(0.75) 中位ΔE=42.02 d=5.79px ΔV=0.1 H=17 S=0.56 V=0.99 rgb=253,145,113 落屏25px | all 可辨3/4(0.75) | 埋0 自身不可辨1 被盖色差中位ΔE76=41.58
+   fire           活 14 ROI 14 | iso 可辨13/14(0.929) 中位ΔE=29.1 d=5.33px ΔV=0.08 H=60 S=0.18 V=1 rgb=255,255,211 落屏207px | all 可辨13/14(0.929) | 埋0 自身不可辨1 被盖色差中位ΔE76=25.53
+   fire2          活  7 ROI  7 | iso 可辨4/7(0.571) 中位ΔE=23.03 d=3.95px ΔV=0.07 H=60 S=0.12 V=1 rgb=255,255,235 落屏47px | all 可辨4/7(0.571) | 埋0 自身不可辨3 被盖色差中位ΔE76=27.92
+   glint          活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=0 d=4.76px ΔV=0 H=189 S=0.08 V=0.93 rgb=218,234,237 落屏0px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=8.53
+   heat           活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=29.91 d=41.99px ΔV=0.2 H=60 S=0.07 V=1 rgb=255,255,236 落屏405px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=0
+   ring           活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=22.02 d=125.96px ΔV=0.19 H=96 S=0.02 V=0.97 rgb=245,248,243 落屏578px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=7.52
+   ring2          活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=22.02 d=88.18px ΔV=0.19 H=96 S=0.02 V=0.97 rgb=245,248,243 落屏645px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=7.52
+   scorch         活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=22.02 d=201.54px ΔV=0.19 H=96 S=0.02 V=0.97 rgb=245,248,243 落屏9845px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=7.52
+   shard          活  9 ROI  9 | iso 可辨6/9(0.667) 中位ΔE=36.98 d=5.83px ΔV=0.16 H=60 S=0.23 V=1 rgb=255,232,197 落屏55px | all 可辨6/9(0.667) | 埋0 自身不可辨3 被盖色差中位ΔE76=7.59
+   trail          活  6 ROI  6 | iso 可辨0/6(0) 中位ΔE=0.03 d=20.19px ΔV=0 H=52 S=0.06 V=0.99 rgb=253,251,237 落屏0px | all 可辨0/6(0) | 埋0 自身不可辨6 被盖色差中位ΔE76=1.43
+ 留一法 fire: 全开可辨率=0.929 隔离可辨率=0.929 ⇒ 关掉哪层能救回来：core→0.929  dust→0.929  emberd→0.929  fire2→0.929  glint→0.929  heat→0.929  ring→0.929  ring2→0.929
+   组合: T+scorchPool→0.929(ΔV=0.47 ΔE=50.24)  T+allShockMesh→0.929(ΔV=0.47 ΔE=50.24)  T+shockMeshNoPool→0.929(ΔV=0.08 ΔE=29.1)
+ errors=0

@@ -1,0 +1,104 @@
+{
+  "t": "2026-09-30T16:06:41.866Z",
+  "tag": "ab-dev-r1",
+  "sec": 8,
+  "boss": false,
+  "level": 1,
+  "runs": [
+    {
+      "viewport": "phone-portrait",
+      "size": "390x844@2",
+      "cpuThrottle": 4,
+      "round": 1,
+      "frames": {
+        "n": 10,
+        "spanS": 1.53,
+        "meanMs": 153.31,
+        "fpsMean": 6.5,
+        "p50": 33.5,
+        "p95": 807.5,
+        "p99": 807.5,
+        "max": 807.5,
+        "longOver50": 4,
+        "longOver33": 6,
+        "longOver50Pct": 40,
+        "longOver33Pct": 60
+      },
+      "buckets": [
+        {
+          "bucket": 1,
+          "fromS": 0,
+          "n": 9,
+          "spanS": 0.73,
+          "meanMs": 80.62,
+          "fpsMean": 12.4,
+          "p50": 33.5,
+          "p95": 216.6,
+          "p99": 216.6,
+          "max": 216.6,
+          "longOver50": 3,
+          "longOver33": 5,
+          "longOver50Pct": 33.33,
+          "longOver33Pct": 55.56
+        }
+      ],
+      "heap": [
+        {
+          "t": 0,
+          "usedSize": 15649456,
+          "totalSize": 53161984,
+          "embedderHeapUsedSize": 2416768,
+          "backingStorageSize": 6913736
+        },
+        {
+          "t": 5,
+          "usedSize": 24138616,
+          "totalSize": 53686272,
+          "embedderHeapUsedSize": 2838976,
+          "backingStorageSize": 6920985
+        }
+      ],
+      "cpu": {
+        "scriptDeltaS": 2.638,
+        "layoutDeltaS": 0.103,
+        "taskDeltaS": 3.33,
+        "styleAndLayout": 0.516,
+        "nodes": 381,
+        "jsEventListeners": 81,
+        "documents": 12
+      },
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "kills": 1,
+        "combo": 1,
+        "coins": 35,
+        "monsters": 4,
+        "objects": 110,
+        "tweens": 3,
+        "steps": 6,
+        "autoErr": null,
+        "coarse": true,
+        "dpr": 2,
+        "cv": [
+          585,
+          1266
+        ],
+        "camAsp": 0.46208530805687204
+      },
+      "shots": [],
+      "framePhases": {
+        "frames": 20,
+        "updateMs": 1.02,
+        "tickMs": 3.14,
+        "hudMs": 6.17,
+        "viewMs": 85.73,
+        "worstMs": 1558.6,
+        "worstPhase": "view"
+      }
+    }
+  ],
+  "leakRounds": [],
+  "consoleErrors": []
+}

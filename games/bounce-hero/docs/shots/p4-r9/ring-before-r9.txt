@@ -1,0 +1,39 @@
+[lib] openTab failed: CDP POST /new -> HTTP 500: {"error":"本次指定的浏览器是 \"chrome\"，但没连上。Agent 处理顺序：(1) 先用系统命令打开 chrome（按平台选择，如 macOS 的 open -a），稍
+[lib] shared browser ws failed: browser ws error
+
+[ring:before] ===== 2208x968x1 =====  seed=12345 ageStart=50ms clip={"x":944,"y":50,"width":320,"height":240,"scale":1} roiScale=1 A/A地板=0px(最大通道0)
+ age=+0ms(实测环龄50.0ms) meshScale=1.194 meshOp=0.515 | 掩膜2939px aIn=58.91 aOut=68.5 q=0.854 | 环带V=1 内1 外0.522 **ΔV_in=0 ΔV_out=0.478** | SPARK环落屏2931px aIn=17.75 aOut=35.5
+ age=+16ms(实测环龄66.0ms) meshScale=1.417 meshOp=0.477 | 掩膜4156px aIn=70.09 aOut=81.5 q=0.853 | 环带V=1 内1 外0.675 **ΔV_in=0 ΔV_out=0.325** | SPARK环落屏3661px aIn=19.75 aOut=39.5
+ age=+32ms(实测环龄82.0ms) meshScale=1.619 meshOp=0.439 | 掩膜5896px aIn=79.98 aOut=93 q=0.876 | 环带V=0.663 内0.475 外0.741 **ΔV_in=0.188 ΔV_out=-0.078** | SPARK环落屏4465px aIn=21.75 aOut=43.5
+ age=+48ms(实测环龄98.0ms) meshScale=1.8 meshOp=0.403 | 掩膜6760px aIn=89.01 aOut=103.5 q=0.816 | 环带V=0.675 内0.561 外0.812 **ΔV_in=0.114 ΔV_out=-0.137** | SPARK环落屏5311px aIn=23.75 aOut=47.5
+ age=+80ms(实测环龄130.0ms) meshScale=2.107 meshOp=0.334 | 掩膜6581px aIn=104.06 aOut=121 q=0.76 | 环带V=0.773 内0.714 外0.914 **ΔV_in=0.059 ΔV_out=-0.141** | SPARK环落屏7051px aIn=27.75 aOut=55.5
+ bench bench105(size=1.05) 掩膜5765px aOut=51.5 | α≥0.05 半径=[28,52](宽25px) α≥0.10 半径=[28,52](宽25px) α≥0.50 半径=[31,49]
+ bench bench15(size=1.5) 掩膜12450px aOut=74 | α≥0.05 半径=[38,76](宽39px) α≥0.10 半径=[39,75](宽37px) α≥0.50 半径=[43,71]
+ bench bench22(size=2.2) 掩膜25592px aOut=109 | α≥0.05 半径=[57,112](宽56px) α≥0.10 半径=[58,111](宽54px) α≥0.50 半径=[64,107]
+ errors=0
+[lib] openTab failed: CDP POST /new -> HTTP 500: {"error":"本次指定的浏览器是 \"chrome\"，但没连上。Agent 处理顺序：(1) 先用系统命令打开 chrome（按平台选择，如 macOS 的 open -a），稍
+[lib] shared browser ws failed: browser ws error
+
+[ring:before] ===== 2241x1115x1 =====  seed=12345 ageStart=50ms clip={"x":961,"y":76,"width":320,"height":240,"scale":1} roiScale=1 A/A地板=0px(最大通道0)
+ age=+0ms(实测环龄50.0ms) meshScale=1.194 meshOp=0.515 | 掩膜3945px aIn=67.94 aOut=79 q=0.848 | 环带V=1 内1 外0.506 **ΔV_in=0 ΔV_out=0.494** | SPARK环落屏3887px aIn=20.5 aOut=41
+ age=+16ms(实测环龄66.0ms) meshScale=1.417 meshOp=0.477 | 掩膜5378px aIn=80.84 aOut=94 q=0.819 | 环带V=1 内1 外0.702 **ΔV_in=0 ΔV_out=0.298** | SPARK环落屏4883px aIn=23 aOut=46
+ age=+32ms(实测环龄82.0ms) meshScale=1.619 meshOp=0.439 | 掩膜6644px aIn=92.02 aOut=107 q=0.794 | 环带V=0.565 内0.451 外0.757 **ΔV_in=0.114 ΔV_out=-0.192** | SPARK环落屏5954px aIn=25.25 aOut=50.5
+ age=+48ms(实测环龄98.0ms) meshScale=1.8 meshOp=0.403 | 掩膜7623px aIn=102.34 aOut=119 q=0.756 | 环带V=0.655 内0.545 外0.831 **ΔV_in=0.11 ΔV_out=-0.176** | SPARK环落屏7084px aIn=27.5 aOut=55
+ age=+80ms(实测环龄130.0ms) meshScale=2.107 meshOp=0.334 | 掩膜8471px aIn=119.97 aOut=139.5 q=0.695 | 环带V=0.8 内0.686 外0.918 **ΔV_in=0.114 ΔV_out=-0.118** | SPARK环落屏9387px aIn=32 aOut=64
+ bench bench105(size=1.05) 掩膜7649px aOut=60 | α≥0.05 半径=[32,61](宽30px) α≥0.10 半径=[33,61](宽29px) α≥0.50 半径=[36,57]
+ bench bench15(size=1.5) 掩膜16602px aOut=85.5 | α≥0.05 半径=[44,87](宽44px) α≥0.10 半径=[44,86](宽43px) α≥0.50 半径=[49,82]
+ bench bench22(size=2.2) 掩膜31877px aOut=126 | α≥0.05 半径=[68,134](宽67px) α≥0.10 半径=[70,134](宽65px) α≥0.50 半径=[78,127]
+ errors=0
+[lib] openTab failed: CDP POST /new -> HTTP 500: {"error":"本次指定的浏览器是 \"chrome\"，但没连上。Agent 处理顺序：(1) 先用系统命令打开 chrome（按平台选择，如 macOS 的 open -a），稍
+[lib] shared browser ws failed: browser ws error
+
+[ring:before] ===== 390x844x2 =====  seed=12345 ageStart=0ms clip={"x":35,"y":73,"width":320,"height":240,"scale":1} roiScale=2 A/A地板=0px(最大通道0)
+ age=+0ms(实测环龄0.0ms) meshScale=0.35 meshOp=0.643 | 掩膜382px aIn=25.37 aOut=29.5 q=0.847 | 环带V=0.204 内0.792 外0.31 **ΔV_in=-0.588 ΔV_out=-0.106** | SPARK环落屏407px aIn=8.75 aOut=17.5
+ age=+16ms(实测环龄16.0ms) meshScale=0.646 meshOp=0.601 | 掩膜1746px aIn=46.44 aOut=54 q=0.787 | 环带V=0.392 内0.29 外0.31 **ΔV_in=0.102 ΔV_out=0.082** | SPARK环落屏523px aIn=10 aOut=20
+ age=+32ms(实测环龄32.0ms) meshScale=0.917 meshOp=0.56 | 掩膜3718px aIn=65.79 aOut=76.5 q=0.843 | 环带V=0.345 内0.471 外0.353 **ΔV_in=-0.125 ΔV_out=-0.008** | SPARK环落屏674px aIn=11.5 aOut=23
+ age=+48ms(实测环龄48.0ms) meshScale=1.165 meshOp=0.52 | 掩膜14556px aIn=83.85 aOut=97.5 q=1.185 | 环带V=0.545 内0.51 外0.596 **ΔV_in=0.035 ΔV_out=-0.051** | SPARK环落屏9528px aIn=24.75 aOut=49.5
+ age=+80ms(实测环龄130.0ms) meshScale=2.107 meshOp=0.334 | 掩膜20328px aIn=151.79 aOut=176.5 q=0.89 | 环带V=0.929 内0.788 外0.922 **ΔV_in=0.141 ΔV_out=0.008** | SPARK环落屏3171px aIn=111.25 aOut=222.5
+ bench bench105(size=1.05) 掩膜3154px aOut=37.5 | α≥0.05 半径=[19,38](宽20px) α≥0.10 半径=[20,38](宽19px) α≥0.50 半径=[22,36]
+ bench bench15(size=1.5) 掩膜5689px aOut=53.5 | α≥0.05 半径=[28,55](宽28px) α≥0.10 半径=[28,54](宽27px) α≥0.50 半径=[32,50]
+ bench bench22(size=2.2) 掩膜13532px aOut=79 | α≥0.05 半径=[42,80](宽39px) α≥0.10 半径=[42,80](宽39px) α≥0.50 半径=[48,75]
+ errors=0

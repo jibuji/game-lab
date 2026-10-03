@@ -1,0 +1,73 @@
+{
+  "note": "sha256 per shot; motionPairs = same-scene frames ~400ms apart (differs=true proves the frame is animating). 1713xx/1728xx = headless channel (capture-headless.mjs), 1737xx/1739xx = official channel (tools/capture.mjs)",
+  "files": [
+    {
+      "file": "20260930-171355_aim-b.png",
+      "bytes": 319234,
+      "sha256": "24d179e6128de930329e203e48c53d9e70a13967ae47b289ae617622b900a737"
+    },
+    {
+      "file": "20260930-171355_aim.png",
+      "bytes": 318317,
+      "sha256": "07a16304bb4538eb5c00c5ddbe8fe72c71249d44d25c6e32822ae2a00107c563"
+    },
+    {
+      "file": "20260930-171355_start-b.png",
+      "bytes": 313323,
+      "sha256": "3ffbcb8e5883d2d3486d64ba57eb4043c2a1393d0a52d420e6a17f3addf039b3"
+    },
+    {
+      "file": "20260930-171355_start.png",
+      "bytes": 312734,
+      "sha256": "f1ccf1765374b4fb0a3b6d5824175109452afb7bf362fc90759d13ec17bc8ccb"
+    },
+    {
+      "file": "20260930-171355_volley-b.png",
+      "bytes": 311192,
+      "sha256": "13f9d1b2c25d087595b650b1a69eb632497564f499da9e34e16fdf7b75da4392"
+    },
+    {
+      "file": "20260930-171355_volley.png",
+      "bytes": 302293,
+      "sha256": "e36d9d180a6386120b60305224efe61367872c3ba71b9e0cfccd6387408d8e7e"
+    },
+    {
+      "file": "20260930-173749_aim.png",
+      "bytes": 110820,
+      "sha256": "577576b5ec0f576c7de7697ce87f956518c4bc545526f73a6c20189995a59489"
+    },
+    {
+      "file": "20260930-173749_start.png",
+      "bytes": 108159,
+      "sha256": "86605fedf42cfc9e0ff585b1a660c530fcb5d4a8bb6a3e95c902356fdfe840bf"
+    },
+    {
+      "file": "20260930-173749_volley.png",
+      "bytes": 108672,
+      "sha256": "fcddd14e6800af0974dd2477c96432c7b6c4afee1e462385ffcb8cfe68f52d9c"
+    }
+  ],
+  "motionPairs": [
+    {
+      "a": "20260930-171355_aim.png",
+      "b": "20260930-171355_aim-b.png",
+      "aSha": "07a16304bb4538eb",
+      "bSha": "24d179e6128de930",
+      "differs": true
+    },
+    {
+      "a": "20260930-171355_start.png",
+      "b": "20260930-171355_start-b.png",
+      "aSha": "f1ccf1765374b4fb",
+      "bSha": "3ffbcb8e5883d2d3",
+      "differs": true
+    },
+    {
+      "a": "20260930-171355_volley.png",
+      "b": "20260930-171355_volley-b.png",
+      "aSha": "e36d9d180a638612",
+      "bSha": "13f9d1b2c25d0875",
+      "differs": true
+    }
+  ]
+}

@@ -1,0 +1,1362 @@
+{
+  "note": "P4-R5 峰值帧。慢放 ctx.emit('slowMo',{scale:0.05})；ROI=320x240 图上像素（dsf=1，故图上像素=CSS像素），收在靶子中心周围。\n排名 = ROI 热度(白+金+品红) 减「命中前同 ROI 基线帧」的热度（静态街景本身就有十几万白像素，不减基线没有分辨力）。\n页面里摘掉了 screenShake/cameraPunch/screenFlash（每帧随机消耗 Math.random 且让整幅内容位移，基线无法对齐）；粒子/冲击环/顿帧一条没动。\n核心窗口 = 以 ROI 中心为心 20x20 图上像素，芯像素判据 V>=0.60（与盲评同判据）；地板参照 = 环带 1.15~2.4 倍半径内冷色（蓝青）像素的 V 中位。\nΔV_ring = 径向剖面里定位到的环带中位 V 与紧邻内外两侧地板中位 V 之差，取绝对值较大的一侧。",
+  "tag": "before-l20",
+  "scen": "lvl20",
+  "hideNum": true,
+  "viewport": [
+    1600,
+    900
+  ],
+  "dpr": 1,
+  "clip": {
+    "x": 695,
+    "y": 86,
+    "width": 320,
+    "height": 240,
+    "scale": 1
+  },
+  "roiCenter": [
+    160,
+    120
+  ],
+  "contactLocal": [
+    157,
+    155
+  ],
+  "target": {
+    "id": "o211",
+    "kind": "green",
+    "x": 1,
+    "z": -3.5,
+    "hpText": "1,200",
+    "visible": true
+  },
+  "contact": {
+    "x": 0.9540229524140909,
+    "y": 0.35,
+    "z": -3.08
+  },
+  "stateBefore": {
+    "phase": "aim",
+    "combo": 22,
+    "kills": 3,
+    "monsters": 8
+  },
+  "baselineHeat": {
+    "white": 328,
+    "gold": 3818,
+    "magenta": 0,
+    "heat": 4146
+  },
+  "ranking": [
+    {
+      "name": "f-22.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-22.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 2,
+        "kills": 3,
+        "dmg": 13863,
+        "coins": 75,
+        "fx": {
+          "add": 314,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 314,
+          "drawAlpha": 420
+        }
+      },
+      "heat": 16471,
+      "white": 15489,
+      "gold": 982,
+      "magenta": 0,
+      "delta": 12325
+    },
+    {
+      "name": "f-20.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-20.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 1,
+        "kills": 3,
+        "dmg": 13324,
+        "coins": 75,
+        "fx": {
+          "add": 243,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 243,
+          "drawAlpha": 420
+        }
+      },
+      "heat": 14908,
+      "white": 13648,
+      "gold": 1260,
+      "magenta": 0,
+      "delta": 10762
+    },
+    {
+      "name": "f-23.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-23.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 3,
+        "kills": 4,
+        "dmg": 13932,
+        "coins": 95,
+        "fx": {
+          "add": 362,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 362,
+          "drawAlpha": 420
+        }
+      },
+      "heat": 13685,
+      "white": 12203,
+      "gold": 1482,
+      "magenta": 0,
+      "delta": 9539
+    },
+    {
+      "name": "f-21.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-21.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 1,
+        "kills": 3,
+        "dmg": 13324,
+        "coins": 75,
+        "fx": {
+          "add": 263,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 263,
+          "drawAlpha": 420
+        }
+      },
+      "heat": 10378,
+      "white": 9393,
+      "gold": 985,
+      "magenta": 0,
+      "delta": 6232
+    },
+    {
+      "name": "f-19.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-19.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 1,
+        "kills": 3,
+        "dmg": 13324,
+        "coins": 75,
+        "fx": {
+          "add": 222,
+          "alpha": 420,
+          "rings": 1,
+          "drawAdd": 222,
+          "drawAlpha": 420
+        }
+      },
+      "heat": 4944,
+      "white": 3821,
+      "gold": 1123,
+      "magenta": 0,
+      "delta": 798
+    },
+    {
+      "name": "base.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/base.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "aim",
+        "combo": 22,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 4,
+          "alpha": 0,
+          "rings": 0,
+          "drawAdd": 4,
+          "drawAlpha": 0
+        }
+      },
+      "heat": 4146,
+      "white": 328,
+      "gold": 3818,
+      "magenta": 0,
+      "delta": 0
+    },
+    {
+      "name": "f-18.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-18.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 186,
+          "alpha": 420,
+          "rings": 0,
+          "drawAdd": 186,
+          "drawAlpha": 420
+        }
+      },
+      "heat": 2794,
+      "white": 1805,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -1352
+    },
+    {
+      "name": "f-17.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-17.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 173,
+          "alpha": 420,
+          "rings": 0,
+          "drawAdd": 173,
+          "drawAlpha": 420
+        }
+      },
+      "heat": 2352,
+      "white": 1363,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -1794
+    },
+    {
+      "name": "f-16.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-16.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 163,
+          "alpha": 420,
+          "rings": 0,
+          "drawAdd": 163,
+          "drawAlpha": 420
+        }
+      },
+      "heat": 1831,
+      "white": 842,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2315
+    },
+    {
+      "name": "f-15.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-15.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 148,
+          "alpha": 420,
+          "rings": 0,
+          "drawAdd": 148,
+          "drawAlpha": 420
+        }
+      },
+      "heat": 1447,
+      "white": 458,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2699
+    },
+    {
+      "name": "f-00.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-00.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 9,
+          "alpha": 8,
+          "rings": 0,
+          "drawAdd": 9,
+          "drawAlpha": 8
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-01.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-01.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 11,
+          "alpha": 19,
+          "rings": 0,
+          "drawAdd": 11,
+          "drawAlpha": 19
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-02.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-02.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 14,
+          "alpha": 35,
+          "rings": 0,
+          "drawAdd": 14,
+          "drawAlpha": 35
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-03.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-03.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 19,
+          "alpha": 52,
+          "rings": 0,
+          "drawAdd": 19,
+          "drawAlpha": 52
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-04.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-04.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 22,
+          "alpha": 68,
+          "rings": 0,
+          "drawAdd": 22,
+          "drawAlpha": 68
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-05.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-05.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 38,
+          "alpha": 85,
+          "rings": 0,
+          "drawAdd": 38,
+          "drawAlpha": 85
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-06.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-06.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 46,
+          "alpha": 126,
+          "rings": 0,
+          "drawAdd": 46,
+          "drawAlpha": 126
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-07.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-07.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 55,
+          "alpha": 159,
+          "rings": 0,
+          "drawAdd": 55,
+          "drawAlpha": 159
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-08.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-08.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 59,
+          "alpha": 189,
+          "rings": 0,
+          "drawAdd": 59,
+          "drawAlpha": 189
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-09.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-09.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 74,
+          "alpha": 241,
+          "rings": 0,
+          "drawAdd": 74,
+          "drawAlpha": 241
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-10.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-10.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 89,
+          "alpha": 278,
+          "rings": 0,
+          "drawAdd": 89,
+          "drawAlpha": 278
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-11.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-11.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 98,
+          "alpha": 317,
+          "rings": 0,
+          "drawAdd": 98,
+          "drawAlpha": 317
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-12.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-12.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 102,
+          "alpha": 357,
+          "rings": 0,
+          "drawAdd": 102,
+          "drawAlpha": 357
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-13.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-13.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 125,
+          "alpha": 397,
+          "rings": 0,
+          "drawAdd": 125,
+          "drawAlpha": 397
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    },
+    {
+      "name": "f-14.png",
+      "rel": "docs/shots/p4-r5/peak/before-l20/f-14.png",
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "combo": 0,
+        "kills": 3,
+        "dmg": 12732,
+        "coins": 75,
+        "fx": {
+          "add": 135,
+          "alpha": 420,
+          "rings": 0,
+          "drawAdd": 135,
+          "drawAlpha": 420
+        }
+      },
+      "heat": 1184,
+      "white": 195,
+      "gold": 989,
+      "magenta": 0,
+      "delta": -2962
+    }
+  ],
+  "peak": {
+    "name": "f-22.png",
+    "rel": "docs/shots/p4-r5/peak/before-l20/f-22.png",
+    "full": null,
+    "heat": 16471,
+    "delta": 12325,
+    "state": {
+      "ts": 0.05,
+      "phase": "fire",
+      "combo": 2,
+      "kills": 3,
+      "dmg": 13863,
+      "coins": 75,
+      "fx": {
+        "add": 314,
+        "alpha": 420,
+        "rings": 1,
+        "drawAdd": 314,
+        "drawAlpha": 420
+      }
+    },
+    "core": {
+      "center": [
+        157,
+        155
+      ],
+      "win": 20,
+      "corePx": 362,
+      "coreMeanV": 0.955,
+      "coreHueWarmWeighted": 231.5,
+      "coreMeanSat": 0.091,
+      "warmPx": 4,
+      "warmFrac": 0.01,
+      "n": 400,
+      "floorPx": 78,
+      "floorMedV": 0.918,
+      "floorSource": "baseline(命中前同一批像素)",
+      "floorLocalMedV": 0.894,
+      "dV_core": 0.038,
+      "dV_core_local": 0.061,
+      "ring": {
+        "rPx": 31,
+        "lift": 0.028,
+        "bandPx": 726,
+        "bandV": 1,
+        "bandVp5": 0.396,
+        "bandVp95": 1,
+        "innerV": 0.988,
+        "outerV": 1,
+        "dV_in": 0.012,
+        "dV_out": 0,
+        "dV": 0.012
+      },
+      "radialProfile": [
+        [
+          4,
+          1,
+          0
+        ],
+        [
+          5,
+          1,
+          0
+        ],
+        [
+          6,
+          0.98,
+          0.001
+        ],
+        [
+          7,
+          0.961,
+          0.002
+        ],
+        [
+          8,
+          0.864,
+          0.066
+        ],
+        [
+          9,
+          0.832,
+          0.126
+        ],
+        [
+          10,
+          0.859,
+          0.143
+        ],
+        [
+          11,
+          0.858,
+          0.16
+        ],
+        [
+          12,
+          0.849,
+          0.219
+        ],
+        [
+          15,
+          0.861,
+          0.347
+        ],
+        [
+          18,
+          0.86,
+          0.412
+        ],
+        [
+          21,
+          0.851,
+          0.402
+        ],
+        [
+          24,
+          0.807,
+          0.31
+        ],
+        [
+          27,
+          0.831,
+          0.197
+        ],
+        [
+          30,
+          0.921,
+          0.071
+        ],
+        [
+          33,
+          0.968,
+          0.044
+        ],
+        [
+          36,
+          0.973,
+          0.053
+        ],
+        [
+          39,
+          0.967,
+          0.083
+        ],
+        [
+          42,
+          0.968,
+          0.072
+        ],
+        [
+          45,
+          0.972,
+          0.016
+        ],
+        [
+          48,
+          0.973,
+          0.052
+        ],
+        [
+          51,
+          0.977,
+          0.029
+        ],
+        [
+          54,
+          0.974,
+          0.018
+        ],
+        [
+          57,
+          0.958,
+          0.042
+        ],
+        [
+          60,
+          0.961,
+          0.032
+        ],
+        [
+          63,
+          0.959,
+          0.039
+        ],
+        [
+          66,
+          0.964,
+          0.035
+        ],
+        [
+          69,
+          0.962,
+          0.05
+        ],
+        [
+          72,
+          0.96,
+          0.073
+        ],
+        [
+          75,
+          0.941,
+          0.065
+        ],
+        [
+          78,
+          0.943,
+          0.082
+        ],
+        [
+          81,
+          0.942,
+          0.082
+        ],
+        [
+          84,
+          0.943,
+          0.086
+        ],
+        [
+          87,
+          0.936,
+          0.1
+        ],
+        [
+          90,
+          0.94,
+          0.098
+        ],
+        [
+          93,
+          0.944,
+          0.103
+        ],
+        [
+          96,
+          0.934,
+          0.113
+        ],
+        [
+          99,
+          0.927,
+          0.118
+        ],
+        [
+          102,
+          0.907,
+          0.129
+        ],
+        [
+          105,
+          0.894,
+          0.138
+        ],
+        [
+          108,
+          0.892,
+          0.142
+        ]
+      ]
+    },
+    "particles": {
+      "window": [
+        7,
+        20,
+        300,
+        220
+      ],
+      "hasBase": true,
+      "absolute": {
+        "white": {
+          "total": 41,
+          "1-2": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "3-11": {
+            "n": 41,
+            "px": 123,
+            "warm": 0
+          },
+          "12-30": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "31+": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "top": [
+            {
+              "area": 3,
+              "bbox": [
+                192,
+                172,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": 0,
+              "val": 1,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                148,
+                173,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": 0,
+              "val": 1,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                224,
+                174,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                260,
+                174,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                204,
+                176,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": 0,
+              "val": 1,
+              "warm": false
+            }
+          ]
+        },
+        "gold": {
+          "total": 91,
+          "1-2": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "3-11": {
+            "n": 91,
+            "px": 273,
+            "warm": 0
+          },
+          "12-30": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "31+": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "top": [
+            {
+              "area": 3,
+              "bbox": [
+                108,
+                156,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                112,
+                156,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                116,
+                156,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                120,
+                156,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                124,
+                156,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            }
+          ]
+        },
+        "mint": {
+          "total": 480,
+          "1-2": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "3-11": {
+            "n": 480,
+            "px": 1440,
+            "warm": 0
+          },
+          "12-30": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "31+": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "top": [
+            {
+              "area": 3,
+              "bbox": [
+                240,
+                27,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                248,
+                27,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                188,
+                29,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                192,
+                29,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            },
+            {
+              "area": 3,
+              "bbox": [
+                196,
+                29,
+                3,
+                1
+              ],
+              "hue": 0,
+              "sat": null,
+              "val": null,
+              "warm": false
+            }
+          ]
+        },
+        "magenta": {
+          "total": 0,
+          "1-2": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "3-11": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "12-30": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "31+": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "top": []
+        }
+      },
+      "diff": {
+        "white": {
+          "total": 0,
+          "1-2": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "3-11": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "12-30": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "31+": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "top": []
+        },
+        "gold": {
+          "total": 0,
+          "1-2": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "3-11": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "12-30": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "31+": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "top": []
+        },
+        "mint": {
+          "total": 0,
+          "1-2": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "3-11": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "12-30": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "31+": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "top": []
+        },
+        "magenta": {
+          "total": 0,
+          "1-2": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "3-11": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "12-30": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "31+": {
+            "n": 0,
+            "px": 0,
+            "warm": 0
+          },
+          "top": []
+        }
+      }
+    }
+  },
+  "emits": [
+    {
+      "n": "shockwave",
+      "t": 25332.700000047684,
+      "pos": {
+        "x": 0.9540229524140909,
+        "y": 0.35,
+        "z": -3.08
+      },
+      "intensity": 0.26
+    },
+    {
+      "n": "shockwave",
+      "t": 27679.700000047684,
+      "pos": {
+        "x": 0.9540229524140909,
+        "y": 0.35,
+        "z": -3.08
+      },
+      "intensity": 0.26
+    },
+    {
+      "n": "shockwave",
+      "t": 29973.5,
+      "pos": {
+        "x": 0.9540229524140909,
+        "y": 0.35,
+        "z": -3.08
+      },
+      "intensity": 0.26
+    },
+    {
+      "n": "shockwave",
+      "t": 29974.200000047684,
+      "pos": {
+        "x": 1,
+        "y": 0.4,
+        "z": -3.5
+      },
+      "intensity": 0.3
+    }
+  ],
+  "consoleErrors": 0,
+  "errorList": []
+}

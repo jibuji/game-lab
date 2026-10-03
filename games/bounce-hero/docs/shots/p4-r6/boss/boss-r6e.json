@@ -1,0 +1,1075 @@
+{
+  "note": "P4-R6 靶子③。① DOM .bossbar 的矩形/z-index/最顶层元素；② 世界 boss 标签 sprite 的同帧 A/B 差分屏上像素 + depthTest 反向对照；③ 两者重叠（世界标签用图上像素、DOM 用 CSS px × dsf）。",
+  "results": [
+    {
+      "view": "desktop",
+      "viewport": [
+        2208,
+        968
+      ],
+      "dsf": 1,
+      "roundTrace": [
+        [
+          0,
+          10,
+          "aim",
+          4
+        ],
+        [
+          40,
+          10,
+          "fire",
+          4
+        ],
+        [
+          80,
+          20,
+          "fire",
+          1
+        ],
+        [
+          120,
+          20,
+          "fire",
+          3
+        ],
+        [
+          137,
+          21,
+          "aim",
+          6
+        ],
+        [
+          138,
+          20,
+          "fire",
+          6
+        ],
+        [
+          160,
+          30,
+          "fire",
+          5
+        ],
+        [
+          200,
+          30,
+          "fire",
+          3
+        ],
+        [
+          240,
+          30,
+          "fire",
+          3
+        ],
+        [
+          280,
+          30,
+          "step",
+          2
+        ]
+      ],
+      "labelSettle": {
+        "phase": "aim",
+        "monsters": 5
+      },
+      "labelNote": "没有真 boss ⇒ 世界里没有 boss 标签 sprite，本轮**世界标签这一半未取证**。",
+      "bossAppeared": false,
+      "forceWaveTries": 300,
+      "roundAtEnd": 30,
+      "bossNote": "真 boss 没刷出来（forceWave 只改 state.round，出怪要等「下一行刷怪」且必须 row===0 且 !sparse；本轮 300 次尝试没等到）。**HP 胶囊本身（.bossbar）验到了**（它只读 state.boss，直接写 state.boss 就渲染）；世界标签那一半见 labelNote。",
+      "timeScale": 0,
+      "domBossbar": {
+        "found": true,
+        "rect": [
+          884,
+          58,
+          440,
+          37
+        ],
+        "zIndex": "12",
+        "position": "absolute",
+        "opacity": "1",
+        "display": "block",
+        "text": "魔王\n        \n          \n          41,385 ",
+        "topAtCenter": {
+          "tag": "DIV",
+          "cls": "absolute inset-0 pointer-events-auto",
+          "isBarOrChild": false
+        },
+        "corners": [
+          {
+            "at": [
+              887,
+              61
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              1321,
+              61
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              887,
+              92
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              1321,
+              92
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          }
+        ],
+        "higherZ": []
+      },
+      "worldLabels": [
+        {
+          "id": "o834",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            -1,
+            0.12,
+            -4.95
+          ],
+          "screenRectUV": [
+            0.4620963999695145,
+            0.18834058674737558,
+            0.4872030044473766,
+            0.17667906086199592
+          ],
+          "text": "330",
+          "hasVector": true
+        },
+        {
+          "id": "o836",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            3,
+            0.12,
+            -4.95
+          ],
+          "screenRectUV": [
+            0.5631726667174758,
+            0.18834058674737558,
+            0.5895789688683639,
+            0.17667906086199592
+          ],
+          "text": "330",
+          "hasVector": true
+        },
+        {
+          "id": "o838",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            -2,
+            0.12,
+            -4.95
+          ],
+          "screenRectUV": [
+            0.4368273332825242,
+            0.18834058674737558,
+            0.4616090133421297,
+            0.17667906086199592
+          ],
+          "text": "330",
+          "hasVector": true
+        },
+        {
+          "id": "o840",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            -2,
+            0.12,
+            -3.95
+          ],
+          "screenRectUV": [
+            0.43605655467847526,
+            0.23936133413862948,
+            0.461134501922326,
+            0.22821983553412756
+          ],
+          "text": "330",
+          "hasVector": true
+        },
+        {
+          "id": "o842",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            -3,
+            0.12,
+            -3.95
+          ],
+          "screenRectUV": [
+            0.4104791765498654,
+            0.23936133413862948,
+            0.4352241698705434,
+            0.22821983553412756
+          ],
+          "text": "330",
+          "hasVector": true
+        }
+      ],
+      "labelProxyNote": "**代理证据**：真 boss 没刷出来（见 bossNote），这里量的是普通怪的血条标签 —— 与 boss 标签同一条 contentFor(obj.vector) 分支、同 tags=[\"bs\"]、同 depthTest=true。",
+      "bossbarVisible": {
+        "maskPx": 17693,
+        "nClusters": 7,
+        "top3": [
+          {
+            "px": 17626,
+            "bbox": [
+              884,
+              58,
+              440,
+              41
+            ],
+            "cx": 1103,
+            "cy": 78
+          },
+          {
+            "px": 12,
+            "bbox": [
+              972,
+              97,
+              7,
+              2
+            ],
+            "cx": 975,
+            "cy": 98
+          },
+          {
+            "px": 12,
+            "bbox": [
+              1029,
+              97,
+              7,
+              2
+            ],
+            "cx": 1032,
+            "cy": 98
+          }
+        ],
+        "darkPx": 17226,
+        "brightPx": 467
+      },
+      "labelScreen": {
+        "maskPx": 0,
+        "clusters": []
+      },
+      "labelScreen_depthTestOff": {
+        "maskPx": 0,
+        "clusters": []
+      },
+      "labelDepthTestFlag": true,
+      "labelMeta": {
+        "id": "o834",
+        "tags": [
+          "bs"
+        ],
+        "stateT": "330",
+        "renderOrder": 5,
+        "depthTest": true,
+        "scale": [
+          1,
+          0.38333333333333336
+        ],
+        "worldPos": [
+          -1,
+          0.12,
+          -4.95
+        ],
+        "screenRectUV": [
+          0.4620963999695145,
+          0.18834058674737558,
+          0.4872030044473766,
+          0.17667906086199592
+        ],
+        "text": "330",
+        "hasVector": true
+      },
+      "overlap": {
+        "worldLabelRectImg": [
+          1020,
+          182,
+          55,
+          -11
+        ],
+        "domBossbarRectCss": [
+          884,
+          58,
+          440,
+          37
+        ],
+        "note": "世界标签 bbox 是**图上像素**（已按 dsf 换算），DOM 矩形是 **CSS px**；比较前把 DOM 的乘上 dsf",
+        "overlapPxScaled": [
+          55,
+          0
+        ],
+        "overlapLabelClusterVsBossbar": null
+      },
+      "consoleErrors": 0,
+      "state": {
+        "boss": {
+          "hp": 41385,
+          "max": 57000
+        },
+        "phase": "aim",
+        "round": 1
+      }
+    },
+    {
+      "view": "laptop",
+      "viewport": [
+        2241,
+        1115
+      ],
+      "dsf": 1,
+      "roundTrace": [
+        [
+          0,
+          10,
+          "aim",
+          3
+        ],
+        [
+          40,
+          10,
+          "fire",
+          4
+        ],
+        [
+          80,
+          20,
+          "step",
+          8
+        ],
+        [
+          87,
+          21,
+          "aim",
+          8
+        ],
+        [
+          88,
+          20,
+          "fire",
+          8
+        ],
+        [
+          120,
+          20,
+          "step",
+          4
+        ],
+        [
+          128,
+          21,
+          "aim",
+          7
+        ],
+        [
+          129,
+          20,
+          "fire",
+          7
+        ],
+        [
+          160,
+          30,
+          "fire",
+          6
+        ],
+        [
+          200,
+          30,
+          "fire",
+          3
+        ],
+        [
+          240,
+          30,
+          "fire",
+          3
+        ],
+        [
+          280,
+          30,
+          "step",
+          0
+        ]
+      ],
+      "labelSettle": {
+        "phase": "aim",
+        "monsters": 4
+      },
+      "labelNote": "没有真 boss ⇒ 世界里没有 boss 标签 sprite，本轮**世界标签这一半未取证**。",
+      "bossAppeared": false,
+      "forceWaveTries": 300,
+      "roundAtEnd": 30,
+      "bossNote": "真 boss 没刷出来（forceWave 只改 state.round，出怪要等「下一行刷怪」且必须 row===0 且 !sparse；本轮 300 次尝试没等到）。**HP 胶囊本身（.bossbar）验到了**（它只读 state.boss，直接写 state.boss 就渲染）；世界标签那一半见 labelNote。",
+      "timeScale": 0,
+      "domBossbar": {
+        "found": true,
+        "rect": [
+          901,
+          58,
+          440,
+          37
+        ],
+        "zIndex": "12",
+        "position": "absolute",
+        "opacity": "1",
+        "display": "block",
+        "text": "魔王\n        \n          \n          41,385 ",
+        "topAtCenter": {
+          "tag": "DIV",
+          "cls": "absolute inset-0 pointer-events-auto",
+          "isBarOrChild": false
+        },
+        "corners": [
+          {
+            "at": [
+              904,
+              61
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              1338,
+              61
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              904,
+              92
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              1338,
+              92
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          }
+        ],
+        "higherZ": []
+      },
+      "worldLabels": [
+        {
+          "id": "o799",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            -1,
+            0.12,
+            -4.95
+          ],
+          "screenRectUV": [
+            0.45698329083687694,
+            0.18834058674737558,
+            0.485476718955291,
+            0.17667906086199592
+          ],
+          "text": "330",
+          "hasVector": true
+        },
+        {
+          "id": "o801",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            -3,
+            0.12,
+            -4.95
+          ],
+          "screenRectUV": [
+            0.39962767861937953,
+            0.18834058674737558,
+            0.42738359477645504,
+            0.17667906086199592
+          ],
+          "text": "330",
+          "hasVector": true
+        },
+        {
+          "id": "o803",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            3,
+            0.12,
+            -4.95
+          ],
+          "screenRectUV": [
+            0.5716945152718718,
+            0.18834058674737558,
+            0.6016629673129629,
+            0.17667906086199592
+          ],
+          "text": "330",
+          "hasVector": true
+        },
+        {
+          "id": "o805",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            2,
+            0.12,
+            -3.95
+          ],
+          "screenRectUV": [
+            0.5435415620902254,
+            0.23936133413862948,
+            0.5735139417690559,
+            0.22821983553412756
+          ],
+          "text": "330",
+          "hasVector": true
+        }
+      ],
+      "labelProxyNote": "**代理证据**：真 boss 没刷出来（见 bossNote），这里量的是普通怪的血条标签 —— 与 boss 标签同一条 contentFor(obj.vector) 分支、同 tags=[\"bs\"]、同 depthTest=true。",
+      "bossbarVisible": {
+        "maskPx": 17646,
+        "nClusters": 1,
+        "top3": [
+          {
+            "px": 17646,
+            "bbox": [
+              901,
+              58,
+              440,
+              41
+            ],
+            "cx": 1121,
+            "cy": 78
+          }
+        ],
+        "darkPx": 17191,
+        "brightPx": 455
+      },
+      "labelScreen": {
+        "maskPx": 0,
+        "clusters": []
+      },
+      "labelScreen_depthTestOff": {
+        "maskPx": 0,
+        "clusters": []
+      },
+      "labelDepthTestFlag": true,
+      "labelMeta": {
+        "id": "o799",
+        "tags": [
+          "bs"
+        ],
+        "stateT": "330",
+        "renderOrder": 5,
+        "depthTest": true,
+        "scale": [
+          1,
+          0.38333333333333336
+        ],
+        "worldPos": [
+          -1,
+          0.12,
+          -4.95
+        ],
+        "screenRectUV": [
+          0.45698329083687694,
+          0.18834058674737558,
+          0.485476718955291,
+          0.17667906086199592
+        ],
+        "text": "330",
+        "hasVector": true
+      },
+      "overlap": {
+        "worldLabelRectImg": [
+          1024,
+          210,
+          64,
+          -13
+        ],
+        "domBossbarRectCss": [
+          901,
+          58,
+          440,
+          37
+        ],
+        "note": "世界标签 bbox 是**图上像素**（已按 dsf 换算），DOM 矩形是 **CSS px**；比较前把 DOM 的乘上 dsf",
+        "overlapPxScaled": [
+          64,
+          0
+        ],
+        "overlapLabelClusterVsBossbar": null
+      },
+      "consoleErrors": 0,
+      "state": {
+        "boss": {
+          "hp": 41385,
+          "max": 57000
+        },
+        "phase": "aim",
+        "round": 1
+      }
+    },
+    {
+      "view": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "dsf": 2,
+      "roundTrace": [
+        [
+          0,
+          10,
+          "aim",
+          4
+        ],
+        [
+          40,
+          10,
+          "fire",
+          5
+        ],
+        [
+          80,
+          20,
+          "fire",
+          6
+        ],
+        [
+          120,
+          20,
+          "fire",
+          3
+        ],
+        [
+          160,
+          30,
+          "fire",
+          2
+        ],
+        [
+          200,
+          30,
+          "fire",
+          1
+        ],
+        [
+          240,
+          30,
+          "fire",
+          0
+        ],
+        [
+          280,
+          30,
+          "win",
+          0
+        ]
+      ],
+      "labelSettle": {
+        "phase": "aim",
+        "monsters": 5
+      },
+      "labelNote": "没有真 boss ⇒ 世界里没有 boss 标签 sprite，本轮**世界标签这一半未取证**。",
+      "bossAppeared": false,
+      "forceWaveTries": 300,
+      "roundAtEnd": 30,
+      "bossNote": "真 boss 没刷出来（forceWave 只改 state.round，出怪要等「下一行刷怪」且必须 row===0 且 !sparse；本轮 300 次尝试没等到）。**HP 胶囊本身（.bossbar）验到了**（它只读 state.boss，直接写 state.boss 就渲染）；世界标签那一半见 labelNote。",
+      "timeScale": 0,
+      "domBossbar": {
+        "found": true,
+        "rect": [
+          82,
+          114,
+          226,
+          37
+        ],
+        "zIndex": "12",
+        "position": "absolute",
+        "opacity": "1",
+        "display": "block",
+        "text": "魔王\n        \n          \n          41,385 ",
+        "topAtCenter": {
+          "tag": "DIV",
+          "cls": "absolute inset-0 pointer-events-auto",
+          "isBarOrChild": false
+        },
+        "corners": [
+          {
+            "at": [
+              85,
+              117
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              305,
+              117
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              85,
+              148
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              305,
+              148
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          }
+        ],
+        "higherZ": []
+      },
+      "worldLabels": [
+        {
+          "id": "o729",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "264",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            -3,
+            0.12,
+            -4.95
+          ],
+          "screenRectUV": [
+            0.13294064909118525,
+            0.23796594132071558,
+            0.23498602514768946,
+            0.2287167167725812
+          ],
+          "text": "264",
+          "hasVector": true
+        },
+        {
+          "id": "o731",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            1,
+            0.12,
+            -4.95
+          ],
+          "screenRectUV": [
+            0.5524370501298307,
+            0.23796594132071558,
+            0.6590083849113864,
+            0.2287167167725812
+          ],
+          "text": "330",
+          "hasVector": true
+        },
+        {
+          "id": "o733",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            -2,
+            0.12,
+            -4.95
+          ],
+          "screenRectUV": [
+            0.23781474935084662,
+            0.23796594132071558,
+            0.34099161508861364,
+            0.2287167167725812
+          ],
+          "text": "330",
+          "hasVector": true
+        },
+        {
+          "id": "o735",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            -1,
+            0.12,
+            -3.95
+          ],
+          "screenRectUV": [
+            0.34107822429130324,
+            0.2812875938317914,
+            0.4464486221090982,
+            0.272414875276906
+          ],
+          "text": "330",
+          "hasVector": true
+        },
+        {
+          "id": "o737",
+          "tags": [
+            "bs"
+          ],
+          "stateT": "330",
+          "renderOrder": 5,
+          "depthTest": true,
+          "scale": [
+            1,
+            0.38333333333333336
+          ],
+          "worldPos": [
+            -3,
+            0.12,
+            -3.95
+          ],
+          "screenRectUV": [
+            0.1291825233463742,
+            0.2812875938317914,
+            0.23224311054549085,
+            0.272414875276906
+          ],
+          "text": "330",
+          "hasVector": true
+        }
+      ],
+      "labelProxyNote": "**代理证据**：真 boss 没刷出来（见 bossNote），这里量的是普通怪的血条标签 —— 与 boss 标签同一条 contentFor(obj.vector) 分支、同 tags=[\"bs\"]、同 depthTest=true。",
+      "bossbarVisible": {
+        "maskPx": 36748,
+        "nClusters": 1,
+        "top3": [
+          {
+            "px": 36748,
+            "bbox": [
+              164,
+              228,
+              453,
+              83
+            ],
+            "cx": 390,
+            "cy": 269
+          }
+        ],
+        "darkPx": 35913,
+        "brightPx": 835
+      },
+      "labelScreen": {
+        "maskPx": 0,
+        "clusters": []
+      },
+      "labelScreen_depthTestOff": {
+        "maskPx": 1310,
+        "clusters": [
+          {
+            "px": 1310,
+            "bbox": [
+              109,
+              361,
+              65,
+              24
+            ],
+            "cx": 140,
+            "cy": 374
+          }
+        ]
+      },
+      "labelDepthTestFlag": true,
+      "labelMeta": {
+        "id": "o729",
+        "tags": [
+          "bs"
+        ],
+        "stateT": "264",
+        "renderOrder": 5,
+        "depthTest": true,
+        "scale": [
+          1,
+          0.38333333333333336
+        ],
+        "worldPos": [
+          -3,
+          0.12,
+          -4.95
+        ],
+        "screenRectUV": [
+          0.13294064909118525,
+          0.23796594132071558,
+          0.23498602514768946,
+          0.2287167167725812
+        ],
+        "text": "264",
+        "hasVector": true
+      },
+      "overlap": {
+        "worldLabelRectImg": [
+          104,
+          402,
+          80,
+          -16
+        ],
+        "domBossbarRectCss": [
+          82,
+          114,
+          226,
+          37
+        ],
+        "note": "世界标签 bbox 是**图上像素**（已按 dsf 换算），DOM 矩形是 **CSS px**；比较前把 DOM 的乘上 dsf",
+        "overlapPxScaled": [
+          20,
+          0
+        ],
+        "overlapLabelClusterVsBossbar": null
+      },
+      "consoleErrors": 0,
+      "state": {
+        "boss": {
+          "hp": 41385,
+          "max": 57000
+        },
+        "phase": "aim",
+        "round": 1
+      }
+    }
+  ]
+}

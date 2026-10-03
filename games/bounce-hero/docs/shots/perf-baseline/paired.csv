@@ -1,0 +1,17 @@
+viewport,size,cpuThrottle,rep,order,devMeanMs,distMeanMs,ratioDevOverDist,devSysCpu,distSysCpu,devFps,distFps
+phone-portrait,390x844@2,4,1,dev->dist,118.59,115.06,1.031,23.5,22.4,8.4,8.7
+phone-portrait,390x844@2,4,2,dist->dev,132.74,107.4,1.236,23,24.4,7.5,9.3
+phone-portrait,390x844@2,4,3,dev->dist,174.58,165.47,1.055,24.8,22.1,5.7,6
+phone-portrait,390x844@2,4,4,dist->dev,138.84,114.29,1.215,25.4,25.4,7.2,8.7
+phone-landscape,844x390@2,4,1,dev->dist,126.07,114.72,1.099,30.3,28.1,7.9,8.7
+phone-landscape,844x390@2,4,2,dist->dev,124,135.69,0.914,27.4,28.6,8.1,7.4
+phone-landscape,844x390@2,4,3,dev->dist,109.25,112.93,0.967,27.7,27.4,9.2,8.9
+phone-landscape,844x390@2,4,4,dist->dev,159.59,150.77,1.058,24.1,22.2,6.3,6.6
+tablet-portrait,768x1024@2,4,1,dev->dist,130.75,176.66,0.74,23.2,22.8,7.6,5.7
+tablet-portrait,768x1024@2,4,2,dist->dev,126.07,123.52,1.021,22.4,23.2,7.9,8.1
+tablet-portrait,768x1024@2,4,3,dev->dist,127,103.92,1.222,23.3,26.9,7.9,9.6
+tablet-portrait,768x1024@2,4,4,dist->dev,105.94,106.05,0.999,23,29.4,9.4,9.4
+desktop-ref,1280x720@1,1,1,dev->dist,21.69,21.36,1.015,26.2,29.6,46.1,46.8
+desktop-ref,1280x720@1,1,2,dist->dev,22.3,21.28,1.048,24.7,26.6,44.9,47
+desktop-ref,1280x720@1,1,3,dev->dist,22.43,22.1,1.015,25.9,27.8,44.6,45.2
+desktop-ref,1280x720@1,1,4,dist->dev,22.2,21.34,1.04,27,26.3,45,46.9

@@ -1,0 +1,53 @@
+# follow-before.json  viewport=2208x968  samples=145  consoleErrors=0
+marks: {"tLastMove":4472.300000011921,"tJump":5259.800000011921,"tUp":5647.600000023842,"tRelease":5660.100000023842}
+
+## 拖动中(0..tLastMove)  帧数=110  有虚线帧=106
+  gun-line   {"n":106,"min":-0.44,"p50":-0.04,"p90":0.18,"max":0.25,"absMax":0.44}
+  gun-ptr    {"n":106,"min":-1.82,"p50":-0.08,"p90":0.04,"max":0.24,"absMax":1.82}
+  线尾-枪口Y {"n":106,"min":77.6,"p50":93.2,"p90":104.4,"max":107.7,"absMax":107.7}
+  线尾-枪口X {"n":106,"min":-7.4,"p50":0.6,"p90":3.2,"max":6.4,"absMax":7.4}
+
+## 停住 400ms  帧数=18  有虚线帧=18
+  gun-line   {"n":18,"min":-0.44,"p50":-0.44,"p90":0.26,"max":0.26,"absMax":0.44}
+  gun-ptr    {"n":18,"min":-6.16,"p50":-1.82,"p90":0.07,"max":0.07,"absMax":6.16}
+  线尾-枪口Y {"n":18,"min":77.3,"p50":94.6,"p90":104.8,"max":105.3,"absMax":105.3}
+  线尾-枪口X {"n":18,"min":-8.5,"p50":-1.8,"p90":5.7,"max":6,"absMax":8.5}
+
+## 阶跃后 300ms  帧数=8  有虚线帧=8
+  gun-line   {"n":8,"min":0.26,"p50":0.26,"p90":0.26,"max":0.26,"absMax":0.26}
+  gun-ptr    {"n":8,"min":0.07,"p50":0.07,"p90":0.07,"max":0.07,"absMax":0.07}
+  线尾-枪口Y {"n":8,"min":79.2,"p50":92.1,"p90":104.4,"max":104.4,"absMax":104.4}
+  线尾-枪口X {"n":8,"min":1.8,"p50":4.5,"p90":7,"max":7,"absMax":7}
+
+## 松手后 500ms  帧数=9  有虚线帧=0
+  gun-line   null
+  gun-ptr    null
+  线尾-枪口Y null
+  线尾-枪口X null
+
+## 抽样（等间隔取 24 行）
+t=    9.7 gun=   0.63 line=      - ptr=      - roll=      0 travelX=   0.8 muzzle=[1131.5,705.4] tail=null gapY=      - dash=0 ring=n
+t=  415.8 gun=   9.64 line=   9.45 ptr=   9.63 roll=  -6.88 travelX=  12.1 muzzle=[1150.3,706.3] tail=[1155.2,607.9] gapY=   98.4 dash=19 ring=Y
+t=  595.2 gun=   8.65 line=   8.45 ptr=   8.58 roll=  -6.11 travelX=  10.9 muzzle=[1148.2,706.1] tail=[1150.7,620.7] gapY=   85.4 dash=20 ring=Y
+t=  903.4 gun=   6.66 line=   6.48 ptr=   6.65 roll=  -4.59 travelX=   8.4 muzzle=[1144.1,705.8] tail=[1147.4,609.4] gapY=   96.4 dash=19 ring=Y
+t= 1082.9 gun=   5.65 line=   5.48 ptr=   5.68 roll=  -3.82 travelX=   7.1 muzzle=[1142,705.7] tail=[1143.5,623.6] gapY=   82.1 dash=21 ring=Y
+t=   1320 gun=   3.63 line=   3.56 ptr=   3.64 roll=  -2.28 travelX=   4.6 muzzle=[1137.8,705.5] tail=[1139.8,610.8] gapY=   94.7 dash=25 ring=Y
+t=   1665 gun=    1.6 line=   1.58 ptr=   1.69 roll=  -0.74 travelX=     2 muzzle=[1133.6,705.4] tail=[1135.2,601.3] gapY=  104.1 dash=25 ring=Y
+t= 2031.8 gun=  -0.18 line=  -0.16 ptr=  -0.37 roll=   0.61 travelX=  -0.2 muzzle=[1129.9,705.4] tail=[1130.6,620.8] gapY=   84.6 dash=25 ring=Y
+t=   2220 gun=  -0.43 line=   -0.4 ptr=  -0.37 roll=    0.8 travelX=  -0.5 muzzle=[1129.3,705.4] tail=[1130,609.2] gapY=   96.2 dash=25 ring=Y
+t= 2391.2 gun=   -1.2 line=  -1.33 ptr=  -1.35 roll=   1.38 travelX=  -1.5 muzzle=[1127.7,705.5] tail=[1127.9,623] gapY=   82.5 dash=25 ring=Y
+t= 2594.5 gun=  -1.43 line=  -1.39 ptr=  -1.35 roll=   1.56 travelX=  -1.8 muzzle=[1127.3,705.5] tail=[1127.4,605.6] gapY=   99.9 dash=25 ring=Y
+t= 2758.2 gun=  -1.43 line=  -1.39 ptr=  -1.35 roll=   1.56 travelX=  -1.8 muzzle=[1127.3,705.5] tail=[1127.7,618.5] gapY=     87 dash=25 ring=Y
+t= 2938.3 gun=  -2.46 line=  -2.38 ptr=  -2.33 roll=   2.34 travelX=  -3.1 muzzle=[1125.1,705.5] tail=[1124.6,601.5] gapY=    104 dash=25 ring=Y
+t= 3141.8 gun=  -3.47 line=  -3.37 ptr=  -3.31 roll=   3.11 travelX=  -4.4 muzzle=[1123,705.6] tail=[1122.8,614.7] gapY=   90.9 dash=25 ring=Y
+t= 3477.2 gun=  -5.97 line=  -5.79 ptr=  -5.35 roll=   5.01 travelX=  -7.5 muzzle=[1117.8,705.9] tail=[1115.6,602.6] gapY=  103.3 dash=21 ring=Y
+t= 3579.8 gun=  -5.97 line=  -5.79 ptr=  -5.35 roll=   5.01 travelX=  -7.5 muzzle=[1117.8,705.9] tail=[1117.1,617.1] gapY=   88.8 dash=21 ring=Y
+t= 3860.4 gun=  -9.94 line=  -9.69 ptr=   -9.3 roll=   8.04 travelX= -12.5 muzzle=[1109.6,706.6] tail=[1107.3,615.1] gapY=   91.5 dash=21 ring=Y
+t= 4146.4 gun= -12.42 line= -12.12 ptr= -12.14 roll=   9.95 travelX= -15.6 muzzle=[1104.4,707.3] tail=[1100.5,611.5] gapY=   95.8 dash=24 ring=Y
+t= 4439.8 gun= -16.82 line= -16.38 ptr=    -15 roll=  13.37 travelX= -21.1 muzzle=[1095.3,708.8] tail=[1087.9,607.5] gapY=  101.3 dash=22 ring=Y
+t= 4676.6 gun= -16.82 line= -16.38 ptr=    -15 roll=  13.37 travelX= -21.1 muzzle=[1095.3,708.8] tail=[1094.4,629.6] gapY=   79.2 dash=22 ring=Y
+t= 5056.4 gun= -16.82 line= -16.38 ptr=    -15 roll=  13.37 travelX= -21.1 muzzle=[1095.3,708.8] tail=[1093.6,626.8] gapY=     82 dash=22 ring=Y
+t= 5246.1 gun=  11.92 line=  11.66 ptr=  11.85 roll=  -8.63 travelX=    15 muzzle=[1155.1,706.8] tail=[1160.3,611.5] gapY=   95.3 dash=19 ring=Y
+t= 5595.2 gun=  11.92 line=  11.66 ptr=  11.85 roll=  -8.63 travelX=    15 muzzle=[1155.1,706.8] tail=[1156.9,627.6] gapY=   79.2 dash=20 ring=Y
+t= 5865.7 gun=  11.92 line=      - ptr=      - roll=  -8.63 travelX=    15 muzzle=[1155.1,706.8] tail=null gapY=      - dash=0 ring=n
+t=   6221 gun=  11.92 line=      - ptr=      - roll=  -8.63 travelX=    15 muzzle=[1155.1,706.8] tail=null gapY=      - dash=0 ring=n

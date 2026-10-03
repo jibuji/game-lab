@@ -1,0 +1,61 @@
+{
+  "t": "2026-09-30T12:33:41.031Z",
+  "url": "http://localhost:5173/",
+  "scenes": [
+    "hit"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "hit",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-check18\\20260930-203332_hit.png",
+      "bytes": 649304,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 2,
+        "combo": 1,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o197",
+            "kind": "green",
+            "x": -2,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.448153606931839,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659,
+            "aimedAt": {
+              "x": -2,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.448153606931839,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659
+          }
+        },
+        "hitState": {
+          "combo": 1,
+          "dmg": 330
+        }
+      }
+    },
+    {
+      "consoleErrors": []
+    }
+  ]
+}

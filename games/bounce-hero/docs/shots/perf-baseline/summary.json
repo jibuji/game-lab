@@ -1,0 +1,419 @@
+{
+  "generatedAt": "2026-10-01T02:19:28.500Z",
+  "sides": {
+    "dev": "http://localhost:5173/",
+    "dist": "http://127.0.0.1:5187/"
+  },
+  "sec": 12,
+  "reps": 4,
+  "cases": [
+    {
+      "viewport": "phone-portrait",
+      "size": "390x844@2",
+      "cpuThrottle": 4,
+      "dev": {
+        "reps": 4,
+        "allMeanMs": [
+          118.59,
+          132.74,
+          174.58,
+          138.84
+        ],
+        "medianMeanMs": 135.79,
+        "worstMeanMs": 174.58,
+        "bestMeanMs": 118.59,
+        "spreadPct": 47.2,
+        "allFps": [
+          8.4,
+          7.5,
+          5.7,
+          7.2
+        ],
+        "medianFps": 7.35,
+        "worstFps": 5.7,
+        "medianP95": 375.05,
+        "worstP95": 416.6,
+        "medianOver33Pct": 94.16,
+        "worstOver33Pct": 95.4,
+        "medianOver50Pct": 72.48,
+        "worstOver50Pct": 85.51,
+        "medianViewMs": 65.53,
+        "worstViewMs": 84.76,
+        "sysCpu": [
+          23.5,
+          23,
+          24.8,
+          25.4
+        ],
+        "medianSysCpuPct": 24.15,
+        "corrFrameTimeVsSysCpu": 0.54,
+        "medianLoadMs": 3372,
+        "reloaded": 0,
+        "consoleErrorRuns": 0
+      },
+      "dist": {
+        "reps": 4,
+        "allMeanMs": [
+          115.06,
+          107.4,
+          165.47,
+          114.29
+        ],
+        "medianMeanMs": 114.68,
+        "worstMeanMs": 165.47,
+        "bestMeanMs": 107.4,
+        "spreadPct": 54.1,
+        "allFps": [
+          8.7,
+          9.3,
+          6,
+          8.7
+        ],
+        "medianFps": 8.7,
+        "worstFps": 6,
+        "medianP95": 333.2,
+        "worstP95": 433,
+        "medianOver33Pct": 89.33,
+        "worstOver33Pct": 90.18,
+        "medianOver50Pct": 66.58,
+        "worstOver50Pct": 73.97,
+        "medianViewMs": 54.33,
+        "worstViewMs": 77.86,
+        "sysCpu": [
+          22.4,
+          24.4,
+          22.1,
+          25.4
+        ],
+        "medianSysCpuPct": 23.4,
+        "corrFrameTimeVsSysCpu": -0.64,
+        "medianLoadMs": 2722.5,
+        "reloaded": 0,
+        "consoleErrorRuns": 0
+      },
+      "allRatios": [
+        1.031,
+        1.236,
+        1.055,
+        1.215
+      ],
+      "signTest": {
+        "n": 4,
+        "devSlower": 4,
+        "distSlower": 0,
+        "twoSidedP": 0.125
+      },
+      "medianRatioDevOverDist": 1.184,
+      "worstRatioDevOverDist": 1.055,
+      "effectPctDevVsDist": 18.4,
+      "noiseFloorPct": 54.1,
+      "resolvable": false
+    },
+    {
+      "viewport": "phone-landscape",
+      "size": "844x390@2",
+      "cpuThrottle": 4,
+      "dev": {
+        "reps": 4,
+        "allMeanMs": [
+          126.07,
+          124,
+          109.25,
+          159.59
+        ],
+        "medianMeanMs": 125.03,
+        "worstMeanMs": 159.59,
+        "bestMeanMs": 109.25,
+        "spreadPct": 46.1,
+        "allFps": [
+          7.9,
+          8.1,
+          9.2,
+          6.3
+        ],
+        "medianFps": 8,
+        "worstFps": 6.3,
+        "medianP95": 366.6,
+        "worstP95": 466.4,
+        "medianOver33Pct": 90.89,
+        "worstOver33Pct": 94.85,
+        "medianOver50Pct": 71.25,
+        "worstOver50Pct": 76.32,
+        "medianViewMs": 60.25,
+        "worstViewMs": 78.09,
+        "sysCpu": [
+          30.3,
+          27.4,
+          27.7,
+          24.1
+        ],
+        "medianSysCpuPct": 27.55,
+        "corrFrameTimeVsSysCpu": -0.71,
+        "medianLoadMs": 3401.5,
+        "reloaded": 0,
+        "consoleErrorRuns": 0
+      },
+      "dist": {
+        "reps": 4,
+        "allMeanMs": [
+          114.72,
+          135.69,
+          112.93,
+          150.77
+        ],
+        "medianMeanMs": 125.2,
+        "worstMeanMs": 150.77,
+        "bestMeanMs": 112.93,
+        "spreadPct": 33.5,
+        "allFps": [
+          8.7,
+          7.4,
+          8.9,
+          6.6
+        ],
+        "medianFps": 8.05,
+        "worstFps": 6.6,
+        "medianP95": 358.2,
+        "worstP95": 383.4,
+        "medianOver33Pct": 92.33,
+        "worstOver33Pct": 95.06,
+        "medianOver50Pct": 69,
+        "worstOver50Pct": 75.31,
+        "medianViewMs": 57.21,
+        "worstViewMs": 66.73,
+        "sysCpu": [
+          28.1,
+          28.6,
+          27.4,
+          22.2
+        ],
+        "medianSysCpuPct": 27.75,
+        "corrFrameTimeVsSysCpu": -0.73,
+        "medianLoadMs": 2672,
+        "reloaded": 0,
+        "consoleErrorRuns": 0
+      },
+      "allRatios": [
+        1.099,
+        0.914,
+        0.967,
+        1.058
+      ],
+      "signTest": {
+        "n": 4,
+        "devSlower": 2,
+        "distSlower": 2,
+        "twoSidedP": 1
+      },
+      "medianRatioDevOverDist": 0.999,
+      "worstRatioDevOverDist": 1.058,
+      "effectPctDevVsDist": -0.1,
+      "noiseFloorPct": 46.1,
+      "resolvable": false
+    },
+    {
+      "viewport": "tablet-portrait",
+      "size": "768x1024@2",
+      "cpuThrottle": 4,
+      "dev": {
+        "reps": 4,
+        "allMeanMs": [
+          130.75,
+          126.07,
+          127,
+          105.94
+        ],
+        "medianMeanMs": 126.53,
+        "worstMeanMs": 130.75,
+        "bestMeanMs": 105.94,
+        "spreadPct": 23.4,
+        "allFps": [
+          7.6,
+          7.9,
+          7.9,
+          9.4
+        ],
+        "medianFps": 7.9,
+        "worstFps": 7.6,
+        "medianP95": 349.9,
+        "worstP95": 399.8,
+        "medianOver33Pct": 88.41,
+        "worstOver33Pct": 94.9,
+        "medianOver50Pct": 67.31,
+        "worstOver50Pct": 75.51,
+        "medianViewMs": 59.66,
+        "worstViewMs": 63.8,
+        "sysCpu": [
+          23.2,
+          22.4,
+          23.3,
+          23
+        ],
+        "medianSysCpuPct": 23.1,
+        "corrFrameTimeVsSysCpu": 0.06,
+        "medianLoadMs": 3507.5,
+        "reloaded": 0,
+        "consoleErrorRuns": 0
+      },
+      "dist": {
+        "reps": 4,
+        "allMeanMs": [
+          176.66,
+          123.52,
+          103.92,
+          106.05
+        ],
+        "medianMeanMs": 114.78,
+        "worstMeanMs": 176.66,
+        "bestMeanMs": 103.92,
+        "spreadPct": 70,
+        "allFps": [
+          5.7,
+          8.1,
+          9.6,
+          9.4
+        ],
+        "medianFps": 8.75,
+        "worstFps": 5.7,
+        "medianP95": 333.1,
+        "worstP95": 450,
+        "medianOver33Pct": 85.39,
+        "worstOver33Pct": 92.65,
+        "medianOver50Pct": 63.95,
+        "worstOver50Pct": 69.12,
+        "medianViewMs": 56.89,
+        "worstViewMs": 76.14,
+        "sysCpu": [
+          22.8,
+          23.2,
+          26.9,
+          29.4
+        ],
+        "medianSysCpuPct": 25.05,
+        "corrFrameTimeVsSysCpu": -0.75,
+        "medianLoadMs": 3078.5,
+        "reloaded": 0,
+        "consoleErrorRuns": 0
+      },
+      "allRatios": [
+        0.74,
+        1.021,
+        1.222,
+        0.999
+      ],
+      "signTest": {
+        "n": 4,
+        "devSlower": 2,
+        "distSlower": 2,
+        "twoSidedP": 1
+      },
+      "medianRatioDevOverDist": 1.102,
+      "worstRatioDevOverDist": 0.74,
+      "effectPctDevVsDist": 10.2,
+      "noiseFloorPct": 70,
+      "resolvable": false
+    },
+    {
+      "viewport": "desktop-ref",
+      "size": "1280x720@1",
+      "cpuThrottle": 1,
+      "dev": {
+        "reps": 4,
+        "allMeanMs": [
+          21.69,
+          22.3,
+          22.43,
+          22.2
+        ],
+        "medianMeanMs": 22.25,
+        "worstMeanMs": 22.43,
+        "bestMeanMs": 21.69,
+        "spreadPct": 3.4,
+        "allFps": [
+          46.1,
+          44.9,
+          44.6,
+          45
+        ],
+        "medianFps": 44.95,
+        "worstFps": 44.6,
+        "medianP95": 66.75,
+        "worstP95": 83.1,
+        "medianOver33Pct": 8.37,
+        "worstOver33Pct": 8.82,
+        "medianOver50Pct": 6.79,
+        "worstOver50Pct": 7.17,
+        "medianViewMs": 8.21,
+        "worstViewMs": 8.39,
+        "sysCpu": [
+          26.2,
+          24.7,
+          25.9,
+          27
+        ],
+        "medianSysCpuPct": 26.05,
+        "corrFrameTimeVsSysCpu": -0.28,
+        "medianLoadMs": 676,
+        "reloaded": 0,
+        "consoleErrorRuns": 0
+      },
+      "dist": {
+        "reps": 4,
+        "allMeanMs": [
+          21.36,
+          21.28,
+          22.1,
+          21.34
+        ],
+        "medianMeanMs": 21.35,
+        "worstMeanMs": 22.1,
+        "bestMeanMs": 21.28,
+        "spreadPct": 3.9,
+        "allFps": [
+          46.8,
+          47,
+          45.2,
+          46.9
+        ],
+        "medianFps": 46.85,
+        "worstFps": 45.2,
+        "medianP95": 50.2,
+        "worstP95": 66.3,
+        "medianOver33Pct": 7.65,
+        "worstOver33Pct": 9.07,
+        "medianOver50Pct": 5.19,
+        "worstOver50Pct": 5.78,
+        "medianViewMs": 8.18,
+        "worstViewMs": 8.45,
+        "sysCpu": [
+          29.6,
+          26.6,
+          27.8,
+          26.3
+        ],
+        "medianSysCpuPct": 27.2,
+        "corrFrameTimeVsSysCpu": 0.15,
+        "medianLoadMs": 576,
+        "reloaded": 0,
+        "consoleErrorRuns": 0
+      },
+      "allRatios": [
+        1.015,
+        1.048,
+        1.015,
+        1.04
+      ],
+      "signTest": {
+        "n": 4,
+        "devSlower": 4,
+        "distSlower": 0,
+        "twoSidedP": 0.125
+      },
+      "medianRatioDevOverDist": 1.042,
+      "worstRatioDevOverDist": 1.015,
+      "effectPctDevVsDist": 4.2,
+      "noiseFloorPct": 3.9,
+      "resolvable": true
+    }
+  ]
+}

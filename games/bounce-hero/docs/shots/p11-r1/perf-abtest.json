@@ -1,0 +1,120 @@
+{
+  "t": "2026-09-30T15:59:01.433Z",
+  "tag": "abtest",
+  "sec": 8,
+  "boss": false,
+  "level": 1,
+  "runs": [
+    {
+      "viewport": "phone-portrait",
+      "size": "390x844@2",
+      "cpuThrottle": 4,
+      "round": 1,
+      "frames": {
+        "n": 61,
+        "spanS": 5.57,
+        "meanMs": 91.24,
+        "fpsMean": 11,
+        "p50": 33.1,
+        "p95": 418.7,
+        "p99": 892.9,
+        "max": 892.9,
+        "longOver50": 26,
+        "longOver33": 29,
+        "longOver50Pct": 42.62,
+        "longOver33Pct": 47.54
+      },
+      "buckets": [
+        {
+          "bucket": 1,
+          "fromS": 0,
+          "n": 20,
+          "spanS": 2.22,
+          "meanMs": 111.15,
+          "fpsMean": 9,
+          "p50": 33.4,
+          "p95": 418.7,
+          "p99": 573,
+          "max": 573,
+          "longOver50": 10,
+          "longOver33": 11,
+          "longOver50Pct": 50,
+          "longOver33Pct": 55
+        },
+        {
+          "bucket": 2,
+          "fromS": 2.8,
+          "n": 39,
+          "spanS": 2.02,
+          "meanMs": 51.7,
+          "fpsMean": 19.3,
+          "p50": 20.3,
+          "p95": 182.9,
+          "p99": 183.7,
+          "max": 183.7,
+          "longOver50": 14,
+          "longOver33": 16,
+          "longOver50Pct": 35.9,
+          "longOver33Pct": 41.03
+        }
+      ],
+      "heap": [
+        {
+          "t": 0,
+          "usedSize": 17419904,
+          "totalSize": 51904512,
+          "embedderHeapUsedSize": 3295216,
+          "backingStorageSize": 3997962
+        },
+        {
+          "t": 5,
+          "usedSize": 22021400,
+          "totalSize": 52166656,
+          "embedderHeapUsedSize": 5350000,
+          "backingStorageSize": 4078288
+        }
+      ],
+      "cpu": {
+        "scriptDeltaS": 3.91,
+        "layoutDeltaS": 0.006,
+        "taskDeltaS": 5.532,
+        "styleAndLayout": 0.024,
+        "nodes": 908,
+        "jsEventListeners": 182,
+        "documents": 21
+      },
+      "state": {
+        "phase": "fire",
+        "round": 2,
+        "hp": 3700,
+        "kills": 2,
+        "combo": 1,
+        "coins": 40,
+        "monsters": 3,
+        "objects": 110,
+        "tweens": 2,
+        "steps": 35,
+        "autoErr": null,
+        "coarse": true,
+        "dpr": 2,
+        "cv": [
+          585,
+          1266
+        ],
+        "camAsp": 0.46208530805687204
+      },
+      "shots": [],
+      "framePhases": {
+        "frames": 71,
+        "updateMs": 0.91,
+        "tickMs": 0.82,
+        "hudMs": 1.85,
+        "viewMs": 64.36,
+        "worstMs": 2873.8,
+        "worstPhase": "hud"
+      }
+    }
+  ],
+  "leakRounds": [],
+  "consoleErrors": []
+}

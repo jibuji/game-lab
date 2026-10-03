@@ -1,0 +1,132 @@
+{
+  "t": "2026-09-30T09:44:29.052Z",
+  "url": "http://localhost:5173/",
+  "scenes": [
+    "hit",
+    "volley",
+    "boss"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "hit",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p4-r1\\after\\20260930-174422_hit.png",
+      "bytes": 114587,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 3,
+        "combo": 1,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o199",
+            "kind": "blue",
+            "x": -1,
+            "z": -4.5,
+            "hpText": "264",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.46465082174751055,
+            "v": 0.2452144741171931,
+            "a": 1.5726141078838174,
+            "aimedAt": {
+              "x": -1,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.46465082174751055,
+            "v": 0.2452144741171931,
+            "a": 1.5726141078838174
+          }
+        },
+        "hitState": {
+          "combo": 1,
+          "dmg": 264
+        }
+      }
+    },
+    {
+      "scene": "volley",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p4-r1\\after\\20260930-174422_volley.png",
+      "bytes": 104662,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o300",
+            "kind": "green",
+            "x": 0,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.5,
+            "v": 0.2452144741171931,
+            "a": 1.5726141078838174,
+            "aimedAt": {
+              "x": 0,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.5,
+            "v": 0.2452144741171931,
+            "a": 1.5726141078838174
+          }
+        }
+      }
+    },
+    {
+      "scene": "boss",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p4-r1\\after\\20260930-174422_boss.png",
+      "bytes": 119829,
+      "state": {
+        "phase": "aim",
+        "round": 10,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 6,
+        "combo": 1,
+        "cards": null,
+        "boss": {
+          "hp": 15300,
+          "max": 15300
+        }
+      },
+      "note": {
+        "attempt": 1,
+        "boss": {
+          "hp": 15300,
+          "max": 15300
+        }
+      }
+    },
+    {
+      "consoleErrors": []
+    }
+  ]
+}

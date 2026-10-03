@@ -1,0 +1,103 @@
+# every tuned number of the run lives here
+# curve: a green reads 980 in round 1, 1980 in round 2, 2980 in round 3 (+1000 a round; game.js baseHp still compounds
+# +10%/round from r7, so r7 ~7680, r10 ~14620). A ball hits ~560 flat (growth from balls and cards): round 1 greens die to
+# two hits, round 4 greens to ~7 (a 4-ball volley plus bounces). Pressure is meant to come from damage taken: every blue
+# robot on the board fires an orb at the hero on each step-down for robotShot of max HP (4%: 2 robots ~ -300 a round on 3700),
+# plus 25% when any monster reaches the crossing. robotShot needs its reader in scripts/game.js stepDown.
+ballSpeed: 17          # m/s at 1x
+ballRadius: 0.14
+fireInterval: 0.075    # seconds between balls in a volley
+startBalls: 1
+ballsPerRound: 1
+baseDamage: 560        # round 1: 515..605 a hit, two hits kill a 980 green or a 784 robot
+damagePerRound: 0      # flat: growth comes from balls and cards (力量 +25%)
+critChance: 0.06
+critMult: 2.5
+heroHp: 3700           # the reference hero shows ~3714
+greenHp: 1000          # a green monster's HP base in round 1 (label reads 980)
+hpPerRound: 1000       # added every round: 1980, 2980, 3980 ... 6980 x1.1 at round 7
+blueHpMult: 0.8        # robots: less HP, more coins
+blueChance: 0.25
+rowMin: 3              # every new row holds at least 3: first board 3 + 2 = 5 monsters
+rowGaps: 2             # at least this many of the 7 cells stay empty in a new row: lanes for the ball to slip behind the pack
+maxSvgNums: 8           # outlined SVG hit numbers alive at once (each one is a fresh texture on the GPU); past this, the engine number
+rallyEvery: 10          # 连弹×N pops above a ball each time its monster + back-wall contacts reach a multiple of this
+laneDrift: 0.3          # each new row, the open lane steps one column left or right this often (a zig-zag the ball can still follow)
+rowMax: 5              # (was 6) 7 cols - rowGaps; new row width 3 (r1-5) -> 3-4 (r6) -> 3-5 (r9) -> 3-6 (r12)
+coinGreen: 20
+coinBlue: 35
+robotShot: 0.03        # of max HP, each 超级怪's orb at the hero on every step-down (blue robots no longer fire; no shooter cap)
+superFrom: 3           # 超级怪 first appear on round 3
+superChance: 0.03      # per new cell at round 3 ...
+superChanceStep: 0.006 # ... +0.6% a round: r8 6%, r13 9%, r18 12%, r28 18% (cap)
+superChanceMax: 0.18
+superHpMult: 2.5       # a tanky target worth aiming for: 2.5x a green
+coinSuper: 80
+reachDamage: 0.25      # (retired 2026-09-29: monsters no longer burst on arrival; see ram*)
+ramDamage: 0.04        # of max HP, one ram from a level-1 monster parked on the bottom row, every round it stays there
+ramPerLevel: 0.05      # +5% of that per level (the round it was born): level 10 ram = 5.8%, level 20 = 7.8%
+ramBlue: 1.3           # robots ram harder
+ramSuper: 1.6          # 超级怪 hardest
+cardEvery: 3           # skill pick entering round 4, 7, 10, 13 ...
+healEvery: 4           # green pillar heal every Nth round
+healFrac: 0.15
+rerollCost: 100        # ~4-5 kills of coins
+freeRerolls: 1         # per pick
+burnFrac: 0.35         # burn per level, of ball damage, each round
+rocketMult: 3           # 死亡火箭 Lv1 3x ball damage, +2x per level (3/5/7)
+rocketMultStep: 2
+vigorFrac: 0.3          # 强身健体: each pick adds 30% of the starting HP (flat)
+pierceChance: 0.25     # 穿甲弹 Lv1: a ball has this chance to be an armor-piercing round
+pierceChanceStep: 0.15 # +15% per extra level (Lv4: 70%)
+pierceThrough: 0.55    # a piercing round passes through each monster it meets with this chance, else it bounces
+pierceThroughStep: 0.1 # +10% per extra level
+pierceRamp: 0.2        # 越穿越痛: each monster already pierced adds +20% to the ball's next hits
+freezeChance: 0.2      # 冰冻弹 Lv1 20%, +10%/level; the first monster it touches freezes
+freezeChanceStep: 0.1
+freezeTurns: 1         # rounds frozen at Lv1, +1 per level (Lv3: 3 rounds); frozen: no step, no orb
+freezeTurnsStep: 1
+blastChance: 0.15      # 爆裂弹 Lv1 15%, +8%/level
+blastChanceStep: 0.08
+blastFrac: 0.4         # splash on the 8 neighbours, of the hit's damage, +15%/level
+blastFracStep: 0.15
+chainChance: 0.15      # 闪电弹 Lv1 15%, +8%/level
+chainChanceStep: 0.08
+chainJumps: 2          # jumps to the 2 nearest, +1 per level
+chainFrac: 0.75       # of the hit's damage, each jump
+poisonChance: 0.2      # 毒液弹 Lv1 20%, +10%/level
+poisonChanceStep: 0.1
+poisonFrac: 0.05       # per stack, of the monster's max HP each round, +1%/level
+poisonFracStep: 0.01
+poisonMaxStacks: 5
+# special monsters: at most one of each on the board; each rolls once per new row and takes one of its cells
+healMonsterFrom: 3        # 补血怪 first appears on round 3
+healMonsterChance: 0.22   # per new row while none stands (~ one every 4-5 rows)
+healMonsterHpMult: 2.0    # twice a green: it soaks a long rally, ~8-14 hits, so the heals can climb
+healPerHit: 0.012         # first hit in a volley: 1.2% of max HP
+healPerHitStep: 0.006     # each further hit that volley adds 0.6% (1.2, 1.8, 2.4, 3.0 ...)
+healPerHitMax: 0.06       # one hit never heals more than 6%
+healPerVolley: 0.35       # one volley heals at most 35% from hits
+healOnKill: 0.1          # plus this on the kill
+coinHeal: 10
+mysteryFrom: 2            # 问号怪 first appears on round 2
+mysteryChance: 0.18      # per new row while none stands
+mysteryGap: 4             # rounds between two ? monsters at least
+mysteryHp: 1              # bursts on the first touch; one extra skill pick after the volley
+
+# 连击破纪录回血: a volley whose combo beats this run's best (and reaches comboRecordMin) heals maxHp x min(max, base + per x combo)
+comboRecordMin: 10         # first 10-hit volley counts as a record
+comboRecordHealBase: 0.04  # 10 hits -> 8%, 25 -> 14%, 50 -> 24%
+comboRecordHealPer: 0.004
+comboRecordHealMax: 0.35
+# ---- BOSS (buji 2026-09-30): waves 10 / 20 / 30 bring one 2x2 boss; one move a round, cycling summon -> orb rain -> shield
+bossEvery: 10          # a boss arrives on every 10th wave
+bossHpMult: 5          # x a green's HP at that wave (sim bot, 2026-09-30: 12 and 8 walled L5; 5 keeps L1-5 winnable, L10 bites harder)
+bossHalf: 0.92         # collision half-size: two cells wide and deep (a monster is 0.42)
+bossScale: 2.1         # mesh scale over a 1-cell monster
+coinBoss: 300
+ramBoss: 2.5           # x a green's ram when it reaches the bottom row
+bossOrbs: 3            # orb rain: this many orbs, each robotShot x level orb of max HP
+bossSummon: 2          # summon: this many greens in free cells around it
+bossShield: 0.25       # shield: monsters within 2.2 m gain this share of their max HP (max too); alone, it heals itself half that
+bossHealMult: 2.5      # while a boss lives, 补血怪 spawn this much more often (buji 2026-09-30: 用补血怪降难度)
+bossHealMax: 2         # ... and up to this many may stand at once (otherwise one)

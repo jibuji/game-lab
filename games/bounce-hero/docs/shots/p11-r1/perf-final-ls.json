@@ -1,0 +1,128 @@
+{
+  "t": "2026-09-30T14:28:30.126Z",
+  "tag": "final-ls",
+  "sec": 20,
+  "boss": false,
+  "level": 1,
+  "runs": [
+    {
+      "viewport": "phone-landscape",
+      "size": "844x390@2",
+      "cpuThrottle": 4,
+      "round": 1,
+      "frames": null,
+      "buckets": [],
+      "heap": [
+        {
+          "t": 0,
+          "usedSize": 26597812,
+          "totalSize": 93986816,
+          "embedderHeapUsedSize": 2490824,
+          "backingStorageSize": 9697213
+        },
+        {
+          "t": 5,
+          "usedSize": 46946116,
+          "totalSize": 94773248,
+          "embedderHeapUsedSize": 5055144,
+          "backingStorageSize": 9862800
+        },
+        {
+          "t": 10,
+          "usedSize": 60066300,
+          "totalSize": 103710720,
+          "embedderHeapUsedSize": 7666080,
+          "backingStorageSize": 16937155
+        },
+        {
+          "t": 15,
+          "usedSize": 62651904,
+          "totalSize": 103972864,
+          "embedderHeapUsedSize": 7775744,
+          "backingStorageSize": 16937164
+        },
+        {
+          "t": 20,
+          "usedSize": 48847240,
+          "totalSize": 104497152,
+          "embedderHeapUsedSize": 8001432,
+          "backingStorageSize": 16937267
+        }
+      ],
+      "cpu": {
+        "scriptDeltaS": 3.887,
+        "layoutDeltaS": -0.006,
+        "taskDeltaS": 3.725,
+        "styleAndLayout": 0.039,
+        "nodes": 1252,
+        "jsEventListeners": 185,
+        "documents": 34
+      },
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "kills": 0,
+        "combo": 0,
+        "coins": 0,
+        "monsters": 4,
+        "objects": 100,
+        "tweens": 4,
+        "steps": null,
+        "autoErr": null,
+        "coarse": true,
+        "dpr": 2,
+        "cv": [
+          1266,
+          585
+        ],
+        "camAsp": 2.164102564102564
+      },
+      "shots": [
+        {
+          "scene": "play",
+          "viewport": "phone-landscape",
+          "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p11-r1\\perf-final-ls-phone-landscape.png",
+          "bytes": 556798,
+          "sha": "627bc12b2a8c5033118082dfad9e764288c7d7f13d3fa61d28e5412f1cc3ceca",
+          "pngW": 1688,
+          "pngH": 780,
+          "expectW": 1688,
+          "expectH": 780,
+          "match": true,
+          "state": {
+            "phase": "aim",
+            "round": 1,
+            "hp": 3700,
+            "kills": 0,
+            "combo": 0,
+            "coins": 0,
+            "monsters": 4,
+            "objects": 100,
+            "tweens": 4,
+            "steps": null,
+            "autoErr": null,
+            "coarse": true,
+            "dpr": 2,
+            "cv": [
+              1266,
+              585
+            ],
+            "camAsp": 2.164102564102564
+          }
+        }
+      ],
+      "framePhases": {
+        "frames": 57,
+        "updateMs": 0.88,
+        "tickMs": 3.28,
+        "hudMs": -0.1,
+        "viewMs": 46.68,
+        "worstMs": 985.3,
+        "worstPhase": "view"
+      }
+    }
+  ],
+  "leakRounds": [],
+  "consoleErrors": []
+}

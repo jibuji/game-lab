@@ -1,0 +1,493 @@
+{
+  "note": "P4-R6 靶子③。① DOM .bossbar 的矩形/z-index/最顶层元素；② 世界 boss 标签 sprite 的同帧 A/B 差分屏上像素 + depthTest 反向对照；③ 两者重叠（世界标签用图上像素、DOM 用 CSS px × dsf）。",
+  "results": [
+    {
+      "view": "desktop",
+      "viewport": [
+        2208,
+        968
+      ],
+      "dsf": 1,
+      "roundTrace": [
+        [
+          0,
+          10,
+          "aim",
+          4
+        ],
+        [
+          20,
+          11,
+          "aim",
+          5
+        ],
+        [
+          62,
+          12,
+          "aim",
+          5
+        ],
+        [
+          116,
+          13,
+          "cards",
+          6
+        ],
+        [
+          207,
+          14,
+          "cards",
+          7
+        ]
+      ],
+      "bossAppeared": false,
+      "forceWaveTries": 260,
+      "roundAtEnd": 14,
+      "bossNote": "真 boss 没刷出来（forceWave 只改 state.round，出怪要等下一行；本轮 260 次尝试没等到）。**HP 胶囊那一半仍然验了**（.bossbar 只读 state.boss，直接写 state.boss 就能渲染出来），世界标签那一半记为未取证。",
+      "timeScale": 0,
+      "domBossbar": {
+        "found": true,
+        "rect": [
+          884,
+          58,
+          440,
+          37
+        ],
+        "zIndex": "12",
+        "position": "absolute",
+        "opacity": "1",
+        "display": "block",
+        "text": "魔王\n        \n          \n          41,385 ",
+        "topAtCenter": {
+          "tag": "DIV",
+          "cls": "absolute inset-0 pointer-events-auto",
+          "isBarOrChild": false
+        },
+        "corners": [
+          {
+            "at": [
+              887,
+              61
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              1321,
+              61
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              887,
+              92
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          },
+          {
+            "at": [
+              1321,
+              92
+            ],
+            "tag": "DIV",
+            "cls": "absolute inset-0 pointer-event",
+            "inBar": false
+          }
+        ],
+        "higherZ": []
+      },
+      "worldLabels": [],
+      "worldLabelsError": {
+        "error": "[labels] page: {\"exceptionId\":3,\"text\":\"Uncaught\",\"lineNumber\":21,\"columnNumber\":47,\"scriptId\":\"44\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: Invalid regular expression flags\",\"objectId\":\"2792033936139369078.2.6\"}}"
+      },
+      "bossbarVisible": {
+        "maskPx": 17651,
+        "nClusters": 9,
+        "top3": [
+          {
+            "px": 17561,
+            "bbox": [
+              884,
+              58,
+              440,
+              41
+            ],
+            "cx": 1104,
+            "cy": 78
+          },
+          {
+            "px": 12,
+            "bbox": [
+              915,
+              97,
+              7,
+              2
+            ],
+            "cx": 918,
+            "cy": 98
+          },
+          {
+            "px": 12,
+            "bbox": [
+              1029,
+              97,
+              7,
+              2
+            ],
+            "cx": 1032,
+            "cy": 98
+          }
+        ],
+        "darkPx": 17184,
+        "brightPx": 467
+      },
+      "labelNote": "没有真 boss ⇒ 世界里没有 boss 标签 sprite，本轮**世界标签这一半未取证**。",
+      "labelScreen": {
+        "maskPx": 0,
+        "clusters": []
+      },
+      "labelScreen_depthTestOff": {
+        "maskPx": 0,
+        "clusters": []
+      },
+      "labelDepthTestFlag": null,
+      "overlap": {
+        "note": "没有世界标签可比"
+      },
+      "consoleErrors": 0,
+      "state": {
+        "boss": {
+          "hp": 41385,
+          "max": 57000
+        },
+        "phase": "aim",
+        "round": 15
+      }
+    },
+    {
+      "view": "laptop",
+      "viewport": [
+        2241,
+        1115
+      ],
+      "dsf": 1,
+      "roundTrace": [
+        [
+          0,
+          10,
+          "aim",
+          4
+        ],
+        [
+          104,
+          11,
+          "aim",
+          8
+        ],
+        [
+          138,
+          12,
+          "aim",
+          11
+        ],
+        [
+          237,
+          13,
+          "cards",
+          8
+        ]
+      ],
+      "bossAppeared": false,
+      "forceWaveTries": 260,
+      "roundAtEnd": 13,
+      "bossNote": "真 boss 没刷出来（forceWave 只改 state.round，出怪要等下一行；本轮 260 次尝试没等到）。**HP 胶囊那一半仍然验了**（.bossbar 只读 state.boss，直接写 state.boss 就能渲染出来），世界标签那一半记为未取证。",
+      "timeScale": 0,
+      "domBossbar": {
+        "found": true,
+        "rect": [
+          901,
+          58,
+          440,
+          37
+        ],
+        "zIndex": "12",
+        "position": "absolute",
+        "opacity": "1",
+        "display": "block",
+        "text": "魔王\n        \n          \n          41,385 ",
+        "topAtCenter": {
+          "tag": "CANVAS",
+          "cls": "",
+          "isBarOrChild": false
+        },
+        "corners": [
+          {
+            "at": [
+              904,
+              61
+            ],
+            "tag": "CANVAS",
+            "cls": "",
+            "inBar": false
+          },
+          {
+            "at": [
+              1338,
+              61
+            ],
+            "tag": "CANVAS",
+            "cls": "",
+            "inBar": false
+          },
+          {
+            "at": [
+              904,
+              92
+            ],
+            "tag": "CANVAS",
+            "cls": "",
+            "inBar": false
+          },
+          {
+            "at": [
+              1338,
+              92
+            ],
+            "tag": "CANVAS",
+            "cls": "",
+            "inBar": false
+          }
+        ],
+        "higherZ": []
+      },
+      "worldLabels": [],
+      "worldLabelsError": {
+        "error": "[labels] page: {\"exceptionId\":3,\"text\":\"Uncaught\",\"lineNumber\":21,\"columnNumber\":47,\"scriptId\":\"44\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: Invalid regular expression flags\",\"objectId\":\"-3560645109606509078.2.6\"}}"
+      },
+      "bossbarVisible": {
+        "maskPx": 17653,
+        "nClusters": 1,
+        "top3": [
+          {
+            "px": 17653,
+            "bbox": [
+              901,
+              58,
+              440,
+              41
+            ],
+            "cx": 1120,
+            "cy": 78
+          }
+        ],
+        "darkPx": 17198,
+        "brightPx": 455
+      },
+      "labelNote": "没有真 boss ⇒ 世界里没有 boss 标签 sprite，本轮**世界标签这一半未取证**。",
+      "labelScreen": {
+        "maskPx": 0,
+        "clusters": []
+      },
+      "labelScreen_depthTestOff": {
+        "maskPx": 0,
+        "clusters": []
+      },
+      "labelDepthTestFlag": null,
+      "overlap": {
+        "note": "没有世界标签可比"
+      },
+      "consoleErrors": 0,
+      "state": {
+        "boss": {
+          "hp": 41385,
+          "max": 57000
+        },
+        "phase": "fire",
+        "round": 13
+      }
+    },
+    {
+      "view": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "dsf": 2,
+      "roundTrace": [
+        [
+          0,
+          10,
+          "aim",
+          3
+        ],
+        [
+          65,
+          11,
+          "aim",
+          9
+        ],
+        [
+          122,
+          12,
+          "cards",
+          6
+        ],
+        [
+          157,
+          13,
+          "cards",
+          6
+        ],
+        [
+          198,
+          14,
+          "aim",
+          5
+        ],
+        [
+          240,
+          15,
+          "aim",
+          7
+        ]
+      ],
+      "bossAppeared": false,
+      "forceWaveTries": 260,
+      "roundAtEnd": 15,
+      "bossNote": "真 boss 没刷出来（forceWave 只改 state.round，出怪要等下一行；本轮 260 次尝试没等到）。**HP 胶囊那一半仍然验了**（.bossbar 只读 state.boss，直接写 state.boss 就能渲染出来），世界标签那一半记为未取证。",
+      "timeScale": 0,
+      "domBossbar": {
+        "found": true,
+        "rect": [
+          82,
+          114,
+          226,
+          37
+        ],
+        "zIndex": "12",
+        "position": "absolute",
+        "opacity": "1",
+        "display": "block",
+        "text": "魔王\n        \n          \n          41,385 ",
+        "topAtCenter": {
+          "tag": "CANVAS",
+          "cls": "",
+          "isBarOrChild": false
+        },
+        "corners": [
+          {
+            "at": [
+              85,
+              117
+            ],
+            "tag": "CANVAS",
+            "cls": "",
+            "inBar": false
+          },
+          {
+            "at": [
+              305,
+              117
+            ],
+            "tag": "CANVAS",
+            "cls": "",
+            "inBar": false
+          },
+          {
+            "at": [
+              85,
+              148
+            ],
+            "tag": "CANVAS",
+            "cls": "",
+            "inBar": false
+          },
+          {
+            "at": [
+              305,
+              148
+            ],
+            "tag": "CANVAS",
+            "cls": "",
+            "inBar": false
+          }
+        ],
+        "higherZ": []
+      },
+      "worldLabels": [],
+      "worldLabelsError": {
+        "error": "[labels] page: {\"exceptionId\":3,\"text\":\"Uncaught\",\"lineNumber\":21,\"columnNumber\":47,\"scriptId\":\"44\",\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"SyntaxError\",\"description\":\"SyntaxError: Invalid regular expression flags\",\"objectId\":\"1257913927897855903.2.6\"}}"
+      },
+      "bossbarVisible": {
+        "maskPx": 33758,
+        "nClusters": 20,
+        "top3": [
+          {
+            "px": 32237,
+            "bbox": [
+              164,
+              228,
+              454,
+              83
+            ],
+            "cx": 386,
+            "cy": 267
+          },
+          {
+            "px": 1162,
+            "bbox": [
+              370,
+              288,
+              62,
+              23
+            ],
+            "cx": 400,
+            "cy": 299
+          },
+          {
+            "px": 205,
+            "bbox": [
+              362,
+              228,
+              54,
+              5
+            ],
+            "cx": 387,
+            "cy": 230
+          }
+        ],
+        "darkPx": 32962,
+        "brightPx": 796
+      },
+      "labelNote": "没有真 boss ⇒ 世界里没有 boss 标签 sprite，本轮**世界标签这一半未取证**。",
+      "labelScreen": {
+        "maskPx": 0,
+        "clusters": []
+      },
+      "labelScreen_depthTestOff": {
+        "maskPx": 0,
+        "clusters": []
+      },
+      "labelDepthTestFlag": null,
+      "overlap": {
+        "note": "没有世界标签可比"
+      },
+      "consoleErrors": 0,
+      "state": {
+        "boss": {
+          "hp": 41385,
+          "max": 57000
+        },
+        "phase": "fire",
+        "round": 15
+      }
+    }
+  ]
+}

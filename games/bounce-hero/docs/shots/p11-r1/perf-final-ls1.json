@@ -1,0 +1,173 @@
+{
+  "t": "2026-09-30T14:29:36.660Z",
+  "tag": "final-ls1",
+  "sec": 20,
+  "boss": false,
+  "level": 1,
+  "runs": [
+    {
+      "viewport": "phone-landscape",
+      "size": "844x390@2",
+      "cpuThrottle": 4,
+      "round": 1,
+      "frames": {
+        "n": 141,
+        "spanS": 18.46,
+        "meanMs": 130.92,
+        "fpsMean": 7.6,
+        "p50": 66.5,
+        "p95": 399.8,
+        "p99": 1232.8,
+        "max": 1366.1,
+        "longOver50": 75,
+        "longOver33": 89,
+        "longOver50Pct": 53.19,
+        "longOver33Pct": 63.12
+      },
+      "buckets": [
+        {
+          "bucket": 1,
+          "fromS": 0,
+          "n": 41,
+          "spanS": 4.57,
+          "meanMs": 111.35,
+          "fpsMean": 9,
+          "p50": 66.7,
+          "p95": 383.9,
+          "p99": 563.4,
+          "max": 563.4,
+          "longOver50": 22,
+          "longOver33": 27,
+          "longOver50Pct": 53.66,
+          "longOver33Pct": 65.85
+        },
+        {
+          "bucket": 2,
+          "fromS": 4.6,
+          "n": 34,
+          "spanS": 4.2,
+          "meanMs": 123.44,
+          "fpsMean": 8.1,
+          "p50": 33.3,
+          "p95": 399.8,
+          "p99": 1366.1,
+          "max": 1366.1,
+          "longOver50": 14,
+          "longOver33": 17,
+          "longOver50Pct": 41.18,
+          "longOver33Pct": 50
+        },
+        {
+          "bucket": 3,
+          "fromS": 9.2,
+          "n": 36,
+          "spanS": 4.58,
+          "meanMs": 127.27,
+          "fpsMean": 7.9,
+          "p50": 83.2,
+          "p95": 498.2,
+          "p99": 916,
+          "max": 916,
+          "longOver50": 22,
+          "longOver33": 26,
+          "longOver50Pct": 61.11,
+          "longOver33Pct": 72.22
+        },
+        {
+          "bucket": 4,
+          "fromS": 13.8,
+          "n": 26,
+          "spanS": 3.38,
+          "meanMs": 130.07,
+          "fpsMean": 7.7,
+          "p50": 50.5,
+          "p95": 349.9,
+          "p99": 1183.4,
+          "max": 1183.4,
+          "longOver50": 14,
+          "longOver33": 16,
+          "longOver50Pct": 53.85,
+          "longOver33Pct": 61.54
+        }
+      ],
+      "heap": [
+        {
+          "t": 0,
+          "usedSize": 15214436,
+          "totalSize": 55164928,
+          "embedderHeapUsedSize": 2780264,
+          "backingStorageSize": 6944095
+        },
+        {
+          "t": 5,
+          "usedSize": 21335856,
+          "totalSize": 55427072,
+          "embedderHeapUsedSize": 4625080,
+          "backingStorageSize": 7024681
+        },
+        {
+          "t": 10,
+          "usedSize": 29969660,
+          "totalSize": 55689216,
+          "embedderHeapUsedSize": 7041936,
+          "backingStorageSize": 7038466
+        },
+        {
+          "t": 15,
+          "usedSize": 21907296,
+          "totalSize": 55951360,
+          "embedderHeapUsedSize": 8606008,
+          "backingStorageSize": 7141167
+        },
+        {
+          "t": 20,
+          "usedSize": 15361568,
+          "totalSize": 50708480,
+          "embedderHeapUsedSize": 4268040,
+          "backingStorageSize": 7158318
+        }
+      ],
+      "cpu": {
+        "scriptDeltaS": 11.607,
+        "layoutDeltaS": 0.113,
+        "taskDeltaS": 16.931,
+        "styleAndLayout": 0.827,
+        "nodes": 508,
+        "jsEventListeners": 98,
+        "documents": 28
+      },
+      "state": {
+        "phase": "step",
+        "round": 3,
+        "hp": 3700,
+        "kills": 5,
+        "combo": 3,
+        "coins": 100,
+        "monsters": 6,
+        "objects": 106,
+        "tweens": 3,
+        "steps": 74,
+        "autoErr": null,
+        "coarse": true,
+        "dpr": 2,
+        "cv": [
+          1266,
+          585
+        ],
+        "camAsp": 2.164102564102564
+      },
+      "shots": [],
+      "framePhases": {
+        "frames": 161,
+        "updateMs": 1.42,
+        "tickMs": 2.17,
+        "hudMs": 6.11,
+        "viewMs": 56.1,
+        "worstMs": 945.4,
+        "worstPhase": "view"
+      }
+    }
+  ],
+  "leakRounds": [],
+  "consoleErrors": []
+}

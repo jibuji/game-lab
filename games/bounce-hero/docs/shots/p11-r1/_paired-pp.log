@@ -1,0 +1,10 @@
+
+[paired] browser=existing-chrome vp=phone-portrait cpu=4x sec=10 reps=3
+[paired] rep1 unmerged: n=60 mean=180.77ms p95=583ms fps=5.5 >50ms=68.33% view=164.54ms calls=880 ({"round":2,"kills":2,"steps":35,"err":null})
+[paired] rep1 merged: n=124 mean=80.78ms p95=233.2ms fps=12.4 >50ms=40.32% view=57.96ms calls=220 ({"round":3,"kills":3,"steps":54,"err":null})
+[paired] rep2 unmerged: n=57 mean=175.09ms p95=566.3ms fps=5.7 >50ms=68.42% view=196.81ms calls=955 ({"round":2,"kills":2,"steps":33,"err":null})
+[paired] rep2 merged: n=94 mean=104.75ms p95=383.5ms fps=9.5 >50ms=37.23% view=68.83ms calls=211 ({"round":2,"kills":2,"steps":42,"err":null})
+[paired] rep3 unmerged: n=50 mean=198.61ms p95=600.3ms fps=5 >50ms=66% view=211.32ms calls=931 ({"round":2,"kills":2,"steps":29,"err":null})
+[paired] rep3 merged: n=113 mean=88.61ms p95=284.4ms fps=11.3 >50ms=53.1% view=57.09ms calls=215 ({"round":3,"kills":2,"steps":54,"err":null})
+[paired] verdict: {"medianFrameTimeGainPct":51,"medianViewMsGainPct":70.6,"drawCalls":{"unmerged":[880,955,931],"merged":[220,211,215]}}
+

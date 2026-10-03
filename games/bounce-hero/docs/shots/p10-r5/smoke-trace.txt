@@ -1,0 +1,14 @@
+argv = ["C:\\nvm4w\\nodejs\\node.exe","C:\\code\\projects\\empty\\game-2\\docs\\shots\\p10-r5\\render-r5.mjs","--tag=smoke","--only=short4","--port=9415"]
+tag=smoke only=["short4"] repeat=1 port=9415 0.0s
+audio.js BEFORE = f75225ce68386b09539686e4990b7a8b3f88f56a62392a159e572ae6a62ae23b 0.0s
+dev server ok 0.1s
+chrome up pid=162200 port=9415 1.0s
+page opened 3.1s
+scenarios = ["volley10","mixedBurst","short4","bgmUnderFire"] 3.7s
+todo = ["short4"] 3.7s
+-> render short4 start 3.7s
+<- render short4 returned ["stats","wav"] 6.6s
+   saved short4 6.6s
+audio.js AFTER  = f75225ce68386b09539686e4990b7a8b3f88f56a62392a159e572ae6a62ae23b 6.6s
+done, rows = 1 6.7s
+cleanup done (chrome pid 162200) 6.7s

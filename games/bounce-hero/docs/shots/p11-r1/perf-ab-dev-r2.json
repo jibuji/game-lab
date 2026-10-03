@@ -1,0 +1,95 @@
+{
+  "t": "2026-09-30T16:07:30.591Z",
+  "tag": "ab-dev-r2",
+  "sec": 8,
+  "boss": false,
+  "level": 1,
+  "runs": [
+    {
+      "viewport": "phone-portrait",
+      "size": "390x844@2",
+      "cpuThrottle": 4,
+      "round": 1,
+      "frames": {
+        "n": 89,
+        "spanS": 6.87,
+        "meanMs": 77.16,
+        "fpsMean": 13,
+        "p50": 17,
+        "p95": 199.6,
+        "p99": 2555,
+        "max": 2555,
+        "longOver50": 12,
+        "longOver33": 14,
+        "longOver50Pct": 13.48,
+        "longOver33Pct": 15.73
+      },
+      "buckets": [
+        {
+          "bucket": 1,
+          "fromS": 0,
+          "n": 42,
+          "spanS": 2.02,
+          "meanMs": 48.01,
+          "fpsMean": 20.8,
+          "p50": 16.9,
+          "p95": 166.1,
+          "p99": 900.1,
+          "max": 900.1,
+          "longOver50": 5,
+          "longOver33": 6,
+          "longOver50Pct": 11.9,
+          "longOver33Pct": 14.29
+        },
+        {
+          "bucket": 2,
+          "fromS": 3.4,
+          "n": 45,
+          "spanS": 2.28,
+          "meanMs": 50.59,
+          "fpsMean": 19.8,
+          "p50": 17.1,
+          "p95": 69.2,
+          "p99": 982.9,
+          "max": 982.9,
+          "longOver50": 6,
+          "longOver33": 7,
+          "longOver50Pct": 13.33,
+          "longOver33Pct": 15.56
+        }
+      ],
+      "heap": [
+        {
+          "t": 0,
+          "usedSize": 20598276,
+          "totalSize": 52375552,
+          "embedderHeapUsedSize": 2808088,
+          "backingStorageSize": 6982860
+        },
+        {
+          "t": 5,
+          "usedSize": 21389736,
+          "totalSize": 52985856,
+          "embedderHeapUsedSize": 2921360,
+          "backingStorageSize": 8154147
+        }
+      ],
+      "cpu": {
+        "scriptDeltaS": 0.097,
+        "layoutDeltaS": 0,
+        "taskDeltaS": 4.18,
+        "styleAndLayout": 0,
+        "nodes": 326,
+        "jsEventListeners": 68,
+        "documents": 14
+      },
+      "state": {
+        "reloaded": true
+      },
+      "shots": [],
+      "framePhases": null
+    }
+  ],
+  "leakRounds": [],
+  "consoleErrors": null
+}

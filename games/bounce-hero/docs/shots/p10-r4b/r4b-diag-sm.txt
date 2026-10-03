@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "C:\code\projects\empty\game-2\docs\shots\p10-r3\diag-sm.py", line 21, in <module>
+    sr, L, R = readwav("docs/shots/p10-r3/final-bgmOnly.wav")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\code\projects\empty\game-2\docs\shots\p10-r3\diag-sm.py", line 11, in readwav
+    w = wave.open(p, "rb"); sr = w.getframerate(); nch = w.getnchannels(); n = w.getnframes()
+        ^^^^^^^^^^^^^^^^^^
+  File "C:\Python312\Lib\wave.py", line 649, in open
+    return Wave_read(f)
+           ^^^^^^^^^^^^
+  File "C:\Python312\Lib\wave.py", line 282, in __init__
+    f = builtins.open(f, 'rb')
+        ^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'docs/shots/p10-r3/final-bgmOnly.wav'

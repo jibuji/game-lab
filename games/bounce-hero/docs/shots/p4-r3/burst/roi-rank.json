@@ -1,0 +1,1105 @@
+{
+  "note": "峰值帧复判：只统计接触点邻域 ROI（特写图 520x330@2.4x 坐标系里以命中点为中心 170x130 CSS px，cy 取 0.58，刻意避开两侧护栏黄柱）。分类阈值沿用盲评 P4-r2。heat=white+gold+magenta。preHitMaxRoiHeat 取同一场景里 add/alpha/rings 全为 0 的静帧（撞击早飞完了，ROI 里只剩布景），peakOverPre 即打击反馈在 ROI 里的净增量。",
+  "clip": {
+    "x": 437,
+    "y": 0,
+    "width": 520,
+    "height": 330,
+    "scale": 2.4
+  },
+  "viewport": {
+    "dpr": 2
+  },
+  "hitSample": 234,
+  "preHitMaxRoiHeat": 0,
+  "quietFrames": [],
+  "peak": {
+    "f": "zoom-hit-240.png",
+    "i": 240,
+    "roiPix": {
+      "white": 29066,
+      "gold": 8395,
+      "magenta": 0,
+      "red": 0,
+      "total": 509184,
+      "heat": 37461,
+      "heatPct": 7.357,
+      "whitePct": 5.708,
+      "goldPct": 1.649
+    },
+    "roi": {
+      "x": 840,
+      "y": 564,
+      "w": 816,
+      "h": 624
+    },
+    "fx": {
+      "add": 61,
+      "alpha": 238,
+      "rings": 1,
+      "drawAdd": 61,
+      "drawAlpha": 238
+    }
+  },
+  "peakOverPre": null,
+  "ranking": [
+    {
+      "f": "zoom-hit-240.png",
+      "i": 240,
+      "ts": 0.05,
+      "heat": 37461,
+      "heatPct": 7.357,
+      "white": 29066,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 61,
+      "alpha": 238,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-239.png",
+      "i": 239,
+      "ts": 0.05,
+      "heat": 36418,
+      "heatPct": 7.152,
+      "white": 28023,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 67,
+      "alpha": 244,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-238.png",
+      "i": 238,
+      "ts": 0.05,
+      "heat": 34552,
+      "heatPct": 6.786,
+      "white": 26186,
+      "gold": 8366,
+      "magenta": 0,
+      "add": 69,
+      "alpha": 248,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-241.png",
+      "i": 241,
+      "ts": 0.05,
+      "heat": 30185,
+      "heatPct": 5.928,
+      "white": 21790,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 63,
+      "alpha": 234,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-237.png",
+      "i": 237,
+      "ts": 0.05,
+      "heat": 29825,
+      "heatPct": 5.857,
+      "white": 21210,
+      "gold": 8615,
+      "magenta": 0,
+      "add": 76,
+      "alpha": 250,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-236.png",
+      "i": 236,
+      "ts": 0.05,
+      "heat": 23035,
+      "heatPct": 4.524,
+      "white": 14416,
+      "gold": 8619,
+      "magenta": 0,
+      "add": 79,
+      "alpha": 251,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-235.png",
+      "i": 235,
+      "ts": 0.05,
+      "heat": 20796,
+      "heatPct": 4.084,
+      "white": 12322,
+      "gold": 8474,
+      "magenta": 0,
+      "add": 75,
+      "alpha": 245,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-242.png",
+      "i": 242,
+      "ts": 0.05,
+      "heat": 15797,
+      "heatPct": 3.102,
+      "white": 7402,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 65,
+      "alpha": 226,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-234.png",
+      "i": 234,
+      "ts": 0.05,
+      "heat": 14963,
+      "heatPct": 2.939,
+      "white": 6863,
+      "gold": 8100,
+      "magenta": 0,
+      "add": 74,
+      "alpha": 243,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-243.png",
+      "i": 243,
+      "ts": 0.05,
+      "heat": 14772,
+      "heatPct": 2.901,
+      "white": 6377,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 64,
+      "alpha": 217,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-244.png",
+      "i": 244,
+      "ts": 0.05,
+      "heat": 13650,
+      "heatPct": 2.681,
+      "white": 5255,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 67,
+      "alpha": 215,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-245.png",
+      "i": 245,
+      "ts": 0.05,
+      "heat": 12697,
+      "heatPct": 2.494,
+      "white": 4302,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 70,
+      "alpha": 217,
+      "rings": 1
+    },
+    {
+      "f": "zoom-hit-246.png",
+      "i": 246,
+      "ts": 0.05,
+      "heat": 11664,
+      "heatPct": 2.291,
+      "white": 3269,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 68,
+      "alpha": 221,
+      "rings": 0
+    },
+    {
+      "f": "zoom-hit-247.png",
+      "i": 247,
+      "ts": 0.05,
+      "heat": 10816,
+      "heatPct": 2.124,
+      "white": 2421,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 61,
+      "alpha": 221,
+      "rings": 0
+    },
+    {
+      "f": "zoom-hit-248.png",
+      "i": 248,
+      "ts": 0.05,
+      "heat": 10388,
+      "heatPct": 2.04,
+      "white": 1993,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 59,
+      "alpha": 216,
+      "rings": 0
+    },
+    {
+      "f": "zoom-hit-249.png",
+      "i": 249,
+      "ts": 0.05,
+      "heat": 9980,
+      "heatPct": 1.96,
+      "white": 1585,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 62,
+      "alpha": 209,
+      "rings": 0
+    },
+    {
+      "f": "zoom-hit-250.png",
+      "i": 250,
+      "ts": 0.05,
+      "heat": 9830,
+      "heatPct": 1.931,
+      "white": 1435,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 56,
+      "alpha": 203,
+      "rings": 0
+    },
+    {
+      "f": "zoom-hit-251.png",
+      "i": 251,
+      "ts": 0.05,
+      "heat": 9661,
+      "heatPct": 1.897,
+      "white": 1266,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 56,
+      "alpha": 208,
+      "rings": 0
+    },
+    {
+      "f": "zoom-hit-252.png",
+      "i": 252,
+      "ts": 0.05,
+      "heat": 9605,
+      "heatPct": 1.886,
+      "white": 1210,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 55,
+      "alpha": 205,
+      "rings": 0
+    },
+    {
+      "f": "zoom-hit-253.png",
+      "i": 253,
+      "ts": 0.05,
+      "heat": 9578,
+      "heatPct": 1.881,
+      "white": 1183,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 54,
+      "alpha": 204,
+      "rings": 0
+    },
+    {
+      "f": "zoom-hit-255.png",
+      "i": 255,
+      "ts": 0.05,
+      "heat": 9573,
+      "heatPct": 1.88,
+      "white": 1178,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 52,
+      "alpha": 186,
+      "rings": 0
+    },
+    {
+      "f": "zoom-hit-254.png",
+      "i": 254,
+      "ts": 0.05,
+      "heat": 9543,
+      "heatPct": 1.874,
+      "white": 1148,
+      "gold": 8395,
+      "magenta": 0,
+      "add": 51,
+      "alpha": 205,
+      "rings": 0
+    }
+  ],
+  "rows": [
+    {
+      "f": "zoom-hit-234.png",
+      "i": 234,
+      "ms": 12543,
+      "ts": 0.05,
+      "fx": {
+        "add": 74,
+        "alpha": 243,
+        "rings": 1,
+        "drawAdd": 74,
+        "drawAlpha": 243
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 6863,
+        "gold": 8100,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 14963,
+        "heatPct": 2.939,
+        "whitePct": 1.348,
+        "goldPct": 1.591
+      },
+      "fullHeat": 57288
+    },
+    {
+      "f": "zoom-hit-235.png",
+      "i": 235,
+      "ms": 13479,
+      "ts": 0.05,
+      "fx": {
+        "add": 75,
+        "alpha": 245,
+        "rings": 1,
+        "drawAdd": 75,
+        "drawAlpha": 245
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 12322,
+        "gold": 8474,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 20796,
+        "heatPct": 4.084,
+        "whitePct": 2.42,
+        "goldPct": 1.664
+      },
+      "fullHeat": 93425
+    },
+    {
+      "f": "zoom-hit-236.png",
+      "i": 236,
+      "ms": 14454,
+      "ts": 0.05,
+      "fx": {
+        "add": 79,
+        "alpha": 251,
+        "rings": 1,
+        "drawAdd": 79,
+        "drawAlpha": 251
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 14416,
+        "gold": 8619,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 23035,
+        "heatPct": 4.524,
+        "whitePct": 2.831,
+        "goldPct": 1.693
+      },
+      "fullHeat": 93626
+    },
+    {
+      "f": "zoom-hit-237.png",
+      "i": 237,
+      "ms": 15372,
+      "ts": 0.05,
+      "fx": {
+        "add": 76,
+        "alpha": 250,
+        "rings": 1,
+        "drawAdd": 76,
+        "drawAlpha": 250
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 21210,
+        "gold": 8615,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 29825,
+        "heatPct": 5.857,
+        "whitePct": 4.165,
+        "goldPct": 1.692
+      },
+      "fullHeat": 118060
+    },
+    {
+      "f": "zoom-hit-238.png",
+      "i": 238,
+      "ms": 16263,
+      "ts": 0.05,
+      "fx": {
+        "add": 69,
+        "alpha": 248,
+        "rings": 1,
+        "drawAdd": 69,
+        "drawAlpha": 248
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 26186,
+        "gold": 8366,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 34552,
+        "heatPct": 6.786,
+        "whitePct": 5.143,
+        "goldPct": 1.643
+      },
+      "fullHeat": 126030
+    },
+    {
+      "f": "zoom-hit-239.png",
+      "i": 239,
+      "ms": 17158,
+      "ts": 0.05,
+      "fx": {
+        "add": 67,
+        "alpha": 244,
+        "rings": 1,
+        "drawAdd": 67,
+        "drawAlpha": 244
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 28023,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 36418,
+        "heatPct": 7.152,
+        "whitePct": 5.504,
+        "goldPct": 1.649
+      },
+      "fullHeat": 127748
+    },
+    {
+      "f": "zoom-hit-240.png",
+      "i": 240,
+      "ms": 17974,
+      "ts": 0.05,
+      "fx": {
+        "add": 61,
+        "alpha": 238,
+        "rings": 1,
+        "drawAdd": 61,
+        "drawAlpha": 238
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 29066,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 37461,
+        "heatPct": 7.357,
+        "whitePct": 5.708,
+        "goldPct": 1.649
+      },
+      "fullHeat": 130466
+    },
+    {
+      "f": "zoom-hit-241.png",
+      "i": 241,
+      "ms": 18797,
+      "ts": 0.05,
+      "fx": {
+        "add": 63,
+        "alpha": 234,
+        "rings": 1,
+        "drawAdd": 63,
+        "drawAlpha": 234
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 21790,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 30185,
+        "heatPct": 5.928,
+        "whitePct": 4.279,
+        "goldPct": 1.649
+      },
+      "fullHeat": 97366
+    },
+    {
+      "f": "zoom-hit-242.png",
+      "i": 242,
+      "ms": 19753,
+      "ts": 0.05,
+      "fx": {
+        "add": 65,
+        "alpha": 226,
+        "rings": 1,
+        "drawAdd": 65,
+        "drawAlpha": 226
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 7402,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 15797,
+        "heatPct": 3.102,
+        "whitePct": 1.454,
+        "goldPct": 1.649
+      },
+      "fullHeat": 68217
+    },
+    {
+      "f": "zoom-hit-243.png",
+      "i": 243,
+      "ms": 20292,
+      "ts": 0.05,
+      "fx": {
+        "add": 64,
+        "alpha": 217,
+        "rings": 1,
+        "drawAdd": 64,
+        "drawAlpha": 217
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 6377,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 14772,
+        "heatPct": 2.901,
+        "whitePct": 1.252,
+        "goldPct": 1.649
+      },
+      "fullHeat": 66940
+    },
+    {
+      "f": "zoom-hit-244.png",
+      "i": 244,
+      "ms": 20697,
+      "ts": 0.05,
+      "fx": {
+        "add": 67,
+        "alpha": 215,
+        "rings": 1,
+        "drawAdd": 67,
+        "drawAlpha": 215
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 5255,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 13650,
+        "heatPct": 2.681,
+        "whitePct": 1.032,
+        "goldPct": 1.649
+      },
+      "fullHeat": 65710
+    },
+    {
+      "f": "zoom-hit-245.png",
+      "i": 245,
+      "ms": 21140,
+      "ts": 0.05,
+      "fx": {
+        "add": 70,
+        "alpha": 217,
+        "rings": 1,
+        "drawAdd": 70,
+        "drawAlpha": 217
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 4302,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 12697,
+        "heatPct": 2.494,
+        "whitePct": 0.845,
+        "goldPct": 1.649
+      },
+      "fullHeat": 64749
+    },
+    {
+      "f": "zoom-hit-246.png",
+      "i": 246,
+      "ms": 21590,
+      "ts": 0.05,
+      "fx": {
+        "add": 68,
+        "alpha": 221,
+        "rings": 0,
+        "drawAdd": 68,
+        "drawAlpha": 221
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 3269,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 11664,
+        "heatPct": 2.291,
+        "whitePct": 0.642,
+        "goldPct": 1.649
+      },
+      "fullHeat": 63728
+    },
+    {
+      "f": "zoom-hit-247.png",
+      "i": 247,
+      "ms": 22020,
+      "ts": 0.05,
+      "fx": {
+        "add": 61,
+        "alpha": 221,
+        "rings": 0,
+        "drawAdd": 61,
+        "drawAlpha": 221
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 2421,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 10816,
+        "heatPct": 2.124,
+        "whitePct": 0.475,
+        "goldPct": 1.649
+      },
+      "fullHeat": 62920
+    },
+    {
+      "f": "zoom-hit-248.png",
+      "i": 248,
+      "ms": 22530,
+      "ts": 0.05,
+      "fx": {
+        "add": 59,
+        "alpha": 216,
+        "rings": 0,
+        "drawAdd": 59,
+        "drawAlpha": 216
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 1993,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 10388,
+        "heatPct": 2.04,
+        "whitePct": 0.391,
+        "goldPct": 1.649
+      },
+      "fullHeat": 62929
+    },
+    {
+      "f": "zoom-hit-249.png",
+      "i": 249,
+      "ms": 22943,
+      "ts": 0.05,
+      "fx": {
+        "add": 62,
+        "alpha": 209,
+        "rings": 0,
+        "drawAdd": 62,
+        "drawAlpha": 209
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 1585,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 9980,
+        "heatPct": 1.96,
+        "whitePct": 0.311,
+        "goldPct": 1.649
+      },
+      "fullHeat": 62046
+    },
+    {
+      "f": "zoom-hit-250.png",
+      "i": 250,
+      "ms": 23385,
+      "ts": 0.05,
+      "fx": {
+        "add": 56,
+        "alpha": 203,
+        "rings": 0,
+        "drawAdd": 56,
+        "drawAlpha": 203
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 1435,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 9830,
+        "heatPct": 1.931,
+        "whitePct": 0.282,
+        "goldPct": 1.649
+      },
+      "fullHeat": 61354
+    },
+    {
+      "f": "zoom-hit-251.png",
+      "i": 251,
+      "ms": 23846,
+      "ts": 0.05,
+      "fx": {
+        "add": 56,
+        "alpha": 208,
+        "rings": 0,
+        "drawAdd": 56,
+        "drawAlpha": 208
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 1266,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 9661,
+        "heatPct": 1.897,
+        "whitePct": 0.249,
+        "goldPct": 1.649
+      },
+      "fullHeat": 59981
+    },
+    {
+      "f": "zoom-hit-252.png",
+      "i": 252,
+      "ms": 24302,
+      "ts": 0.05,
+      "fx": {
+        "add": 55,
+        "alpha": 205,
+        "rings": 0,
+        "drawAdd": 55,
+        "drawAlpha": 205
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 1210,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 9605,
+        "heatPct": 1.886,
+        "whitePct": 0.238,
+        "goldPct": 1.649
+      },
+      "fullHeat": 60004
+    },
+    {
+      "f": "zoom-hit-253.png",
+      "i": 253,
+      "ms": 24878,
+      "ts": 0.05,
+      "fx": {
+        "add": 54,
+        "alpha": 204,
+        "rings": 0,
+        "drawAdd": 54,
+        "drawAlpha": 204
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 1183,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 9578,
+        "heatPct": 1.881,
+        "whitePct": 0.232,
+        "goldPct": 1.649
+      },
+      "fullHeat": 59460
+    },
+    {
+      "f": "zoom-hit-254.png",
+      "i": 254,
+      "ms": 25442,
+      "ts": 0.05,
+      "fx": {
+        "add": 51,
+        "alpha": 205,
+        "rings": 0,
+        "drawAdd": 51,
+        "drawAlpha": 205
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 1148,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 9543,
+        "heatPct": 1.874,
+        "whitePct": 0.225,
+        "goldPct": 1.649
+      },
+      "fullHeat": 59237
+    },
+    {
+      "f": "zoom-hit-255.png",
+      "i": 255,
+      "ms": 25956,
+      "ts": 0.05,
+      "fx": {
+        "add": 52,
+        "alpha": 186,
+        "rings": 0,
+        "drawAdd": 52,
+        "drawAlpha": 186
+      },
+      "kills": 1,
+      "dmg": 330,
+      "imgW": 1872,
+      "imgH": 1188,
+      "roi": {
+        "x": 840,
+        "y": 564,
+        "w": 816,
+        "h": 624
+      },
+      "roiPix": {
+        "white": 1178,
+        "gold": 8395,
+        "magenta": 0,
+        "red": 0,
+        "total": 509184,
+        "heat": 9573,
+        "heatPct": 1.88,
+        "whitePct": 0.231,
+        "goldPct": 1.649
+      },
+      "fullHeat": 58634
+    }
+  ]
+}

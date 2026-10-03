@@ -1,0 +1,1134 @@
+{
+  "note": "真·对局命中峰值连拍。用 ctx.emit('slowMo',{scale:0.05,duration:25}) 把 dt 拉低 —— 世界/跳字/粒子/冲击环一起变慢（粒子变慢正是 world.js 里 fx.step(dt*ctx.timeScale()) 那一行的效果；R2 修之前慢放对粒子无效，峰值根本抓不到）。zoom-hit-NN=命中点 clip@2.4x，hit-NN=同帧全图（只抓前 8 张）。像素统计与峰值排名见同目录 roi-rank.json（由 _rank.mjs 事后自解码 PNG 算出，heat=white+gold+magenta，只数接触点 ROI）。ts=ctx.timeScale()，fx=window.__fx.stats()。分类阈值沿用盲评 P4-r2 的同一把尺子。",
+  "slowScale": 0.05,
+  "holdSec": 25,
+  "target": {
+    "id": "o215",
+    "kind": "green",
+    "x": -1,
+    "z": -4.5,
+    "hpText": "330",
+    "visible": true
+  },
+  "clip": {
+    "x": 437,
+    "y": 0,
+    "width": 520,
+    "height": 330,
+    "scale": 2.4
+  },
+  "hitSample": 234,
+  "fullFrames": 8,
+  "events": [
+    {
+      "n": "slowMo",
+      "t": 2958,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 3278,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 3280,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "fx",
+      "t": 3294,
+      "dur": null,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": [
+        0.12,
+        4.14
+      ],
+      "kind": "fx"
+    },
+    {
+      "n": "slowMo",
+      "t": 3782,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 4299,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 4717,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 5370,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 5825,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 6427,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 6827,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 7249,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 7683,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 8112,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 8532,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 8964,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 9415,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 9877,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 10303,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 10695,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 11102,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 11510,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 12117,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "fx",
+      "t": 12300,
+      "dur": null,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": [
+        -0.96,
+        -4.08
+      ],
+      "kind": "fx"
+    },
+    {
+      "n": "shockwave",
+      "t": 12300,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.26,
+      "name": null,
+      "pos": [
+        -0.96,
+        -4.08
+      ],
+      "kind": null
+    },
+    {
+      "n": "hitstop",
+      "t": 12304,
+      "dur": 0.018,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "screenShake",
+      "t": 12304,
+      "dur": 0.12,
+      "scale": null,
+      "intensity": 0.06,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "hitstop",
+      "t": 12305,
+      "dur": 0.042,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "screenShake",
+      "t": 12305,
+      "dur": 0.2,
+      "scale": null,
+      "intensity": 0.12,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "fx",
+      "t": 12305,
+      "dur": null,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": [
+        -1,
+        -4.5
+      ],
+      "kind": "fx"
+    },
+    {
+      "n": "shockwave",
+      "t": 12305,
+      "dur": null,
+      "scale": null,
+      "intensity": 0.3,
+      "name": null,
+      "pos": [
+        -1,
+        -4.5
+      ],
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 13477,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "fx",
+      "t": 13504,
+      "dur": null,
+      "scale": null,
+      "intensity": null,
+      "name": null,
+      "pos": [
+        -1,
+        -4.5
+      ],
+      "kind": "fx"
+    },
+    {
+      "n": "uiEvent",
+      "t": 13504,
+      "dur": null,
+      "scale": null,
+      "intensity": null,
+      "name": "coins",
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 14442,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 15364,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 16256,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 17149,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 17971,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 18793,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 19725,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 20289,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 20694,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 21137,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 21588,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 22012,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 22527,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 22941,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 23384,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 23839,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 24299,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 24689,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 25440,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    },
+    {
+      "n": "slowMo",
+      "t": 25918,
+      "dur": 25,
+      "scale": 0.05,
+      "intensity": null,
+      "name": null,
+      "pos": null,
+      "kind": null
+    }
+  ],
+  "frames": [
+    {
+      "i": 234,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 74,
+          "alpha": 243,
+          "rings": 1,
+          "drawAdd": 74,
+          "drawAlpha": 243
+        },
+        "ms": 12543
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-234.png",
+      "hit": "docs/shots/p4-r3/burst/hit-234.png",
+      "fullBytes": 631233,
+      "zoomBytes": 560884,
+      "snapMs": 943
+    },
+    {
+      "i": 235,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 75,
+          "alpha": 245,
+          "rings": 1,
+          "drawAdd": 75,
+          "drawAlpha": 245
+        },
+        "ms": 13479
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-235.png",
+      "hit": "docs/shots/p4-r3/burst/hit-235.png",
+      "fullBytes": 647082,
+      "zoomBytes": 586211,
+      "snapMs": 963
+    },
+    {
+      "i": 236,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 79,
+          "alpha": 251,
+          "rings": 1,
+          "drawAdd": 79,
+          "drawAlpha": 251
+        },
+        "ms": 14454
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-236.png",
+      "hit": "docs/shots/p4-r3/burst/hit-236.png",
+      "fullBytes": 637797,
+      "zoomBytes": 583255,
+      "snapMs": 913
+    },
+    {
+      "i": 237,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 76,
+          "alpha": 250,
+          "rings": 1,
+          "drawAdd": 76,
+          "drawAlpha": 250
+        },
+        "ms": 15372
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-237.png",
+      "hit": "docs/shots/p4-r3/burst/hit-237.png",
+      "fullBytes": 633475,
+      "zoomBytes": 576347,
+      "snapMs": 882
+    },
+    {
+      "i": 238,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 69,
+          "alpha": 248,
+          "rings": 1,
+          "drawAdd": 69,
+          "drawAlpha": 248
+        },
+        "ms": 16263
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-238.png",
+      "hit": "docs/shots/p4-r3/burst/hit-238.png",
+      "fullBytes": 639273,
+      "zoomBytes": 584149,
+      "snapMs": 885
+    },
+    {
+      "i": 239,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 67,
+          "alpha": 244,
+          "rings": 1,
+          "drawAdd": 67,
+          "drawAlpha": 244
+        },
+        "ms": 17158
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-239.png",
+      "hit": "docs/shots/p4-r3/burst/hit-239.png",
+      "fullBytes": 641578,
+      "zoomBytes": 592110,
+      "snapMs": 813
+    },
+    {
+      "i": 240,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 61,
+          "alpha": 238,
+          "rings": 1,
+          "drawAdd": 61,
+          "drawAlpha": 238
+        },
+        "ms": 17974
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-240.png",
+      "hit": "docs/shots/p4-r3/burst/hit-240.png",
+      "fullBytes": 642545,
+      "zoomBytes": 596593,
+      "snapMs": 820
+    },
+    {
+      "i": 241,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 63,
+          "alpha": 234,
+          "rings": 1,
+          "drawAdd": 63,
+          "drawAlpha": 234
+        },
+        "ms": 18797
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-241.png",
+      "hit": "docs/shots/p4-r3/burst/hit-241.png",
+      "fullBytes": 643089,
+      "zoomBytes": 598208,
+      "snapMs": 928
+    },
+    {
+      "i": 242,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 65,
+          "alpha": 226,
+          "rings": 1,
+          "drawAdd": 65,
+          "drawAlpha": 226
+        },
+        "ms": 19753
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-242.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 590959,
+      "snapMs": 536
+    },
+    {
+      "i": 243,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 64,
+          "alpha": 217,
+          "rings": 1,
+          "drawAdd": 64,
+          "drawAlpha": 217
+        },
+        "ms": 20292
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-243.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 586613,
+      "snapMs": 402
+    },
+    {
+      "i": 244,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 67,
+          "alpha": 215,
+          "rings": 1,
+          "drawAdd": 67,
+          "drawAlpha": 215
+        },
+        "ms": 20697
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-244.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 581289,
+      "snapMs": 440
+    },
+    {
+      "i": 245,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 70,
+          "alpha": 217,
+          "rings": 1,
+          "drawAdd": 70,
+          "drawAlpha": 217
+        },
+        "ms": 21140
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-245.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 572747,
+      "snapMs": 447
+    },
+    {
+      "i": 246,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 68,
+          "alpha": 221,
+          "rings": 0,
+          "drawAdd": 68,
+          "drawAlpha": 221
+        },
+        "ms": 21590
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-246.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 571179,
+      "snapMs": 422
+    },
+    {
+      "i": 247,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 61,
+          "alpha": 221,
+          "rings": 0,
+          "drawAdd": 61,
+          "drawAlpha": 221
+        },
+        "ms": 22020
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-247.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 568603,
+      "snapMs": 506
+    },
+    {
+      "i": 248,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 59,
+          "alpha": 216,
+          "rings": 0,
+          "drawAdd": 59,
+          "drawAlpha": 216
+        },
+        "ms": 22530
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-248.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 568012,
+      "snapMs": 411
+    },
+    {
+      "i": 249,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 62,
+          "alpha": 209,
+          "rings": 0,
+          "drawAdd": 62,
+          "drawAlpha": 209
+        },
+        "ms": 22943
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-249.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 565384,
+      "snapMs": 441
+    },
+    {
+      "i": 250,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 56,
+          "alpha": 203,
+          "rings": 0,
+          "drawAdd": 56,
+          "drawAlpha": 203
+        },
+        "ms": 23385
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-250.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 563835,
+      "snapMs": 453
+    },
+    {
+      "i": 251,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 56,
+          "alpha": 208,
+          "rings": 0,
+          "drawAdd": 56,
+          "drawAlpha": 208
+        },
+        "ms": 23846
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-251.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 560380,
+      "snapMs": 455
+    },
+    {
+      "i": 252,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 55,
+          "alpha": 205,
+          "rings": 0,
+          "drawAdd": 55,
+          "drawAlpha": 205
+        },
+        "ms": 24302
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-252.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 557093,
+      "snapMs": 386
+    },
+    {
+      "i": 253,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 54,
+          "alpha": 204,
+          "rings": 0,
+          "drawAdd": 54,
+          "drawAlpha": 204
+        },
+        "ms": 24878
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-253.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 551266,
+      "snapMs": 563
+    },
+    {
+      "i": 254,
+      "state": {
+        "ts": 0.05,
+        "phase": "fire",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 1,
+        "fx": {
+          "add": 51,
+          "alpha": 205,
+          "rings": 0,
+          "drawAdd": 51,
+          "drawAlpha": 205
+        },
+        "ms": 25442
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-254.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 548620,
+      "snapMs": 474
+    },
+    {
+      "i": 255,
+      "state": {
+        "ts": 0.05,
+        "phase": "step",
+        "dmg": 330,
+        "combo": 1,
+        "kills": 1,
+        "coins": 20,
+        "fly": 0,
+        "fx": {
+          "add": 52,
+          "alpha": 186,
+          "rings": 0,
+          "drawAdd": 52,
+          "drawAlpha": 186
+        },
+        "ms": 25956
+      },
+      "zoom": "docs/shots/p4-r3/burst/zoom-hit-255.png",
+      "hit": null,
+      "fullBytes": 0,
+      "zoomBytes": 544790,
+      "snapMs": 714
+    }
+  ]
+}

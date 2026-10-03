@@ -1,0 +1,8 @@
+
+[paired] browser=existing-chrome vp=desktop-ref cpu=1x sec=10 reps=2
+[paired] rep1 unmerged: n=111 mean=90.81ms p95=183.5ms fps=11 >50ms=68.47% view=85.51ms calls=1771 ({"round":3,"kills":4,"steps":70,"err":null})
+[paired] rep1 merged: n=196 mean=51.17ms p95=133.4ms fps=19.5 >50ms=33.67% view=22.29ms calls=231 ({"round":4,"kills":7,"steps":118,"err":null})
+[paired] rep2 unmerged: n=130 mean=76.9ms p95=167.9ms fps=13 >50ms=51.54% view=81.5ms calls=1773 ({"round":3,"kills":3,"steps":74,"err":null})
+[paired] rep2 merged: n=197 mean=51.42ms p95=135.2ms fps=19.4 >50ms=35.53% view=21.06ms calls=221 ({"round":3,"kills":6,"steps":107,"err":null})
+[paired] verdict: {"medianFrameTimeGainPct":43.4,"medianViewMsGainPct":73.9,"drawCalls":{"unmerged":[1771,1773],"merged":[231,221]}}
+

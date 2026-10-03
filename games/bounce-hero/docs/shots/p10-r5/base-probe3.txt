@@ -1,0 +1,148 @@
+
+=== A) TONAL PEAKS (frame-by-frame, 1.486 s window, 0.673 Hz bins) ===
+  distinct tonal peaks (>=10 dB above local floor, 1-21 kHz), loudest first:
+  f(Hz)        amp dBFS    excess dB frames   t(s)
+  1181.6       -31.6       22.6      35       19.32
+  1165.6       -33.9       20.8      29       19.32
+  1186.6       -35.2       18.9      24       19.32
+  1170.7       -35.3       19.1      37       19.32
+  1047.7       -36.4       25.2      21       20.06
+  1055.5       -36.5       24.1      25       20.06
+  1046.5       -36.6       25.1      19       20.06
+  1407.6       -37.9       30.9      25       8.17
+  1040.0       -38.0       14.3      21       6.69
+  1394.4       -38.2       27.6      44       20.06
+  1174.2       -38.3       17.7      31       17.83
+  1759.5       -38.6       31.5      36       20.06
+  1318.1       -38.7       25.1      8        22.29
+  1407.4       -38.7       26.8      41       20.06
+  1397.7       -38.9       26.9      36       20.06
+  1161.9       -38.9       24.5      25       20.06
+  1037.4       -40.2       14.0      5        21.55
+  2106.5       -40.3       29.4      36       20.06
+  2365.5       -40.3       32.0      49       26.75
+  1194.6       -40.7       13.2      3        19.32
+  1189.6       -40.8       13.2      6        19.32
+  2814.0       -41.0       34.0      46       20.80
+  1154.6       -41.2       14.2      7        19.32
+  1476.7       -41.3       25.9      21       20.06
+  1466.5       -41.4       25.9      20       20.06
+  tonal peaks >= 8 kHz: 349 ; loudest 8176.0 Hz @ -59.6 dBFS ; any >= -40 dBFS? no
+    HF tone    8176.0 Hz   -59.6 dBFS  excess  20.8 dB  @t=19.32
+    HF tone    8105.6 Hz   -60.0 dBFS  excess  11.2 dB  @t=7.43
+    HF tone   16094.8 Hz   -60.2 dBFS  excess  11.5 dB  @t=7.43
+    HF tone   11884.1 Hz   -60.5 dBFS  excess  10.8 dB  @t=7.43
+    HF tone   10624.6 Hz   -60.6 dBFS  excess  10.4 dB  @t=7.43
+    HF tone    9289.9 Hz   -60.8 dBFS  excess  11.1 dB  @t=7.43
+    HF tone   13512.5 Hz   -60.8 dBFS  excess  10.0 dB  @t=7.43
+    HF tone   13481.8 Hz   -61.0 dBFS  excess  10.1 dB  @t=7.43
+    HF tone   10656.2 Hz   -61.2 dBFS  excess  10.2 dB  @t=7.43
+    HF tone    8272.1 Hz   -61.2 dBFS  excess  18.5 dB  @t=19.32
+    HF tone   17848.5 Hz   -61.6 dBFS  excess  10.7 dB  @t=7.43
+    HF tone   11866.5 Hz   -61.7 dBFS  excess  10.1 dB  @t=7.43
+
+=== B) HF DECAY: clean band envelopes (0.25 s) ===
+  16-20.4k - 1-4k  (HF tilt over time), dB:
+   -21.1 -19.1 -28.8 -29.9 -21.8 -13.6 -13.8 -11.7 -22.6 -23.4 -29.6 -28.9 -25.4 -23.3 -25.6 -19.0 -24.5 -25.1 -29.6 -28.4 -25.6 -25.2 -26.7 -20.1 -24.9 -25.1 -30.4 -29.0 -26.4 -24.9 -28.8 -22.5  -5.2 -12.4 -24.8 -29.5 -25.5 -24.1 -27.3 -21.3 -24.8 -24.7 -31.0 -29.7 -26.8 -25.0 -28.5 -22.2 -24.9 -24.8 -29.7 -28.1 -24.2 -23.1 -25.7 -18.6  -9.9  -9.5 -14.9 -13.0  -8.4  -3.8  -4.3   2.5  -3.0  -6.7 -16.0 -16.0 -11.3  -5.0  -7.6  -0.6   0.1 -14.9 -26.3 -30.1 -24.4 -24.8 -27.5 -30.4 -30.1 -28.0 -32.0 -31.2 -28.1 -28.9 -30.4 -23.5 -28.1 -27.9 -31.7 -29.8 -25.2 -24.0 -27.7 -20.7 -25.6 -26.0 -31.0 -31.4 -26.8 -25.6 -28.1 -22.0 -23.7 -24.0 -29.2 -27.6 -24.7 -24.1 -26.8 -20.4 -23.8 -24.2 -29.7 -28.1 -23.2 -18.2 -19.8 -13.7 -24.6 -25.5 -33.0 -31.9 -32.7 -33.0 -38.4 -36.5
+  air16 absolute: -58.9 -58.3 -58.8 -58.2 -58.6 -58.1 -58.5 -58.1 -58.5 -58.1 -58.4 -57.7 -58.2 -57.9 -58.0 -57.7 ... -57.3 -56.8 -57.3 -56.8 -57.1 -56.7 -56.9 -56.6 -57.4 -57.5 -60.1 -60.0 -63.6 -64.5 -68.5 -67.2
+  air8  absolute first16: -48.0 -47.7 -48.1 -47.6 -47.9 -47.6 -47.9 -47.5 -47.5 -47.3 -47.3 -47.1 -47.4 -46.9 -46.8 -47.1
+  air8  absolute last16 : -46.2 -46.0 -46.1 -46.1 -46.4 -46.0 -46.3 -46.0 -46.3 -46.7 -48.2 -49.4 -51.6 -51.1 -52.5 -51.4
+  16-20.4k first 2 s mean = -58.42 dB ; last 2 s mean = -62.35 dB ; drop = 3.93 dB
+  8-16k    first 2 s mean = -47.81 dB ; last 2 s mean = -49.66 dB ; drop = 1.85 dB
+  1-4k     first 2 s mean = -38.45 dB ; last 2 s mean = -30.41 dB ; drop = -8.04 dB
+  HF tilt (16-20.4k minus 1-4k): first 2s = -19.97 dB ; last 2s = -31.95 dB  (=> -11.98 dB)
+  air16 max=-36.2@18.00s  min=-68.5@31.50s  total swing=32.3 dB
+
+  average spectrum shape: first 2 s minus last 2 s (per band, dB)
+        20-   120 :   -0.08 dB
+       120-   250 :   -2.57 dB
+       250-   500 :   +0.44 dB
+       500-  1000 :   -3.42 dB
+      1000-  2000 :   -1.82 dB
+      2000-  4000 :   -7.26 dB
+      4000-  8000 :   -6.40 dB
+      8000- 12000 :   +3.04 dB
+     12000- 16000 :   +3.11 dB
+     16000- 20000 :   +3.35 dB
+     20000- 22050 :   +3.82 dB
+
+=== C) TOP-END SLOPE (sizzle / aliasing) ===
+   16000- 18000 Hz :   -6.35 dB
+   18000- 19000 Hz :   -7.68 dB
+   19000- 20000 Hz :  -10.77 dB
+   20000- 20500 Hz :  -13.94 dB
+   20500- 21000 Hz :  -18.03 dB
+   21000- 21500 Hz :  -26.12 dB
+   21500- 22049 Hz :  -41.55 dB
+  21.5-22.05k minus 18-19k = -33.87 dB  (falling -> OK, no sizzle)
+
+=== D) TEMPO PERIOD + GRID DRIFT (per-window ACF, parabolic refinement) ===
+  global ACF peaks (top 6):
+    lag= 499.9395 ms  r=0.8386   (=0.2500 bar, 120.01 BPM if quarter)
+    lag= 249.9863 ms  r=0.8336   (=0.1250 bar, 240.01 BPM if quarter)
+    lag= 999.8540 ms  r=0.8018   (=0.4999 bar, 60.01 BPM if quarter)
+    lag= 749.8454 ms  r=0.7738   (=0.3749 bar, 80.02 BPM if quarter)
+    lag=1499.8330 ms  r=0.7530   (=0.7499 bar, 40.00 BPM if quarter)
+    lag=1249.7939 ms  r=0.7270   (=0.6249 bar, 48.01 BPM if quarter)
+  fundamental: 499.9400 ms (ideal 1000.000) -> deviation -500.0600 ms ; quarter = 249.9700 ms -> 240.029 BPM
+  per-2s-window local period:
+    t= 0.00s  period= 998.7450 ms (dev -1.2550 ms)  acf_r=0.3404
+    t= 1.00s  period=1001.7330 ms (dev +1.7330 ms)  acf_r=0.4139
+    t= 2.00s  period= 999.1320 ms (dev -0.8680 ms)  acf_r=0.4627
+    t= 3.00s  period=1000.3810 ms (dev +0.3810 ms)  acf_r=0.3696
+    t= 3.99s  period= 998.7500 ms (dev -1.2500 ms)  acf_r=0.4237
+    t= 4.99s  period=1000.7960 ms (dev +0.7960 ms)  acf_r=0.4515
+    t= 5.99s  period= 998.4640 ms (dev -1.5360 ms)  acf_r=0.4600
+    t= 6.99s  period= 999.2540 ms (dev -0.7460 ms)  acf_r=0.4001
+    t= 7.99s  period= 997.3110 ms (dev -2.6890 ms)  acf_r=0.4630
+    t= 8.99s  period= 999.6060 ms (dev -0.3940 ms)  acf_r=0.4569
+    t= 9.98s  period= 997.7570 ms (dev -2.2430 ms)  acf_r=0.4711
+    t=10.98s  period= 998.3610 ms (dev -1.6390 ms)  acf_r=0.4421
+    t=11.98s  period= 998.8210 ms (dev -1.1790 ms)  acf_r=0.4605
+    t=12.98s  period= 998.5870 ms (dev -1.4130 ms)  acf_r=0.1019
+    t=13.98s  period= 999.8690 ms (dev -0.1310 ms)  acf_r=0.3930
+    t=14.98s  period=1000.0270 ms (dev +0.0270 ms)  acf_r=0.3558
+    t=15.98s  period=1000.0370 ms (dev +0.0370 ms)  acf_r=0.4443
+    t=16.97s  period=1001.3430 ms (dev +1.3430 ms)  acf_r=0.0822
+    t=17.97s  period= 999.6260 ms (dev -0.3740 ms)  acf_r=0.3946
+    t=18.97s  period=1000.1540 ms (dev +0.1540 ms)  acf_r=0.4262
+    t=19.97s  period= 999.6520 ms (dev -0.3480 ms)  acf_r=0.4727
+    t=20.97s  period= 999.4730 ms (dev -0.5270 ms)  acf_r=0.4561
+    t=21.97s  period=1001.5070 ms (dev +1.5070 ms)  acf_r=0.3292
+    t=22.96s  period= 998.8680 ms (dev -1.1320 ms)  acf_r=0.3455
+    t=23.96s  period=1000.1600 ms (dev +0.1600 ms)  acf_r=0.4571
+    t=24.96s  period= 999.9510 ms (dev -0.0490 ms)  acf_r=0.4465
+    t=25.96s  period= 999.3800 ms (dev -0.6200 ms)  acf_r=0.4716
+    t=26.96s  period=1000.1460 ms (dev +0.1460 ms)  acf_r=0.4462
+    t=27.96s  period=1001.7160 ms (dev +1.7160 ms)  acf_r=0.3010
+    t=28.96s  period= 998.4440 ms (dev -1.5560 ms)  acf_r=0.2832
+  DRIFT vs ideal 1000 ms: mean -0.3983 ms | std 1.0963 ms | max|dev| 2.6890 ms | p2p 4.4220 ms
+  local acf_r: min 0.0822  mean 0.3941  max 0.4727  (r �� = �ô��ĵ㲻���� / �������)
+
+=== E) PER-BAR ONSET DENSITY & LOCAL TEMPO LOCK ===
+  bar  t_s  onsets  grid_dev_ms(mean/max)  localACF_r@0.9-1.1s  sub_dB
+    0   0.0      29          21.09             56.11                  0.3404   -27.71
+    1   2.0      19          18.64             23.98                  0.4630   -26.15
+    2   4.0      25          23.69             62.28                  0.4196   -29.21
+    3   6.0      19          21.98             47.95                  0.4385   -27.39
+    4   8.0      19          19.23             23.93                  0.4742   -25.60
+    5  10.0      18          19.04             24.31                  0.4722   -24.65
+    6  12.0      18          18.43             24.30                  0.3933   -26.71
+    7  14.0      38          26.19             61.05                  0.3224   -49.26
+    8  16.0      42          25.90             61.25                  0.1295   -41.32
+    9  18.0      24          20.89             43.62                  0.4180   -25.12
+   10  20.0      19          18.51             24.64                  0.4714   -24.51
+   11  22.0      19          19.05             24.63                  0.3614   -26.67
+   12  24.0      20          18.52             25.39                  0.4672   -25.15
+   13  26.0      18          21.44             38.15                  0.4725   -27.12
+   14  28.0      19          20.98             58.65                  0.2903   -26.71
+   15  30.0      19          20.85             44.32                  0.3306   -27.19
+
+=== F) L/R CORRELATION vs LOUDNESS (does the mix collapse in mono at peaks?) ===
+  loudest 25% of 0.25s windows: mean corr = 0.3571  (rms -18.4 dB)
+  quietest 25%: mean corr = 0.5668  (rms -32.0 dB)
+  corr(rms) Pearson over windows = -0.4145  (negative => louder = narrower/more mono)
+  windows with corr > 0.85: 3 of 128 (2.3%)
+  their times: [1.5, 15.5, 17.5]
+
+wrote docs\shots\p10-r5\base-probe3.json

@@ -1,0 +1,74 @@
+{
+  "t": "2026-09-30T11:33:26.158Z",
+  "url": "http://localhost:5173/",
+  "scenes": [
+    "start",
+    "volley"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-check13\\20260930-193319_start.png",
+      "bytes": 633562,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "volley",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\lead-check13\\20260930-193319_volley.png",
+      "bytes": 624039,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 3,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o295",
+            "kind": "green",
+            "x": 3,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.5777695896022416,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659,
+            "aimedAt": {
+              "x": 3,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.5777695896022416,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659
+          }
+        }
+      }
+    },
+    {
+      "consoleErrors": []
+    }
+  ]
+}

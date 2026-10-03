@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>P10-R2 BGM render harness</title></head>
+<body>
+<pre id="log">p10-r2 bgm render harness</pre>
+<script type="module">
+// P10-R2 离线取证台：用 OfflineAudioContext 跑真实 audio.js 混音路径。
+// 由 docs/shots/p10-r2/render-bgm.mjs 经 CDP 驱动。
+// 关键：无缝循环用「fold」——先渲染 T+X（X≥所有尾巴），再把 [T,T+X) 折回 [0,X)：
+//   out[i<X] = r[T+i]*w + r[i]*(1-w)（线性 blend，w=1-i/X），out[i>=X] = r[i]
+// 数学上 out[0] 紧接 r[T-1]，接缝处样本级连续（周期内容下 r[T+i]≈r[i]，blend 透明）。
+import { createAudioEngine } from "/src/audio.js";
+
+const SR = 44100;
+const T = 32.0;              // loop 精确长度（bgmLoopSpec().loopSec）
+const X = 3.5;               // 折回尾巴长度（> 混响 1.15s / delay / 最长音符衰减）
+const CLIP = (n) => `/cdn/moodboard-toon-vibrant/sfx-${n}.mp3`;
+
+function encodeWav(buf) {
+  const chs = buf.numberOfChannels, n = buf.length;
+  const bytes = 44 + n * chs * 2;
+  const ab = new ArrayBuffer(bytes);
+  const dv = new DataView(ab);
+  const w = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); dv.setUint32(4, bytes - 8, true); w(8, "WAVE");
+  w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, chs, true);
+  dv.setUint32(24, SR, true); dv.setUint32(28, SR * chs * 2, true); dv.setUint16(32, chs * 2, true); dv.setUint16(34, 16, true);
+  w(36, "data"); dv.setUint32(40, n * chs * 2, true);
+  const data = [];
+  for (let c = 0; c < chs; c++) data.push(buf.getChannelData(c));
+  let off = 44;
+  for (let i = 0; i < n; i++) {
+    for (let c = 0; c < chs; c++) {
+      const v = Math.max(-1, Math.min(1, data[c][i]));
+      dv.setInt16(off, v < 0 ? v * 32768 : v * 32767, true);
+      off += 2;
+    }
+  }
+  let bin = "";
+  const u8 = new Uint8Array(ab);
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+function pearson(a, b) {
+  let sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
+  for (let i = 0; i < a.length; i++) { sa += a[i]; sb += b[i]; saa += a[i] * a[i]; sbb += b[i] * b[i]; sab += a[i] * b[i]; }
+  const n = a.length, cov = sab / n - (sa / n) * (sb / n);
+  const va = saa / n - (sa / n) ** 2, vb = sbb / n - (sb / n) ** 2;
+  return cov / Math.sqrt(va * vb || 1e-30);
+}
+
+function basicStats(buf) {
+  const chs = buf.numberOfChannels, n = buf.length;
+  const peak = [0, 0];
+  let sum2 = 0, clipN = 0, lSum = 0;
+  for (let c = 0; c < chs; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < n; i++) {
+      const a = Math.abs(d[i]);
+      if (a > peak[c]) peak[c] = a;
+      if (a >= 0.999) clipN++;
+      sum2 += d[i] * d[i];
+      if (c === 1) lSum += (d[i] - buf.getChannelData(0)[i]) ** 2;
+    }
+  }
+  const rms = Math.sqrt(sum2 / (n * chs));
+  return {
+    durS: +(n / SR).toFixed(3),
+    peakDb: +(20 * Math.log10(Math.max(peak[0], peak[1]) || 1e-9)).toFixed(2),
+    peakL: +(20 * Math.log10(peak[0] || 1e-9)).toFixed(2),
+    peakR: +(20 * Math.log10(peak[1] || 1e-9)).toFixed(2),
+    rmsDb: +(20 * Math.log10(rms || 1e-9)).toFixed(2),
+    crestDb: +(20 * Math.log10(Math.max(peak[0], peak[1]) / (rms || 1e-9))).toFixed(2),
+    clipSamples: clipN,
+    lrDiffDb: +(10 * Math.log10((lSum / n) || 1e-30)).toFixed(1),  // L-R 差能量（双单声道 = -inf）
+  };
+}
+
+// ---- 无缝 loop 渲染（渲染 T+X → fold → 32.0s） ----
+async function renderLoop(light = false) {
+  const t0 = performance.now();
+  const ac = new OfflineAudioContext(2, Math.ceil(SR * (T + X)), SR);
+  const e = createAudioEngine(ac);
+  const spec = e.bgmLoopSpec();
+  e.offlineBgm(0, T + X, 1);              // level=1 参考响度
+  const raw = await ac.startRendering();
+  const tR = performance.now();
+  const N = Math.floor(SR * T), XN = Math.floor(SR * X);
+  const chans = [];
+  for (let c = 0; c < 2; c++) {
+    const d = raw.getChannelData(c);
+    const o = new Float32Array(N);
+    for (let i = 0; i < XN; i++) {
+      const w = 1 - i / XN;               // 线性 blend：周期内容 r[T+i]≈r[i]，blend 透明
+      o[i] = d[N + i] * w + d[i] * (1 - w);
+    }
+    for (let i = XN; i < N; i++) o[i] = d[i];
+    chans.push(o);
+  }
+  const out = { numberOfChannels: 2, length: N, getChannelData: (c) => chans[c] };
+  const tF = performance.now();
+  // 接缝证据：样本级跳变 vs 全文件平均相邻样本差；首尾 1s 相关；周期性佐证
+  let seamJump = 0, dSum = 0, dN = 0;
+  for (let c = 0; c < 2; c++) {
+    const o = chans[c];
+    seamJump = Math.max(seamJump, Math.abs(o[0] - o[N - 1]));
+    for (let i = 0; i < N - 1; i += 7) { dSum += Math.abs(o[i + 1] - o[i]); dN++; }
+  }
+  const first1 = chans[0].slice(0, SR), last1 = chans[0].slice(N - SR);
+  const lrFirst1 = chans[1].slice(0, SR), lrLast1 = chans[1].slice(N - SR);
+  const stats = {
+    ...basicStats(out),
+    loopSec: N / SR,
+    seamJump: +seamJump.toExponential(2),
+    meanSampleDelta: +(dSum / dN).toExponential(2),
+    seamVsMean: +(seamJump / (dSum / dN)).toFixed(2),
+    corrFirstLast1s: +pearson(first1, last1).toFixed(3),
+    corrFirstLast1sR: +pearson(lrFirst1, lrLast1).toFixed(3),
+    bpm: spec.bpm, bars: spec.bars,
+    msRender: Math.round(tR - t0), msFold: Math.round(tF - tR),
+  };
+  return { stats, wav: light ? "" : encodeWav(out) };
+}
+
+// ---- SFX 场景（回归对照 R1 表）+ BGM under fire ----
+const SCENARIOS = {
+  volley10: {
+    dur: 3.2,
+    run(e) {
+      const jobs = [];
+      jobs.push(e.play(CLIP("ball-launch-pop"), { when: 0.05, pitch: 1, volume: 0.5, position: { x: 0, z: -2 } }));
+      for (let k = 0; k < 10; k++) {
+        jobs.push(e.play(CLIP("ball-hit-block-thwack"), {
+          when: 0.25 + k * 0.062,
+          pitch: Math.min(1.8, 0.9 + k * 0.025),
+          volume: 0.6,
+          position: { x: ((k % 5) - 2) * 1.4, z: -3 + (k % 3) },
+        }));
+      }
+      jobs.push(e.play(CLIP("ball-return-clack"), { when: 1.05, pitch: 1, volume: 0.45, position: { x: 1, z: -4 } }));
+      return jobs;
+    },
+  },
+  mixedBurst: {
+    dur: 6.0,
+    run(e) {
+      const jobs = [];
+      for (let k = 0; k < 3; k++) jobs.push(e.play(CLIP("ball-launch-pop"), { when: 0.1 + k * 1.2, pitch: 1, volume: 0.5, position: { x: 0, z: -1 } }));
+      for (let k = 0; k < 12; k++) jobs.push(e.play(CLIP("ball-hit-block-thwack"), { when: 0.3 + k * 0.18, pitch: 0.95 + Math.random() * 0.3, volume: 0.6, position: { x: Math.sin(k * 2.1) * 3, z: -3 } }));
+      for (let k = 0; k < 3; k++) jobs.push(e.play(CLIP("monster-squish-pop"), { when: 1.0 + k * 0.7, pitch: 1.05, volume: 1, position: { x: k - 1, z: -2 } }));
+      for (let k = 0; k < 3; k++) jobs.push(e.play(CLIP("electric-zap"), { when: 1.3 + k * 0.8, pitch: 1.1, volume: 0.6, position: { x: 2 - k, z: -3 } }));
+      for (let k = 0; k < 2; k++) jobs.push(e.play(CLIP("ice-freeze-crackle"), { when: 2.2 + k * 1.1, pitch: 1, volume: 0.6, position: { x: -2, z: -3 } }));
+      for (let k = 0; k < 6; k++) jobs.push(e.play(CLIP("coin-collect-jingle"), { when: 3.0 + k * 0.12, pitch: 1 + k * 0.03, volume: 0.45, position: { x: Math.cos(k * 2) * 2, z: -2 } }));
+      jobs.push(e.play(CLIP("hero-hurt-oof"), { when: 3.4, pitch: 1, volume: 0.9, position: { x: 0, z: -1 } }));
+      jobs.push(e.play(CLIP("heal-sparkle-chime"), { when: 4.4, pitch: 1, volume: 0.45, position: { x: 0, z: -1 } }));
+      return jobs;
+    },
+  },
+  bgmUnderFire: {
+    dur: 8.0,
+    bgm: 0.75,                            // in-game 演奏电平
+    run(e) {
+      const jobs = [];
+      for (let k = 0; k < 10; k++) jobs.push(e.play(CLIP("ball-hit-block-thwack"), { when: 2.0 + k * 0.07, pitch: 0.9 + k * 0.03, volume: 0.6, position: { x: Math.sin(k) * 3, z: -3 } }));
+      for (let k = 0; k < 8; k++) jobs.push(e.play(CLIP("coin-collect-jingle"), { when: 3.2 + k * 0.08, pitch: 1 + k * 0.02, volume: 0.45, position: { x: 0, z: -2 } }));
+      jobs.push(e.play(CLIP("boss-defeated-explosion-fanfare"), { when: 5.2, pitch: 1, volume: 1 }));
+      jobs.push(e.play(CLIP("small-explosion-boom"), { when: 5.5, pitch: 1.1, volume: 1, position: { x: 1, z: -4 } }));
+      return jobs;
+    },
+  },
+};
+
+async function renderScenario(name) {
+  const spec = SCENARIOS[name];
+  const ac = new OfflineAudioContext(2, Math.ceil(SR * spec.dur), SR);
+  const e = createAudioEngine(ac);
+  if (spec.bgm) e.offlineBgm(0, spec.dur, spec.bgm);
+  const jobs = spec.run(e) || [];
+  await Promise.all(jobs);
+  const buf = await ac.startRendering();
+  return { stats: basicStats(buf), wav: encodeWav(buf) };
+}
+
+window.__p10r2 = {
+  ready: true,
+  renderLoop,
+  renderScenario,
+  scenarios: Object.keys(SCENARIOS),
+};
+document.getElementById("log").textContent = "ready: loop " + T + "s +" + X + "s tail; scenarios " + window.__p10r2.scenarios.join(",");
+</script>
+</body>
+</html>

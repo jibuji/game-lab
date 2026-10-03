@@ -1,0 +1,703 @@
+{
+  "note": "P4-R4 靶子①②单变量 A/B。同一固定种子（mulberry32 接管 Math.random 与 ctx.random）两趟跑，\ncontrol 趟只把 __fx.burst/__fx.shock 换成空函数，其余（怪物白闪、跳字、顿帧、震屏）一字不改。\n命中瞬间在 shockwave emit 里把 ctx.hitUntil 顶到未来并每 10ms 重挂（hitstop 处理器会把它夹回 120ms，\n一次性设置无效），于是 ctx.timeScale() 恒 0、fx.step(0)、粒子停在 age=0 —— 正是撞击那一帧玩家看到的那张图；\n之后 __fx.step(0.012) 手动步进 2 次拿第二帧（两趟步进量完全相同）。\n怪物白闪按墙钟计时，抓图前早过期，且 A/C 亮灭时刻不同会在差分里留白斑 —— 故两趟同样把 flash 时长延到 60s，\n差分里就只剩 fx 粒子+冲击环这一层。win20 = 以接触点为中心的 20×20 图上像素窗口，\n其中 fxOnly = 只统计 |A-C|≥24 的像素（这一层自己的色相/饱和度 = 「暖芯」读数）。\n连通块 = |A-C| 逐通道最大差 ≥ 24 的 8 邻接块，范围 = 整块 200×150 ROI。",
+  "tag": "benchA",
+  "viewport": [
+    1600,
+    900
+  ],
+  "dpr": 1.0000000298023224,
+  "clip": {
+    "x": 649,
+    "y": 118,
+    "width": 200,
+    "height": 150,
+    "scale": 1
+  },
+  "contact": {
+    "x": -0.96,
+    "y": 0.35,
+    "z": -4.08
+  },
+  "centerPx": {
+    "fx": [
+      749,
+      193
+    ],
+    "control": [
+      749,
+      193
+    ]
+  },
+  "centerLocal": [
+    100,
+    75
+  ],
+  "frames": {
+    "A0": {
+      "file": "impact/benchA-A0.png",
+      "mode": "fx（age=0 撞击帧）",
+      "state": {
+        "bench": true,
+        "combo": 0,
+        "kills": 0,
+        "dmg": 0
+      },
+      "probe": {
+        "ts": 0,
+        "probe": {
+          "n": 111,
+          "ageSum": 0,
+          "maxAge": 0,
+          "ringAge": 0,
+          "rings": 1,
+          "lastDt": 0
+        },
+        "stats": {
+          "add": 24,
+          "alpha": 87,
+          "rings": 1,
+          "drawAdd": 24,
+          "drawAlpha": 87
+        }
+      },
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            255,
+            246.3,
+            225.9
+          ],
+          "meanHSV": [
+            42.094,
+            0.114,
+            1
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 42.1,
+          "meanSatHot": 0.114,
+          "warmPx": 28,
+          "warmFrac": 0.07,
+          "classifyTop": {
+            "white": 336,
+            "other": 44,
+            "gold": 20
+          }
+        },
+        "fxOnly": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            255,
+            246.3,
+            225.9
+          ],
+          "meanHSV": [
+            42.094,
+            0.114,
+            1
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 42.1,
+          "meanSatHot": 0.114,
+          "warmPx": 28,
+          "warmFrac": 0.07,
+          "classifyTop": {
+            "white": 336,
+            "other": 44,
+            "gold": 20
+          }
+        }
+      },
+      "comp": {
+        "totalComponents": 1,
+        "componentsGe3px": 1,
+        "componentsGe6px": 1,
+        "componentsGe12px": 1,
+        "changedPx": 2024,
+        "areaMedian": 2024,
+        "bands": {
+          "3-11px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "12-39px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "40px+": {
+            "n": 1,
+            "px": 2024,
+            "warm": 0,
+            "gold": 0,
+            "white": 1
+          }
+        },
+        "top": [
+          {
+            "area": 2024,
+            "bbox": [
+              74,
+              50,
+              51,
+              51
+            ],
+            "meanRGB": [
+              255,
+              253,
+              247
+            ],
+            "hue": 47,
+            "sat": 0.03,
+            "val": 1,
+            "dmax": 223,
+            "cls": "white"
+          }
+        ]
+      }
+    },
+    "A1": {
+      "file": "impact/benchA-A1.png",
+      "mode": "fx（手动步进 2×0.012s）",
+      "probe": {
+        "ts": 0,
+        "probe": {
+          "n": 111,
+          "ageSum": 2.664,
+          "maxAge": 0.024,
+          "ringAge": 0.024,
+          "rings": 1,
+          "lastDt": 0
+        },
+        "stats": {
+          "add": 24,
+          "alpha": 87,
+          "rings": 1,
+          "drawAdd": 24,
+          "drawAlpha": 87
+        }
+      },
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            255,
+            244.8,
+            230.6
+          ],
+          "meanHSV": [
+            34.755,
+            0.096,
+            1
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 34.8,
+          "meanSatHot": 0.096,
+          "warmPx": 43,
+          "warmFrac": 0.107,
+          "classifyTop": {
+            "gold": 45,
+            "white": 349,
+            "other": 6
+          }
+        },
+        "fxOnly": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            255,
+            244.8,
+            230.6
+          ],
+          "meanHSV": [
+            34.755,
+            0.096,
+            1
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 34.8,
+          "meanSatHot": 0.096,
+          "warmPx": 43,
+          "warmFrac": 0.107,
+          "classifyTop": {
+            "gold": 45,
+            "white": 349,
+            "other": 6
+          }
+        }
+      },
+      "comp": {
+        "totalComponents": 1,
+        "componentsGe3px": 1,
+        "componentsGe6px": 1,
+        "componentsGe12px": 1,
+        "changedPx": 5822,
+        "areaMedian": 5822,
+        "bands": {
+          "3-11px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "12-39px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "40px+": {
+            "n": 1,
+            "px": 5822,
+            "warm": 0,
+            "gold": 0,
+            "white": 1
+          }
+        },
+        "top": [
+          {
+            "area": 5822,
+            "bbox": [
+              56,
+              32,
+              87,
+              86
+            ],
+            "meanRGB": [
+              255,
+              252,
+              245
+            ],
+            "hue": 40,
+            "sat": 0.04,
+            "val": 1,
+            "dmax": 202,
+            "cls": "white"
+          }
+        ]
+      }
+    },
+    "C0": {
+      "file": "impact/benchA-C0.png",
+      "mode": "control（无 fx 层）",
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            179.6,
+            219.8,
+            235.2
+          ],
+          "meanHSV": [
+            196.538,
+            0.236,
+            0.922
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 196.5,
+          "meanSatHot": 0.236,
+          "warmPx": 0,
+          "warmFrac": 0,
+          "classifyTop": {
+            "other": 400
+          }
+        },
+        "fxOnly": null
+      }
+    },
+    "C1": {
+      "file": "impact/benchA-C1.png",
+      "mode": "control（无 fx 层，步进后）",
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            179.6,
+            219.8,
+            235.2
+          ],
+          "meanHSV": [
+            196.538,
+            0.236,
+            0.922
+          ],
+          "hotPx": 400,
+          "meanHueWarmW": 196.5,
+          "meanSatHot": 0.236,
+          "warmPx": 0,
+          "warmFrac": 0,
+          "classifyTop": {
+            "other": 400
+          }
+        },
+        "fxOnly": null
+      }
+    }
+  },
+  "consoleErrors": 0,
+  "errorList": [],
+  "ageCensus": [
+    {
+      "age": 0.06,
+      "file": "impact/benchA-Aa060.png",
+      "comp": {
+        "totalComponents": 1,
+        "componentsGe3px": 1,
+        "componentsGe6px": 1,
+        "componentsGe12px": 1,
+        "changedPx": 15726,
+        "areaMedian": 15726,
+        "bands": {
+          "3-11px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "12-39px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "40px+": {
+            "n": 1,
+            "px": 15726,
+            "warm": 0,
+            "gold": 0,
+            "white": 1
+          }
+        },
+        "top": [
+          {
+            "area": 15726,
+            "bbox": [
+              25,
+              1,
+              149,
+              130
+            ],
+            "meanRGB": [
+              254,
+              254,
+              250
+            ],
+            "hue": 51,
+            "sat": 0.02,
+            "val": 1,
+            "dmax": 255,
+            "cls": "white"
+          }
+        ]
+      }
+    },
+    {
+      "age": 0.096,
+      "file": "impact/benchA-Aa096.png",
+      "comp": {
+        "totalComponents": 2,
+        "componentsGe3px": 2,
+        "componentsGe6px": 2,
+        "componentsGe12px": 2,
+        "changedPx": 12409,
+        "areaMedian": 4774,
+        "bands": {
+          "3-11px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "12-39px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "40px+": {
+            "n": 2,
+            "px": 12409,
+            "warm": 0,
+            "gold": 0,
+            "white": 2
+          }
+        },
+        "top": [
+          {
+            "area": 7635,
+            "bbox": [
+              50,
+              26,
+              99,
+              99
+            ],
+            "meanRGB": [
+              255,
+              255,
+              246
+            ],
+            "hue": 58,
+            "sat": 0.04,
+            "val": 1,
+            "dmax": 255,
+            "cls": "white"
+          },
+          {
+            "area": 4774,
+            "bbox": [
+              23,
+              8,
+              153,
+              135
+            ],
+            "meanRGB": [
+              249,
+              252,
+              249
+            ],
+            "hue": 120,
+            "sat": 0.01,
+            "val": 0.99,
+            "dmax": 98,
+            "cls": "white"
+          }
+        ]
+      }
+    },
+    {
+      "age": 0.136,
+      "file": "impact/benchA-Aa136.png",
+      "comp": {
+        "totalComponents": 2,
+        "componentsGe3px": 2,
+        "componentsGe6px": 2,
+        "componentsGe12px": 2,
+        "changedPx": 15914,
+        "areaMedian": 5096,
+        "bands": {
+          "3-11px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "12-39px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "40px+": {
+            "n": 2,
+            "px": 15914,
+            "warm": 0,
+            "gold": 0,
+            "white": 2
+          }
+        },
+        "top": [
+          {
+            "area": 10818,
+            "bbox": [
+              40,
+              13,
+              119,
+              117
+            ],
+            "meanRGB": [
+              255,
+              255,
+              248
+            ],
+            "hue": 60,
+            "sat": 0.03,
+            "val": 1,
+            "dmax": 255,
+            "cls": "white"
+          },
+          {
+            "area": 5096,
+            "bbox": [
+              4,
+              0,
+              192,
+              150
+            ],
+            "meanRGB": [
+              242,
+              247,
+              238
+            ],
+            "hue": 94,
+            "sat": 0.04,
+            "val": 0.97,
+            "dmax": 77,
+            "cls": "white"
+          }
+        ]
+      }
+    },
+    {
+      "age": 0.196,
+      "file": "impact/benchA-Aa196.png",
+      "comp": {
+        "totalComponents": 5,
+        "componentsGe3px": 5,
+        "componentsGe6px": 5,
+        "componentsGe12px": 5,
+        "changedPx": 17101,
+        "areaMedian": 722,
+        "bands": {
+          "3-11px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "12-39px": {
+            "n": 0,
+            "px": 0,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          },
+          "40px+": {
+            "n": 5,
+            "px": 17101,
+            "warm": 0,
+            "gold": 0,
+            "white": 4
+          }
+        },
+        "top": [
+          {
+            "area": 14776,
+            "bbox": [
+              26,
+              1,
+              147,
+              137
+            ],
+            "meanRGB": [
+              252,
+              254,
+              249
+            ],
+            "hue": 82,
+            "sat": 0.02,
+            "val": 1,
+            "dmax": 255,
+            "cls": "white"
+          },
+          {
+            "area": 738,
+            "bbox": [
+              158,
+              96,
+              42,
+              54
+            ],
+            "meanRGB": [
+              249,
+              254,
+              251
+            ],
+            "hue": 142,
+            "sat": 0.02,
+            "val": 1,
+            "dmax": 50,
+            "cls": "white"
+          },
+          {
+            "area": 722,
+            "bbox": [
+              157,
+              0,
+              43,
+              55
+            ],
+            "meanRGB": [
+              248,
+              254,
+              251
+            ],
+            "hue": 148,
+            "sat": 0.03,
+            "val": 1,
+            "dmax": 50,
+            "cls": "white"
+          },
+          {
+            "area": 658,
+            "bbox": [
+              0,
+              102,
+              39,
+              48
+            ],
+            "meanRGB": [
+              249,
+              254,
+              250
+            ],
+            "hue": 134,
+            "sat": 0.02,
+            "val": 1,
+            "dmax": 50,
+            "cls": "white"
+          },
+          {
+            "area": 207,
+            "bbox": [
+              13,
+              0,
+              15,
+              26
+            ],
+            "meanRGB": [
+              133,
+              164,
+              134
+            ],
+            "hue": 122,
+            "sat": 0.19,
+            "val": 0.64,
+            "dmax": 50,
+            "cls": "other"
+          }
+        ]
+      }
+    }
+  ]
+}

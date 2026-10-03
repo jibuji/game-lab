@@ -1,0 +1,19 @@
+[ab] browser=existing-chrome droppedTabs=0 A=dev(http://localhost:5173/) B=dist(http://127.0.0.1:5187/) sec=12 reps=4 warmup=1 vps=phone-portrait,phone-landscape,tablet-portrait,desktop-ref
+[ab] === phone-portrait 390x844@2 cpu4x ===
+[ab]   warmup1 dev: mean=161.16ms fps=6.2 n=52 sysCpu=25%
+[ab]   warmup1 dist: mean=170.69ms fps=5.9 n=49 sysCpu=27.1%
+[ab] rep1 dev: n=72 mean=167.3ms fps=6 p95=433.2 p99=566.4 max=566.4 >33ms=95.83% >50ms=87.5% sysCpu=26.5% load=4526ms view=79.84ms calls=244 reloaded=false
+[ab] rep1 dist: n=96 mean=125.48ms fps=8 p95=333.3 p99=516.7 max=516.7 >33ms=93.75% >50ms=76.04% sysCpu=27.5% load=4101ms view=67.6ms calls=223 reloaded=false
+[ab] rep1 delta(dev/dist)=1.333x
+[ab] rep2 dist: n=100 mean=123.29ms fps=8.1 p95=416.3 p99=499.9 max=516.5 >33ms=88% >50ms=66% sysCpu=27.4% load=2285ms view=59.17ms calls=227 reloaded=false
+[ab] rep2 dev: n=90 mean=134.03ms fps=7.5 p95=366.3 p99=516.4 max=516.4 >33ms=94.44% >50ms=80% sysCpu=29.3% load=3787ms view=69.59ms calls=262 reloaded=false
+[ab] rep2 delta(dev/dist)=1.087x
+[ab] rep3 dev: n=94 mean=129.92ms fps=7.7 p95=333.5 p99=499.7 max=499.7 >33ms=95.74% >50ms=82.98% sysCpu=30.5% load=2591ms view=62.25ms calls=223 reloaded=false
+[ab] rep3 dist: n=104 mean=119.19ms fps=8.4 p95=350 p99=449.7 max=449.9 >33ms=92.31% >50ms=66.35% sysCpu=29.6% load=3693ms view=58.89ms calls=199 reloaded=false
+[ab] rep3 delta(dev/dist)=1.090x
+[ab] rep4 dist: n=91 mean=136.4ms fps=7.3 p95=366.5 p99=450 max=450 >33ms=98.9% >50ms=86.81% sysCpu=33.6% load=2134ms view=68.48ms calls=239 reloaded=false
+[ab] rep4 dev: n=98 mean=127.17ms fps=7.9 p95=433.1 p99=616.7 max=616.7 >33ms=72.45% >50ms=61.22% sysCpu=33.8% load=3480ms view=53.83ms calls=250 reloaded=false
+[ab] fatal: TypeError: shot is not a function
+    at main (file:///C:/code/projects/empty/game-2/docs/shots/perf-baseline/_abdev.mjs:164:27)
+[ab] rep4 delta(dev/dist)=0.932x
+[ab] -> C:\code\projects\empty\game-2\docs\shots\perf-baseline\ab-all.json

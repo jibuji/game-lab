@@ -1,0 +1,7 @@
+[perf] browser=existing-chrome cdp=9466 dropped=0 tag=soak sec=60 boss=false cycles=3
+[perf] phone-portrait cpu4x round1: n=612 mean=99.07ms fps=10.1 p95=399.8ms p99=549.9 max=778.6ms >50ms=41.01% heap=17.6MB phases={"frames":618,"updateMs":1.63,"tickMs":2.08,"hudMs":7.41,"viewMs":44.69,"worstMs":794,"worstPhase":"view"}
+[perf]   post-GC heap 14.25MB  ctx={"objects":126,"tweens":16,"bursts":0,"shakes":0,"flashes":24,"squashes":0}
+[perf] phone-portrait round2 FAILED: eval: Uncaught "ReferenceError: __p11autoStop is not defined\n    at <anonymous>:1:22\n    at <anonymous>:1:77"
+[perf] phone-portrait cpu4x round3: n=586 mean=110.74ms fps=9 p95=366.6ms p99=732.6 max=1531.7ms >50ms=50% heap=22.5MB phases={"frames":590,"updateMs":1.89,"tickMs":1.4,"hudMs":8.55,"viewMs":49.7,"worstMs":1513.5,"worstPhase":"view"}
+[perf]   post-GC heap 13.47MB  ctx={"objects":118,"tweens":10,"bursts":0,"shakes":1,"flashes":24,"squashes":1}
+[perf] -> C:\code\projects\empty\game-2\docs\shots\p11-r1\perf-soak.json

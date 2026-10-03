@@ -1,0 +1,590 @@
+{
+  "t": "2026-09-30T12:52:06.470Z",
+  "viewport": "390x844@2",
+  "cpuThrottle": 4,
+  "cases": {
+    "touch-shot": {
+      "label": "touch-shot",
+      "kind": "touch",
+      "target": {
+        "world": {
+          "id": "o199",
+          "kind": "blue",
+          "x": -3,
+          "z": -4.5,
+          "hpText": "264",
+          "visible": true
+        },
+        "u": 0.17841907184961908,
+        "v": 0.24272529902021528,
+        "x": 70,
+        "y": 205
+      },
+      "midPhase": "aim",
+      "afterRelease": {
+        "phase": "fire",
+        "ballsLeft": 0,
+        "flying": 1
+      },
+      "settled": {
+        "phase": "aim",
+        "kills": 1,
+        "dmg": 264,
+        "combo": 1,
+        "coins": 35,
+        "ballsLeft": 2,
+        "round": 2
+      },
+      "before": {
+        "hp": 3700,
+        "kills": 0,
+        "dmg": 0
+      },
+      "domKinds": [
+        "pointerdown:touch",
+        "touchstart:touch",
+        "pointermove:touch",
+        "pointerup:touch",
+        "touchend:touch"
+      ],
+      "primaryFlags": [
+        "pointerdown#2 primary=true",
+        "touchstart#1 primary=null",
+        "pointermove#2 primary=true",
+        "pointerup#2 primary=true",
+        "touchend#1 primary=null"
+      ],
+      "aimStream": [
+        {
+          "t": 26940.8,
+          "n": "aim",
+          "p": "down",
+          "u": 0.17949,
+          "v": 0.24289
+        },
+        {
+          "t": 27263.7,
+          "n": "aim",
+          "p": "move",
+          "u": 0.18205,
+          "v": 0.24052
+        },
+        {
+          "t": 29586.1,
+          "n": "aim",
+          "p": "move",
+          "u": 0.18462,
+          "v": 0.23815
+        },
+        {
+          "t": 29739.8,
+          "n": "aim",
+          "p": "move",
+          "u": 0.18718,
+          "v": 0.23578
+        },
+        {
+          "t": 30415.3,
+          "n": "aim",
+          "p": "move",
+          "u": 0.18974,
+          "v": 0.23341
+        },
+        {
+          "t": 30598.5,
+          "n": "aim",
+          "p": "move",
+          "u": 0.19231,
+          "v": 0.23104
+        },
+        {
+          "t": 31046.2,
+          "n": "aim",
+          "p": "move",
+          "u": 0.19487,
+          "v": 0.22867
+        },
+        {
+          "t": 31355.1,
+          "n": "aim",
+          "p": "up",
+          "u": 0.19487,
+          "v": 0.22867
+        }
+      ],
+      "outcome": {
+        "kills": 1,
+        "dmg": 264
+      },
+      "downInput": {
+        "t": 26940.8,
+        "n": "aim",
+        "p": "down",
+        "u": 0.17949,
+        "v": 0.24289
+      },
+      "expectU": {
+        "u": 0.1794871794871795,
+        "v": 0.24289099526066352
+      },
+      "downErrPx": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "mouse-shot": {
+      "label": "mouse-parity",
+      "kind": "mouse",
+      "target": {
+        "world": {
+          "id": "o304",
+          "kind": "green",
+          "x": 2,
+          "z": -4.5,
+          "hpText": "330",
+          "visible": true
+        },
+        "u": 0.7143872854335873,
+        "v": 0.24272529902021528,
+        "x": 279,
+        "y": 205
+      },
+      "afterRelease": {
+        "phase": "fire",
+        "ballsLeft": 0,
+        "flying": 1
+      },
+      "settled": {
+        "phase": "aim",
+        "kills": 1,
+        "dmg": 330,
+        "combo": 1,
+        "coins": 20,
+        "ballsLeft": 2,
+        "round": 2
+      },
+      "before": {
+        "hp": 3700,
+        "kills": 0,
+        "dmg": 0
+      },
+      "domKinds": [
+        "pointerdown:mouse",
+        "pointermove:mouse",
+        "pointerup:mouse"
+      ],
+      "aimStream": [
+        {
+          "t": 43813.4,
+          "n": "aim",
+          "p": "down",
+          "u": 0.71538,
+          "v": 0.24289
+        },
+        {
+          "t": 44034.7,
+          "n": "aim",
+          "p": "move",
+          "u": 0.71795,
+          "v": 0.24052
+        },
+        {
+          "t": 44169.6,
+          "n": "aim",
+          "p": "move",
+          "u": 0.72051,
+          "v": 0.23815
+        },
+        {
+          "t": 44265.6,
+          "n": "aim",
+          "p": "move",
+          "u": 0.72308,
+          "v": 0.23578
+        },
+        {
+          "t": 44443.3,
+          "n": "aim",
+          "p": "move",
+          "u": 0.72564,
+          "v": 0.23341
+        },
+        {
+          "t": 44518,
+          "n": "aim",
+          "p": "move",
+          "u": 0.72821,
+          "v": 0.23104
+        },
+        {
+          "t": 44658.4,
+          "n": "aim",
+          "p": "move",
+          "u": 0.73077,
+          "v": 0.22867
+        },
+        {
+          "t": 44735.6,
+          "n": "aim",
+          "p": "up",
+          "u": 0.73077,
+          "v": 0.22867
+        }
+      ],
+      "outcome": {
+        "kills": 1,
+        "dmg": 330
+      }
+    },
+    "multi-touch-field": {
+      "label": "multi-touch-field",
+      "spot": "field",
+      "junkFingerHits": {
+        "id": "aimpad",
+        "cls": "absolute inset-0 pointer-events-auto",
+        "tag": "DIV"
+      },
+      "target": {
+        "world": {
+          "id": "o409",
+          "kind": "green",
+          "x": 0,
+          "z": -4.5,
+          "hpText": "330",
+          "visible": true
+        },
+        "u": 0.5,
+        "v": 0.24272529902021528,
+        "x": 195,
+        "y": 205
+      },
+      "pausedBefore": false,
+      "phaseAfterFinger2": {
+        "phase": "aim",
+        "paused": false
+      },
+      "beforeFinger1Release": {
+        "phase": "aim",
+        "paused": false
+      },
+      "afterRelease": {
+        "phase": "fire",
+        "ballsLeft": 0,
+        "flying": 1
+      },
+      "settled": {
+        "phase": "aim",
+        "kills": 1,
+        "dmg": 330,
+        "combo": 1,
+        "coins": 20,
+        "ballsLeft": 2,
+        "round": 2
+      },
+      "aimInputsBeforeJunk": 5,
+      "aimInputsDuringJunk": [
+        {
+          "t": 55898.4,
+          "n": "aim",
+          "p": "move",
+          "u": 0.5,
+          "v": 0.24289
+        }
+      ],
+      "aimInputsStolenByJunkFinger": 0,
+      "downsWhileJunkFingerDown": 0,
+      "firedOnFinger1Release": true,
+      "firedWhileJunkFingerDown": false,
+      "pausedByJunkFinger": false,
+      "lastAimBeforeJunk": {
+        "t": 55558.8,
+        "n": "aim",
+        "p": "move",
+        "u": 0.51026,
+        "v": 0.24289
+      },
+      "domTail": [
+        {
+          "t": 54602.3,
+          "kind": "pointerdown",
+          "id": 3,
+          "primary": true,
+          "ptype": "touch",
+          "x": 195,
+          "y": 205,
+          "target": "aimpad"
+        },
+        {
+          "t": 54603.3,
+          "kind": "touchstart",
+          "id": 1,
+          "primary": null,
+          "ptype": "touch",
+          "x": 195,
+          "y": 205,
+          "target": "aimpad"
+        },
+        {
+          "t": 55899.1,
+          "kind": "touchstart",
+          "id": 2,
+          "primary": null,
+          "ptype": "touch",
+          "x": 195,
+          "y": 464,
+          "target": "aimpad"
+        },
+        {
+          "t": 56605.7,
+          "kind": "touchend",
+          "id": 2,
+          "primary": null,
+          "ptype": "touch",
+          "x": 215,
+          "y": 422,
+          "target": "aimpad"
+        },
+        {
+          "t": 59284.4,
+          "kind": "pointerup",
+          "id": 3,
+          "primary": true,
+          "ptype": "touch",
+          "x": 203,
+          "y": 203,
+          "target": "aimpad"
+        },
+        {
+          "t": 59284.8,
+          "kind": "touchend",
+          "id": 1,
+          "primary": null,
+          "ptype": "touch",
+          "x": 203,
+          "y": 203,
+          "target": "aimpad"
+        }
+      ]
+    },
+    "multi-touch-chip": {
+      "label": "multi-touch-chip",
+      "spot": "chip",
+      "junkFingerHits": {
+        "id": "",
+        "cls": "rbtn pointer-events-auto",
+        "tag": "DIV"
+      },
+      "target": {
+        "world": {
+          "id": "o516",
+          "kind": "green",
+          "x": 3,
+          "z": -4.5,
+          "hpText": "330",
+          "visible": true
+        },
+        "u": 0.821580928150381,
+        "v": 0.24272529902021528,
+        "x": 320,
+        "y": 205
+      },
+      "pausedBefore": false,
+      "phaseAfterFinger2": {
+        "phase": "aim",
+        "paused": false
+      },
+      "beforeFinger1Release": {
+        "phase": "aim",
+        "paused": false
+      },
+      "afterRelease": {
+        "phase": "fire",
+        "ballsLeft": 0,
+        "flying": 1
+      },
+      "settled": {
+        "phase": "aim",
+        "kills": 1,
+        "dmg": 330,
+        "combo": 1,
+        "coins": 20,
+        "ballsLeft": 2,
+        "round": 2
+      },
+      "aimInputsBeforeJunk": 5,
+      "aimInputsDuringJunk": [
+        {
+          "t": 67092.7,
+          "n": "aim",
+          "p": "move",
+          "u": 0.82051,
+          "v": 0.24289
+        }
+      ],
+      "aimInputsStolenByJunkFinger": 0,
+      "downsWhileJunkFingerDown": 0,
+      "firedOnFinger1Release": true,
+      "firedWhileJunkFingerDown": false,
+      "pausedByJunkFinger": false,
+      "lastAimBeforeJunk": {
+        "t": 66812.3,
+        "n": "aim",
+        "p": "move",
+        "u": 0.83077,
+        "v": 0.24289
+      },
+      "domTail": [
+        {
+          "t": 65622.7,
+          "kind": "pointerdown",
+          "id": 5,
+          "primary": true,
+          "ptype": "touch",
+          "x": 320,
+          "y": 205,
+          "target": "aimpad"
+        },
+        {
+          "t": 65623.8,
+          "kind": "touchstart",
+          "id": 1,
+          "primary": null,
+          "ptype": "touch",
+          "x": 320,
+          "y": 205,
+          "target": "aimpad"
+        },
+        {
+          "t": 67093.1,
+          "kind": "pointerdown",
+          "id": 6,
+          "primary": false,
+          "ptype": "touch",
+          "x": 30,
+          "y": 30,
+          "target": "DIV"
+        },
+        {
+          "t": 67093.3,
+          "kind": "touchstart",
+          "id": 2,
+          "primary": null,
+          "ptype": "touch",
+          "x": 30,
+          "y": 30,
+          "target": "DIV"
+        },
+        {
+          "t": 67680.6,
+          "kind": "pointerup",
+          "id": 6,
+          "primary": false,
+          "ptype": "touch",
+          "x": 30,
+          "y": 30,
+          "target": "DIV"
+        },
+        {
+          "t": 67680.8,
+          "kind": "touchend",
+          "id": 2,
+          "primary": null,
+          "ptype": "touch",
+          "x": 30,
+          "y": 30,
+          "target": "DIV"
+        },
+        {
+          "t": 69292.4,
+          "kind": "pointerup",
+          "id": 5,
+          "primary": true,
+          "ptype": "touch",
+          "x": 328,
+          "y": 203,
+          "target": "aimpad"
+        },
+        {
+          "t": 69293.7,
+          "kind": "touchend",
+          "id": 1,
+          "primary": null,
+          "ptype": "touch",
+          "x": 328,
+          "y": 203,
+          "target": "aimpad"
+        }
+      ]
+    },
+    "tap": {
+      "label": "tap",
+      "target": {
+        "world": {
+          "id": "o623",
+          "kind": "green",
+          "x": -2,
+          "z": -4.5,
+          "hpText": "330",
+          "visible": true
+        },
+        "u": 0.28561271456641274,
+        "v": 0.24272529902021528,
+        "x": 111,
+        "y": 205
+      },
+      "mid": {
+        "phase": "aim",
+        "pad": true
+      },
+      "after": {
+        "phase": "fire",
+        "ballsLeft": 0,
+        "flying": 1
+      },
+      "settled": {
+        "phase": "aim",
+        "kills": 1,
+        "dmg": 330,
+        "combo": 1,
+        "coins": 20,
+        "ballsLeft": 2,
+        "round": 2
+      },
+      "domKinds": [
+        "pointerdown:touch",
+        "touchstart:touch",
+        "pointerup:touch",
+        "touchend:touch"
+      ],
+      "aimStream": [
+        {
+          "t": 76696.6,
+          "n": "aim",
+          "p": "down",
+          "u": 0.28462,
+          "v": 0.24289
+        },
+        {
+          "t": 77146.4,
+          "n": "aim",
+          "p": "up",
+          "u": 0.28462,
+          "v": 0.24289
+        }
+      ]
+    }
+  },
+  "shots": [
+    {
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p11-r1\\touch-after-aiming.png",
+      "bytes": 402693,
+      "sha": "a24b5833a3214a535d10a1d9b44e2d345131410f21eb52a093e074e621f20310",
+      "pngW": 780,
+      "pngH": 1688,
+      "expectW": 780,
+      "expectH": 1688,
+      "match": true
+    }
+  ],
+  "consoleErrors": []
+}

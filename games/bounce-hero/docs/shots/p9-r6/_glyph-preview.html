@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- P9-r6 scratch: draw the candidate help "?" next to the shipped trophy glyph at the same render size,
+     on both button fills, so the stroke weight / optical size / construction can be compared by eye before
+     it goes into scripts/ui.js. Not a deliverable on its own — _glyph-*.png is. -->
+<html><head><meta charset="utf-8"><style>
+  body{margin:0;background:#8ec8ee;font-family:Silkscreen,monospace}
+  .row{display:flex;gap:24px;padding:18px 24px;align-items:center}
+  .key{width:48px;height:48px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+       box-sizing:border-box;box-shadow:0 3px 0 #0b1030a0;flex:none}
+  .ink{background:#1d2340;border:2px solid rgba(255,255,255,.82)}
+  .gold{background:linear-gradient(#ffd45a,#f0a300);border-color:rgba(255,255,255,.82)}
+  h4{margin:10px 24px 0;font-size:13px;font-weight:400}
+</style></head><body>
+<div id="out"></div>
+<script>
+// same ink-outline construction as trophySvg: a fat ink stroke with a lighter core laid over it,
+// so the visible ring is 2.6/48 of the glyph box on every side, whatever the glyph's shape.
+// the hook starts at 10 o'clock, not 9: at 9 o'clock the two terminals ended up 2.4 units apart and the
+// glyph read as a closed "e". Starting at 150deg opens that mouth to 5.4 units.
+const hook = "M16.64 15.25A8.5 8.5 0 0 1 32.5 19.5c0 4-3.5 5.5-8.5 6";
+const q = (size, inkW = 8.4, coreW = 3.2, dotInk = 4.3, dotCore = 1.7, cy = 36) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 48 48">` +
+  `<path d="${hook}" fill="none" stroke="#1d2340" stroke-width="${inkW}" stroke-linecap="round"/>` +
+  `<path d="${hook}" fill="none" stroke="#fff" stroke-width="${coreW}" stroke-linecap="round"/>` +
+  `<circle cx="24" cy="${cy}" r="${dotInk}" fill="#1d2340"/>` +
+  `<circle cx="24" cy="${cy}" r="${dotCore}" fill="#fff"/></svg>`;
+const trophy = `<svg width="24" height="24" viewBox="0 0 48 48"><path d="M14 8h20v10c0 6-4 10-10 10s-10-4-10-10z" fill="#ffd23f" stroke="#1d2340" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 10H8v4c0 4 2.6 6.4 6.4 7M34 10h6v4c0 4-2.6 6.4-6.4 7" fill="none" stroke="#1d2340" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 28h8v6h-8zM14 34h20v6H14z" fill="#f0a300" stroke="#1d2340" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+const variants = [
+  ["A  24px", q(24)],
+  ["B  26px", q(26)],
+  ["C  28px", q(28)],
+  ["D  24px heavy 9-3.6", q(24, 9, 3.6, 4.6, 1.9)],
+  ["E  trophy 24px ref", trophy],
+];
+document.getElementById("out").innerHTML =
+  variants.map(([t, s]) => `<h4>${t}</h4><div class="row"><div class="key ink">${s}</div><div class="key gold">${s}</div></div>`).join("") +
+  `<h4>scaled 4x (judge by eye, not by the 48px render)</h4><div class="row" style="gap:16px">` +
+  variants.map(([t, s]) => `<div style="transform:scale(4);transform-origin:top left;margin-right:${t.startsWith("E")?150:190}px">${s.replace(/width="(\d+)" height="(\d+)"/g, (m,a,b)=>`width="${a*4}" height="${b*4}"`)}</div>`).join("") + `</div>`;
+</script></body></html>

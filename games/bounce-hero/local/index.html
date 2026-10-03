@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <!-- P11 手机适配：viewport-fit=cover 让画布铺到刘海/圆角区域，HUD 靠 env(safe-area-inset-*) 自己让位；
+       maximum-scale=1 + user-scalable=no 挡双击缩放，双指捏合由 main.js 的 gesturestart 拦截。
+       interactive-widget=resizes-content：Android Chrome 的地址栏收起不再把布局视口改小（HUD 不跳）。 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <!-- iOS 全屏 Web App 的刘海避让 + 主题色（状态栏/控制中心） -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#8ec8ee" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>弹射小英雄</title>
+  <!-- 字体在 OSS 上（game-lab/bounce-hero/public/fonts/）。onerror 换回本地副本：断网时 HUD 字体不至于掉成系统字。
+       CSS 里的 woff2 是相对 URL，跟着 CSS 的地址走，所以从 OSS 加载时字体文件也走 OSS。 -->
+  <link href="https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/bounce-hero/public/fonts/silkscreen.css" rel="stylesheet"
+        onerror="this.onerror=null;this.href='/fonts/silkscreen.css'" />
+  <style>
+    :root {
+      --spawn-chrome-reservation-right-inset: 0px;
+      --spawn-safe-area-top: env(safe-area-inset-top, 0px);
+      --spawn-safe-area-bottom: env(safe-area-inset-bottom, 0px);
+      /* 横屏时 Safari/Chrome 把刘海留在左右：HUD 的左右留白也吃安全区（0.46 的默认横屏阈值同
+         scripts/ui.js 的 720px 断点一致：窄于它就认为「手机上横屏」） */
+      --spawn-safe-area-left: env(safe-area-inset-left, 0px);
+      --spawn-safe-area-right: env(safe-area-inset-right, 0px);
+    }
+    /* 方向键/字体：不锁的话 iOS 横屏会把文字撑大，HUD 胶囊与描边全部破版 */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #8ec8ee; touch-action: none;
+                 overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+    #app { position: fixed; inset: 0; }
+    #hud-host { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+    /* P11 安全区：#hud 是 ui.js 整块重写的容器，它自己只吃上/下安全区（topPad / bottom:calc(...)），
+       左右两边的刘海（横屏时浏览器把刘海放在左侧或右侧）没人管。
+       注意：给 #hud 加 **padding 不管用** —— #hud 是 position:fixed，里面那些 position:absolute 的
+       HUD 元素是以它的 **padding box** 为包含块的，而 padding box 不含 padding 收缩，right:20px 仍然
+       从屏幕最右边算。改用 margin：fixed 盒子 left:0;right:0 时 margin 会真的把盒子顶小，padding box
+       跟着缩，里面的 top:calc(safeTop + n) / right:calc(RAIL + 20px) 就整体落进安全区了。
+       上下不加 margin —— 顶栏和底部 lane 已经显式加过 safe-area-inset，会重复计算。
+       选择器带 #hud-host 提高优先级：ui.js 后注入的 <style> 在文档顺序上更晚，同优先级会盖回来。 */
+    #hud-host #hud { margin-left: var(--spawn-safe-area-left, 0px); margin-right: var(--spawn-safe-area-right, 0px); }
+    /* 弹窗面板（选卡/复活/结算/通关/帮助）原先是 max-height:calc(100vh - 28px)：竖屏刘海 47px 的手机上
+       一张满高面板会从 y=14 开始，整条标题栏压在刘海下面。这里把高度上限收进安全区。 */
+    #hud-host #hud .panel { max-height: calc(100vh - var(--spawn-safe-area-top, 0px) - var(--spawn-safe-area-bottom, 0px) - 28px); }
+    /* BOSS 血条与第二行 HUD（关卡 chip / 奖杯 / ? / 中英）的碰撞。ui.js 的 bossbar 顶边在「窄屏」断点
+       （max-width:720px）下才下移到 safeTop+106，而那行 chip 在 safeTop+54、触屏档能撑到 46px 高。
+       实测四档视口：
+         390x844 竖   bossbar +106 vs chip 行 → 重叠 2px
+         844x390 横   844 > 720 断点，bossbar 回到 +58 → 与 ?/中/EN 重叠 4~16px
+         768x1024 平板 同样 >720 → 同样重叠 4~16px
+         1280x720 桌  bossbar 居中 420~860，chip 行只到 ~358 → 不碰
+       临界宽度可以算出来：bossbar 左缘 = W/2 - min(0.29W, 220)，chip 行右缘 ≈ 358px，
+       两者相等在 W ≈ 1156。这里取 1150 作为断点（窄 OR 矮都命中，横屏手机高度 390 一定进来）。 */
+    @media (max-width: 1150px), (max-height: 520px) {
+      #hud-host #hud .bossbar { top: calc(var(--spawn-safe-area-top, 0px) + 114px) !important; }
+    }
+    #hud-host, #hud-host * { font-family: Silkscreen, "Geist Pixel Square", ui-sans-serif, system-ui, sans-serif; }
+    #vignette, #flash { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+    #err { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 9; color: #fff; background: #7a1020ee; padding: 8px 10px; border-radius: 8px; font: 12px/1.4 ui-monospace, monospace; display: none; white-space: pre-wrap; }
+    .fixed { position: fixed; } .absolute { position: absolute; } .inset-0 { inset: 0; } .inset-x-0 { left: 0; right: 0; }
+    .pointer-events-none { pointer-events: none; } .pointer-events-auto { pointer-events: auto; }
+    .flex { display: flex; } .flex-col { flex-direction: column; } .items-center { align-items: center; } .justify-center { justify-content: center; }
+    .text-center { text-align: center; }
+  </style>
+</head>
+<body>
+  <!-- #app 保持无 role：canvas 由 three.js 在运行时创建且是可交互的游戏画面，
+       给它套 role="img" 会把可交互区域误报成静态图片，比不标更糟。
+       正确的做法是把 aria-label 加到 canvas 元素上，那是运行时的事，见 bug-inventory D3。 -->
+  <div id="app"></div>
+  <div id="hud-host" role="region" aria-label="游戏界面信息"></div>
+  <!-- 纯装饰性视觉覆盖层（暗角 / 受伤白闪），无任何文本，读屏器本就不该念 -->
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="err"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

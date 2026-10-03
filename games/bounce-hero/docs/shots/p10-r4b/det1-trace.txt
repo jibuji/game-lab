@@ -1,0 +1,13 @@
+argv = ["C:\\nvm4w\\nodejs\\node.exe","C:\\code\\projects\\empty\\game-2\\docs\\shots\\p10-r4b\\render-trace.mjs","--tag=det1","--only=loop","--port=9412"]
+args = ["--tag=det1","--only=loop","--port=9412"] | tag = "det1" | only = ["loop"] 0.0s
+dev server ok 0.1s
+chrome up 9412 0.5s
+page opened 0.7s
+ready 1.0s
+scenarios = ["volley10","mixedBurst","short4","bgmUnderFire"] 1.0s
+light = false | todo = ["loop"] 1.0s
+-> render loop start 1.0s
+<- render loop returned ["stats","wav"] 195.7s
+   saved bgmOnly 195.7s
+md written, rows = 1 195.7s
+cleanup done 195.8s

@@ -1,0 +1,792 @@
+{
+  "note": "P4-R4 靶子①②单变量 A/B。同一固定种子（mulberry32 接管 Math.random 与 ctx.random）两趟跑，\ncontrol 趟只把 __fx.burst/__fx.shock 换成空函数，其余（怪物白闪、跳字、顿帧、震屏）一字不改。\n命中瞬间在 shockwave emit 里把 ctx.hitUntil 顶到未来并每 10ms 重挂（hitstop 处理器会把它夹回 120ms，\n一次性设置无效），于是 ctx.timeScale() 恒 0、fx.step(0)、粒子停在 age=0 —— 正是撞击那一帧玩家看到的那张图；\n之后 __fx.step(0.012) 手动步进 2 次拿第二帧（两趟步进量完全相同）。\n怪物白闪按墙钟计时，抓图前早过期，且 A/C 亮灭时刻不同会在差分里留白斑 —— 故两趟同样把 flash 时长延到 60s，\n差分里就只剩 fx 粒子+冲击环这一层。win20 = 以接触点为中心的 20×20 图上像素窗口，\n其中 fxOnly = 只统计 |A-C|≥24 的像素（这一层自己的色相/饱和度 = 「暖芯」读数）。\n连通块 = |A-C| 逐通道最大差 ≥ 24 的 8 邻接块，范围 = 整块 200×150 ROI。",
+  "tag": "after",
+  "viewport": [
+    1600,
+    900
+  ],
+  "dpr": 1.0000000298023224,
+  "clip": {
+    "x": 649,
+    "y": 118,
+    "width": 200,
+    "height": 150,
+    "scale": 1
+  },
+  "contact": {
+    "x": -0.960186136680953,
+    "y": 0.35,
+    "z": -4.08
+  },
+  "centerPx": {
+    "fx": [
+      749,
+      193
+    ],
+    "control": [
+      749,
+      193
+    ]
+  },
+  "centerLocal": [
+    100,
+    75
+  ],
+  "frames": {
+    "A0": {
+      "file": "impact/after-A0.png",
+      "mode": "fx（age=0 撞击帧）",
+      "state": {
+        "dmg": 330,
+        "kills": 1,
+        "combo": 1,
+        "phase": "fire"
+      },
+      "probe": {
+        "ts": 0,
+        "probe": {
+          "n": 174,
+          "ageSum": 1.2889,
+          "maxAge": 0.4193,
+          "ringAge": 0,
+          "rings": 1,
+          "lastDt": 0
+        },
+        "stats": {
+          "add": 37,
+          "alpha": 137,
+          "rings": 1,
+          "drawAdd": 37,
+          "drawAlpha": 137
+        },
+        "numObjs": 0,
+        "dmg": 330,
+        "objCount": 109
+      },
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            233.4,
+            202.4,
+            161.7
+          ],
+          "meanHSV": [
+            34.087,
+            0.307,
+            0.915
+          ],
+          "hotPx": 364,
+          "meanHueWarmW": 154.6,
+          "meanSatHot": 0.308,
+          "warmPx": 21,
+          "warmFrac": 0.052,
+          "classifyTop": {
+            "white": 181,
+            "other": 125,
+            "gold": 71,
+            "red": 23
+          }
+        },
+        "fxOnly": {
+          "px": 221,
+          "pxFrac": 0.552,
+          "meanRGB": [
+            222,
+            182.3,
+            107.8
+          ],
+          "meanHSV": [
+            39.109,
+            0.514,
+            0.871
+          ],
+          "hotPx": 188,
+          "meanHueWarmW": 120.4,
+          "meanSatHot": 0.508,
+          "warmPx": 21,
+          "warmFrac": 0.052,
+          "classifyTop": {
+            "white": 24,
+            "other": 114,
+            "gold": 71,
+            "red": 12
+          }
+        }
+      },
+      "comp": {
+        "totalComponents": 24,
+        "componentsGe3px": 17,
+        "componentsGe6px": 13,
+        "componentsGe12px": 12,
+        "changedPx": 1862,
+        "areaMedian": 11,
+        "bands": {
+          "3-11px": {
+            "n": 5,
+            "px": 23,
+            "warm": 0,
+            "gold": 0,
+            "white": 2
+          },
+          "12-39px": {
+            "n": 3,
+            "px": 72,
+            "warm": 0,
+            "gold": 0,
+            "white": 1
+          },
+          "40px+": {
+            "n": 9,
+            "px": 1759,
+            "warm": 1,
+            "gold": 0,
+            "white": 1
+          }
+        },
+        "top": [
+          {
+            "area": 572,
+            "bbox": [
+              78,
+              90,
+              35,
+              33
+            ],
+            "meanRGB": [
+              223,
+              229,
+              230
+            ],
+            "hue": 192,
+            "sat": 0.03,
+            "val": 0.9,
+            "dmax": 122,
+            "cls": "other"
+          },
+          {
+            "area": 357,
+            "bbox": [
+              70,
+              0,
+              57,
+              70
+            ],
+            "meanRGB": [
+              103,
+              116,
+              126
+            ],
+            "hue": 206,
+            "sat": 0.18,
+            "val": 0.49,
+            "dmax": 182,
+            "cls": "other"
+          },
+          {
+            "area": 332,
+            "bbox": [
+              73,
+              72,
+              49,
+              20
+            ],
+            "meanRGB": [
+              185,
+              122,
+              103
+            ],
+            "hue": 14,
+            "sat": 0.44,
+            "val": 0.72,
+            "dmax": 246,
+            "cls": "other"
+          },
+          {
+            "area": 158,
+            "bbox": [
+              102,
+              135,
+              14,
+              15
+            ],
+            "meanRGB": [
+              185,
+              222,
+              236
+            ],
+            "hue": 197,
+            "sat": 0.22,
+            "val": 0.93,
+            "dmax": 82,
+            "cls": "other"
+          },
+          {
+            "area": 115,
+            "bbox": [
+              89,
+              63,
+              19,
+              15
+            ],
+            "meanRGB": [
+              255,
+              248,
+              133
+            ],
+            "hue": 56,
+            "sat": 0.48,
+            "val": 1,
+            "dmax": 250,
+            "cls": "other"
+          },
+          {
+            "area": 68,
+            "bbox": [
+              99,
+              43,
+              21,
+              11
+            ],
+            "meanRGB": [
+              139,
+              146,
+              147
+            ],
+            "hue": 186,
+            "sat": 0.06,
+            "val": 0.58,
+            "dmax": 245,
+            "cls": "other"
+          },
+          {
+            "area": 60,
+            "bbox": [
+              109,
+              13,
+              12,
+              10
+            ],
+            "meanRGB": [
+              140,
+              149,
+              149
+            ],
+            "hue": 180,
+            "sat": 0.06,
+            "val": 0.59,
+            "dmax": 242,
+            "cls": "other"
+          },
+          {
+            "area": 55,
+            "bbox": [
+              76,
+              12,
+              12,
+              10
+            ],
+            "meanRGB": [
+              135,
+              143,
+              145
+            ],
+            "hue": 192,
+            "sat": 0.07,
+            "val": 0.57,
+            "dmax": 242,
+            "cls": "other"
+          },
+          {
+            "area": 42,
+            "bbox": [
+              109,
+              90,
+              10,
+              15
+            ],
+            "meanRGB": [
+              241,
+              239,
+              240
+            ],
+            "hue": 340,
+            "sat": 0,
+            "val": 0.94,
+            "dmax": 37,
+            "cls": "white"
+          },
+          {
+            "area": 37,
+            "bbox": [
+              75,
+              44,
+              15,
+              8
+            ],
+            "meanRGB": [
+              173,
+              181,
+              178
+            ],
+            "hue": 157,
+            "sat": 0.04,
+            "val": 0.71,
+            "dmax": 179,
+            "cls": "other"
+          },
+          {
+            "area": 20,
+            "bbox": [
+              82,
+              64,
+              8,
+              5
+            ],
+            "meanRGB": [
+              255,
+              255,
+              255
+            ],
+            "hue": 0,
+            "sat": 0,
+            "val": 1,
+            "dmax": 250,
+            "cls": "white"
+          },
+          {
+            "area": 15,
+            "bbox": [
+              81,
+              51,
+              5,
+              7
+            ],
+            "meanRGB": [
+              194,
+              196,
+              201
+            ],
+            "hue": 222,
+            "sat": 0.03,
+            "val": 0.79,
+            "dmax": 123,
+            "cls": "other"
+          }
+        ]
+      }
+    },
+    "A1": {
+      "file": "impact/after-A1.png",
+      "mode": "fx（手动步进 2×0.012s）",
+      "probe": {
+        "ts": 0,
+        "probe": {
+          "n": 213,
+          "ageSum": 5.4589,
+          "maxAge": 0.4433,
+          "ringAge": 0.024,
+          "rings": 1,
+          "lastDt": 0
+        },
+        "stats": {
+          "add": 43,
+          "alpha": 170,
+          "rings": 1,
+          "drawAdd": 43,
+          "drawAlpha": 170
+        }
+      },
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            233.4,
+            202.7,
+            172.4
+          ],
+          "meanHSV": [
+            29.776,
+            0.261,
+            0.915
+          ],
+          "hotPx": 364,
+          "meanHueWarmW": 168.2,
+          "meanSatHot": 0.268,
+          "warmPx": 34,
+          "warmFrac": 0.085,
+          "classifyTop": {
+            "gold": 33,
+            "white": 198,
+            "other": 146,
+            "red": 23
+          }
+        },
+        "fxOnly": {
+          "px": 203,
+          "pxFrac": 0.507,
+          "meanRGB": [
+            216.8,
+            173.2,
+            112.3
+          ],
+          "meanHSV": [
+            34.939,
+            0.482,
+            0.85
+          ],
+          "hotPx": 167,
+          "meanHueWarmW": 130.6,
+          "meanSatHot": 0.485,
+          "warmPx": 34,
+          "warmFrac": 0.085,
+          "classifyTop": {
+            "gold": 33,
+            "other": 138,
+            "white": 20,
+            "red": 12
+          }
+        }
+      },
+      "comp": {
+        "totalComponents": 14,
+        "componentsGe3px": 10,
+        "componentsGe6px": 8,
+        "componentsGe12px": 7,
+        "changedPx": 4103,
+        "areaMedian": 11,
+        "bands": {
+          "3-11px": {
+            "n": 3,
+            "px": 18,
+            "warm": 0,
+            "gold": 0,
+            "white": 2
+          },
+          "12-39px": {
+            "n": 2,
+            "px": 51,
+            "warm": 0,
+            "gold": 0,
+            "white": 1
+          },
+          "40px+": {
+            "n": 5,
+            "px": 4029,
+            "warm": 0,
+            "gold": 0,
+            "white": 0
+          }
+        },
+        "top": [
+          {
+            "area": 3747,
+            "bbox": [
+              56,
+              0,
+              87,
+              123
+            ],
+            "meanRGB": [
+              232,
+              227,
+              220
+            ],
+            "hue": 35,
+            "sat": 0.05,
+            "val": 0.91,
+            "dmax": 250,
+            "cls": "other"
+          },
+          {
+            "area": 99,
+            "bbox": [
+              103,
+              137,
+              12,
+              11
+            ],
+            "meanRGB": [
+              176,
+              218,
+              235
+            ],
+            "hue": 197,
+            "sat": 0.25,
+            "val": 0.92,
+            "dmax": 82,
+            "cls": "other"
+          },
+          {
+            "area": 68,
+            "bbox": [
+              99,
+              43,
+              21,
+              11
+            ],
+            "meanRGB": [
+              232,
+              237,
+              223
+            ],
+            "hue": 79,
+            "sat": 0.06,
+            "val": 0.93,
+            "dmax": 250,
+            "cls": "other"
+          },
+          {
+            "area": 60,
+            "bbox": [
+              109,
+              13,
+              12,
+              10
+            ],
+            "meanRGB": [
+              140,
+              149,
+              149
+            ],
+            "hue": 180,
+            "sat": 0.06,
+            "val": 0.59,
+            "dmax": 242,
+            "cls": "other"
+          },
+          {
+            "area": 55,
+            "bbox": [
+              76,
+              12,
+              12,
+              10
+            ],
+            "meanRGB": [
+              135,
+              143,
+              145
+            ],
+            "hue": 192,
+            "sat": 0.07,
+            "val": 0.57,
+            "dmax": 242,
+            "cls": "other"
+          },
+          {
+            "area": 38,
+            "bbox": [
+              75,
+              44,
+              14,
+              9
+            ],
+            "meanRGB": [
+              187,
+              192,
+              190
+            ],
+            "hue": 162,
+            "sat": 0.03,
+            "val": 0.75,
+            "dmax": 131,
+            "cls": "other"
+          },
+          {
+            "area": 13,
+            "bbox": [
+              81,
+              51,
+              5,
+              7
+            ],
+            "meanRGB": [
+              250,
+              250,
+              251
+            ],
+            "hue": 223,
+            "sat": 0,
+            "val": 0.98,
+            "dmax": 249,
+            "cls": "white"
+          },
+          {
+            "area": 11,
+            "bbox": [
+              101,
+              51,
+              5,
+              5
+            ],
+            "meanRGB": [
+              255,
+              255,
+              255
+            ],
+            "hue": 0,
+            "sat": 0,
+            "val": 1,
+            "dmax": 127,
+            "cls": "white"
+          },
+          {
+            "area": 4,
+            "bbox": [
+              109,
+              149,
+              4,
+              1
+            ],
+            "meanRGB": [
+              255,
+              255,
+              255
+            ],
+            "hue": 0,
+            "sat": 0,
+            "val": 1,
+            "dmax": 77,
+            "cls": "white"
+          },
+          {
+            "area": 3,
+            "bbox": [
+              106,
+              16,
+              2,
+              2
+            ],
+            "meanRGB": [
+              206,
+              213,
+              204
+            ],
+            "hue": 106,
+            "sat": 0.04,
+            "val": 0.84,
+            "dmax": 61,
+            "cls": "other"
+          },
+          {
+            "area": 2,
+            "bbox": [
+              105,
+              29,
+              1,
+              2
+            ],
+            "meanRGB": [
+              153,
+              162,
+              160
+            ],
+            "hue": 167,
+            "sat": 0.06,
+            "val": 0.64,
+            "dmax": 120,
+            "cls": "other"
+          },
+          {
+            "area": 1,
+            "bbox": [
+              78,
+              26,
+              1,
+              1
+            ],
+            "meanRGB": [
+              183,
+              192,
+              189
+            ],
+            "hue": 160,
+            "sat": 0.05,
+            "val": 0.75,
+            "dmax": 60,
+            "cls": "other"
+          }
+        ]
+      }
+    },
+    "C0": {
+      "file": "impact/after-C0.png",
+      "mode": "control（无 fx 层）",
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            237.9,
+            220.6,
+            220.2
+          ],
+          "meanHSV": [
+            1.542,
+            0.074,
+            0.933
+          ],
+          "hotPx": 387,
+          "meanHueWarmW": 306.9,
+          "meanSatHot": 0.088,
+          "warmPx": 0,
+          "warmFrac": 0,
+          "classifyTop": {
+            "white": 330,
+            "other": 51,
+            "red": 19
+          }
+        },
+        "fxOnly": null
+      }
+    },
+    "C1": {
+      "file": "impact/after-C1.png",
+      "mode": "control（无 fx 层，步进后）",
+      "win20": {
+        "win": 20,
+        "x0": 90,
+        "y0": 65,
+        "all": {
+          "px": 400,
+          "pxFrac": 1,
+          "meanRGB": [
+            237.8,
+            220.5,
+            220.1
+          ],
+          "meanHSV": [
+            1.672,
+            0.075,
+            0.933
+          ],
+          "hotPx": 387,
+          "meanHueWarmW": 306.3,
+          "meanSatHot": 0.089,
+          "warmPx": 0,
+          "warmFrac": 0,
+          "classifyTop": {
+            "white": 330,
+            "other": 51,
+            "red": 19
+          }
+        },
+        "fxOnly": null
+      }
+    }
+  },
+  "consoleErrors": 0,
+  "errorList": []
+}

@@ -1,0 +1,724 @@
+{
+  "t": "2026-10-01T03:04:59.744Z",
+  "kind": "perf-baseline-ab",
+  "cdpPort": "default",
+  "sides": {
+    "before": "http://localhost:5173/?novcmerge=1",
+    "after": "http://localhost:5173/"
+  },
+  "sec": 12,
+  "reps": 4,
+  "warmup": 1,
+  "node": "v24.20.0",
+  "cases": [
+    {
+      "viewport": "desktop-ref",
+      "size": "1280x720@1",
+      "cpuThrottle": 1,
+      "warmup": [
+        {
+          "side": "before",
+          "meanMs": 39.53,
+          "fps": 25.3,
+          "error": null
+        },
+        {
+          "side": "after",
+          "meanMs": 39.58,
+          "fps": 25.3,
+          "error": null
+        }
+      ],
+      "pairs": [
+        {
+          "rep": 1,
+          "order": [
+            "before",
+            "after"
+          ],
+          "sides": {
+            "before": {
+              "side": "before",
+              "url": "http://localhost:5173/?novcmerge=1&perf=1",
+              "loadMs": 718,
+              "cpuThrottle": 1,
+              "frames": {
+                "n": 248,
+                "spanS": 12.26,
+                "meanMs": 49.45,
+                "fpsMean": 20.2,
+                "p50": 16.7,
+                "p95": 266.3,
+                "p99": 283,
+                "max": 316.5,
+                "longOver50": 39,
+                "longOver33": 57,
+                "longOver50Pct": 15.73,
+                "longOver33Pct": 22.98
+              },
+              "phaseMs": {
+                "frames": 290,
+                "update": 0.16,
+                "tick": 0.19,
+                "hud": 0.23,
+                "view": 11.86,
+                "worstMs": 190.7,
+                "worstPhase": "view"
+              },
+              "drawCalls": 245,
+              "tris": 34632,
+              "heapMB": {
+                "start": 51.99,
+                "end": 48.55
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 20.4,
+                "freeMemGB": 8.43
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "step",
+                "round": 3,
+                "kills": 5,
+                "steps": 94,
+                "err": null,
+                "objects": 135,
+                "coarse": false,
+                "dpr": 1,
+                "cv": [
+                  1280,
+                  720
+                ]
+              },
+              "consoleErrors": [],
+              "codeFingerprint": {}
+            },
+            "after": {
+              "side": "after",
+              "url": "http://localhost:5173/?perf=1",
+              "loadMs": 854,
+              "cpuThrottle": 1,
+              "frames": {
+                "n": 268,
+                "spanS": 12.25,
+                "meanMs": 45.69,
+                "fpsMean": 21.9,
+                "p50": 16.8,
+                "p95": 249.7,
+                "p99": 283.2,
+                "max": 316.5,
+                "longOver50": 35,
+                "longOver33": 50,
+                "longOver50Pct": 13.06,
+                "longOver33Pct": 18.66
+              },
+              "phaseMs": {
+                "frames": 312,
+                "update": 0.18,
+                "tick": 0.2,
+                "hud": 0.33,
+                "view": 7.49,
+                "worstMs": 160.6,
+                "worstPhase": "view"
+              },
+              "drawCalls": 65,
+              "tris": 36782,
+              "heapMB": {
+                "start": 58.26,
+                "end": 49.24
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 20.7,
+                "freeMemGB": 8.17
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 4,
+                "kills": 5,
+                "steps": 105,
+                "err": null,
+                "objects": 147,
+                "coarse": false,
+                "dpr": 1,
+                "cv": [
+                  1280,
+                  720
+                ]
+              },
+              "consoleErrors": [],
+              "codeFingerprint": {}
+            }
+          }
+        },
+        {
+          "rep": 2,
+          "order": [
+            "after",
+            "before"
+          ],
+          "sides": {
+            "after": {
+              "side": "after",
+              "url": "http://localhost:5173/?perf=1",
+              "loadMs": 583,
+              "cpuThrottle": 1,
+              "frames": {
+                "n": 289,
+                "spanS": 12.23,
+                "meanMs": 42.31,
+                "fpsMean": 23.6,
+                "p50": 16.7,
+                "p95": 216.7,
+                "p99": 266.4,
+                "max": 266.7,
+                "longOver50": 38,
+                "longOver33": 56,
+                "longOver50Pct": 13.15,
+                "longOver33Pct": 19.38
+              },
+              "phaseMs": {
+                "frames": 335,
+                "update": 0.16,
+                "tick": 0.2,
+                "hud": 0.27,
+                "view": 5.66,
+                "worstMs": 146.1,
+                "worstPhase": "view"
+              },
+              "drawCalls": 47,
+              "tris": 34538,
+              "heapMB": {
+                "start": 53.93,
+                "end": 74.18
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 23.3,
+                "freeMemGB": 8.06
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 4,
+                "kills": 5,
+                "steps": 116,
+                "err": null,
+                "objects": 141,
+                "coarse": false,
+                "dpr": 1,
+                "cv": [
+                  1280,
+                  720
+                ]
+              },
+              "consoleErrors": [],
+              "codeFingerprint": {}
+            },
+            "before": {
+              "side": "before",
+              "url": "http://localhost:5173/?novcmerge=1&perf=1",
+              "loadMs": 660,
+              "cpuThrottle": 1,
+              "frames": {
+                "n": 282,
+                "spanS": 12.21,
+                "meanMs": 43.31,
+                "fpsMean": 23.1,
+                "p50": 16.8,
+                "p95": 216.4,
+                "p99": 250.1,
+                "max": 283.1,
+                "longOver50": 40,
+                "longOver33": 63,
+                "longOver50Pct": 14.18,
+                "longOver33Pct": 22.34
+              },
+              "phaseMs": {
+                "frames": 332,
+                "update": 0.16,
+                "tick": 0.16,
+                "hud": 0.28,
+                "view": 11.78,
+                "worstMs": 226.2,
+                "worstPhase": "view"
+              },
+              "drawCalls": 224,
+              "tris": 34216,
+              "heapMB": {
+                "start": 55.49,
+                "end": 59.59
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 22.4,
+                "freeMemGB": 7.97
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 4,
+                "kills": 5,
+                "steps": 115,
+                "err": null,
+                "objects": 139,
+                "coarse": false,
+                "dpr": 1,
+                "cv": [
+                  1280,
+                  720
+                ]
+              },
+              "consoleErrors": [],
+              "codeFingerprint": {}
+            }
+          }
+        },
+        {
+          "rep": 3,
+          "order": [
+            "before",
+            "after"
+          ],
+          "sides": {
+            "before": {
+              "side": "before",
+              "url": "http://localhost:5173/?novcmerge=1&perf=1",
+              "loadMs": 588,
+              "cpuThrottle": 1,
+              "frames": {
+                "n": 270,
+                "spanS": 12.16,
+                "meanMs": 45.05,
+                "fpsMean": 22.2,
+                "p50": 16.8,
+                "p95": 216.5,
+                "p99": 266.6,
+                "max": 300,
+                "longOver50": 40,
+                "longOver33": 61,
+                "longOver50Pct": 14.81,
+                "longOver33Pct": 22.59
+              },
+              "phaseMs": {
+                "frames": 319,
+                "update": 0.16,
+                "tick": 0.18,
+                "hud": 0.3,
+                "view": 12.25,
+                "worstMs": 194.6,
+                "worstPhase": "view"
+              },
+              "drawCalls": 258,
+              "tris": 35816,
+              "heapMB": {
+                "start": 71.79,
+                "end": 106.04
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 24.4,
+                "freeMemGB": 8
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 4,
+                "kills": 6,
+                "steps": 111,
+                "err": null,
+                "objects": 146,
+                "coarse": false,
+                "dpr": 1,
+                "cv": [
+                  1280,
+                  720
+                ]
+              },
+              "consoleErrors": [],
+              "codeFingerprint": {}
+            },
+            "after": {
+              "side": "after",
+              "url": "http://localhost:5173/?perf=1",
+              "loadMs": 555,
+              "cpuThrottle": 1,
+              "frames": {
+                "n": 313,
+                "spanS": 12.15,
+                "meanMs": 38.8,
+                "fpsMean": 25.8,
+                "p50": 16.8,
+                "p95": 183.2,
+                "p99": 216.7,
+                "max": 249.8,
+                "longOver50": 41,
+                "longOver33": 63,
+                "longOver50Pct": 13.1,
+                "longOver33Pct": 20.13
+              },
+              "phaseMs": {
+                "frames": 358,
+                "update": 0.2,
+                "tick": 0.19,
+                "hud": 0.36,
+                "view": 7.01,
+                "worstMs": 212.4,
+                "worstPhase": "view"
+              },
+              "drawCalls": 45,
+              "tris": 34334,
+              "heapMB": {
+                "start": 76.65,
+                "end": 74.86
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 23.4,
+                "freeMemGB": 7.75
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "step",
+                "round": 4,
+                "kills": 10,
+                "steps": 123,
+                "err": null,
+                "objects": 133,
+                "coarse": false,
+                "dpr": 1,
+                "cv": [
+                  1280,
+                  720
+                ]
+              },
+              "consoleErrors": [],
+              "codeFingerprint": {}
+            }
+          }
+        },
+        {
+          "rep": 4,
+          "order": [
+            "after",
+            "before"
+          ],
+          "sides": {
+            "after": {
+              "side": "after",
+              "url": "http://localhost:5173/?perf=1",
+              "loadMs": 548,
+              "cpuThrottle": 1,
+              "frames": {
+                "n": 319,
+                "spanS": 12.21,
+                "meanMs": 38.28,
+                "fpsMean": 26.1,
+                "p50": 16.7,
+                "p95": 216.3,
+                "p99": 249.9,
+                "max": 299.5,
+                "longOver50": 39,
+                "longOver33": 57,
+                "longOver50Pct": 12.23,
+                "longOver33Pct": 17.87
+              },
+              "phaseMs": {
+                "frames": 370,
+                "update": 0.15,
+                "tick": 0.19,
+                "hud": 0.29,
+                "view": 5.51,
+                "worstMs": 162.7,
+                "worstPhase": "view"
+              },
+              "drawCalls": 32,
+              "tris": 32828,
+              "heapMB": {
+                "start": 81.04,
+                "end": 93.61
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 23.1,
+                "freeMemGB": 7.69
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "fire",
+                "round": 4,
+                "kills": 6,
+                "steps": 123,
+                "err": null,
+                "objects": 131,
+                "coarse": false,
+                "dpr": 1,
+                "cv": [
+                  1280,
+                  720
+                ]
+              },
+              "consoleErrors": [],
+              "codeFingerprint": {}
+            },
+            "before": {
+              "side": "before",
+              "url": "http://localhost:5173/?novcmerge=1&perf=1",
+              "loadMs": 658,
+              "cpuThrottle": 1,
+              "frames": {
+                "n": 480,
+                "spanS": 12.03,
+                "meanMs": 25.06,
+                "fpsMean": 39.9,
+                "p50": 16.7,
+                "p95": 66.8,
+                "p99": 133.3,
+                "max": 233.5,
+                "longOver50": 36,
+                "longOver33": 60,
+                "longOver50Pct": 7.5,
+                "longOver33Pct": 12.5
+              },
+              "phaseMs": {
+                "frames": 528,
+                "update": 0.12,
+                "tick": 0.15,
+                "hud": 0.23,
+                "view": 9.6,
+                "worstMs": 241,
+                "worstPhase": "view"
+              },
+              "drawCalls": 305,
+              "tris": 36782,
+              "heapMB": {
+                "start": 113.26,
+                "end": 87.52
+              },
+              "env": {
+                "sysCpuBusyPctOverSample": 28.4,
+                "freeMemGB": 7.33
+              },
+              "reloaded": false,
+              "state": {
+                "phase": "step",
+                "round": 5,
+                "kills": 9,
+                "steps": 167,
+                "err": null,
+                "objects": 145,
+                "coarse": false,
+                "dpr": 1,
+                "cv": [
+                  1280,
+                  720
+                ]
+              },
+              "consoleErrors": [],
+              "codeFingerprint": {}
+            }
+          }
+        }
+      ],
+      "shots": [
+        {
+          "side": "before",
+          "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p12-r1\\shot-desktop-ref-before.png",
+          "pngW": 1280,
+          "pngH": 720,
+          "expect": "1280x720",
+          "match": true
+        },
+        {
+          "side": "after",
+          "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\p12-r1\\shot-desktop-ref-after.png",
+          "pngW": 1280,
+          "pngH": 720,
+          "expect": "1280x720",
+          "match": true
+        }
+      ],
+      "summary": {
+        "before": {
+          "n": 4,
+          "meanMs": [
+            49.45,
+            43.31,
+            45.05,
+            25.06
+          ],
+          "medianMeanMs": 44.18,
+          "worstMeanMs": 49.45,
+          "bestMeanMs": 25.06,
+          "fps": [
+            20.2,
+            23.1,
+            22.2,
+            39.9
+          ],
+          "medianFps": 22.6,
+          "worstFps": 20.2,
+          "p95": [
+            266.3,
+            216.4,
+            216.5,
+            66.8
+          ],
+          "medianP95": 216.45,
+          "worstP95": 266.3,
+          "p99": [
+            283,
+            250.1,
+            266.6,
+            133.3
+          ],
+          "medianP99": 258.35,
+          "worstP99": 283,
+          "frameMax": [
+            316.5,
+            283.1,
+            300,
+            233.5
+          ],
+          "worstFrameMax": 316.5,
+          "over33": [
+            22.98,
+            22.34,
+            22.59,
+            12.5
+          ],
+          "medianOver33Pct": 22.46,
+          "worstOver33Pct": 22.98,
+          "over50": [
+            15.73,
+            14.18,
+            14.81,
+            7.5
+          ],
+          "medianOver50Pct": 14.5,
+          "worstOver50Pct": 15.73,
+          "viewMs": [
+            11.86,
+            11.78,
+            12.25,
+            9.6
+          ],
+          "medianViewMs": 11.82,
+          "loadMs": [
+            718,
+            660,
+            588,
+            658
+          ],
+          "medianLoadMs": 659,
+          "sysCpuBusyPct": [
+            20.4,
+            22.4,
+            24.4,
+            28.4
+          ],
+          "medianSysCpuBusyPct": 23.4,
+          "framesN": [
+            248,
+            282,
+            270,
+            480
+          ],
+          "spreadPct": 97.3,
+          "reloaded": 0,
+          "errors": 0
+        },
+        "after": {
+          "n": 4,
+          "meanMs": [
+            45.69,
+            42.31,
+            38.8,
+            38.28
+          ],
+          "medianMeanMs": 40.55,
+          "worstMeanMs": 45.69,
+          "bestMeanMs": 38.28,
+          "fps": [
+            21.9,
+            23.6,
+            25.8,
+            26.1
+          ],
+          "medianFps": 24.7,
+          "worstFps": 21.9,
+          "p95": [
+            249.7,
+            216.7,
+            183.2,
+            216.3
+          ],
+          "medianP95": 216.5,
+          "worstP95": 249.7,
+          "p99": [
+            283.2,
+            266.4,
+            216.7,
+            249.9
+          ],
+          "medianP99": 258.15,
+          "worstP99": 283.2,
+          "frameMax": [
+            316.5,
+            266.7,
+            249.8,
+            299.5
+          ],
+          "worstFrameMax": 316.5,
+          "over33": [
+            18.66,
+            19.38,
+            20.13,
+            17.87
+          ],
+          "medianOver33Pct": 19.02,
+          "worstOver33Pct": 20.13,
+          "over50": [
+            13.06,
+            13.15,
+            13.1,
+            12.23
+          ],
+          "medianOver50Pct": 13.08,
+          "worstOver50Pct": 13.15,
+          "viewMs": [
+            7.49,
+            5.66,
+            7.01,
+            5.51
+          ],
+          "medianViewMs": 6.33,
+          "loadMs": [
+            854,
+            583,
+            555,
+            548
+          ],
+          "medianLoadMs": 569,
+          "sysCpuBusyPct": [
+            20.7,
+            23.3,
+            23.4,
+            23.1
+          ],
+          "medianSysCpuBusyPct": 23.200000000000003,
+          "framesN": [
+            268,
+            289,
+            313,
+            319
+          ],
+          "spreadPct": 19.4,
+          "reloaded": 0,
+          "errors": 0
+        }
+      },
+      "verdict": {
+        "medianFrameTimeRatioDevOverDist": 1.09,
+        "worstFrameTimeRatioDevOverDist": 1.082,
+        "medianFpsRatioDistOverDev": 1.093,
+        "medianP95RatioDevOverDist": 1
+      }
+    }
+  ]
+}

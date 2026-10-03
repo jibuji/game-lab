@@ -1,0 +1,118 @@
+{
+  "note": "命中反馈特写：走生产事件通道 ctx.emit(SPARK|SPARK_CRIT)+shockwave 连发；DSL 由页面 fetch 生产 scripts/game.js 现取（无拷贝漂移）；Page.captureScreenshot clip @2.4x。",
+  "gameUrl": "/@fs/C:/code/projects/empty/game-2/scripts/game.js",
+  "target": {
+    "id": "o197",
+    "kind": "green",
+    "x": -3,
+    "z": -4.5,
+    "hpText": "330",
+    "visible": true
+  },
+  "manifest": [
+    {
+      "i": 0,
+      "kind": "normal",
+      "clip": {
+        "x": 342,
+        "y": 0,
+        "width": 560,
+        "height": 340,
+        "scale": 2.4
+      },
+      "screen": {
+        "x": 622,
+        "y": 124
+      },
+      "fxStats": {
+        "add": 10,
+        "alpha": 54,
+        "rings": 2,
+        "drawAdd": 10,
+        "drawAlpha": 54
+      },
+      "zoom": "docs/shots/p4-r2/zoom/zoom-hit-00.png",
+      "full": "docs/shots/p4-r2/zoom/full-hit-00.png",
+      "zoomBytes": 683747,
+      "fullBytes": 658100
+    },
+    {
+      "i": 1,
+      "kind": "crit",
+      "clip": {
+        "x": 342,
+        "y": 0,
+        "width": 560,
+        "height": 340,
+        "scale": 2.4
+      },
+      "screen": {
+        "x": 622,
+        "y": 124
+      },
+      "fxStats": {
+        "add": 11,
+        "alpha": 122,
+        "rings": 3,
+        "drawAdd": 11,
+        "drawAlpha": 122
+      },
+      "zoom": "docs/shots/p4-r2/zoom/zoom-crit-01.png",
+      "full": "docs/shots/p4-r2/zoom/full-crit-01.png",
+      "zoomBytes": 742419,
+      "fullBytes": 670276
+    },
+    {
+      "i": 2,
+      "kind": "normal",
+      "clip": {
+        "x": 342,
+        "y": 0,
+        "width": 560,
+        "height": 340,
+        "scale": 2.4
+      },
+      "screen": {
+        "x": 622,
+        "y": 124
+      },
+      "fxStats": {
+        "add": 15,
+        "alpha": 85,
+        "rings": 3,
+        "drawAdd": 15,
+        "drawAlpha": 85
+      },
+      "zoom": "docs/shots/p4-r2/zoom/zoom-hit-02.png",
+      "full": "docs/shots/p4-r2/zoom/full-hit-02.png",
+      "zoomBytes": 699778,
+      "fullBytes": 664558
+    },
+    {
+      "i": 3,
+      "kind": "crit",
+      "clip": {
+        "x": 342,
+        "y": 0,
+        "width": 560,
+        "height": 340,
+        "scale": 2.4
+      },
+      "screen": {
+        "x": 622,
+        "y": 124
+      },
+      "fxStats": {
+        "add": 21,
+        "alpha": 107,
+        "rings": 2,
+        "drawAdd": 21,
+        "drawAlpha": 107
+      },
+      "zoom": "docs/shots/p4-r2/zoom/zoom-crit-03.png",
+      "full": "docs/shots/p4-r2/zoom/full-crit-03.png",
+      "zoomBytes": 723053,
+      "fullBytes": 667759
+    }
+  ]
+}

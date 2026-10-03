@@ -1,0 +1,230 @@
+{
+  "when": "2026-09-30T10:14:53.610Z",
+  "seconds": 40,
+  "audioStats": {
+    "played": 592,
+    "dropped": 180,
+    "active": 1,
+    "density": 0,
+    "bgm": true
+  },
+  "mix": {
+    "samples": 399,
+    "rmsP10": -37.9,
+    "rmsP50": -17,
+    "rmsP90": -8.3,
+    "rmsMax": -4.5,
+    "peakMax": -0.7,
+    "clippedSamples": 0
+  },
+  "frames": {
+    "n": 4192,
+    "p50": 17,
+    "p95": 31.4,
+    "max": 299.6,
+    "over32ms": 190
+  },
+  "errors": [],
+  "finalState": {
+    "phase": "aim",
+    "level": 1,
+    "levelName": "新兵训练",
+    "round": 19,
+    "waves": 30,
+    "hp": 3700,
+    "maxHp": 3700,
+    "coins": 1170,
+    "combo": 23,
+    "bestCombo": 23,
+    "balls": 23,
+    "ballsLeft": 23,
+    "flyingBalls": 0,
+    "kills": 45,
+    "dmg": 139619,
+    "revives": 0,
+    "revived": false,
+    "speed": 3,
+    "paused": false,
+    "menu": null,
+    "cards": null,
+    "cardsBonus": false,
+    "rerolls": 1,
+    "skills": {
+      "multi": 2,
+      "blast": 1,
+      "power": 4,
+      "poison": 1,
+      "chain": 1
+    },
+    "lastPick": "chain",
+    "boss": null,
+    "monsterCount": 7,
+    "monsters": [
+      {
+        "id": "o836",
+        "kind": "green",
+        "x": -3,
+        "z": -3.5,
+        "hpText": "5,130",
+        "visible": true
+      },
+      {
+        "id": "o884",
+        "kind": "green",
+        "x": -1,
+        "z": -4.5,
+        "hpText": "580",
+        "visible": true
+      },
+      {
+        "id": "o886",
+        "kind": "green",
+        "x": -2,
+        "z": -4.5,
+        "hpText": "5,430",
+        "visible": true
+      },
+      {
+        "id": "o960",
+        "kind": "green",
+        "x": 3,
+        "z": -5.5,
+        "hpText": "5,730",
+        "visible": true
+      },
+      {
+        "id": "o962",
+        "kind": "green",
+        "x": -2,
+        "z": -5.5,
+        "hpText": "5,730",
+        "visible": true
+      },
+      {
+        "id": "o964",
+        "kind": "green",
+        "x": -1,
+        "z": -5.5,
+        "hpText": "5,730",
+        "visible": true
+      },
+      {
+        "id": "o966",
+        "kind": "green",
+        "x": 0,
+        "z": -5.5,
+        "hpText": "5,730",
+        "visible": true
+      }
+    ],
+    "result": null,
+    "t": 1790763293608
+  },
+  "actions": [
+    {
+      "phase": "fire",
+      "action": "wait",
+      "combo": 17,
+      "kills": 32,
+      "flying": 11
+    },
+    {
+      "phase": "fire",
+      "action": "wait",
+      "combo": 23,
+      "kills": 34,
+      "flying": 4
+    },
+    {
+      "phase": "cards",
+      "action": "pickCard",
+      "combo": 23,
+      "kills": 34,
+      "flying": 0
+    },
+    {
+      "phase": "aim",
+      "action": "fire",
+      "combo": 23,
+      "kills": 34,
+      "flying": 0
+    },
+    {
+      "phase": "fire",
+      "action": "wait",
+      "combo": 2,
+      "kills": 35,
+      "flying": 2
+    },
+    {
+      "phase": "aim",
+      "action": "fire",
+      "combo": 2,
+      "kills": 35,
+      "flying": 0
+    },
+    {
+      "phase": "fire",
+      "action": "wait",
+      "combo": 4,
+      "kills": 36,
+      "flying": 3
+    },
+    {
+      "phase": "cards",
+      "action": "pickCard",
+      "combo": 4,
+      "kills": 36,
+      "flying": 0
+    },
+    {
+      "phase": "aim",
+      "action": "fire",
+      "combo": 4,
+      "kills": 36,
+      "flying": 0
+    },
+    {
+      "phase": "fire",
+      "action": "wait",
+      "combo": 17,
+      "kills": 40,
+      "flying": 13
+    },
+    {
+      "phase": "aim",
+      "action": "fire",
+      "combo": 17,
+      "kills": 40,
+      "flying": 0
+    },
+    {
+      "phase": "fire",
+      "action": "wait",
+      "combo": 2,
+      "kills": 41,
+      "flying": 4
+    },
+    {
+      "phase": "aim",
+      "action": "fire",
+      "combo": 2,
+      "kills": 41,
+      "flying": 0
+    },
+    {
+      "phase": "fire",
+      "action": "wait",
+      "combo": 23,
+      "kills": 45,
+      "flying": 17
+    },
+    {
+      "phase": "cards",
+      "action": "pickCard",
+      "combo": 23,
+      "kills": 45,
+      "flying": 0
+    }
+  ]
+}

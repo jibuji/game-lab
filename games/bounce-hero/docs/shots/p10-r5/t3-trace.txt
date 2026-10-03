@@ -1,0 +1,38 @@
+argv = ["C:\\nvm4w\\nodejs\\node.exe","C:\\code\\projects\\empty\\game-2\\docs\\shots\\p10-r5\\render-r5.mjs","--tag=t3","--only=volley10","--repeat=6","--port=9415"]
+tag=t3 only=["volley10"] repeat=6 port=9415 0.0s
+audio.js BEFORE = 5786e600c2ee95cbec255f9fdb80ae8b28bf5017c2d7e36115027e4901b9edaf 0.0s
+dev server ok 0.3s
+chrome up pid=165236 port=9415 1.1s
+page opened 5.7s
+page opened 3.2s
+scenarios = ["volley10","mixedBurst","short4","bgmUnderFire"] 3.9s
+todo = ["volley10"] 3.9s
+-> render volley10-r1 start 3.9s
+scenarios = ["volley10","mixedBurst","short4","bgmUnderFire"] 6.7s
+todo = ["loop"] 6.7s
+-> render loop start 6.7s
+<- render volley10-r1 returned ["stats","wav"] 12.7s
+   saved volley10-r1 12.7s
+-> render volley10-r2 start 12.8s
+<- render volley10-r2 returned ["stats","wav"] 26.4s
+   saved volley10-r2 26.4s
+-> render volley10-r3 start 26.4s
+<- render volley10-r3 returned ["stats","wav"] 35.7s
+   saved volley10-r3 35.7s
+-> render volley10-r4 start 35.8s
+<- render volley10-r4 returned ["stats","wav"] 38.9s
+   saved volley10-r4 38.9s
+-> render volley10-r5 start 38.9s
+<- render volley10-r5 returned ["stats","wav"] 42.8s
+   saved volley10-r5 42.8s
+-> render volley10-r6 start 42.8s
+<- render volley10-r6 returned ["stats","wav"] 45.2s
+   saved volley10-r6 45.4s
+audio.js AFTER  = 5786e600c2ee95cbec255f9fdb80ae8b28bf5017c2d7e36115027e4901b9edaf 45.4s
+done, rows = 6 45.4s
+cleanup done (chrome pid 165236) 45.6s
+<- render loop returned ["stats","wav"] 430.0s
+   saved bgmOnly 430.0s
+audio.js AFTER  = 5786e600c2ee95cbec255f9fdb80ae8b28bf5017c2d7e36115027e4901b9edaf 430.0s
+done, rows = 1 430.0s
+cleanup done (chrome pid 160812) 430.1s

@@ -1,0 +1,25 @@
+# spawn-scene v2 yaml x0z0
+barrier-top:
+  feetPosition: {x: 0, y: 0, z: -1}
+  id: barrier-top
+  primitive: {kind: scripted, script: scripts/gen/barrier.js}
+board-floor:
+  feetPosition: {x: 0, y: 0, z: 0}
+  id: board-floor
+  primitive: {kind: scripted, script: scripts/gen/board.js}
+ground:
+  feetPosition: {x: 0, y: -1.05, z: 0}
+  id: ground
+  physics: static
+  primitive: {depth: 120, height: 1, kind: box, width: 120}
+  visible: false
+wall-left:
+  feetPosition: {x: -3.95, y: 0, z: -0.785}
+  id: wall-left
+  primitive: {kind: scripted, script: scripts/gen/pillar.js}
+  scale: {x: 1, y: 1, z: 1.092}
+wall-right:
+  feetPosition: {x: 3.95, y: 0, z: -0.785}
+  id: wall-right
+  primitive: {kind: scripted, script: scripts/gen/pillar.js}
+  scale: {x: -1, y: 1, z: 1.092}

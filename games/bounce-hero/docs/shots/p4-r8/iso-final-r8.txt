@@ -1,0 +1,60 @@
+
+[iso:final] ===== 2208x968x1 =====  seed=12345 目标年龄=96ms 实到=50ms 补=46ms clip={"x":1002,"y":50,"width":320,"height":240,"scale":1} roiScale=1
+ 默认路径零变化: 指纹 before/afterSweep/afterDrain=336672685/336672685/336672685 同=YES | 像素差=0/0px A/A噪声地板=0px(最大通道0) 扫后-扫前=0px | 隔离起点=null 扫描后=null | none时drawAdd/Alpha=0/0  PASS
+ 层: core, dust, emberd, fire, fire2, glint, heat, ring, ring2, scorch, shard, shock:corona, shock:echo, shock:inner, shock:mesh, shock:scorch, shock:shade, shock:star, trail
+ 目标层归因（iso=只画它 / all=全开）:
+   core           活  5 ROI  5 | iso 可辨2/5(0.4) 中位ΔE=28.92 d=3.09px ΔV=0.02 H=60 S=0.28 V=0.74 rgb=169,143,136 落屏132px | all 可辨2/5(0.4) | 埋0 自身不可辨3 被盖色差中位ΔE76=0
+   dust           活  4 ROI  4 | iso 可辨2/4(0.5) 中位ΔE=10.09 d=9.91px ΔV=0.07 H=51 S=0.01 V=1 rgb=255,255,255 落屏276px | all 可辨3/4(0.75) | 埋0 自身不可辨2 被盖色差中位ΔE76=63.3
+   emberd         活  3 ROI  3 | iso 可辨2/3(0.667) 中位ΔE=71.59 d=3.63px ΔV=0.36 H=11 S=0.79 V=0.78 rgb=199,72,43 落屏33px | all 可辨2/3(0.667) | 埋0 自身不可辨1 被盖色差中位ΔE76=33.61
+   fire           活 12 ROI 12 | iso 可辨11/12(0.917) 中位ΔE=26 d=3.65px ΔV=0.03 H=60 S=0.26 V=1 rgb=255,255,195 落屏240px | all 可辨7/12(0.583) | 埋5 自身不可辨1 被盖色差中位ΔE76=29.75
+   fire2          活  6 ROI  6 | iso 可辨6/6(1) 中位ΔE=24.99 d=2.84px ΔV=0.23 H=60 S=0.08 V=1 rgb=255,255,235 落屏116px | all 可辨5/6(0.833) | 埋1 自身不可辨0 被盖色差中位ΔE76=35.95
+   glint          活  3 ROI  2 | iso 可辨1/2(0.5) 中位ΔE=15.83 d=3.88px ΔV=0.07 H=330 S=0.01 V=1 rgb=255,255,255 落屏23px | all 可辨1/2(0.5) | 埋0 自身不可辨1 被盖色差中位ΔE76=0
+   heat           活  1 ROI  1 | iso 可辨1/1(1) 中位ΔE=29.59 d=28.78px ΔV=0.05 H=60 S=0.1 V=1 rgb=255,255,230 落屏973px | all 可辨1/1(1) | 埋0 自身不可辨0 被盖色差中位ΔE76=12.68
+   ring           活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=40.5 d=86.35px ΔV=0.24 H=214 S=0.07 V=0.85 rgb=200,207,216 落屏5238px | all 可辨1/1(1) | 埋0 自身不可辨1 被盖色差中位ΔE76=17.96
+   ring2          活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=40.5 d=60.45px ΔV=0.24 H=214 S=0.07 V=0.85 rgb=200,207,216 落屏5703px | all 可辨1/1(1) | 埋0 自身不可辨1 被盖色差中位ΔE76=17.96
+   scorch         活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=40.5 d=138.16px ΔV=0.24 H=214 S=0.07 V=0.85 rgb=200,207,216 落屏18430px | all 可辨1/1(1) | 埋0 自身不可辨1 被盖色差中位ΔE76=17.96
+   shard          活  9 ROI  9 | iso 可辨8/9(0.889) 中位ΔE=46.85 d=3.43px ΔV=0.24 H=50 S=0.26 V=0.89 rgb=226,221,176 落屏112px | all 可辨9/9(1) | 埋0 自身不可辨1 被盖色差中位ΔE76=26.54
+   trail          活  6 ROI  6 | iso 可辨0/6(0) 中位ΔE=7.64 d=14.14px ΔV=0.04 H=52 S=0.06 V=1 rgb=255,255,255 落屏19px | all 可辨1/6(0.167) | 埋0 自身不可辨6 被盖色差中位ΔE76=0
+ 留一法 fire: 全开可辨率=0.583 隔离可辨率=0.917 ⇒ 关掉哪层能救回来：ring→1  ring2→1  scorch→0.833  shock:scorch→0.833  core→0.583  dust→0.583  emberd→0.583  fire2→0.583
+   组合: T+scorchPool→1(ΔV=0.22 ΔE=30.01)  T+allShockMesh→1(ΔV=0.22 ΔE=30.01)  T+shockMeshNoPool→0.917(ΔV=0.03 ΔE=26)
+ errors=0
+
+[iso:final] ===== 2241x1115x1 =====  seed=12345 目标年龄=96ms 实到=0ms 补=96ms clip={"x":1028,"y":76,"width":320,"height":240,"scale":1} roiScale=1
+ 默认路径零变化: 指纹 before/afterSweep/afterDrain=1897097905/1897097905/1897097905 同=YES | 像素差=0/0px A/A噪声地板=0px(最大通道0) 扫后-扫前=0px | 隔离起点=null 扫描后=null | none时drawAdd/Alpha=0/0  PASS
+ 层: core, dust, emberd, fire, fire2, glint, heat, ring, ring2, scorch, shard, shock:corona, shock:echo, shock:inner, shock:mesh, shock:scorch, shock:shade, shock:star, trail
+ 目标层归因（iso=只画它 / all=全开）:
+   core           活  6 ROI  6 | iso 可辨2/6(0.333) 中位ΔE=17.23 d=4.86px ΔV=0.15 H=180 S=0.06 V=1 rgb=255,255,251 落屏97px | all 可辨4/6(0.667) | 埋0 自身不可辨4 被盖色差中位ΔE76=16.21
+   dust           活  5 ROI  5 | iso 可辨1/5(0.2) 中位ΔE=3.48 d=13.29px ΔV=0.01 H=0 S=0 V=1 rgb=255,255,255 落屏297px | all 可辨1/5(0.2) | 埋0 自身不可辨4 被盖色差中位ΔE76=50.74
+   emberd         活  4 ROI  4 | iso 可辨3/4(0.75) 中位ΔE=60.13 d=4.73px ΔV=0.31 H=16 S=0.61 V=0.84 rgb=215,141,100 落屏72px | all 可辨3/4(0.75) | 埋0 自身不可辨1 被盖色差中位ΔE76=63.12
+   fire           活 13 ROI 13 | iso 可辨13/13(1) 中位ΔE=25.93 d=4.36px ΔV=0.05 H=59 S=0.27 V=1 rgb=255,254,185 落屏411px | all 可辨10/13(0.769) | 埋3 自身不可辨0 被盖色差中位ΔE76=27.18
+   fire2          活  8 ROI  8 | iso 可辨6/8(0.75) 中位ΔE=17.6 d=3.05px ΔV=0.07 H=60 S=0.11 V=1 rgb=255,251,230 落屏144px | all 可辨5/8(0.625) | 埋1 自身不可辨2 被盖色差中位ΔE76=37.52
+   glint          活  2 ROI  1 | iso 可辨0/1(0) 中位ΔE=7.79 d=4.56px ΔV=-0.08 H=233 S=0.13 V=0.76 rgb=170,173,195 落屏0px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=0
+   heat           活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=19.32 d=33.15px ΔV=0.18 H=60 S=0.05 V=1 rgb=255,255,242 落屏1047px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=2.03
+   ring           活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=17.16 d=99.46px ΔV=0.16 H=204 S=0.02 V=0.97 rgb=242,245,247 落屏5817px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=6.62
+   ring2          活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=17.16 d=69.62px ΔV=0.16 H=204 S=0.02 V=0.97 rgb=242,245,247 落屏6528px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=6.62
+   scorch         活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=17.16 d=159.14px ΔV=0.16 H=204 S=0.02 V=0.97 rgb=242,245,247 落屏23795px | all 可辨0/1(0) | 埋0 自身不可辨1 被盖色差中位ΔE76=6.62
+   shard          活 10 ROI 10 | iso 可辨6/10(0.6) 中位ΔE=34.58 d=4.51px ΔV=0.07 H=60 S=0.33 V=0.99 rgb=253,251,191 落屏135px | all 可辨5/10(0.5) | 埋2 自身不可辨4 被盖色差中位ΔE76=14.8
+   trail          活  3 ROI  3 | iso 可辨0/3(0) 中位ΔE=7.79 d=18.09px ΔV=-0.08 H=233 S=0.13 V=0.76 rgb=170,173,195 落屏0px | all 可辨1/3(0.333) | 埋0 自身不可辨3 被盖色差中位ΔE76=0
+ 留一法 fire: 全开可辨率=0.769 隔离可辨率=1 ⇒ 关掉哪层能救回来：ring→0.923  ring2→0.923  core→0.769  dust→0.769  emberd→0.769  fire2→0.769  glint→0.769  heat→0.769
+   组合: T+scorchPool→1(ΔV=0.28 ΔE=34.25)  T+allShockMesh→1(ΔV=0.28 ΔE=34.25)  T+shockMeshNoPool→1(ΔV=0.04 ΔE=25.93)
+ errors=0
+
+[iso:final] ===== 390x844x2 =====  seed=12345 目标年龄=96ms 实到=50ms 补=46ms clip={"x":70,"y":73,"width":320,"height":240,"scale":1} roiScale=2
+ 默认路径零变化: 指纹 before/afterSweep/afterDrain=519876940/519876940/519876940 同=YES | 像素差=0/0px A/A噪声地板=0px(最大通道0) 扫后-扫前=0px | 隔离起点=null 扫描后=null | none时drawAdd/Alpha=0/0  PASS
+ 层: core, dust, emberd, fire, fire2, glint, heat, ring, ring2, scorch, shard, shock:corona, shock:echo, shock:inner, shock:mesh, shock:scorch, shock:shade, shock:star, trail
+ 目标层归因（iso=只画它 / all=全开）:
+   core           活  5 ROI  5 | iso 可辨3/5(0.6) 中位ΔE=40.36 d=4.52px ΔV=0.12 H=34 S=0.28 V=0.62 rgb=157,149,140 落屏80px | all 可辨3/5(0.6) | 埋1 自身不可辨2 被盖色差中位ΔE76=2.36
+   dust           活  4 ROI  4 | iso 可辨3/4(0.75) 中位ΔE=38.07 d=14.45px ΔV=0.35 H=53 S=0.02 V=1 rgb=255,255,255 落屏161px | all 可辨3/4(0.75) | 埋0 自身不可辨1 被盖色差中位ΔE76=1.15
+   emberd         活  3 ROI  3 | iso 可辨2/3(0.667) 中位ΔE=77.12 d=5.29px ΔV=0.39 H=11 S=0.78 V=0.73 rgb=187,72,45 落屏22px | all 可辨2/3(0.667) | 埋0 自身不可辨1 被盖色差中位ΔE76=64.71
+   fire           活 12 ROI 12 | iso 可辨10/12(0.833) 中位ΔE=19.82 d=5.32px ΔV=0.04 H=60 S=0.16 V=1 rgb=255,255,217 落屏117px | all 可辨11/12(0.917) | 埋0 自身不可辨2 被盖色差中位ΔE76=32.94
+   fire2          活  6 ROI  6 | iso 可辨6/6(1) 中位ΔE=20.89 d=4.13px ΔV=0.07 H=60 S=0.04 V=1 rgb=255,255,251 落屏51px | all 可辨6/6(1) | 埋0 自身不可辨0 被盖色差中位ΔE76=33.35
+   glint          活  2 ROI  2 | iso 可辨0/2(0) 中位ΔE=11.21 d=5.65px ΔV=0.11 H=0 S=0 V=1 rgb=255,255,255 落屏14px | all 可辨0/2(0) | 埋0 自身不可辨2 被盖色差中位ΔE76=0
+   heat           活  1 ROI  1 | iso 可辨1/1(1) 中位ΔE=26.67 d=41.99px ΔV=0 H=60 S=0.23 V=1 rgb=255,255,196 落屏621px | all 可辨1/1(1) | 埋0 自身不可辨0 被盖色差中位ΔE76=7.51
+   ring           活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=14.83 d=125.96px ΔV=-0.17 H=214 S=0.49 V=0.51 rgb=67,95,131 落屏2143px | all 可辨1/1(1) | 埋0 自身不可辨1 被盖色差中位ΔE76=74.53
+   ring2          活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=14.83 d=88.18px ΔV=-0.17 H=214 S=0.49 V=0.51 rgb=67,95,131 落屏2389px | all 可辨1/1(1) | 埋0 自身不可辨1 被盖色差中位ΔE76=74.53
+   scorch         活  1 ROI  1 | iso 可辨0/1(0) 中位ΔE=14.83 d=201.54px ΔV=-0.17 H=214 S=0.49 V=0.51 rgb=67,95,131 落屏9140px | all 可辨1/1(1) | 埋0 自身不可辨1 被盖色差中位ΔE76=74.53
+   shard          活  9 ROI  9 | iso 可辨8/9(0.889) 中位ΔE=43.31 d=5.01px ΔV=0.13 H=60 S=0.24 V=0.76 rgb=182,177,182 落屏73px | all 可辨6/9(0.667) | 埋3 自身不可辨1 被盖色差中位ΔE76=58.63
+   trail          活  6 ROI  6 | iso 可辨0/6(0) 中位ΔE=3.6 d=20.62px ΔV=0.03 H=52 S=0.06 V=1 rgb=255,255,255 落屏6px | all 可辨3/6(0.5) | 埋0 自身不可辨6 被盖色差中位ΔE76=24.63
+ 留一法 fire: 全开可辨率=0.917 隔离可辨率=0.833 ⇒ 关掉哪层能救回来：ring→1  ring2→1  core→0.917  dust→0.917  emberd→0.917  fire2→0.917  heat→0.917  scorch→0.917
+   组合: T+scorchPool→1(ΔV=0.41 ΔE=46.26)  T+allShockMesh→1(ΔV=0.41 ΔE=46.26)  T+shockMeshNoPool→0.833(ΔV=0.04 ΔE=19.82)
+ errors=0

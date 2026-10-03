@@ -1,0 +1,193 @@
+{
+  "t": "2026-09-30T13:59:42.283Z",
+  "url": "http://localhost:5173/",
+  "scenes": [
+    "start",
+    "volley",
+    "hit",
+    "card"
+  ],
+  "label": null,
+  "manifest": [
+    {
+      "scene": "start",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\nan-verify\\20260930-215925_start.png",
+      "bytes": 636257,
+      "state": {
+        "phase": "aim",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 4,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {}
+    },
+    {
+      "scene": "volley",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\nan-verify\\20260930-215925_volley.png",
+      "bytes": 660407,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 5,
+        "combo": 0,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o299",
+            "kind": "green",
+            "x": 0,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.5,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659,
+            "aimedAt": {
+              "x": 0,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.5,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659
+          }
+        }
+      }
+    },
+    {
+      "scene": "hit",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\nan-verify\\20260930-215925_hit.png",
+      "bytes": 642387,
+      "state": {
+        "phase": "fire",
+        "round": 1,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 5,
+        "combo": 1,
+        "cards": null,
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o407",
+            "kind": "green",
+            "x": -2,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.448153606931839,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659,
+            "aimedAt": {
+              "x": -2,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.448153606931839,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659
+          }
+        },
+        "hitState": {
+          "combo": 1,
+          "dmg": 330
+        }
+      }
+    },
+    {
+      "scene": "card",
+      "file": "C:\\code\\projects\\empty\\game-2\\docs\\shots\\nan-verify\\20260930-215925_card.png",
+      "bytes": 457751,
+      "state": {
+        "phase": "cards",
+        "round": 4,
+        "hp": 3700,
+        "maxHp": 3700,
+        "monsters": 7,
+        "combo": 1,
+        "cards": [
+          "poison",
+          "blast",
+          "pierce"
+        ],
+        "boss": null
+      },
+      "note": {
+        "fire": {
+          "target": {
+            "id": "o517",
+            "kind": "green",
+            "x": 2,
+            "z": -4.5,
+            "hpText": "330",
+            "visible": true
+          },
+          "aim": {
+            "ok": true,
+            "u": 0.5518463930681611,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659,
+            "aimedAt": {
+              "x": 2,
+              "z": -4.5
+            }
+          },
+          "fire": {
+            "ok": true,
+            "phase": "fire",
+            "u": 0.5518463930681611,
+            "v": 0.19271416577863948,
+            "a": 2.282170542635659
+          }
+        },
+        "cards": [
+          "poison",
+          "blast",
+          "pierce"
+        ]
+      }
+    },
+    {
+      "consoleErrors": [
+        {
+          "t": "2026-09-30T13:59:33.939Z",
+          "kind": "console.error",
+          "msg": "ReferenceError: w is not defined\n    at popNumber (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:216:194)\n    at damage (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:396:3)\n    at onHit (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:777:3)\n    at stepBalls (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:704:13)\n    at update (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:1162:5)\n    at frame (http://localhost:5173/src/main.js?t=1790776749404:63:5)"
+        },
+        {
+          "t": "2026-09-30T13:59:37.144Z",
+          "kind": "console.error",
+          "msg": "ReferenceError: w is not defined\n    at popNumber (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:216:194)\n    at damage (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:396:3)\n    at onHit (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:777:3)\n    at stepBalls (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:704:13)\n    at update (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:1162:5)\n    at frame (http://localhost:5173/src/main.js?t=1790776749404:63:5)"
+        },
+        {
+          "t": "2026-09-30T13:59:39.572Z",
+          "kind": "console.error",
+          "msg": "ReferenceError: w is not defined\n    at popNumber (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:216:194)\n    at damage (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:396:3)\n    at onHit (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:777:3)\n    at stepBalls (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:704:13)\n    at update (http://localhost:5173/@fs/C:/code/projects/empty/game-2/scripts/game.js?t=1790776749404:1162:5)\n    at frame (http://localhost:5173/src/main.js?t=1790776749404:63:5)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+# name: the game's name: fill it once you know what this is. description: one line for the box art.
+name: "弹射小英雄 Bounce Hero"
+description: "拖动瞄准，弹球连击，挡住一排排方块怪物"
+camera: templates/camera.js#camera
+lighting: scripts/lighting.js
+defaultPlace: main
+engine:
+  behaviors:
+    - scripts/arrival.js
+  networking:
+    mode: multiplayer
+  ui:
+    theme:
+      font: Geist Pixel Square
+inputs:
+  actions:
+    aim: {}
+    pick: {}
+    reroll: {}
+    pause:
+      keys: [escape, p]
+    speed:
+      keys: [f]
+    restart:
+      keys: [r]
+    revive: {}
+    progress: {}
+    next: {}
+    level: {}
+    menu: {}
+    help:
+      keys: [h]
+    lang: {}
+  axes: {}
+  touch:
+    enabled: false
+player: templates/player.js#player
+ui:
+  render: scripts/ui.js
+# nametag: the tag over other players' heads: this file, yours to edit: export default function (ctx, tag) { return html }, the shape ui.js has.
+nametag: ui/nametag.js
+authoring:
+  starter:
+    id: 3d
