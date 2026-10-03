@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zombie Attack — build progress</title>
+    <style>
+      :root {
+        --bg: #10180f;
+        --panel: #1b2418;
+        --panel2: #232f1d;
+        --line: #34452c;
+        --text: #e8f0dd;
+        --dim: #9db088;
+        --ok: #7fc95a;
+        --work: #f2c14e;
+        --todo: #566b4c;
+        --bad: #e0715c;
+        --crit: #b98cf0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; background: var(--bg); color: var(--text);
+        font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 80px; }
+      h1 { font-size: 27px; margin: 0 0 4px; letter-spacing: .4px; }
+      .sub { color: var(--dim); font-size: 14px; margin-bottom: 22px; }
+      .sub b { color: var(--ok); }
+      .bar { height: 10px; background: var(--panel2); border-radius: 6px; overflow: hidden; margin: 14px 0 6px; border: 1px solid var(--line); }
+      .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #4f8f36, #8ed36a); transition: width .5s; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-top: 26px; }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+      .card h3 { margin: 0 0 3px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .card .file { color: var(--dim); font-size: 11.5px; font-family: ui-monospace, Consolas, monospace; }
+      .card p { margin: 8px 0 0; font-size: 13px; color: #cfdcc2; }
+      .tag { font-size: 10.5px; text-transform: uppercase; letter-spacing: .7px; padding: 3px 8px; border-radius: 20px; font-weight: 700; white-space: nowrap; }
+      .t-todo { background: #2b3a24; color: var(--todo); }
+      .t-work { background: #4a3d16; color: var(--work); }
+      .t-done { background: #1e3a1c; color: var(--ok); }
+      .t-crit { background: #33244d; color: var(--crit); }
+      .t-bad { background: #4a211a; color: var(--bad); }
+      h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--dim); margin: 34px 0 4px; }
+      .log { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 0; max-height: 620px; overflow: auto; }
+      .log div { padding: 8px 16px; border-bottom: 1px solid #1e2a19; font-size: 13.5px; }
+      .log div:last-child { border-bottom: 0; }
+      .log .ts { color: var(--dim); font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; margin-right: 10px; }
+      .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+      .shots figure { margin: 0; }
+      .shots img { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; }
+      .shots figcaption { font-size: 11.5px; color: var(--dim); margin-top: 4px; }
+      .empty { color: var(--dim); font-style: italic; }
+      .axes { margin: 10px 0 0; font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+      .axes div { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-bottom: 1px solid #1e2a19; }
+      .axes div:last-child { border-bottom: 0; }
+      .pos { color: var(--ok); }
+      .neg { color: var(--bad); }
+      .void { color: var(--crit); font-size: 12.5px; margin: 8px 0 0; }
+      .meta { color: var(--dim); font-size: 11.5px; margin-top: 8px; font-family: ui-monospace, Consolas, monospace; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Zombie Attack — build progress</h1>
+      <div class="sub">Three.js lane-defence game · target: Plants vs. Zombies parity · <b id="pct">0%</b> of pieces shipped</div>
+      <div class="bar"><i id="bar" style="width:0%"></i></div>
+      <div class="sub" id="counts"></div>
+
+      <h2>Pieces</h2>
+      <div class="grid" id="pieces"></div>
+
+      <h2>Critic rounds</h2>
+      <div class="grid" id="rounds"></div>
+
+      <h2>Live shots</h2>
+      <div class="shots" id="shots"></div>
+
+      <h2>Log</h2>
+      <div class="log" id="log"></div>
+    </div>
+
+    <script>
+      const TAGS = { todo: "t-todo", work: "t-work", done: "t-done", crit: "t-crit", bad: "t-bad" };
+      const LABEL = { todo: "queued", work: "building", done: "shipped", crit: "in review", bad: "rejected" };
+
+      // Everything below is injected as innerHTML, so it is escaped. The data
+      // is our own, but a progress page that can be broken by a quote in a
+      // critic's note is a progress page that will be broken by one.
+      const esc = (s) =>
+        String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+      /** A void round is not a loss and not a win. It is a round that was thrown out. */
+      function roundCard(r) {
+        const voided = r.void || r.verdict === "VOID";
+        const tag = voided
+          ? '<span class="tag t-crit">thrown out</span>'
+          : r.win
+            ? '<span class="tag t-done">ours wins</span>'
+            : '<span class="tag t-crit">ours loses</span>';
+        let body = "";
+        if (voided) {
+          body = `<p class="void">${esc(r.voidReason || "the judge's description contradicted the image, so nothing it said was scored.")}</p>`;
+        } else {
+          if (r.gap) body += `<p>${esc(r.gap)}</p>`;
+          if (r.perAxis) {
+            const rows = Object.entries(r.perAxis)
+              .map(([k, v]) => {
+                const cls = v > 0 ? "pos" : v < 0 ? "neg" : "";
+                const sign = v > 0 ? "+" : "";
+                return `<div><span>${esc(k)}</span><span class="${cls}">${sign}${v}</span></div>`;
+              })
+              .join("");
+            body += `<div class="axes">${rows}</div>`;
+          }
+          if (r.worstAxis) body += `<p class="void">worst axis: ${esc(r.worstAxis.axis)} ${r.worstAxis.delta}</p>`;
+        }
+        const meta = [r.frames ? `${r.frames} frames` : null, r.reference ? `vs ${esc(r.reference)}` : null, r.suite]
+          .filter(Boolean)
+          .join(" · ");
+        return `<div class="card">
+          <h3><span>Round ${esc(r.n)} — ${esc(r.verdict)}</span>${tag}</h3>
+          ${body}
+          ${meta ? `<div class="meta">${meta}</div>` : ""}
+          ${r.note ? `<p class="meta">${esc(r.note)}</p>` : ""}
+        </div>`;
+      }
+
+      async function load() {
+        let data;
+        try {
+          data = await (await fetch("/progress.json?t=" + Date.now())).json();
+        } catch {
+          document.getElementById("log").innerHTML = '<div class="empty">progress.json not readable</div>';
+          return;
+        }
+        const done = data.pieces.filter((p) => p.status === "done").length;
+        const pct = Math.round((done / data.pieces.length) * 100);
+        document.getElementById("pct").textContent = pct + "%";
+        document.getElementById("bar").style.width = pct + "%";
+        const inWork = data.pieces.filter((p) => p.status === "work" || p.status === "crit").length;
+        const live = (data.rounds || []).filter((r) => !r.void && r.verdict !== "VOID");
+        const won = live.filter((r) => r.win).length;
+        document.getElementById("counts").textContent =
+          `${done}/${data.pieces.length} shipped · ${inWork} in flight · ${(data.rounds || []).length} critic rounds ` +
+          `(${won} won, ${live.length - won} lost, ${(data.rounds || []).length - live.length} void)`;
+
+        document.getElementById("pieces").innerHTML = data.pieces
+          .map(
+            (p) => `<div class="card">
+              <h3><span>${esc(p.name)}</span><span class="tag ${TAGS[p.status] || "t-todo"}">${LABEL[p.status] || p.status}</span></h3>
+              <div class="file">${esc(p.files)}</div>
+              ${p.note ? `<p>${esc(p.note)}</p>` : ""}
+            </div>`,
+          )
+          .join("");
+
+        document.getElementById("rounds").innerHTML = (data.rounds || []).length
+          ? data.rounds.slice().reverse().map(roundCard).join("")
+          : '<div class="card"><p class="empty">No blind comparisons run yet.</p></div>';
+
+        // A path in `shots` may not exist yet — the ledger can name a frame
+        // before ab-capture has written it. Hide the figure when the image
+        // fails rather than leaving a broken-image icon in the panel, which
+        // reads as "the build is broken" when it only means "not captured yet".
+        document.getElementById("shots").innerHTML = (data.shots || [])
+          .map(
+            (s) =>
+              `<figure data-src="/${esc(s)}"><img src="/${esc(s)}" loading="lazy" alt="${esc(s)}"><figcaption>${esc(s.split("/").pop())}</figcaption></figure>`,
+          )
+          .join("");
+        for (const fig of document.querySelectorAll("#shots figure")) {
+          const img = fig.querySelector("img");
+          img.addEventListener("error", () => fig.remove(), { once: true });
+          if (img.complete && img.naturalWidth === 0) fig.remove();
+        }
+
+        document.getElementById("log").innerHTML = data.log
+          .map((l) => `<div><span class="ts">${esc(l.t)}</span>${esc(l.msg)}</div>`)
+          .join("");
+      }
+      load();
+      setInterval(load, 5000);
+    </script>
+  </body>
+</html>
