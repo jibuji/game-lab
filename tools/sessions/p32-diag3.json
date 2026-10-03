@@ -1,0 +1,12 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"(() => { window.__P32DBG = { shoves: [] }; return 'debug on'; })()"},
+  {"do":"rig","seg":1,"t":0.2,"lat":0,"speed":0},
+  {"do":"wait","ms":1500},
+  {"do":"rig","seg":1,"t":0.25,"lat":0,"speed":18},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","d"],"ms":2400},
+  {"do":"hold","keys":["w"],"ms":14000},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s = window.__P30.s, sh = window.__P32DBG.shoves; const near = (t, lo, hi) => s.filter((x) => x.sim >= t + lo && x.sim <= t + hi); const rows = sh.map((e) => { const a = s.filter((x) => x.sim <= e.sim).pop() ?? s[0]; const after = near(e.sim, 0, 2000); let minV = null, minS = null; for (const x of after) { const dt = (x.sim - a.sim) / 1000; if (dt > 0.25) { const v = (x.spd - a.spd) / dt; if (minV === null || v < minV) { minV = v; minS = x.sim; } } } const y5 = near(e.sim, 60, 220)[0] ?? a; return { sim: e.sim, lat: e.lat, yaw: e.yaw, roadDeg: e.roadDeg, pushDeg: e.pushDeg, noseDeg: e.noseDeg, pushVsNose: +(((e.pushDeg - e.noseDeg) % 360 + 540) % 360 - 180).toFixed(1), spdAtShove: +a.spd.toFixed(2), yaw150msLater: +y5.yaw.toFixed(1), worstAccel: minV === null ? null : +minV.toFixed(2), latAtWorst: minS === null ? null : s.filter((x) => x.sim <= minS).pop().lat }; }); return { shoves: rows, endLat: s.at(-1).lat, endSpd: s.at(-1).spd, unsticks: s.at(-1).unst, rescues: s.at(-1).resc, minLatAfterOff: Math.min(...s.filter((x) => x.sim > 16000).map((x) => x.lat)).toFixed(2), maxSpdAfterOff: Math.max(...s.filter((x) => x.sim > 16000).map((x) => x.spd)).toFixed(2) }; })()"}
+]

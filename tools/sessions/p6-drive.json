@@ -1,0 +1,21 @@
+[
+  { "do": "tap", "key": "h" },
+  { "do": "wait", "ms": 1500 },
+  { "do": "probe" },
+  { "do": "hold", "key": "w", "ms": 4000 },
+  { "do": "shot", "name": "d1-launch" },
+  { "do": "hold", "key": "w", "ms": 6000 },
+  { "do": "shot", "name": "d2-straight" },
+  { "do": "hold", "key": "w", "ms": 8000 },
+  { "do": "shot", "name": "d3-first-corner" },
+  { "do": "hold", "key": "d", "ms": 2500 },
+  { "do": "hold", "key": "w", "ms": 6000 },
+  { "do": "shot", "name": "d4-corner-out" },
+  { "do": "hold", "key": "a", "ms": 2500 },
+  { "do": "hold", "key": "w", "ms": 7000 },
+  { "do": "shot", "name": "d5-second-corner" },
+  { "do": "hold", "key": "a", "ms": 2500 },
+  { "do": "hold", "key": "w", "ms": 8000 },
+  { "do": "shot", "name": "d6-bend" },
+  { "do": "probe" }
+]

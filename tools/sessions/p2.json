@@ -1,0 +1,930 @@
+[
+ {
+  "do": "tap",
+  "key": "h"
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const K = (type, k) => window.dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true, cancelable: true }));\n  const held = new Set();\n  const hold = (k, on) => { if (on && !held.has(k)) { held.add(k); K('keydown', k); } else if (!on && held.has(k)) { held.delete(k); K('keyup', k); } };\n  const P = [[0,40],[0,-60],[20,-130],[80,-165],[150,-145],[185,-80],[165,-10],[115,20],[90,70],[130,120],[110,185],[40,205],[-30,175],[-55,110],[-25,70]];\n  const wrap = (a) => ((a + 540) % 360) - 180;\n  // pure pursuit: the nearest point on the centreline, then the point 20 m further along it\n  const aim = (f, look) => {\n    let best = null;\n    for (let i = 0; i < P.length; i++) {\n      const a = P[i], b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1;\n      const t = Math.max(0, Math.min(1, ((f.x - a[0]) * dx + (f.z - a[1]) * dz) / L2));\n      const d = Math.hypot(f.x - (a[0] + dx * t), f.z - (a[1] + dz * t));\n      if (!best || d < best.d) best = { i, t, d, dx, dz, L2 };\n    }\n    let rem = look, i = best.i, t = best.t;\n    for (let n = 0; n < P.length; n++) {\n      const a = P[i % P.length], b = P[(i + 1) % P.length], seg = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;\n      const left = seg * (1 - t);\n      if (rem <= left) { const k = t + rem / seg; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }\n      rem -= left; i++; t = 0;\n    }\n    return P[i % P.length];\n  };\n  clearInterval(window.__p2auto);\n  window.__p2auto = setInterval(() => {\n    try {\n      const r = window.__tankRally.runtime, R = r.place.state.race || {};\n      const row = (R.standings || []).find((s) => !s.bot && s.pid);\n      const o = row && r.objects.get(row.id);\n      const racing = R.phase === 'racing' || R.phase === 'finished';\n      if (!o || !racing) { hold('a', false); hold('d', false); hold('s', false); return; }\n      const f = o.feetPosition, spd = Math.abs(o.state?.speed ?? 0);\n      const off = aim(f, 0).d;\n      const t = aim(f, 14 + Math.min(34, 10 * off));\n      const e = wrap(Math.atan2(-(t[0] - f.x), -(t[1] - f.z)) * 180 / Math.PI - (o.rotation?.yaw ?? 0));\n      hold('a', e > 8); hold('d', e < -8);\n      // ease off when the road bends hard just ahead, so the tank turns in instead of understeering off\n      const near = aim(f, 12), far = aim(f, 40);\n      const bend = Math.abs(wrap(Math.atan2(-(far[0] - near[0]), -(far[1] - near[1])) * 180 / Math.PI - Math.atan2(-(near[0] - f.x), -(near[1] - f.z)) * 180 / Math.PI));\n      hold('w', !(bend > 34 || off > 9));\n    } catch (e) { /* the page is mid-reload; the next tick tries again */ }\n  }, 50);\n  return 'steering autopilot on';\n})()"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "shot",
+  "name": "01-grid"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "02-race"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "03-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "04-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "05-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "06-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "07-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "08-race"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "09-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "10-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "11-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "12-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "13-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "14-race"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "15-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "16-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "17-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "18-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "shot",
+  "name": "19-race"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ },
+ {
+  "do": "hold",
+  "key": "w",
+  "ms": 9000
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const g=window.__tankRally;if(!g)return \"RELOADING\";const r=g.runtime,R=r.place.state.race||{},t=[...r.objects.values()].filter(o=>(o.tags||[]).includes(\"tank\"));return JSON.stringify({t:Math.round(r.clock),phase:R.phase,no:R.raceNo,laps:R.laps,win:R.winner?R.standings.find(s=>s.id===R.winner)?.name:null,rows:(R.standings||[]).map(s=>[s.pos,s.name,s.bot?\"b\":\"P\",\"L\"+s.lap,\"c\"+s.next,\"m\"+s.prog,s.wrongWay?\"WW\":\"\",s.finishedAt!=null?\"FIN\":\"\"].join(\" \")).join(\" | \"),tanks:t.length,ctl:t.filter(o=>o.controller).map(o=>o.id+\"=\"+o.state.racerName).join(\",\"),names:t.map(o=>o.state.racerName).join(\"|\"),spd:t.map(o=>Math.round(Math.hypot(o.velocity?.x||0,o.velocity?.z||0))).join(\",\")});})()"
+ }
+]

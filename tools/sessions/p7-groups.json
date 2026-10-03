@@ -1,0 +1,7 @@
+[
+  { "do": "wait", "ms": 1200 },
+  {
+    "do": "eval",
+    "js": "(() => { const g = window.__tankRally; const r = g.runtime, R = g.renderer; const by = {}; let total = 0; for (const [id, m] of R.meshes) { const o = r.objects.get(id); const k = o?.primitive?.script ?? o?.primitive?.kind ?? '?'; let n = 0; for (const c of m.children) n += c.geometry?.groups?.length ?? 0; by[k] = (by[k] || 0) + n; total += n; } const tris = {}; for (const [id, m] of R.meshes) { const o = r.objects.get(id); const k = o?.primitive?.script ?? o?.primitive?.kind ?? '?'; let n = 0; for (const c of m.children) n += (c.geometry?.index?.count ?? 0) / 3; tris[k] = (tris[k] || 0) + n; } return { objects: R.meshes.size, totalGroups: total, byScript: by, triangles: Object.fromEntries(Object.entries(tris).map(([k,v])=>[k,Math.round(v)])) }; })()"
+  }
+]

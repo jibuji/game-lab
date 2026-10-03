@@ -1,0 +1,18 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"(() => { window.__P32OLD = true; return 'armed: OLD rule'; })()"},
+  {"do":"eval","js":"window.__POSE = (lat) => (async () => { const t = await import('/runtime/loader/tree.js'); const RT = window.__RT ??= await t.loadModule('scripts/lib/race-track.js'); const g = window.__tankRally.runtime; const id = g.place.players[0].state.tankId, tank = g.getObject(id); const TRK = (await t.loadModule('scripts/lib/data/track.yml')).default; const P = TRK.points, a = P[2], b = P[3], dx = b[0]-a[0], dz = b[1]-a[1], L = Math.hypot(dx,dz), tx = dx/L, tz = dz/L; const x = a[0]+dx*0.5 + (-tz)*lat, z = a[1]+dz*0.5 + tx*lat; tank.feetPosition = { x, y: (g.place.terrain?.heightAt?.(x, z) ?? 0) + 0.9, z }; tank.velocity = { x: 0, y: 0, z: 0 }; tank.angularVelocity = { x: 0, y: 0, z: 0 }; tank.forces = {}; tank.state.frozen = false; tank.state.stunUntil = 0; const n = RT.nearestOnTrack(tank.feetPosition); return { posedLat: +n.d.toFixed(2), prog: (g.place.state.race?.standings ?? []).find((x2) => x2.id === id)?.prog }; })()"},
+  {"do":"hold","keys":["w"],"ms":18000},
+  {"do":"eval","js":"window.__POSE(13)"},
+  {"do":"wait","ms":17000},
+  {"do":"hold","keys":["w"],"ms":14000},
+  {"do":"eval","js":"window.__POSE(13)"},
+  {"do":"wait","ms":17000},
+  {"do":"hold","keys":["w"],"ms":14000},
+  {"do":"eval","js":"window.__POSE(13)"},
+  {"do":"wait","ms":17000},
+  {"do":"hold","keys":["w"],"ms":12000},
+  {"do":"eval","js":"(async () => { const g = window.__tankRally.runtime; const id = g.place.players[0].state.tankId, tank = g.getObject(id); const row = (g.place.state.race?.standings ?? []).find((x) => x.id === id); return { rescues: tank.state.rescues ?? 0, lap: row?.lap, prog: row?.prog, pos: row?.pos }; })()"},
+  {"do":"shot","name":"p32-cost-end"}
+]
+

@@ -1,0 +1,212 @@
+[
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; if (!g) return \"no game\";\n  const rt = g.runtime, IN = g.input;\n  if (window.__f) return \"already\";\n  const tanks = () => [...rt.objects.values()].filter((o) => (o.tags ?? []).includes(\"tank\"));\n  const me = () => { const id = rt.place.players[0]?.state?.tankId; return (id && rt.objects.get(id)) || tanks().find((o) => o.controller); };\n  const orig = rt.frame.bind(rt);\n  const W = { at: null, drive: false, on: true };\n  window.__f = W;\n  W.put = (x, z, yaw) => {\n    const m = me(); if (!m) return \"no tank\";\n    W.at = { x, z, yaw }; W.drive = false; IN.keys.delete(\"w\");\n    m.feetPosition = { x, y: rt.terrainHeightAt(x, z) + 0.6, z };\n    m.rotation = { yaw, pitch: 0, roll: 0 };\n    m.velocity = { x: 0, y: 0, z: 0 }; m.angularVelocity = { x: 0, y: 0, z: 0 };\n    m.state.stunUntil = 0; m.state.frozen = false;\n    return { at: [x, z], ground: +rt.terrainHeightAt(x, z).toFixed(2) };\n  };\n  W.go = () => { W.drive = true; return \"driving\"; };\n  W.halt = () => { W.drive = false; IN.keys.delete(\"w\"); return \"stopped\"; };\n  W.speed = () => { const m = me(); return m ? +Math.hypot(m.velocity.x, m.velocity.z).toFixed(2) : null; };\n  // where the tank actually is, and whether the game has rescued it off the spot it was parked on\n  W.where = (name) => { const m = me(); if (!m) return { name, missing: true };\n    return { name, want: [W.at?.x, W.at?.z], at: [+m.feetPosition.x.toFixed(1), +m.feetPosition.z.toFixed(1)],\n      speed: +Math.hypot(m.velocity.x, m.velocity.z).toFixed(1),\n      moved: W.at && !W.drive ? +Math.hypot(m.feetPosition.x - W.at.x, m.feetPosition.z - W.at.z).toFixed(1) : null }; };\n  W.place = W.put;\n  function tick() {\n    if (!W.on) return;\n    const m = me(); if (!m || !W.at) return;\n    // driving means driving: pinning the feet while the throttle is held gives a tank with a speedometer\n    // full of speed that never moves, and two identical frames named after two different stations\n    if (W.drive) { IN.keys.add(\"w\"); m.state.stunUntil = 0; return; }\n    m.feetPosition = { x: W.at.x, y: rt.terrainHeightAt(W.at.x, W.at.z) + 0.6, z: W.at.z };\n    m.rotation = { yaw: W.at.yaw, pitch: 0, roll: 0 };\n  }\n  rt.frame = (dt) => { try { tick(); } catch (e) { rt.log(\"p28 frame rig error\", String(e)); } orig(dt); };\n  return \"frame rig installed\";\n})()"
+ },
+ {
+  "do": "eval",
+  "js": "fetch(\"/scripts/gen/countryside.js\").then((r) => r.text()).then((t) => ({\n      bytes: t.length, rustDark: (t.match(/RUST_DARK/g) || []).length,\n      hasBedTable: t.includes(\"const BEDS = [\"), oldPaletteStillThere: t.includes(\"oklch(0.98 0.1 68)\"),\n    }))"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const rt = window.__tankRally.runtime; const out = {};\n      for (const id of [\"cty-x1z0\", \"cty-x1z1\"]) {\n        const o = rt.objects.get(id); if (!o) { out[id] = \"missing\"; continue; }\n        const it = o.primitive.params.items, rows = it.filter((r) => r[0] >= 6 && r[0] <= 10);\n        out[id] = { ox: o.primitive.params.ox, oz: o.primitive.params.oz, total: it.length, gully: rows.length };\n      }\n      return out; })()"
+ },
+ {
+  "do": "eval",
+  "js": "fetch(\"/scripts/lib/data/track.yml\").then((r) => r.text()).then((t) => ({\n      laneWidth: /width:\\s*(\\d+)/.exec(t.slice(t.indexOf(\"shortcuts:\")))?.[1] }))"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(163.1, 7.9, 164.7))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.where(\"01-mouth\"))()"
+ },
+ {
+  "do": "shot",
+  "name": "01-mouth"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(158.9, 46.7, 158.5))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.where(\"02-arch-approach\"))()"
+ },
+ {
+  "do": "shot",
+  "name": "02-arch-approach"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(155.4, 61.1, 156.7))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.where(\"03-arch-under\"))()"
+ },
+ {
+  "do": "shot",
+  "name": "03-arch-under"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(132.4, 114.4, -22.0))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.where(\"04-exit-lookback\"))()"
+ },
+ {
+  "do": "shot",
+  "name": "04-exit-lookback"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(138, 6, -140.6))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.where(\"05-road-into\"))()"
+ },
+ {
+  "do": "shot",
+  "name": "05-road-into"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(149, 75.8, 156.8))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.where(\"06-deep-south\"))()"
+ },
+ {
+  "do": "shot",
+  "name": "06-deep-south"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(161.8, 19.8, 146.3))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.where(\"11-wreck\"))()"
+ },
+ {
+  "do": "shot",
+  "name": "11-wreck"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.put(146.3, 82.2, -168.9))()"
+ },
+ {
+  "do": "wait",
+  "ms": 1500
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.where(\"12-drums\"))()"
+ },
+ {
+  "do": "shot",
+  "name": "12-drums"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { window.__f.put(163.5, 3.9, 173.9); window.__f.go(); return \"go\"; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 1300
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.where(\"rolling, ~station 30\"))()"
+ },
+ {
+  "do": "shot",
+  "name": "07-driving-mouth"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.where(\"rolling, ~station 50\"))()"
+ },
+ {
+  "do": "shot",
+  "name": "08-driving-arch"
+ },
+ {
+  "do": "wait",
+  "ms": 1100
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.where(\"rolling, past the arch\"))()"
+ },
+ {
+  "do": "shot",
+  "name": "09-driving-deep"
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__f.halt())()"
+ },
+ {
+  "do": "eval",
+  "js": "(() => { window.__f.put(158.9, 46.7, 158.5); return \"at the arch\"; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 1200
+ },
+ {
+  "do": "gpu"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "shot",
+  "name": "10-arch-final"
+ }
+]

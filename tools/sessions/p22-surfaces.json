@@ -1,0 +1,9 @@
+[
+  { "do": "wait", "ms": 600 },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const t = [...r.objects.values()].find(o => o.controller); t.feetPosition.x = 60; t.feetPosition.z = 190; t.velocity.x = 0; t.velocity.z = 0; t.rotation.yaw = 200; return 'town'; })()" },
+  { "do": "wait", "ms": 1200 },
+  { "do": "shot", "name": "town-cobbles" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const t = [...r.objects.values()].find(o => o.controller); t.feetPosition.x = 150; t.feetPosition.z = 70; t.velocity.x = 0; t.velocity.z = 0; t.rotation.yaw = 200; return 'gully'; })()" },
+  { "do": "wait", "ms": 1200 },
+  { "do": "shot", "name": "gully-gravel" }
+]

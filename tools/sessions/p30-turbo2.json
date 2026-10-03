@@ -1,0 +1,10 @@
+[
+  {"do":"wait","ms":9000},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; return { phase: g.place.state.race?.phase, pos: g.getObject(g.place.players[0].state.tankId)?.feetPosition }; })()"},
+  {"do":"sample","clear":true,"on":true},
+  {"do":"hold","keys":["w","Shift"],"ms":8000},
+  {"do":"wait","ms":12000},
+  {"do":"sample","on":false},
+  {"do":"eval","js":"(() => { const s = window.__P30.s; const f = (v) => s.find(x => x.v <= v); const a = f(0.97), z = f(0.03); const mid = s.filter(x => x.v > 0.03 && x.v < 0.97 && x.on); const ref = (() => { // refill sample: after the burn, the meter climbs back\n     const end = s[s.length-1]; return null; })(); return { samples: s.length, fullAt: a && { sim: a.sim, wall: a.wall, v: a.v }, emptyAt: z && { sim: z.sim, wall: z.wall, v: z.v }, simSeconds: a && z ? +((z.sim - a.sim)/1000).toFixed(2) : null, wallSeconds: a && z ? +((z.wall - a.wall)/1000).toFixed(2) : null, peakSpeed: Math.max(...s.map(x=>x.spd)), peakSpeedWithTurbo: Math.max(...s.filter(x=>x.on).map(x=>x.spd)), peakSpeedNoTurbo: Math.max(...s.filter(x=>!x.on).map(x=>x.spd)), stunSamples: s.filter(x=>x.stun>0).length, offRoadSamples: s.filter(x=>Math.abs(x.x)>14).length, series: s.map(x=>[x.sim,x.v,x.on?1:0,x.spd,x.x,x.z]) }; })()"},
+  {"do":"shot","name":"p30-turbo"}
+]

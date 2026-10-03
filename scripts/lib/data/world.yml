@@ -1,0 +1,203 @@
+# World facts the sound engine is built on. The game tree is text-first: no media is committed, so
+# every clip named in scripts/lib/data/*.yml is SYNTHESISED at run time by runtime/builtins/audio.js
+# (oscillators, filtered noise, envelopes and a sequencer) and mixed by runtime/engine/audio.js.
+# Nothing is fetched and nothing is downloaded; the paths below are the NAMES the game uses, and the
+# recipe that answers each one lives in the audio kit. Dropping a real file at one of these paths still
+# works — the engine falls back to it — but the build does not need one.
+#
+# The three that are continuous rather than one-shots:
+#   engine   one voice per tank, never restarted; its pitch, filter and clatter rate follow speed
+#   loop     a bed that rides a moving object (a missile in flight, a smoke cloud on the road)
+#   music    a bass line, a chord bed and a drum pattern, sequenced ahead of the clock
+#
+# Mix: one-shots peak at about -2..-6 dBFS before the caller's own volume, the engine sits near -20 dBFS
+# at the master, the music lives under both and ducks by 6 dB when something loud goes off. A limiter
+# on the master is the safety net. Levels are the numbers measured through an OfflineAudioContext.
+terrain:
+  baseHeight: 0
+
+audio:
+  # the buses, and what lives on each one
+  buses:
+    sfx: one-shots, positioned in 3D against the camera
+    engine: one continuous voice per tank
+    music: the sequenced beds, ducked by anything loud
+    ambience: birdsong and leaves, one bed for the place
+  master: limiter then 0.9; the limiter is set so no combination of voices reaches 0 dBFS
+
+  # every clip the game names, what fires it, and what it does
+  clips:
+    # --- the tank ---------------------------------------------------------------------------
+    - clip: sfx-heavy-tank-diesel-engine-running-with-steel-track-clatter-loop.mp3
+      kind: engine
+      built: "a low diesel clatter at idle rising and hardening with the throttle, a turbo spool, a hard-edged roar on boost"
+      fires: "always, once per tank; pitch and filter follow the tank's own speed and throttle"
+      level: "-20 dBFS peak at the master (about 9 m behind the tank), quieter as the camera falls back"
+    - clip: sfx-tank-cannon-fire-deep-boom-with-metallic-ring.mp3
+      kind: one-shot
+      built: "a deep boom under a crack, with the barrel's ring on top"
+      fires: "click to fire, at the muzzle, positioned in 3D"
+      level: "-3.3 dBFS peak, -26 dBFS RMS"
+    - clip: sfx-heavy-steel-tank-landing-thump-on-dirt-with-suspension-clank.mp3
+      kind: one-shot
+      built: "a thud, then the suspension letting go"
+      fires: "a tank airborne long enough to land"
+      level: "-5.7 dBFS peak"
+
+    # --- the fight ---------------------------------------------------------------------------
+    - clip: sfx-tank-shell-explosion-hitting-steel-armor-clang.mp3
+      kind: one-shot
+      built: "five inharmonic partials ringing like a struck plate, over a body that says 'a tank'"
+      fires: "a shell hitting a tank"
+      level: "-7.4 dBFS peak"
+    - clip: sfx-tank-shell-explosion-in-dirt-thud.mp3
+      kind: one-shot
+      built: "a low crunch and a falling sine: dirt, nothing that rings"
+      fires: "a shell hitting the ground"
+      level: "-5.3 dBFS peak"
+    - clip: sfx-shell-slamming-into-your-tank-armor-close-heavy-boom-with-metal-ring.mp3
+      kind: one-shot
+      built: "a close boom with your own hull ringing after it; not spatial, it is in your ear"
+      fires: "you get hit by anything but oil"
+      level: "-2.4 dBFS peak, the loudest thing in the game"
+    - clip: sfx-landmine-explosion-big-deep-boom-with-debris.mp3
+      kind: one-shot
+      built: "a very low, very long boom, then chunks of road going everywhere"
+      fires: "a landmine goes off"
+      level: "-2.7 dBFS peak"
+    - clip: sfx-shell-ricochet-off-energy-shield-ping.mp3
+      kind: one-shot
+      built: "four bright partials, the energy coming back"
+      fires: "a shell off a shield"
+      level: "-5.9 dBFS peak"
+    - clip: sfx-shell-hits-enemy-tank-far-metal-clang-confirm.mp3
+      kind: one-shot
+      built: "the clang, rolled off and arriving late, as it would from over there"
+      fires: "you hit a rival; the confirm you hear in your own cockpit"
+      level: "-6.4 dBFS peak"
+    - clip: sfx-hitmarker-click.mp3
+      kind: one-shot
+      built: "a 20 ms tick"
+      fires: "a hit confirm"
+      level: "-6.5 dBFS peak, 2% of the window"
+
+    # --- the six items -----------------------------------------------------------------------
+    - clip: sfx-arcade-item-box-smash-sparkle-chime.mp3
+      kind: one-shot
+      built: "a smash, four bells up a scale, and sparkle"
+      fires: "driving through an item box"
+      level: "-5.9 dBFS peak"
+    - clip: sfx-turbo-boost-whoosh-with-engine-roar.mp3
+      kind: one-shot
+      built: "air being eaten on a climbing band, over a saturated saw that hardens and drops"
+      fires: "SHIFT turbo, and every time a tank boosts"
+      level: "-4.0 dBFS peak, -17 dBFS RMS (the longest, loudest one-shot)"
+    - clip: sfx-rocket-booster-ignition-roar-whoosh.mp3
+      kind: one-shot
+      built: "an ignition bang, then a fast burn and a roar"
+      fires: "the turbo item (E with a boost in the slot)"
+      level: "-5.4 dBFS peak"
+    - clip: sfx-homing-missile-launch-hiss-and-lock-beep.mp3
+      kind: one-shot
+      built: "launch gas, a departing hiss, and three lock beeps"
+      fires: "the homing shell item"
+      level: "-4.0 dBFS peak"
+    - clip: sfx-missile-flight-whistle-loop.mp3
+      kind: loop
+      built: "a bandpassed hiss with a vibrato sine under it, both climbing with the shell's speed"
+      fires: "while a homing shell is in flight; positioned on the shell"
+      level: "rides the shell at its own gain, gone by 45 m"
+    - clip: sfx-heavy-metal-landmine-drop-clank-and-arming-beep.mp3
+      kind: one-shot
+      built: "a plate hitting dirt, then three beeps climbing as it arms"
+      fires: "the landmine item"
+      level: "-4.3 dBFS peak"
+    - clip: sfx-thick-oil-barrel-splash-glug.mp3
+      kind: one-shot
+      built: "a pour, then three glugs each diving, then it spreading"
+      fires: "the oil item"
+      level: "-8.1 dBFS peak"
+    - clip: sfx-tank-tracks-skidding-on-oil-screech-spin.mp3
+      kind: one-shot
+      built: "a wandering bandpass screech under a metal shriek, with the tracks dragging"
+      fires: "a tank spinning on the oil slick"
+      level: "-6.8 dBFS peak"
+    - clip: sfx-energy-shield-power-up-hum-rising.mp3
+      kind: one-shot
+      built: "four partials rising over 0.8 s through a filter that opens as they climb"
+      fires: "the shield item"
+      level: "-5.1 dBFS peak"
+    - clip: sfx-energy-shield-shatter-glassy-pop.mp3
+      kind: one-shot
+      built: "a pop, a bright falling zing, and nine glassy shards"
+      fires: "a shield breaking"
+      level: "-2.1 dBFS peak"
+    - clip: sfx-smoke-grenade-thunk-pop-and-thick-hiss.mp3
+      kind: one-shot
+      built: "a grenade body on the road, a pop, then thick hiss that fills the road for 1.75 s"
+      fires: "the smoke grenade item"
+      level: "-4.0 dBFS peak, -22.5 dBFS RMS"
+    - clip: sfx-thick-smoke-hiss-loop.mp3
+      kind: loop
+      built: "filtered pink noise with a slow wobble on its level"
+      fires: "while a smoke cloud is alive; positioned on the cloud"
+      level: "rides the cloud at its own gain, gone by 40 m"
+
+    # --- the race ----------------------------------------------------------------------------
+    - clip: sfx-arcade-race-countdown-beep-short-square-wave-blip.mp3
+      kind: one-shot
+      built: "a short square blip with its octave and 15th on top"
+      fires: "3-2-1, once a second"
+      level: "-6.1 dBFS peak, 8% of the window"
+    - clip: sfx-arcade-race-start-go-high-beep-long-bright.mp3
+      kind: one-shot
+      built: "a hit, then a long blip climbing, then its tail"
+      fires: "GO"
+      level: "-4.5 dBFS peak"
+    - clip: sfx-arcade-lap-complete-bright-two-note-chime.mp3
+      kind: one-shot
+      built: "two bells, E5 then B5, with their upper partials"
+      fires: "crossing the line on a lap"
+      level: "-4.4 dBFS peak"
+    - clip: sfx-arcade-final-lap-alert-bell-triple-ring.mp3
+      kind: one-shot
+      built: "three bell strikes a fifth apart under a low thump"
+      fires: "starting the last lap"
+      level: "-4.0 dBFS peak"
+    - clip: sfx-arcade-race-finish-chequered-flag-short-brass-fanfare.mp3
+      kind: one-shot
+      built: "a snare roll, then G C E G as brass stabs, then the held chord"
+      fires: "a racer finishes who is not the player"
+      level: "-2.1 dBFS peak"
+    - clip: sfx-arcade-victory-jingle-brass-drums-first-place.mp3
+      kind: one-shot
+      built: "a two-bar drum build under a brass melody, a roll into the last hit"
+      fires: "the player finishes first"
+      level: "-4.2 dBFS peak"
+    - clip: sfx-arcade-respawn-whoosh-bright-rising-chime.mp3
+      kind: one-shot
+      built: "a whoosh under you and a five-note chime rising out of it"
+      fires: "the referee snaps a stuck racer back onto the road"
+      level: "-3.5 dBFS peak"
+
+    # --- beds --------------------------------------------------------------------------------
+    - clip: music-driving-retro-arcade-rock-electric-guitar-drums-race-loop.mp3
+      kind: music
+      built: "144 BPM, 8 bars: bass eighths, a distorted power-chord bed, kick/snare/hat, a lead riff, i-VI-III-VII in A minor"
+      fires: "the referee, under the countdown and the race"
+      level: "at the volume the referee asks for (0.5), about -8 dBFS peak; ducked 6 dB by a loud one-shot"
+    - clip: music-upbeat-arcade-victory-lap-synth-brass-loop.mp3
+      kind: music
+      built: "132 BPM, brighter: a brass stab walking C E G C', a walking bass, a backbeat"
+      fires: "the referee, over the results screen"
+      level: "as above"
+    - clip: music-upbeat-retro-rock-racing-driving-guitar-drums-loop.mp3
+      kind: music
+      built: "152 BPM E major vamp, palm-muted chord stabs on every eighth, lead riff"
+      fires: "named by the place's own music object; the referee wins, so this recipe is a spare"
+      level: "as above"
+    - clip: ambience-birdsong-after-rain-dripping-leaves-countryside-loop.mp3
+      kind: ambience
+      built: "a wind-and-leaves bed with occasional birdsong, placed in the stereo field"
+      fires: "once, from the place's ambience object"
+      level: "about -22 dBFS peak, the quietest thing in the game"

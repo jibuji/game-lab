@@ -1,0 +1,18 @@
+[
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "eval",
+  "js": "(() => {\n  const g = window.__tankRally; if (!g) return \"no game\";\n  const rt = g.runtime;\n  if (window.__b) return \"already\";\n  const GUL = [[165, -10], [158, 55], [130, 120]];\n  const dist = (x, z) => {\n    let best = 1e9;\n    for (let i = 0; i < GUL.length - 1; i++) {\n      const a = GUL[i], b = GUL[i + 1], vx = b[0] - a[0], vz = b[1] - a[1], L2 = vx * vx + vz * vz;\n      let t = L2 ? ((x - a[0]) * vx + (z - a[1]) * vz) / L2 : 0;\n      t = Math.max(0, Math.min(1, t));\n      const d = Math.hypot(x - (a[0] + vx * t), z - (a[1] + vz * t));\n      if (d < best) best = d;\n    }\n    return best;\n  };\n  const S = { inLane: {}, shots: {}, lastShot: 0, races: 0, firstRaceSeen: null };\n  window.__b = S;\n  const orig = rt.frame.bind(rt);\n  let acc = 0;\n  rt.frame = (dt) => {\n    try {\n      acc += dt;\n      const r = rt.place.state?.race;\n      if (r?.raceNo != null && r.raceNo !== S.firstRaceSeen) { S.firstRaceSeen = r.raceNo; S.races = r.raceNo; }\n      if (acc >= 100) {\n        acc = 0;\n        for (const o of rt.objects.values()) {\n          if (!(o.tags ?? []).includes(\"tank\")) continue;\n          const nm = rt.place.state?.race?.standings?.find((s) => s.id === o.id)?.name ?? o.id;\n          if (o.state?.bot && dist(o.feetPosition.x, o.feetPosition.z) < 12) S.inLane[nm] = (S.inLane[nm] ?? 0) + 0.1;\n          // every shell any bot puts into the world, and what it ended on\n          if (o.state?.shotsFired != null) { const d = o.state.shotsFired - (S.shots[o.id] ?? 0); if (d > 0) S.shots[o.id] = o.state.shotsFired; }\n        }\n      }\n    } catch (e) { rt.log(\"p25 bot watcher error\", String(e)); }\n    orig(dt);\n  };\n  S.read = () => {\n    const tanks = [...rt.objects.values()].filter((o) => (o.tags ?? []).includes(\"tank\"));\n    const rows = tanks.map((o) => ({ id: o.id, bot: !!o.state?.bot,\n      name: rt.place.state?.race?.standings?.find((s) => s.id === o.id)?.name ?? o.id,\n      fired: o.state?.shotsFired ?? 0, landed: o.state?.hitsLanded ?? 0, taken: o.state?.hitsTaken ?? 0 }));\n    const bots = rows.filter((r) => r.bot);\n    return { race: rt.place.state?.race?.raceNo, phase: rt.place.state?.race?.phase,\n      secondsInLane: S.inLane, racesSeen: S.races,\n      botShots: bots.reduce((p, r) => p + r.fired, 0), botHits: bots.reduce((p, r) => p + r.landed, 0),\n      rows };\n  };\n  return \"bot watcher installed\";\n})()"
+ },
+ {
+  "do": "wait",
+  "ms": 175000
+ },
+ {
+  "do": "eval",
+  "js": "(() => window.__b.read())()"
+ }
+]

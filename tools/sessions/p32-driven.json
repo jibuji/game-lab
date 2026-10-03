@@ -1,0 +1,8 @@
+[
+  {"do":"wait","ms":8000},
+  {"do":"eval","js":"(() => { window.__P32OLD = false; window.__P32T = []; return 'armed: NEW rule'; })()"},
+  {"do":"eval","js":"(async () => { const g = window.__tankRally.runtime; window.__LAPS = []; window.__PREV = null; window.__POLL = setInterval(() => { const id = g.place.players[0].state.tankId, tank = g.getObject(id); const row = (g.place.state.race?.standings ?? []).find((x) => x.id === id); if (row && window.__PREV && row.lap !== window.__PREV.lap) window.__LAPS.push({ lap: row.lap, lastLap: row.lastLap ? Math.round(row.lastLap) : null, best: row.bestLap ? Math.round(row.bestLap) : null, at: Math.round(g.clock) }); window.__PREV = row ?? window.__PREV; window.__BACKS = window.__BACKS ?? []; }, 200); return 'poll armed'; })()"},
+  {"do":"hold","keys":["w"],"ms":125000},
+  {"do":"eval","js":"(() => { clearInterval(window.__POLL); const g = window.__tankRally.runtime; const id = g.place.players[0].state.tankId, tank = g.getObject(id); const row = (g.place.state.race?.standings ?? []).find((x) => x.id === id); return { laps: window.__LAPS, rescues: tank.state.rescues ?? 0, unsticks: tank.state.unsticks ?? 0, lap: row?.lap, prog: row?.prog, pos: row?.pos, phase: g.place.state.race?.phase }; })()"},
+  {"do":"shot","name":"p32-driven-end"}
+]

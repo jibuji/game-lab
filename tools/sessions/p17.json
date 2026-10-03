@@ -1,0 +1,20 @@
+[
+  { "do": "wait", "ms": 300 },
+  { "do": "eval", "js": "(async()=>{const m=await import('/tools/p17-probe.js'); window.__p17=m; return m.install()})()" },
+  { "do": "wait", "ms": 800 },
+  { "do": "shot", "name": "01-grid" },
+  { "do": "eval", "js": "new Promise(async r=>{const R=()=>window.__tankRally.runtime.place.state.race; const t0=Date.now(); while(R().phase!=='racing'&&Date.now()-t0<30000) await new Promise(s=>setTimeout(s,200)); r('GO at '+Math.round(window.__tankRally.runtime.clock)+'ms')})" },
+  { "do": "wait", "ms": 2500 },
+  { "do": "shot", "name": "02-launch" },
+  { "do": "wait", "ms": 8000 },
+  { "do": "shot", "name": "03-pack" },
+  { "do": "eval", "js": "new Promise(r=>setTimeout(r,12000))" },
+  { "do": "shot", "name": "04-mid" },
+  { "do": "eval", "js": "JSON.stringify({t:Math.round(window.__tankRally.runtime.clock),m:window.__p17.report?0:0})" },
+  { "do": "eval", "js": "new Promise(async r=>{const R=()=>window.__tankRally.runtime.place.state.race; const t0=Date.now(); while(R().phase!=='finished'&&Date.now()-t0<400000){ await new Promise(s=>setTimeout(s,500)); if((Date.now()-t0)%20000<600) console.log('p17 t='+Math.round(window.__tankRally.runtime.clock)+' lap='+R().lap+' p='+JSON.stringify((R().standings||[]).map(s=>s.name+':'+Math.round(s.prog||0)))); } r('phase='+R().phase+' at '+Math.round(window.__tankRally.runtime.clock))})" },
+  { "do": "wait", "ms": 2000 },
+  { "do": "shot", "name": "05-finish" },
+  { "do": "wait", "ms": 4000 },
+  { "do": "shot", "name": "06-results" },
+  { "do": "eval", "js": "JSON.stringify(window.__p17.report(),null,1)" }
+]

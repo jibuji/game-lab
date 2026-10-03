@@ -1,0 +1,14 @@
+[
+  {
+    "do": "wait",
+    "ms": 600
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  const c = R.camera.position, f = t.feetPosition;\n  const grid = R.ensureProxy();\n  const CELL = 4;\n  const ax = c.x, ay = c.y, az = c.z;\n  const bx = f.x, by = f.y + 2.3, bz = f.z;\n  const dx = bx - ax, dy = by - ay, dz = bz - az;\n  const L = Math.hypot(dx, dy, dz);\n  const steps = Math.ceil(L / (CELL * 0.5));\n  const hits = [];\n  for (let s = 0; s <= steps; s++) {\n    const u = s / steps, px = ax + dx * u, py = ay + dy * u, pz = az + dz * u;\n    const ix = Math.floor((px - grid.minX) / CELL), iy = Math.floor((py - grid.minY) / CELL), iz = Math.floor((pz - grid.minZ) / CELL);\n    if (ix < 0 || iz < 0 || iy < 0 || ix >= grid.nx || iz >= grid.nz || iy >= grid.ny) continue;\n    const ci = grid._i(ix, iy, iz);\n    if (!grid.used[ci]) continue;\n    const k = ci * 6;\n    hits.push({\n      u: +u.toFixed(2), at: [px, py, pz].map((n) => +n.toFixed(1)),\n      box: [0, 1, 2, 3, 4, 5].map((i) => +grid.box[k + i].toFixed(1)),\n      size: [+(grid.box[k+3]-grid.box[k]).toFixed(1), +(grid.box[k+4]-grid.box[k+1]).toFixed(1), +(grid.box[k+5]-grid.box[k+2]).toFixed(1)],\n    });\n  }\n  // which scenery objects have geometry inside those boxes?\n  const owners = {};\n  for (const [id, gm] of R.meshes) {\n    const o = R.runtime.objects.get(id);\n    const tags = (o?.tags ?? []).join(\",\");\n    const key = o?.primitive?.script?.replace(\"scripts/gen/\", \"\") ?? (\"prim:\" + (o?.primitive?.kind ?? \"?\"));\n    if (!owners[key]) owners[key] = { n: 0, tags };\n    owners[key].n++;\n  }\n  let usedCells = 0;\n  for (let i = 0; i < grid.used.length; i++) usedCells += grid.used[i];\n  return {\n    camToHull: +L.toFixed(2), steps, cellsAlong: hits.length,\n    grid: { nx: grid.nx, ny: grid.ny, nz: grid.nz, cells: grid.used.length, usedCells,\n            memoryMB: +((grid.box.length * 4 + grid.used.length) / 1048576).toFixed(1) },\n    firstHits: hits.slice(0, 8),\n    sceneryByScript: owners,\n    skyDomeInScene: !!R.skyDome,\n  };\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  const c = R.camera.position, f = t.feetPosition;\n  const out = {};\n  for (const pad of [0.9, 0.3, 0]) {\n    const r = R.sightBlock(f.x, f.y + 2.3, f.z, c.x, c.y, c.z, pad, t.id);\n    out[\"pad\" + pad] = r.map((v) => ({ id: v.id, t: +v.t.toFixed(2), r: +v.r.toFixed(1), static: v.static,\n      name: v.obj?.id ?? null, script: v.obj?.primitive?.script?.replace(\"scripts/gen/\", \"\") ?? null }));\n  }\n  return out;\n})()"
+  }
+]

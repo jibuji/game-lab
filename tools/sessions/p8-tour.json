@@ -1,0 +1,130 @@
+[
+  {
+    "do": "tap",
+    "key": "h"
+  },
+  {
+    "do": "wait",
+    "ms": 600
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  if (!t) return \"no controlled hull\";\n  const L = Math.hypot(0, -1) || 1;\n  const yaw = Math.atan2(-(0) / L, -(-1) / L) * 180 / Math.PI;\n  t.feetPosition = { x: 0, y: 0, z: 35 };\n  t.velocity = { x: 0, y: 0, z: 0 };\n  t.rotation = { ...t.rotation, yaw };\n  t.autoDrive = false;\n  return { at: [0, 35], yaw: +yaw.toFixed(0) };\n})()"
+  },
+  {
+    "do": "wait",
+    "ms": 2500
+  },
+  {
+    "do": "shot",
+    "name": "tour-1-start-finish"
+  },
+  {
+    "do": "hold",
+    "key": "w",
+    "ms": 2500
+  },
+  {
+    "do": "wait",
+    "ms": 600
+  },
+  {
+    "do": "shot",
+    "name": "tour-1b-start-moving"
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  if (!t) return \"no controlled hull\";\n  const L = Math.hypot(0, -1) || 1;\n  const yaw = Math.atan2(-(0) / L, -(-1) / L) * 180 / Math.PI;\n  t.feetPosition = { x: -4, y: 0, z: 30 };\n  t.velocity = { x: 0, y: 0, z: 0 };\n  t.rotation = { ...t.rotation, yaw };\n  t.autoDrive = false;\n  return { at: [-4, 30], yaw: +yaw.toFixed(0) };\n})()"
+  },
+  {
+    "do": "wait",
+    "ms": 2500
+  },
+  {
+    "do": "shot",
+    "name": "tour-2-grandstand"
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  if (!t) return \"no controlled hull\";\n  const L = Math.hypot(-7, 65) || 1;\n  const yaw = Math.atan2(-(-7) / L, -(65) / L) * 180 / Math.PI;\n  t.feetPosition = { x: 163, y: 0, z: -12 };\n  t.velocity = { x: 0, y: 0, z: 0 };\n  t.rotation = { ...t.rotation, yaw };\n  t.autoDrive = false;\n  return { at: [163, -12], yaw: +yaw.toFixed(0) };\n})()"
+  },
+  {
+    "do": "wait",
+    "ms": 3000
+  },
+  {
+    "do": "shot",
+    "name": "tour-3-gully"
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  if (!t) return \"no controlled hull\";\n  const L = Math.hypot(34, 25) || 1;\n  const yaw = Math.atan2(-(34) / L, -(25) / L) * 180 / Math.PI;\n  t.feetPosition = { x: 6, y: 0, z: 180 };\n  t.velocity = { x: 0, y: 0, z: 0 };\n  t.rotation = { ...t.rotation, yaw };\n  t.autoDrive = false;\n  return { at: [6, 180], yaw: +yaw.toFixed(0) };\n})()"
+  },
+  {
+    "do": "wait",
+    "ms": 500
+  },
+  {
+    "do": "shot",
+    "name": "tour-4-town"
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  if (!t) return \"no controlled hull\";\n  const L = Math.hypot(34, 25) || 1;\n  const yaw = Math.atan2(-(34) / L, -(25) / L) * 180 / Math.PI;\n  t.feetPosition = { x: 30, y: 0, z: 193 };\n  t.velocity = { x: 0, y: 0, z: 0 };\n  t.rotation = { ...t.rotation, yaw };\n  t.autoDrive = false;\n  return { at: [30, 193], yaw: +yaw.toFixed(0) };\n})()"
+  },
+  {
+    "do": "wait",
+    "ms": 500
+  },
+  {
+    "do": "shot",
+    "name": "tour-4b-town"
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  if (!t) return \"no controlled hull\";\n  const L = Math.hypot(0, -1) || 1;\n  const yaw = Math.atan2(-(0) / L, -(-1) / L) * 180 / Math.PI;\n  t.feetPosition = { x: 0, y: 0, z: -40 };\n  t.velocity = { x: 0, y: 0, z: 0 };\n  t.rotation = { ...t.rotation, yaw };\n  t.autoDrive = false;\n  return { at: [0, -40], yaw: +yaw.toFixed(0) };\n})()"
+  },
+  {
+    "do": "wait",
+    "ms": 2500
+  },
+  {
+    "do": "shot",
+    "name": "tour-5-horizon"
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  if (!t) return \"no controlled hull\";\n  const L = Math.hypot(0, -1) || 1;\n  const yaw = Math.atan2(-(0) / L, -(-1) / L) * 180 / Math.PI;\n  t.feetPosition = { x: 9, y: 0, z: 20 };\n  t.velocity = { x: 0, y: 0, z: 0 };\n  t.rotation = { ...t.rotation, yaw };\n  t.autoDrive = false;\n  return { at: [9, 20], yaw: +yaw.toFixed(0) };\n})()"
+  },
+  {
+    "do": "hold",
+    "key": "w",
+    "ms": 1800
+  },
+  {
+    "do": "hold",
+    "key": "d",
+    "ms": 900
+  },
+  {
+    "do": "wait",
+    "ms": 300
+  },
+  {
+    "do": "shot",
+    "name": "tour-6-into-the-hedge"
+  },
+  {
+    "do": "hold",
+    "key": "w",
+    "ms": 1200
+  },
+  {
+    "do": "wait",
+    "ms": 300
+  },
+  {
+    "do": "shot",
+    "name": "tour-6b-into-the-hedge"
+  }
+]

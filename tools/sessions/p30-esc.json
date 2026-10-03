@@ -1,0 +1,17 @@
+[
+  {"do":"wait","ms":9000},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; const p = g.place.players[0]; let body = null; for (const o of g.objects.values()) if ((o.tags??[]).includes('player')) body = o; return { players: g.place.players.length, helpOpen: p?.state?.helpOpen, bodyHelpOpen: body?.state?.helpOpen, bodyId: body?.id, phase: g.place.state.race?.phase, sendAction: typeof window.sendAction, activeElement: document.activeElement?.tagName + '.' + (document.activeElement?.className ?? '') }; })()"},
+  {"do":"shot","name":"p30-esc-0-before"},
+  {"do":"tap","key":"Escape"},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; return { at: 'immediately after Escape', players: g.place.players.length, phase: g.place.state.race?.phase, cardOpen: !!document.querySelector('#rh .veil .card'), quitBtn: !!document.querySelector('#rh .hb.quit') }; })()"},
+  {"do":"shot","name":"p30-esc-1-immediate"},
+  {"do":"wait","ms":1200},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; const p = g.place.players[0]; return { at: '1.2 s after Escape', players: g.place.players.length, phase: g.place.state.race?.phase, helpOpen: p?.state?.helpOpen, cardOpen: !!document.querySelector('#rh .veil .card'), cardTitle: document.querySelector('#rh .card h1')?.textContent ?? null, veilCount: document.querySelectorAll('#rh .veil').length }; })()"},
+  {"do":"shot","name":"p30-esc-2-1s"},
+  {"do":"wait","ms":3500},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; const p = g.place.players[0]; return { at: '4.7 s after Escape', players: g.place.players.length, phase: g.place.state.race?.phase, helpOpen: p?.state?.helpOpen, cardOpen: !!document.querySelector('#rh .veil .card'), veilCount: document.querySelectorAll('#rh .veil').length, banner: document.querySelector('#rh .centre')?.textContent?.slice(0, 120) }; })()"},
+  {"do":"shot","name":"p30-esc-3-5s"},
+  {"do":"wait","ms":6000},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; const p = g.place.players[0]; return { at: '11 s after Escape', players: g.place.players.length, phase: g.place.state.race?.phase, helpOpen: p?.state?.helpOpen, cardOpen: !!document.querySelector('#rh .veil .card'), raceNo: g.place.state.race?.raceNo }; })()"},
+  {"do":"shot","name":"p30-esc-4-11s"}
+]

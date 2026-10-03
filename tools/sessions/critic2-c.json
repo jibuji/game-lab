@@ -1,0 +1,8 @@
+[
+{"do":"eval","js":"(()=>{const g=window.__tankRally;return {runtimeKeys:Object.keys(g.runtime),inputKeys:g.runtime.input?Object.keys(g.runtime.input):null,pointer:g.runtime.input&&g.runtime.input.pointer};})()"},
+{"do":"mouse","x":760,"y":310},
+{"do":"eval","js":"(()=>{const g=window.__tankRally;const i=g.runtime.input;return {pointer:i&&i.pointer,cfg:Object.keys(i&&i.keyActions||{}).slice(0,8)};})()"},
+{"do":"mouse","x":640,"y":520},
+{"do":"eval","js":"(()=>{const g=window.__tankRally;const i=g.runtime.input;return {pointer:i&&i.pointer};})()"},
+{"do":"eval","js":"(async()=>{const g=window.__tankRally;const r=g.runtime;const c=g.renderer.canvas;c.dispatchEvent(new PointerEvent('pointermove',{clientX:500,clientY:480,bubbles:true}));await new Promise(z=>setTimeout(z,60));return {afterSynthetic:r.input&&r.input.pointer};})()"}
+]

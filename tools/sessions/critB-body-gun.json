@@ -1,0 +1,16 @@
+[
+ { "do": "wait", "ms": 5000 },
+ { "do": "eval", "js": "(()=>{window.__critB.reset();window.__critB.start({skill:1});return 'go';})()" },
+ { "do": "wait", "ms": 22000 },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" },
+ { "do": "eval", "js": "(async()=>JSON.stringify(await window.__GUN(4)))()" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" },
+ { "do": "shot", "name": "critB-gun-1" },
+ { "do": "wait", "ms": 30000 },
+ { "do": "eval", "js": "JSON.stringify({b:window.__critB.brief(),hits:window.__critB.hits})" },
+ { "do": "shot", "name": "critB-gun-2" },
+ { "do": "wait", "ms": 30000 },
+ { "do": "eval", "js": "JSON.stringify({b:window.__critB.brief(),hits:window.__critB.hits})" },
+ { "do": "wait", "ms": 30000 },
+ { "do": "eval", "js": "JSON.stringify({b:window.__critB.brief(),hits:window.__critB.hits})" }
+]

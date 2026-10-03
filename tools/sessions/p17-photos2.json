@@ -1,0 +1,23 @@
+[
+  { "do": "eval", "js": "(async()=>{const m=await import('/tools/p17-probe.js'); window.__p17=m; m.install([]); return 'autopilot on'})()" },
+  { "do": "eval", "js": "new Promise(async r=>{const R=()=>window.__tankRally.runtime.place.state.race; const t0=Date.now(); while(R().phase!=='racing'&&Date.now()-t0<25000) await new Promise(s=>setTimeout(s,200)); r('GO')})" },
+  { "do": "wait", "ms": 1500 },
+  { "do": "shot", "name": "01-launch" },
+  { "do": "wait", "ms": 2500 },
+  { "do": "shot", "name": "02-alongside" },
+  { "do": "wait", "ms": 2500 },
+  { "do": "shot", "name": "03-alongside2" },
+  { "do": "wait", "ms": 4000 },
+  { "do": "shot", "name": "04-pack" },
+  { "do": "wait", "ms": 6000 },
+  { "do": "shot", "name": "05-pack2" },
+  { "do": "wait", "ms": 8000 },
+  { "do": "shot", "name": "06-mid" },
+  { "do": "eval", "js": "(()=>{const G=window.__tankRally; const R=G.runtime.place.state.race; const T=[...G.runtime.objects.values()].filter(o=>(o.tags??[]).includes('tank')); const p=T.find(o=>o.controller!=null); const near=T.filter(o=>o!==p).map(o=>({n:R.standings.find(s=>s.id===o.id)?.name,d:+Math.hypot(o.feetPosition.x-p.feetPosition.x,o.feetPosition.z-p.feetPosition.z).toFixed(1)})).sort((a,b)=>a.d-b.d); return JSON.stringify({t:Math.round(G.runtime.clock), me:JSON.stringify(window.__p17.current()), nearest:near.slice(0,3)})})()" },
+  { "do": "wait", "ms": 10000 },
+  { "do": "shot", "name": "07-late" },
+  { "do": "wait", "ms": 15000 },
+  { "do": "shot", "name": "08-later" },
+  { "do": "eval", "js": "(()=>{const G=window.__tankRally; const r=G.runtime.place.state.race; const ai=[...G.runtime.objects.values()].filter(o=>o.state?.bot).map(o=>({n:o.state.racerName,hits:o.state.aiRace?.hits??0,by:o.state.aiRace?.by??null})); return JSON.stringify({t:Math.round(G.runtime.clock),phase:r.phase,st:r.standings.map(s=>s.name+':'+Math.round(s.prog)),ai,probe:window.__p17&&window.__p17.current()})})()" },
+  { "do": "shot", "name": "09-end" }
+]

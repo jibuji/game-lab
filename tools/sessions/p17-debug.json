@@ -1,0 +1,4 @@
+[
+  { "do": "wait", "ms": 1500 },
+  { "do": "eval", "js": "JSON.stringify({p17:!!window.__p17, err:window.__p17Err, arch:(JSON.parse(sessionStorage.getItem('p17-measure-v1')||'{}').arch||[]).length, live:!!sessionStorage.getItem('p17-live-v1'), shots:(window.__p17Shots||[]).length})" }
+]

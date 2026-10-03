@@ -1,0 +1,10 @@
+[
+  {"do":"wait","ms":6000},
+  {"do":"eval","js":"(() => { const g = window.__tankRally.runtime; const id = g.place.players[0].state.tankId; window.__P30 = { id, s: [], armed: false }; const tick = () => { const o = g.getObject(id); if (!o) return; const w = window.__P30; if (w.armed) w.s.push({ t: +g.clock.toFixed(1), wall: +performance.now().toFixed(0), v: +o.state.turbo.toFixed(3), on: !!o.state.turboOn, spd: +Math.hypot(o.velocity?.x??0,o.velocity?.z??0).toFixed(2), stun: Math.max(0, Math.round((o.state.stunUntil??0)-g.clock)), x: +o.feetPosition.x.toFixed(1), z: +o.feetPosition.z.toFixed(1) }); requestAnimationFrame(tick); }; requestAnimationFrame(tick); return 'sampler armed for ' + id; })()"},
+  {"do":"hold","key":"w","ms":7000},
+  {"do":"eval","js":"(() => { window.__P30.armed = true; return 'armed at clock ' + Math.round(window.__tankRally.runtime.clock); })()"},
+  {"do":"hold","key":"Shift","ms":5000},
+  {"do":"wait","ms":9000},
+  {"do":"eval","js":"(() => { const s = window.__P30.s; const t0 = s[0]?.t ?? 0; const first = (v) => s.find(x => x.v <= v); const a = first(0.98), b = first(0.02), z = first(0.001); const slope = a && z ? ((a.v - z.v) / ((z.t - a.t) / 1000)) : null; return { n: s.length, t0, a90: a && { t: a.t, wall: a.wall, v: a.v }, a02: b && { t: b.t, wall: b.wall, v: b.v }, zero: z && { t: z.t, wall: z.wall }, drainPerSec: slope, simSecFromFullToEmpty: a && z ? +((z.t - a.t) / 1000).toFixed(2) : null, wallSec: a && z ? +((z.wall - a.wall) / 1000).toFixed(2) : null, clockStartWall: s[0]?.wall, stunFrames: s.filter(x => x.stun > 0).length, peakSpeed: Math.max(...s.map(x => x.spd)), series: s.filter((_, i) => i % 2 === 0).map(x => [x.t, x.v, x.on ? 1 : 0, x.spd]) }; })()"},
+  {"do":"shot","name":"p30-turbo-after"}
+]

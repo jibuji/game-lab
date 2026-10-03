@@ -1,0 +1,9 @@
+[
+  {"do": "wait", "ms": 3000},
+  {"do": "eval", "js": "fetch('/tools/sessions/critB3-pilot.txt?v=6').then(r=>r.text()).then(t=>{(new Function(t))();return window.__pilot.start({idle:true})})"},
+  {"do": "wait", "ms": 30000},
+  {"do": "eval", "js": "(()=>{const rc=window.__tankRally.runtime.place.state.race;return {ph:rc.phase,st:rc.standings.map(s=>({n:s.name,bot:s.bot,idle:s.idle,joinNext:s.joinNext,prog:Math.round(s.prog||0)}))}})()"},
+  {"do": "eval", "js": "(()=>{const r=window.__tankRally.runtime;const t=r.objects.get(r.place.players[0].state.tankId);return {frozen:t.state.frozen,rescues:t.state.rescues,arcade:t.state.arcade,stun:t.state.stunUntil,sp:Math.hypot(t.velocity.x,t.velocity.z)}})()"},
+  {"do": "wait", "ms": 20000},
+  {"do": "eval", "js": "(()=>{const rc=window.__tankRally.runtime.place.state.race;return {ph:rc.phase,st:rc.standings.map(s=>({n:s.name,bot:s.bot,idle:s.idle,prog:Math.round(s.prog||0)}))}})()"}
+]

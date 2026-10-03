@@ -1,0 +1,177 @@
+# The tank's every tuned number (scripts/tank.js, scripts/tank-shell.js). Units m, s, N, kg; gravity -24.
+mass: 2500
+comY: 0.5              # balance point above the feet
+inertia: 7600          # yaw inertia estimate for the spin servo (kg m^2)
+contacts:              # belt contact rays [x, z]; x < 0 = left belt
+  - [-1.35, -1.75]      # 2026-09-30 phone budget: the two mid-belt rays dropped (8 -> 6); per-contact spring/damper/grip x 8/6
+  - [-1.35, 1.75]
+  - [1.35, -1.75]
+  - [1.35, 1.75]
+  - [-1.2, -2.55]      # bow rays: feel a verge, kerb or lip before the hull reaches it and lift the nose onto it
+  - [1.2, -2.55]
+beltHalf: 1.35          # belt centre off the hull axis: cleat speed = forward ± yaw rate x this
+rayH: 0.9              # ray origin above the feet
+rest: 1.5              # spring rest length: rayH + ride 0.35 + weight/(8*spring)
+spring: 40000          # per contact
+damper: 5330
+kx: 4270               # belt grip: N per m/s of belt slip, per contact
+ky: 6670               # side grip: N per m/s of side slip
+grip: 1.3              # x load: enough bite to drive up a verge
+sideGrip: 1.1
+sideLever: 0.3         # how much of the contact's fore/aft lever the side slip reads (1 = true tyre, low = tank pivots)
+sideLift: 0.7          # side force lifted toward the balance point (anti roll)
+driveCap: 4400         # per contact: 8 x 3300 / 2500 kg = 10.5 m/s^2 (2026-09-30 P4: measured with the six contacts
+                       # actually finding the road, 0 -> 21.9 m/s takes 2.2 s and the hull holds 21.91 m/s flat out)
+turboDriveMul: 1.7
+coastCap: 1600
+brakeCap: 8670
+topSpeed: 22
+turboSpeed: 30
+reverse: 8
+pivotTurn: 2.75        # belt split m/s standing · 2026-09-30 buji: a touch too twitchy now (was 3.1; 2.4 before that)
+speedTurn: 2.2         # belt split at top speed (was 2.6; 1.8 before that)
+steerRate: 12          # 1/s the steer follows the key (18 made a thumb's tremble twitch the nose; 10 before that)
+drag: 2.4              # N per (m/s)^2
+turboSeconds: 2        # a full meter lasts this long
+turboRefill: 8         # an empty meter refills in this long
+reloadMs: 1200
+shellSpeed: 70
+shellRange: 90
+muzzle: { y: 1.8, z: -4.85 }     # bore axis: barrel child y 1.47 + gen/tank.js BY 0.33
+aim:                   # the gun (tank.js gun/aimPoint): the drum slews to what the tank is aiming at and the
+                        # shot leaves down the bore, so the barrel the player can see IS the shot
+  range: 90            # m (= shellRange)
+  cone: 110            # deg either side of the nose the drum can swing toward the cursor
+  targetY: 1.2         # m above the target's feet aimed at (hull centre)
+  holdMs: 900          # the bearing is held this long after the cursor stops moving, then the drum eases home
+  traverse: 85         # deg/s the drum slews — a real turret moves, and the move is the tell that you are aimed
+  lead: 1.0            # the cannon leads its target: a shell crosses this gun's range in ~0.8 s and the target
+                       # covers fifteen metres in that time, so a shot laid on where the tank IS now misses
+                       # it by a hull's width. 1.0 is exact; the drum visibly sits ahead of its target
+  botLead: 1.0         # bots use the same lead (they are shooting at a specific tank, not at a cursor)
+  botCone: 60          # deg off the nose a bot will take a shot at: the gun punishes the leader, not the
+                       # tank 6 m off its shoulder, which is what picking the nearest rival in the cone did
+  botMin: 12           # m: closer than this and a shot is a shout
+  returnDeg: 45       # deg/s the drum walks back to the nose once there is nothing to point at, against 85
+                       # deg/s to slew onto a target: letting go of a rival should not look like a snap-back
+recoil: 1.4            # m/s shoved back per shot
+spinGain: 10
+recover:               # getting back to racing: a spin-out ends pointing down the road; a reset rolls away
+  spinKp: 40           # yaw servo stiffness on the spin path (1/s^2); spinGain is its damping
+  settleMs: 250        # the servo holds the road heading this long past the stall
+  resetSpeed: 14       # m/s a reset bot is set down rolling at, along the road (a human's R: half)
+flipResetSec: 1.5
+hits:                  # tank:hit kinds: stall ms, spin deg over the stall, push m/s along the blow, hop m/s up
+  # A shell has to cost a rival DISTANCE, which is the whole of what the cannon is for. Measured with the
+  # shot landing at last: at 420 ms the target was back to 17 m/s and had lost nothing by the time anyone
+  # looked, so the hit existed and changed nothing. `keep` is the share of its speed the IMPACT leaves it
+  # (the rest arrives over the stall), and together they buy the second Tank Racer describes: about twenty
+  # metres of road, which is one place in a close pack.
+  shell: { stall: 1600, spin: 120, push: 5, hop: 1.2, keep: 0.6 }
+  homing: { stall: 2200, spin: 540, push: 3, hop: 2.2, keep: 0.2 }   # items.yml homing shell: the pack-swinger; keep = speed share kept on impact (was 1500/0.4 ~35 m; now ~65-75 m, a leader drops places)
+  mine: { stall: 1700, spin: 180, push: 1.5, hop: 4.5, keep: 0.2 }   # was 850/0.4 ~30 m; now ~60 m: a place or two
+  oil: { stall: 900, spin: 300, push: 0, hop: 0 }
+humanHit:              # 2026-09-29 buji: getting shot/rammed hit the driver too hard. Scales T.hits for human tanks only (bots keep theirs)
+  stallMul: 0.8         # a human is still stalled about a second (was 0.6 of 420 = 0.25 s, which was not a hit)
+  spinMul: 0.55
+  pushMul: 0.45
+  hopMul: 0.5
+  keepMin: 0.55        # a human keeps at least this share of its speed
+  shake: 0.5           # screen shake/punch scale
+contactSoften:         # a bot hull (kinematic) ramming a human: the sudden velocity change is cut to this share
+  radius: 5.5
+  jump: 1.0            # m/s per tick of change counted as normal driving
+  keep: 0.35           # share of the excess change that lands
+  spin: 0.8            # rad/s per tick of yaw change let through
+hitKeep: 0.8           # share of its speed a struck tank keeps (knocked off line, not stopped); a hits row's keep overrides it
+hitImmuneMs: 4500      # after a stun ends, further hits only jolt (no stall chains)
+unstick:               # climb assist: throttle held, not moving -> a shove up and on toward the road
+  speed: 3.0           # m/s under which the tank counts as stalled (race 37: 10+ resets a bot at 0-4 m/s; 2.0/1 s let the AI's own reset fire first)
+  sec: 0.5             # stalled this long -> shove down the road
+  hop: 2.5             # m/s up (clears a kerb or verge lip)
+  push: 9              # m/s down the road's driving direction (above the AI's recover.okSpeed 6, so its episode ends, no snap)
+  centre: 0.8          # toward-centreline share of the shove at full offset
+  centreFrom: 2        # m off the centreline the centre share starts (full 4 m past it)
+  behindDeg: 60        # 2026-10-02 P32. The shove is never rotated more than this behind the direction the
+                       # belts are driving. It used to point along the road plus a share toward the centre,
+                       # which at the headings a tank beaches at is BEHIND its own nose — so every belt then
+                       # applied its saturated forward force as a brake (-4.6 m/s² measured) and the tank
+                       # crawled back in and stalled again, 8-9 times in 12 s. With the cap: 3 shoves, the
+                       # nose converging 10.6° per shove instead of walking away. 25° gave 6 shoves and 15 s
+                       # to recover, so 60 is measured, not guessed.
+  cooldown: 0.9        # s between shoves
+  botResetSec: 3       # a bot stuck this long is put back on the road
+  botWindowSec: 5      # a bot that covers under botWindowMin m in this window (grinding a wall) is reset
+  botWindowMin: 12
+glance:                # verge glance: a hedge/wall/bank face ahead or beside turns into speed along it (bounce off, drive on)
+  probeH: 1.0          # probe height above the feet (the hull's widest ring, 0.55-1.15)
+  probes:              # [x right, z forward] direction in the hull frame, hull extent that way (m)
+    - [0, 1, 2.8]
+    - [0.57, 0.82, 3.05]
+    - [-0.57, 0.82, 3.05]
+    # side probes [±1, 0] dropped 2026-09-30 (phone budget): the diagonals and the virtual verge cover the flanks
+  reach: 0.6           # m past the hull a face is felt
+  perSpeed: 0.04       # + this x speed on the forward probes (felt ~70 ms early)
+  wallNy: 0.6          # a hit normal flatter than this (|n.y| under) is a face, not ground
+  touch: 0.3           # gap under which the hull counts as on the face: pushed off it
+  push: 1.5            # m/s off the face while touching
+  vergeM: 1.6          # m past the road edge (13/2) the virtual verge face stands: the dirt run-off stays drivable, the grass beyond turns you back (race 35: bots snapped 20 m out, 'snap-off', 3-5 a race)
+  vergeK: 3            # m/s shove back per m past the verge line
+  bounce: 0.15         # share of the into-face speed thrown back off it
+  keep: 0.72           # share of its speed a glancing tank keeps, along the face toward the road's way
+  minSpeed: 4.5        # m/s along the face while throttle is held: never under unstick.speed
+  skidMs: 250          # side grip eases this long after a glance so the tank slides along, not sticks
+  skidGrip: 0.3        # x sideGrip while skidding
+  align: 3             # 1/s the nose swings off the face (heading error x this = yaw rate)
+  alignMax: 2.2
+  slowPin: { speed: 3, sec: 0.5, centre: 5 }  # held on a face under 3 m/s for 0.5 s -> shoved 5 m/s toward the road centreline        # rad/s cap on that swing
+land: { minAir: 0.35, shake: 0.45 }  # airborne this long -> a landing thump
+audio: { idle: 0.72, top: 1.4, turbo: 0.15, gain: 0.32, maxDistance: 70 }
+parkSec: 8             # s a human tank sits still on the road in a race before it is rolled onto the verge
+parkOff: 4             # m past the road edge it is set
+botAssist:             # bots only (tank.js): yaw servo toward state.ai.hdg + side-slip bleed, so they hold the racing line
+  kp: 3.5              # 1/s yaw rate per rad of heading error
+  maxRate: 1.8         # rad/s cap
+  latAccel: 16         # m/s^2: yaw rate never exceeds this / speed
+  rate: 8              # 1/s how fast the yaw rate follows
+  side: 6              # 1/s side slip bled away
+  keep: 0.5            # share of the bled slip returned as forward speed
+
+humanTurn:             # 2026-09-30 buji: left/right answered late (belts had to spin 7600 kg m^2 of hull up through grip, ~0.4 s).
+                       # Driven tanks now servo the yaw rate straight to the stick: nose turns the moment you push, stops when you let go.
+  pivot: 0.85          # rad/s full steer standing (1.2 still too big at the start; was 2.0: 115 deg/s swung the nose too far at the start; 2026-09-30 buji)
+  moving: 1.3          # rad/s full steer at top speed. 2026-09-30 P4: was 1.8, which only ever bit on the latAccel
+                       # cap below; the corner is set by that cap, so this now shapes the low/mid range instead.
+  latAccel: 15         # m/s^2 — the number that decides how tight a corner is: full lock at v gives r = v^2/latAccel.
+                       # 2026-09-30 P4: was 34. Measured: the six belts can hold sideGrip 1.1 x 10000 N x 6 / 2500 kg
+                       # = 26.4 m/s² sideways, so asking for 34 made a full-lock turn at 20 m/s need 31 m/s² of
+                       # cornering, ran out of grip and slid the hull right across its own nose (heading-vs-velocity
+                       # error hit 180 deg). 15 keeps half the grip in hand: 32 m radius at top speed, 13 m at 14 m/s,
+                       # pivot on the spot at a crawl — which is what the circuit's 56 m hairpin needs.
+  rate: 14             # 1/s how fast the yaw rate follows the stick (0.07 s to settle)
+  side: 5              # 1/s side slip bled into the new heading, so the tank goes where the nose points
+  keep: 0.6            # share of that slip kept as forward speed
+surface:               # the tarmac vs everything past it (tank.js): leaving the road must cost you, not stop you
+  roadM: 9.0           # m from the centreline the tarmac ends (the road is 20 wide; the last metre is kerb)
+  grip: 0.62           # x every belt force off the road: measured 6.5 m/s^2 of acceleration instead of 10.6
+  speed: 0.6           # x belt speed off the road: the grass tops out near 13 m/s against 22 on the tarmac
+  bump: 0.035          # m the ride height wanders per belt off the road (the hull rocks; the camera shakes with it)
+  bumpHz: 4.5          # 1/s that wander, slow enough that the hull rocks rather than buzzes
+  lane:                # the gully shortcut is neither. It is a graded gravel haul road, cut flat on purpose,
+                       # 136.2 m long against the road's 178.2 m. 2026-09-30 P25, measured: on the grass row
+                       # the lane held 13.4 m/s (the 0.6 cap is 13.2), so 136.2 m took 10.2 s against the
+                       # road's 10.9 s from the same start — a 42 m saving worth 0.7 s, and nobody took it.
+                       # Being worth the reference's three seconds means covering 136.2 m in 8.70 s, which is
+                       # 15.65 m/s sustained = 0.71 of tarmac. This is that number and no more: the lane is
+                       # quicker than the grass and slower than the road, so it is a route with a price.
+    speed: 0.75         # 16.5 m/s, 18.4 on turbo
+    grip: 0.8           # the belts bite on a made surface, so it can be taken flat and cornered rather than
+                        # crawled at; the grass keeps 0.62 and the field is no easier to leave
+    bump: 0.012        # loose gravel, not a bog: the ride still wanders and the camera still shakes
+    shoulderM: 1.5      # m past the lane's edge the gravel ends and the grass row takes over again
+touchSteer:            # phone stick (tank.js onInput): steer = sideways slide, not stick angle
+  dead: 0.12           # sideways throw ignored (thumb wobble; was 0.08)
+  full: 0.7            # sideways throw for full lock
+  curve: 2.3           # >1 = soft centre: half slide gives ~20% steer, full slide 100% (was 1.8)
+  easeFrom: 0.7        # past this steer the throttle eases...
+  ease: 0.35           # ...down to 65% at full lock, so the turn tightens

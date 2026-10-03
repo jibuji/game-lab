@@ -1,0 +1,14 @@
+[
+ { "do": "wait", "ms": 4000 },
+ { "do": "eval", "js": "(()=>{window.__critB.start({skill:1});return 'go';})()" },
+ { "do": "wait", "ms": 30000 },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" },
+ { "do": "shot", "name": "critB-check-1" },
+ { "do": "wait", "ms": 30000 },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" },
+ { "do": "wait", "ms": 30000 },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" },
+ { "do": "shot", "name": "critB-check-2" },
+ { "do": "wait", "ms": 30000 },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" }
+]

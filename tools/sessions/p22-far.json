@@ -1,0 +1,10 @@
+[
+  { "do": "wait", "ms": 800 },
+  { "do": "hold", "key": "w", "ms": 1500 },
+  { "do": "wait", "ms": 5000 },
+  { "do": "shot", "name": "far-1" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const me = [...r.objects.values()].find(o => o.controller); const rs = [...r.objects.values()].filter(o => o !== me && (o.tags ?? []).includes('tank')).map(t => ({ id: t.id, gap: +(Math.hypot(t.feetPosition.x - me.feetPosition.x, t.feetPosition.z - me.feetPosition.z) - 4).toFixed(0) })).sort((a, b) => a.gap - b.gap); return { z: +me.feetPosition.z.toFixed(1), rs }; })()" },
+  { "do": "wait", "ms": 4000 },
+  { "do": "shot", "name": "far-2" },
+  { "do": "eval", "js": "(() => { const r = window.__tankRally.runtime; const me = [...r.objects.values()].find(o => o.controller); const rs = [...r.objects.values()].filter(o => o !== me && (o.tags ?? []).includes('tank')).map(t => ({ id: t.id, gap: +(Math.hypot(t.feetPosition.x - me.feetPosition.x, t.feetPosition.z - me.feetPosition.z) - 4).toFixed(0) })).sort((a, b) => a.gap - b.gap); return { z: +me.feetPosition.z.toFixed(1), rs }; })()" }
+]

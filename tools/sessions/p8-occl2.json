@@ -1,0 +1,82 @@
+[
+  {
+    "do": "tap",
+    "key": "h"
+  },
+  {
+    "do": "wait",
+    "ms": 600
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  window.__p8t = t;\n  window.__p8log = [];\n  window.__p8on = true;\n  const loop = () => {\n    if (!window.__p8on) return;\n    const tt = window.__p8t;\n    if (tt && !tt.dead) {\n      const c = R.camera.position, f = tt.feetPosition;\n      window.__p8log.push({\n        d: +Math.hypot(c.x - f.x, c.z - f.z).toFixed(2),\n        h: +(c.y - f.y).toFixed(2),\n        r: R.sightBlock(f.x, f.y + 2.3, f.z, c.x, c.y, c.z, 0.9, tt.id)?.length ?? -1,\n      });\n    }\n    requestAnimationFrame(loop);\n  };\n  requestAnimationFrame(loop);\n  return \"watching\";\n})()"
+  },
+  {
+    "do": "wait",
+    "ms": 1500
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const l = window.__p8log ?? [];\n  const q = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.floor((b.length - 1) * p)] ?? null; };\n  const ds = l.map((v) => v.d), hs = l.map((v) => v.h);\n  const blocked = l.filter((v) => v.r > 0).length;\n  window.__p8log = [];\n  return { case: \"C-on-the-road\", frames: l.length, blockedFrames: blocked,\n    dist: { min: q(ds, 0), p05: q(ds, 0.05), med: q(ds, 0.5), max: q(ds, 1) },\n    height: { min: q(hs, 0), med: q(hs, 0.5), max: q(hs, 1) } };\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = window.__p8t;\n  const rivals = [...R.runtime.objects.values()].filter((o) => o.tags?.includes(\"tank\") && o !== t);\n  if (!rivals.length) return \"no rivals\";\n  const c = R.camera.position, f = t.feetPosition;\n  const dx = f.x - c.x, dz = f.z - c.z, L = Math.hypot(dx, dz) || 1;\n  const r = rivals[0];\n  const nx = dx / L, nz = dz / L;\n  r.feetPosition = { x: c.x + nx * 4.0, y: f.y, z: c.z + nz * 4.0 };\n  r.velocity = { x: 0, y: 0, z: 0 };\n  r.state = r.state ?? {};\n  return { placed: r.id, at: [+r.feetPosition.x.toFixed(1), +r.feetPosition.z.toFixed(1)] };\n})()"
+  },
+  {
+    "do": "wait",
+    "ms": 1200
+  },
+  {
+    "do": "shot",
+    "name": "occl-rival"
+  },
+  {
+    "do": "wait",
+    "ms": 1200
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const l = window.__p8log ?? [];\n  const q = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.floor((b.length - 1) * p)] ?? null; };\n  const ds = l.map((v) => v.d), hs = l.map((v) => v.h);\n  const blocked = l.filter((v) => v.r > 0).length;\n  window.__p8log = [];\n  return { case: \"A-rival-in-the-sightline\", frames: l.length, blockedFrames: blocked,\n    dist: { min: q(ds, 0), p05: q(ds, 0.05), med: q(ds, 0.5), max: q(ds, 1) },\n    height: { min: q(hs, 0), med: q(hs, 0.5), max: q(hs, 1) } };\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  if (!t) return \"no controlled hull\";\n  window.__p8t = t;\n  t.feetPosition = { x: 0, y: 0, z: 0 };\n  t.velocity = { x: 0, y: 0, z: 0 };\n  return \"back on the road\";\n})()"
+  },
+  {
+    "do": "wait",
+    "ms": 1200
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  // the referee hands out a new hull each race, so never trust a cached reference\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  if (!t) return \"no controlled hull\";\n  window.__p8t = t;\n  // the start/finish straight runs along x=0 from z=40 to z=-60; 20 m wide, so x=13.5 is off the tarmac\n  t.feetPosition = { x: 13.5, y: 0, z: 0 };\n  t.velocity = { x: 0, y: 0, z: 0 };\n  t.rotation = { ...t.rotation, yaw: 180 };\n  return { at: [t.feetPosition.x, t.feetPosition.z] };\n})()"
+  },
+  {
+    "do": "wait",
+    "ms": 1500
+  },
+  {
+    "do": "shot",
+    "name": "occl-offroad"
+  },
+  {
+    "do": "wait",
+    "ms": 1500
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const l = window.__p8log ?? [];\n  const q = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.floor((b.length - 1) * p)] ?? null; };\n  const ds = l.map((v) => v.d), hs = l.map((v) => v.h);\n  const blocked = l.filter((v) => v.r > 0).length;\n  window.__p8log = [];\n  return { case: \"B-off-the-road-in-the-hedge\", frames: l.length, blockedFrames: blocked,\n    dist: { min: q(ds, 0), p05: q(ds, 0.05), med: q(ds, 0.5), max: q(ds, 1) },\n    height: { min: q(hs, 0), med: q(hs, 0.5), max: q(hs, 1) } };\n})()"
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const g = window.__tankRally, R = g.renderer;\n  const t = [...R.runtime.objects.values()].find((o) => o.controller);\n  if (!t) return \"no controlled hull\";\n  window.__p8t = t;\n  t.feetPosition = { x: 0, y: 0, z: 0 };\n  t.velocity = { x: 0, y: 0, z: 0 };\n  return \"back on the road\";\n})()"
+  },
+  {
+    "do": "wait",
+    "ms": 1500
+  },
+  {
+    "do": "eval",
+    "js": "(() => {\n  const l = window.__p8log ?? [];\n  const q = (a, p) => { const b = [...a].sort((x, y) => x - y); return b[Math.floor((b.length - 1) * p)] ?? null; };\n  const ds = l.map((v) => v.d), hs = l.map((v) => v.h);\n  const blocked = l.filter((v) => v.r > 0).length;\n  window.__p8log = [];\n  return { case: \"D-recovered\", frames: l.length, blockedFrames: blocked,\n    dist: { min: q(ds, 0), p05: q(ds, 0.05), med: q(ds, 0.5), max: q(ds, 1) },\n    height: { min: q(hs, 0), med: q(hs, 0.5), max: q(hs, 1) } };\n})()"
+  }
+]

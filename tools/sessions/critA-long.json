@@ -1,0 +1,398 @@
+[
+ {
+  "do": "eval",
+  "js": "\n(() => {\n  const PTS = [[0,40],[0,-60],[20,-130],[80,-165],[150,-145],[185,-80],[165,-10],[115,20],[90,70],[130,120],[110,185],[40,205],[-30,175],[-55,110],[-25,70]];\n  const down = new Set();\n  const key = (k, on) => {\n    if (on && !down.has(k)) { down.add(k); dispatchEvent(new KeyboardEvent(\"keydown\", { key: k, bubbles: true })); }\n    if (!on && down.has(k)) { down.delete(k); dispatchEvent(new KeyboardEvent(\"keyup\", { key: k, bubbles: true })); }\n  };\n  const wrap = (a) => { while (a > 180) a -= 360; while (a < -180) a += 360; return a; };\n  // Densify the centreline so a pure-pursuit lookahead lands on the real line, not the vertices.\n  const N = 14, LINE = [];\n  for (let i = 0; i < PTS.length; i++) {\n    const a = PTS[i], b = PTS[(i + 1) % PTS.length];\n    for (let s = 0; s < N; s++) LINE.push([a[0] + (b[0] - a[0]) * s / N, a[1] + (b[1] - a[1]) * s / N]);\n  }\n  let stuck = 0, lastT = performance.now(), sign = 1, off = false;\n  const allOff = () => { for (const k of [...down]) key(k, false); off = true; };\n  window.__pilot = { off: allOff, setSign: (s) => { sign = s; }, state: () => ({ stuck, sign }) };\n  const loop = () => {\n    const g = window.__tankRally;\n    if (!g || off) { requestAnimationFrame(loop); return; }\n    const me = [...g.runtime.objects.values()].find((o) => o.controller);\n    if (me) {\n      const p = me.feetPosition, yaw = ((me.rotation?.yaw ?? 0) * 180) / Math.PI;\n      const sp = Math.hypot(me.velocity?.x ?? 0, me.velocity?.z ?? 0);\n      let best = 0, bd = 1e9;\n      for (let i = 0; i < LINE.length; i++) {\n        const d = Math.hypot(LINE[i][0] - p.x, LINE[i][1] - p.z);\n        if (d < bd) { bd = d; best = i; }\n      }\n      const look = Math.min(LINE.length - 1, best + 8 + Math.round(sp * 0.8));\n      const t = LINE[look];\n      const want = Math.atan2(-(t[0] - p.x), -(t[1] - p.z)) * 180 / Math.PI;\n      const err = wrap(want - yaw) * sign;\n      // Curvature ahead: the tighter the next corner, the more the throttle is eased.\n      let turn = 0;\n      for (let k = 0; k < 10; k++) {\n        const u = LINE[(look + k * 3) % LINE.length], v = LINE[(look + k * 3 + 3) % LINE.length];\n        turn += Math.abs(wrap(Math.atan2(-(v[0] - u[0]), -(v[1] - u[1])) * 180 / Math.PI));\n      }\n      const now = performance.now(), dt = (now - lastT) / 1000; lastT = now;\n      if (sp < 2.5) stuck += dt; else stuck = 0;\n      if (stuck > 2.2) { dispatchEvent(new KeyboardEvent(\"keydown\", { key: \"r\" })); dispatchEvent(new KeyboardEvent(\"keyup\", { key: \"r\" })); stuck = 0; }\n      key(\"w\", Math.abs(err) < 26);\n      key(\"a\", err > 3);\n      key(\"d\", err < -3);\n    }\n    requestAnimationFrame(loop);\n  };\n  requestAnimationFrame(loop);\n  return \"pilot installed\";\n})()\n"
+ },
+ {
+  "do": "wait",
+  "ms": 3500
+ },
+ {
+  "do": "shot",
+  "name": "d01"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 3000
+ },
+ {
+  "do": "shot",
+  "name": "d02"
+ },
+ {
+  "do": "wait",
+  "ms": 3000
+ },
+ {
+  "do": "shot",
+  "name": "d03"
+ },
+ {
+  "do": "wait",
+  "ms": 3000
+ },
+ {
+  "do": "shot",
+  "name": "d04"
+ },
+ {
+  "do": "wait",
+  "ms": 3000
+ },
+ {
+  "do": "shot",
+  "name": "d05"
+ },
+ {
+  "do": "wait",
+  "ms": 3000
+ },
+ {
+  "do": "shot",
+  "name": "d06"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d07"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d08"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d09"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d10"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d11"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d12"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d13"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d14"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d15"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d16"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d17"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d18"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d19"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d20"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d21"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d22"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d23"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d24"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d25"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d26"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d27"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d28"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d29"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d30"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d31"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d32"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d33"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d34"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d35"
+ },
+ {
+  "do": "wait",
+  "ms": 4000
+ },
+ {
+  "do": "shot",
+  "name": "d36"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "shot",
+  "name": "d37"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "shot",
+  "name": "d38"
+ },
+ {
+  "do": "wait",
+  "ms": 5000
+ },
+ {
+  "do": "shot",
+  "name": "d39"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 7000
+ },
+ {
+  "do": "shot",
+  "name": "d40"
+ },
+ {
+  "do": "wait",
+  "ms": 8000
+ },
+ {
+  "do": "shot",
+  "name": "d41"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 10000
+ },
+ {
+  "do": "shot",
+  "name": "d42"
+ },
+ {
+  "do": "probe"
+ },
+ {
+  "do": "wait",
+  "ms": 10000
+ },
+ {
+  "do": "shot",
+  "name": "d43"
+ },
+ {
+  "do": "probe"
+ }
+]

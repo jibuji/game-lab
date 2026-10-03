@@ -1,0 +1,18 @@
+[
+  { "do": "tap", "key": "h" },
+  { "do": "wait", "ms": 900 },
+  { "do": "probe" },
+  { "do": "shot", "name": "grid" },
+  { "do": "eval", "js": "(()=>{const r=window.__tankRally.runtime;return JSON.stringify([...r.objects.values()].filter(o=>(o.tags||[]).includes('tank')).map(o=>o.state.racerName+'='+(o.primitive&&o.primitive.params&&o.primitive.params.color)));})()" },
+  { "do": "wait", "ms": 7000 },
+  { "do": "shot", "name": "launch" },
+  { "do": "eval", "js": "(()=>{const r=window.__tankRally.runtime;const id=r.place.state.roster.find(x=>x.pid).id;const o=r.objects.get(id);o.feetPosition={x:110,y:2,z:-30};o.velocity={x:0,y:0,z:0};return 'driven 90 m off the road';})()" },
+  { "do": "wait", "ms": 7000 },
+  { "do": "eval", "js": "(()=>{const r=window.__tankRally.runtime;const id=r.place.state.roster.find(x=>x.pid).id;const o=r.objects.get(id);return JSON.stringify({onRoadNow:[Math.round(o.feetPosition.x),Math.round(o.feetPosition.z)],rescues:o.state.rescues,lastLog:r.logLines.filter(l=>l.includes('rescue')).slice(-1)[0]??null});})()" },
+  { "do": "shot", "name": "after-rescue" },
+  { "do": "eval", "js": "(()=>{const r=window.__tankRally.runtime;const id=r.place.state.roster.find(x=>x.pid).id;const o=r.objects.get(id);o.rotation={yaw:(o.rotation.yaw+180)%360};o.velocity={x:0,y:0,z:0};return 'turned the tank round';})()" },
+  { "do": "hold", "key": "w", "ms": 7000 },
+  { "do": "eval", "js": "(()=>{const r=window.__tankRally.runtime;const s=r.place.state.race.standings.find(x=>!x.bot);const o=r.objects.get(s.id);return JSON.stringify({phase:r.place.state.race.phase,name:s.name,wrongWay:s.wrongWay,speed:Math.round(Math.hypot(o.velocity.x,o.velocity.z)),yaw:Math.round(o.rotation.yaw)});})()" },
+  { "do": "shot", "name": "wrong-way" },
+  { "do": "tap", "key": "r" }
+]

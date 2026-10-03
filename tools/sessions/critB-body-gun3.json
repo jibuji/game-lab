@@ -1,0 +1,14 @@
+[
+ { "do": "wait", "ms": 3000 },
+ { "do": "eval", "js": "(()=>{const C=window.__critB;C.reset();C.start({skill:1});return 'pilot on, cannon at the green';})()" },
+ { "do": "eval", "js": "(async()=>JSON.stringify(await window.__GUN3()))()" },
+ { "do": "shot", "name": "critB-g3-a" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" },
+ { "do": "eval", "js": "window.__critB.waitS(40).then(r=>r)" },
+ { "do": "eval", "js": "(async()=>JSON.stringify(await window.__GUN3()))()" },
+ { "do": "shot", "name": "critB-g3-b" },
+ { "do": "eval", "js": "window.__critB.waitS(40).then(r=>r)" },
+ { "do": "eval", "js": "(async()=>JSON.stringify(await window.__GUN3()))()" },
+ { "do": "eval", "js": "JSON.stringify({b:window.__critB.brief(),h:window.__critB.hits.length})" },
+ { "do": "shot", "name": "critB-g3-c" }
+]

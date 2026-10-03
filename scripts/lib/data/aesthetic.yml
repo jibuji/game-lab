@@ -1,0 +1,16 @@
+# The art direction of this world, how everything built here LOOKS: its light, palette, material
+# finishes, air and grade. What is built is the creator's ask; this file adds, removes and replaces
+# nothing. It stands until an ask names a theme; then the theme wins: replace this look with one that
+# fits and tune the place's light and grade to it. This file holds the look and nothing else; a note on
+# a build or a decision belongs in memory/game/ or design.md. A script may import it.
+name: ozone-blue
+palette: ["#2a3a5a", "#4a6fa5", "#7fb069", "#8fb8de", "#f2c14e"]
+finish: ["rain-washed stone", "wet grass", "clean cold air", "a gold edge of sun"]
+era: "the hour after a storm has passed"
+mood: "the storm just gone, air washed clean, wet grass shining, everything sharp"
+hour: 16.4
+clouds: { density: 0.55, opacity: 0.7 }
+fog: { near: 450, far: 1100 }
+ground: oklch(0.60 0.13 140)
+grade: { exposure: 1.04, saturation: 1.1, contrast: 1.04, temperature: -0.04 }
+reference: "Washed air and shining wet grass the hour after a storm."

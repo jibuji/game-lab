@@ -1,0 +1,9 @@
+[
+ { "do": "wait", "ms": 4000 },
+ { "do": "eval", "js": "(()=>{const C=window.__critB;C.reset();C.start({skill:1});return 'pilot on';})()" },
+ { "do": "eval", "js": "window.__critB.waitS(35).then(r=>r)" },
+ { "do": "eval", "js": "(async()=>JSON.stringify(await window.__TURBO('mid-race')))()" },
+ { "do": "eval", "js": "JSON.stringify(window.__critB.brief())" },
+ { "do": "shot", "name": "critB-turbo-after" },
+ { "do": "eval", "js": "window.__critB.waitS(25).then(r=>r+' brief '+JSON.stringify(window.__critB.brief()))" }
+]

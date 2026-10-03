@@ -1,0 +1,367 @@
+// critB3-pilot.txt — a critic's closed-loop pilot. NOT a game file: it lives in tools/sessions/ and is
+// fetched into the running page by tools/play.mjs --eval. It presses the SAME keys a player presses
+// (w / a / d / s / shift / e) by dispatching real KeyboardEvents on window, so every number it
+// produces comes out of the game's own input layer. It writes nothing to the tree except telemetry in
+// page memory (window.__rec / window.__ev), which is read back with --eval.
+//
+// Load with:
+//   --eval "fetch('/tools/sessions/critB3-pilot.txt').then(r=>r.text()).then(t=>{(new Function(t))();return window.__pilot.start({})})"
+//
+// opts:
+//   lane   "main" (default) | "gully"  — which line to follow
+//   turbo  true → hold shift whenever the corner budget allows it
+//   look   lookahead gain (default 1.0)
+//   alatt  cornering budget in m/s^2 (default 9.5)
+//   vmax   hard speed cap (default 24)
+//   off    lateral offset in m from the lane centre
+//   t0     do nothing for t0 ms after start
+//   fire   true → click the cannon whenever a rival is in front inside 90 m
+//   log    true (default) → record telemetry
+//   stopAtPhase  release and halt when the race reaches this phase
+//   maxMs  hard stop
+
+(function () {
+  const PTS = [[0, 40], [0, -60], [20, -130], [80, -165], [150, -145], [185, -80], [165, -10],
+    [115, 20], [90, 70], [130, 120], [110, 185], [40, 205], [-30, 175], [-55, 110], [-25, 70]];
+  const GULLY = [[165, -10], [158, 55], [130, 120]];
+
+  function build(pts) {
+    const segs = []; let total = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      segs.push({ a, b, L, s: total, i }); total += L;
+    }
+    return { segs, total };
+  }
+  const gullyLane = () => build(PTS.slice(0, 7).concat(GULLY, PTS.slice(10)));
+  const mainLane = () => build(PTS);
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const wrap = (d) => ((d % 360) + 540) % 360 - 180;
+
+  function project(lane, x, z) {
+    let best = null;
+    for (const g of lane.segs) {
+      const dx = g.b[0] - g.a[0], dz = g.b[1] - g.a[1];
+      const t = clamp(((x - g.a[0]) * dx + (z - g.a[1]) * dz) / (g.L * g.L), 0, 1);
+      const px = g.a[0] + dx * t, pz = g.a[1] + dz * t;
+      const d = Math.hypot(x - px, z - pz);
+      if (!best || d < best.d) best = { d, s: g.s + t * g.L, i: g.i, px, pz };
+    }
+    return best;
+  }
+  function at(lane, s) {
+    s = ((s % lane.total) + lane.total) % lane.total;
+    for (const g of lane.segs) {
+      if (s <= g.s + g.L) {
+        const t = (s - g.s) / g.L;
+        return [g.a[0] + (g.b[0] - g.a[0]) * t, g.a[1] + (g.b[1] - g.a[1]) * t];
+      }
+    }
+    return lane.segs[lane.segs.length - 1].b.slice();
+  }
+  function headAt(lane, s) {
+    const p = at(lane, s), q = at(lane, s + 3);
+    return (Math.atan2(-(q[0] - p[0]), -(q[1] - p[1])) * 180) / Math.PI;
+  }
+
+  // --- keyboard: real events, real keys -----------------------------------------------------
+  const down = new Set();
+  function key(k, want) {
+    if (want && !down.has(k)) { down.add(k); dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true })); }
+    if (!want && down.has(k)) { down.delete(k); dispatchEvent(new KeyboardEvent("keyup", { key: k, bubbles: true })); }
+  }
+  function releaseAll() { for (const k of [...down]) key(k, false); }
+
+  let steerSign = null, prev = null, stop = false, n0 = 0, O = null, lane = null, timer = null, stuckT = 0, pwm = 0, wRate = 0, lastKey = "", lastLead = null, leadSw = 0, calib = null, gateIn = [], hits = {}, lastItemT = 0, offT = 0, pend = [];
+  window.__races = []; window.__gates = [];
+  const rec = []; window.__rec = rec;
+  const ev = []; window.__ev = ev;
+
+  const G = () => window.__tankRally.runtime;
+  const race = () => G().place.state?.race ?? null;
+  function me() { const r = G(); const id = r.place.players?.[0]?.state?.tankId; return id ? r.objects.get(id) : null; }
+
+  // Which way does 'd' turn? Measured, not assumed, and measured AFTER the lights go out — the tank is held
+  // still through the countdown, so a calibration run then reads zero and silently picks a sign.
+  function calibrate() { steerSign = null; calib = { n: 0, y0: null }; }
+  function calibTick(m, yaw) {
+    const c = calib;
+    if (c.y0 == null) { c.y0 = yaw; c.n = 0; return; }
+    if (c.n < 10) { key("d", true); c.n++; c.y1 = yaw; return; }
+    key("d", false);
+    steerSign = wrap((c.y1 == null ? yaw : c.y1) - c.y0) >= 0 ? 1 : -1;
+    ev.push({ k: "calib", sign: steerSign });
+  }
+
+  function tick() {
+    if (stop) return;
+    const r = G(), rc = race(), m = me();
+    if (!m) { timer = setTimeout(tick, 40); return; }
+    const now = performance.now();
+    if (now - n0 < O.t0) { timer = setTimeout(tick, 40); return; }
+    if (O.waitPhase && (!rc || rc.phase !== O.waitPhase)) { timer = setTimeout(tick, 40); return; }
+    if (now - n0 > O.maxMs) { releaseAll(); stop = true; return; }
+    if (O.stopAtPhase && rc && rc.phase === O.stopAtPhase) { releaseAll(); stop = true; return; }
+
+    const x = m.feetPosition.x, z = m.feetPosition.z;
+    const sp = Math.hypot(m.velocity ? m.velocity.x : 0, m.velocity ? m.velocity.z : 0);
+    const yaw = (m.rotation && m.rotation.yaw) || 0;
+    const pr = project(lane, x, z);
+
+    if (steerSign == null) { calibTick(m, yaw); key("w", true); prev = { t: r.clock, clock: r.clock, x: x, z: z, yaw: yaw, it: m.state ? m.state.item : null, d: pr.d }; timer = setTimeout(tick, 25); return; }
+
+    // lookahead shrinks when the tank is off the line, so it turns back harder
+    const L = clamp(4 + sp * O.look - Math.max(0, pr.d - 4) * 1.3, 4, O.lmax);
+    const hL = headAt(lane, pr.s + L);
+    const tgt = at(lane, pr.s + L);
+    const hr = hL * Math.PI / 180;
+    const ox = tgt[0] + O.off * Math.cos(hr);
+    const oz = tgt[1] - O.off * Math.sin(hr);
+    const want = Math.atan2(-(ox - x), -(oz - z)) * 180 / Math.PI;
+    const err = wrap(want - yaw);
+
+    // measured yaw rate (deg/s), so the pilot damps instead of oscillating
+    if (prev && r.clock > prev.clock) {
+      const dt = (r.clock - prev.clock) / 1000;
+      if (dt > 0.005) wRate = 0.75 * wRate + 0.25 * (wrap(yaw - prev.yaw) / dt);
+    }
+    const wWant = clamp(err * 1.1, -70, 70);
+    let u = clamp((wWant - wRate) / 70, -1, 1);
+
+    let maxK = 0;
+    for (let d = 6; d <= O.look2; d += 4) {
+      const k = Math.abs(wrap(headAt(lane, pr.s + d) - headAt(lane, pr.s + d - 4))) * Math.PI / 180 / 4;
+      if (k > maxK) maxK = k;
+    }
+    // slow down when the tank is already sliding off the line
+    const vT = clamp(Math.sqrt(O.alatt / Math.max(maxK, 1e-4)) * (pr.d > 6 ? 0.8 : 1), 6, O.vmax);
+
+    // PWM the steering so it is proportional, not a 25 ms bang-bang that rings the tank
+    pwm += Math.abs(u);
+    const on = pwm >= 1;
+    if (on) pwm -= 1;
+    const sgn = steerSign || 1;
+    if (O.idle) { key("d", false); key("a", false); key("w", false); key("s", false); key("shift", false); }
+    else if (Math.abs(u) < 0.04) { key("d", false); key("a", false); }
+    else { key("d", on && u * sgn > 0); key("a", on && u * sgn < 0); }
+    if (!O.idle) {
+      key("w", sp < vT);
+      key("s", sp > vT + 1.2);
+      key("shift", !!O.turbo);
+    }
+
+    // a pilot that has spun or beached itself presses R, exactly as a player would
+    if (O.rKey) {
+      stuckT = (sp < 4 || Math.abs(err) > 110) ? stuckT + 1 : 0;
+      if (stuckT > 60) { key("r", true); setTimeout(() => key("r", false), 60); stuckT = 0; ev.push({ k: "R", t: Math.round(r.clock), at: [+x.toFixed(1), +z.toFixed(1)], d: +pr.d.toFixed(1) }); }
+    }
+
+    if (O.fire) {
+      // point the cursor down the lane and click when a rival is inside 90 m ahead
+      const meId = r.place.players[0].state.tankId;
+      let tgtId = null, bd = 1e9;
+      for (const o of r.objects.values()) {
+        if (o.id === meId || !(o.tags || []).includes("tank")) continue;
+        const dx = o.feetPosition.x - x, dz = o.feetPosition.z - z;
+        const fw = -Math.sin(yaw * Math.PI / 180), fz = -Math.cos(yaw * Math.PI / 180);
+        const along = dx * fw + dz * fz;
+        if (along < 5 || along > 90) continue;
+        const d = Math.hypot(dx, dz);
+        if (d < bd) { bd = d; tgtId = o.id; }
+      }
+      window.__tankRally.renderer.canvas.dispatchEvent(new PointerEvent("pointermove", { clientX: 640, clientY: 200, bubbles: true }));
+      if (tgtId) {
+        if (!down.has("__fire")) {
+          down.add("__fire");
+          window.__tankRally.renderer.canvas.dispatchEvent(new PointerEvent("pointerdown", { button: 0, clientX: 640, clientY: 200, bubbles: true }));
+          setTimeout(() => {
+            dispatchEvent(new PointerEvent("pointerup", { button: 0, bubbles: true }));
+            down.delete("__fire");
+          }, 60);
+          ev.push({ k: "fire", t: r.clock, at: [+x.toFixed(1), +z.toFixed(1)], d: +bd.toFixed(1) });
+        }
+      }
+    }
+
+    // --- gates: clock time each lap the player enters a world-space gate, so two different lanes through
+    // the same corner can be timed against each other
+    const GATES = (O.gates || []);
+    const inGate = GATES.map((g) => Math.hypot(x - g[1], z - g[2]) < (g[3] || 22));
+    for (let i = 0; i < GATES.length; i++) {
+      if (inGate[i] && !gateIn[i]) window.__gates.push({ g: GATES[i][0], t: Math.round(r.clock), in: 1 });
+      if (!inGate[i] && gateIn[i] && window.__gates.length && window.__gates[window.__gates.length - 1].g === GATES[i][0] && window.__gates[window.__gates.length - 1].in) {
+        const last = window.__gates[window.__gates.length - 1]; last.in = 0; last.out = Math.round(r.clock);
+      }
+    }
+    gateIn = inGate;
+
+    // --- hits: a stun clock that jumps is a cannon hit on that tank. Keep the before/after so the hit's
+    // effect can be read off the number instead of guessed at.
+    for (const o of r.objects.values()) {
+      if (!(o.tags || []).includes("tank")) continue;
+      const nm = (rc && rc.standings || []).find((q) => q.id === o.id);
+      const k2 = (nm ? nm.name : o.id) + "|" + rc.raceNo;
+      const su = (o.state && o.state.stunUntil) || 0;
+      const spNow = Math.hypot(o.velocity ? o.velocity.x : 0, o.velocity ? o.velocity.z : 0);
+      if (hits[k2] != null && su > hits[k2] + 50) {
+        const st2 = (rc.standings || []).find((q) => q.id === o.id);
+        const h = { k: "hit", who: nm ? nm.name : o.id, t: Math.round(r.clock), stunMs: Math.round(su - r.clock), kind: (o.state && o.state.stunKind) || null, sp0: +spNow.toFixed(1), g0: st2 ? Math.round(st2.prog || 0) : null, bot: !!(st2 && st2.bot) };
+        ev.push(h);
+        pend.push({ nm: nm ? nm.name : o.id, id: o.id, t0: r.clock, sp0: spNow, g0: st2 ? st2.prog : 0, k: h.k });
+      }
+      hits[k2] = su;
+    }
+    for (let i = pend.length - 1; i >= 0; i--) {
+      const p = pend[i], o = r.objects.get(p.id);
+      if (!o) { pend.splice(i, 1); continue; }
+      if (r.clock - p.t0 >= 1500) {
+        const sp1 = Math.hypot(o.velocity ? o.velocity.x : 0, o.velocity ? o.velocity.z : 0);
+        const st2 = (rc.standings || []).find((q) => q.id === p.id);
+        ev.push({ k: "hitAfter", who: p.nm, dt: 1.5, sp0: +p.sp0.toFixed(1), sp1: +sp1.toFixed(1), gained: st2 ? Math.round((st2.prog || 0) - p.g0) : null });
+        pend.splice(i, 1);
+      }
+    }
+
+    if (O.useItem && m.state && m.state.item && r.clock - (lastItemT || 0) > 1500) {
+      lastItemT = r.clock;
+      key("e", true); setTimeout(() => key("e", false), 60);
+      ev.push({ k: "use", it: m.state.item, t: Math.round(r.clock), at: [+x.toFixed(1), +z.toFixed(1)], sp: +sp.toFixed(1) });
+    }
+    if (O.off > 0 && rc && rc.phase === "racing") {
+      offT = (offT || 0) + 1;
+      if (offT === 1) ev.push({ k: "dive", t: Math.round(r.clock), at: [+x.toFixed(1), +z.toFixed(1)], d: +pr.d.toFixed(1), pg: Math.round((((rc.standings || []).find((q) => q.id === m.id) || {}).prog) || 0) });
+      if (offT < O.off * 40) { key("w", true); key("s", false); key(steerSign > 0 ? "d" : "a", true); key(steerSign > 0 ? "a" : "d", false); }
+    }
+
+    if (O.log) {
+      const idName = {};
+      for (const q2 of (rc && rc.standings ? rc.standings : [])) idName[q2.id] = q2.name;
+      const all = [];
+      for (const o of r.objects.values()) {
+        if (!(o.tags || []).includes("tank")) continue;
+        const p = project(lane, o.feetPosition.x, o.feetPosition.z);
+        all.push([idName[o.id] || o.id, +p.d.toFixed(1), +Math.hypot(o.velocity ? o.velocity.x : 0, o.velocity ? o.velocity.z : 0).toFixed(1), o.state && o.state.item ? o.state.item : 0]);
+      }
+      rec.push({
+        t: Math.round(r.clock), ph: rc ? rc.phase : null, rn: rc ? rc.raceNo : null,
+        x: +x.toFixed(1), z: +z.toFixed(1), yaw: +yaw.toFixed(0), sp: +sp.toFixed(1),
+        s: +pr.s.toFixed(1), d: +pr.d.toFixed(1), tu: +(m.state ? m.state.turbo : 0),
+        it: m.state ? m.state.item : null, all: all,
+        meProg: ((rc && rc.standings || []).find((q) => q.id === r.place.players[0].state.tankId) || {}).prog,
+        meLap: ((rc && rc.standings || []).find((q) => q.id === r.place.players[0].state.tankId) || {}).lap,
+        st: (rc && rc.standings ? rc.standings : []).map((q) => ({ p: q.pos, l: q.lap, g: Math.round(q.prog || 0), f: q.finishedAt == null ? null : q.finishedAt, n: q.name, b: !!q.bot })),
+        me: r.place.players[0].state.tankId,
+      });
+    }
+    if (prev && rc && rc.phase === "racing") {
+      const dT = (r.clock - prev.t) / 1000;
+      const moved = Math.hypot(x - prev.x, z - prev.z);
+      if (dT > 0 && dT < 0.5 && moved > 14 && sp > 3) ev.push({ k: "jump", t: Math.round(r.clock), from: [+prev.x.toFixed(1), +prev.z.toFixed(1)], to: [+x.toFixed(1), +z.toFixed(1)], moved: +moved.toFixed(1) });
+      if (prev.it == null && m.state && m.state.item) ev.push({ k: "item", t: Math.round(r.clock), it: m.state.item, at: [+x.toFixed(1), +z.toFixed(1)], sp: +sp.toFixed(1) });
+      if (pr.d > 16 && sp < 12) ev.push({ k: "off", t: Math.round(r.clock), d: +pr.d.toFixed(1) });
+    }
+    prev = { t: r.clock, clock: r.clock, x: x, z: z, yaw: yaw, it: m.state ? m.state.item : null, d: pr.d };
+
+    // phase watcher: snapshot each race the moment it finishes, and keep reading the results sheet
+    const key2 = (rc ? rc.raceNo : 0) + ":" + (rc ? rc.phase : "");
+    if (lastKey !== key2) {
+      const wasPhase = lastKey ? lastKey.split(":")[1] : null;
+      if (wasPhase && wasPhase !== (rc ? rc.phase : "")) {
+        const snap = Object.assign({ atClock: Math.round(r.clock) }, window.__pilot.sum(null));
+        window.__races.push(snap);
+        if (rc && rc.phase === "finished") {
+          [1500, 5000, 11000, 18000, 26000].forEach((ms) => setTimeout(() => {
+            const rr = G(), rc2 = race();
+            snap.hud = snap.hud || [];
+            snap.hud.push({ ms, ph: rc2 ? rc2.phase : null, txt: (document.getElementById("rh") || {}).innerText ? document.getElementById("rh").innerText.replace(/\s*\n\s*/g, " | ").slice(0, 700) : null });
+          }, ms));
+        }
+      }
+      lastKey = key2;
+    }
+    // lead changes, counted on who actually holds P1
+    if (rc && rc.phase === "racing" && rc.standings && rc.standings.length) {
+      const p1 = rc.standings.find((q) => q.pos === 1);
+      if (p1) { if (lastLead != null && p1.id !== lastLead) leadSw++; lastLead = p1.id; }
+    }
+    timer = setTimeout(tick, 25);
+  }
+
+  window.__pilot = {
+    start: function (opts) {
+      O = { lane: "main", turbo: false, look: 0.55, lmax: 20, look2: 45, alatt: 9, vmax: 21, off: 0, t0: 0, waitPhase: null, fire: false, log: true, rKey: true, idle: false, useItem: false, gates: null, stopAtPhase: null, maxMs: 600000 };
+      for (const k in (opts || {})) O[k] = opts[k];
+      lane = O.lane === "gully" ? gullyLane() : mainLane();
+      window.__rec.length = 0; window.__ev.length = 0; window.__races.length = 0; window.__gates.length = 0;
+      stop = false; prev = null; stuckT = 0; lastKey = ""; lastLead = null; leadSw = 0; gateIn = []; hits = {}; offT = 0;
+      if (O.idle) { steerSign = 1; n0 = performance.now(); tick(); return { started: true, idle: true, lane: O.lane, laneLen: Math.round(lane.total) }; }
+      calibrate();
+      n0 = performance.now(); tick();
+      return { started: true, lane: O.lane, laneLen: Math.round(lane.total), opts: O };
+    },
+    stop: function () { stop = true; if (timer) clearTimeout(timer); releaseAll(); return true; },
+    keys: function () { return { held: [...down] }; },
+    set: function (o) { for (const k in o) O[k] = o[k]; if (o.lane) lane = o.lane === "gully" ? gullyLane() : mainLane(); return O; },
+    opts: function () { return O; },
+    // ---- summary: everything I quote, computed from the samples this run recorded ----
+    sum: function (rn) {
+      const r = G(), rc = race() || {};
+      const S = rec.filter((q) => rn == null || q.rn === rn);
+      const cross = {};
+      let leader = null, changes = 0, n = 0, vmax = 0;
+      const spread = [];
+      const series = [];
+      const off = {}, spd = {}, cnt = {};
+      let k = 0;
+      for (const q of S) {
+        n++;
+        if (q.sp > vmax) vmax = q.sp;
+        for (const a of (q.all || [])) {
+          off[a[0]] = off[a[0]] || { n: 0, max: 0, over: 0 };
+          off[a[0]].n++; if (a[1] > off[a[0]].max) off[a[0]].max = a[1]; if (a[1] > 11) off[a[0]].over++;
+          spd[a[0]] = (spd[a[0]] || 0) + a[2]; cnt[a[0]] = (cnt[a[0]] || 0) + 1;
+        }
+        const ids = (rc.standings || []);
+        for (let i = 0; i < q.st.length; i++) {
+          const s = q.st[i], nm = s.n || ("s" + i);
+          if (!cross[nm]) cross[nm] = {};
+          if (cross[nm][s.l] == null && q.ph === "racing") cross[nm][s.l] = q.t;
+        }
+        const p1 = q.st.find((s) => s.p === 1);
+        if (p1 && leader !== null && p1.l !== leader) changes++;
+        if (p1) leader = p1.l;
+        if (q.ph === "racing" && q.st.length) {
+          const gs = q.st.map((s) => s.g); spread.push(Math.max.apply(null, gs) - Math.min.apply(null, gs));
+          if (++k % 240 === 0) {
+            const bots = q.st.filter((s) => s.b).map((s) => s.g);
+            series.push([q.t, bots.length ? Math.max.apply(null, bots) - Math.min.apply(null, bots) : null, q.st.filter((s) => s.b).length]);
+          }
+        }
+      }
+      const rows = Object.keys(cross).map((nm) => {
+        const c = cross[nm], laps = [];
+        for (let L = 2; L <= 8; L++) if (c[L] != null && c[L - 1] != null) laps.push(+((c[L] - c[L - 1]) / 1000).toFixed(2));
+        const o = off[nm] || { n: 0, max: 0, over: 0 };
+        const st = (rc.standings || []).find((s) => s.name === nm) || {};
+        return {
+          name: nm, pos: st.pos, lap: st.lap, best: st.bestLap == null ? null : +(st.bestLap / 1000).toFixed(2),
+          time: st.time, fin: st.finishedAt, laps: laps, bot: !!st.bot,
+          offPct: o.n ? Math.round(100 * o.over / o.n) : null, offMax: +o.max.toFixed(1),
+          vavg: cnt[nm] ? +(spd[nm] / cnt[nm]).toFixed(1) : null, prog: Math.round(st.prog || 0),
+        };
+      }).sort((a, b) => (a.pos || 99) - (b.pos || 99));
+      const finSorted = (rc.standings || []).filter((s) => s.finishedAt != null).sort((a, b) => a.finishedAt - b.finishedAt);
+      return {
+        raceNo: rc.raceNo, phase: rc.phase, laps: rc.laps, winner: rc.winner,
+        nextIn: rc.nextAt ? Math.round((rc.nextAt - r.clock) / 1000) : null,
+        rows, finOrder: finSorted.map((s) => ({ name: s.name, t: s.finishedAt })),
+        leadChanges: leadSw, n: n, vmax: +vmax.toFixed(1), series: series,
+        spreadFirst: spread[0] | 0, spreadLast: spread[spread.length - 1] | 0,
+      };
+    },
+    races: function () { return window.__races; },
+    evs: function () { return window.__ev; },
+  };
+})();

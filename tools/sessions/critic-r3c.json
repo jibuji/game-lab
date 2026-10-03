@@ -1,0 +1,4 @@
+[
+{"do":"eval","js":"(()=>{const g=window.__tankRally;const r=g.runtime;const out=[];for(const o of r.objects.values()){if(!(o.tags||[]).includes('tank'))continue;const m=g.renderer.meshes.get(o.id);const mesh=m&&(m.isMesh?m:(m.children||[]).find(c=>c.isMesh));if(!mesh){out.push({id:o.id,mesh:'none'});continue;}mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;out.push({id:o.id,color:o.state&&o.state.color,lod:o.lod,maxY:+b.max.y.toFixed(2),minY:+b.min.y.toFixed(2),minZ:+b.min.z.toFixed(2),maxZ:+b.max.z.toFixed(2),verts:mesh.geometry.attributes.position.count});}return out;})()"},
+{"do":"eval","js":"(()=>{const r=window.__tankRally.runtime;const t=r.objects.get(r.place.players[0].state.tankId);return {lod:t.lod,params:t.primitive&&t.primitive.params,state:t.state,simNow:Math.round(r.clock)};})()"}
+]

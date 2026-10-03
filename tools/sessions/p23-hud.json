@@ -1,0 +1,110 @@
+[
+ {
+  "do": "eval",
+  "js": "(() => {\n  const PTS = [[0,40],[0,-60],[20,-130],[80,-165],[150,-145],[185,-80],[165,-10],[115,20],[90,70],[130,120],[110,185],[40,205],[-30,175],[-55,110],[-25,70]];\n  const down = new Set();\n  const key = (k, on) => {\n    if (on && !down.has(k)) { down.add(k); dispatchEvent(new KeyboardEvent(\"keydown\", { key: k, bubbles: true })); }\n    if (!on && down.has(k)) { down.delete(k); dispatchEvent(new KeyboardEvent(\"keyup\", { key: k, bubbles: true })); }\n  };\n  const wrap = (a) => { while (a > 180) a -= 360; while (a < -180) a += 360; return a; };\n  const N = 14, LINE = [];\n  for (let i = 0; i < PTS.length; i++) {\n    const a = PTS[i], b = PTS[(i + 1) % PTS.length];\n    for (let s = 0; s < N; s++) LINE.push([a[0] + (b[0] - a[0]) * s / N, a[1] + (b[1] - a[1]) * s / N]);\n  }\n  let stuck = 0, lastT = performance.now();\n  let off = false;\n  window.__pilot = { off: () => { for (const k of [...down]) key(k, false); off = true; } };\n  const loop = () => {\n    const g = window.__tankRally;\n    if (!g || off) { requestAnimationFrame(loop); return; }\n    const me = [...g.runtime.objects.values()].find((o) => o.controller);\n    if (me) {\n      const p = me.feetPosition, yaw = ((me.rotation?.yaw ?? 0) * 180) / Math.PI;\n      const sp = Math.hypot(me.velocity?.x ?? 0, me.velocity?.z ?? 0);\n      let best = 0, bd = 1e9;\n      for (let i = 0; i < LINE.length; i++) {\n        const d = Math.hypot(LINE[i][0] - p.x, LINE[i][1] - p.z);\n        if (d < bd) { bd = d; best = i; }\n      }\n      const look = Math.min(LINE.length - 1, best + 8 + Math.round(sp * 0.8));\n      const t = LINE[look];\n      const want = Math.atan2(-(t[0] - p.x), -(t[1] - p.z)) * 180 / Math.PI;\n      const err = wrap(want - yaw);\n      const now = performance.now(), dt = (now - lastT) / 1000; lastT = now;\n      if (sp < 2.5) stuck += dt; else stuck = 0;\n      if (stuck > 2.2) { dispatchEvent(new KeyboardEvent(\"keydown\", { key: \"r\" })); dispatchEvent(new KeyboardEvent(\"keyup\", { key: \"r\" })); stuck = 0; }\n      key(\"w\", Math.abs(err) < 26);\n      key(\"a\", err > 3);\n      key(\"d\", err < -3);\n    }\n    requestAnimationFrame(loop);\n  };\n  requestAnimationFrame(loop);\n  return \"pilot installed\";\n})()"
+ },
+ {
+  "do": "wait",
+  "ms": 7000
+ },
+ {
+  "do": "viewport",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "do": "wait",
+  "ms": 1400
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const p = window.__tankRally?.runtime?.place?.players?.[0]; if (p?.state?.helpOpen) { dispatchEvent(new KeyboardEvent(\"keydown\", { key: \"h\" })); dispatchEvent(new KeyboardEvent(\"keyup\", { key: \"h\" })); } return !!p?.state?.helpOpen; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 500
+ },
+ {
+  "do": "eval",
+  "js": "// p23-hud.js — measure the HUD's plates and report every pair whose ink (border ring + hard offset\n// shadow) touches or overlaps. Returns the numbers a screenshot cannot give you.\n(() => {\n  const root = document.querySelector(\"#hud #rh\") || document.getElementById(\"rh\");\n  if (!root) return { error: \"no #rh\" };\n  const plates = [...root.querySelectorAll(\".plate\")];\n  // The plate's drawn extent is its border ring plus its hard offset shadow; a neighbour that lands on\n  // either of those is the defect, so that is the box we compare.\n  const extent = (el) => {\n    const cs = getComputedStyle(el);\n    const sh = cs.boxShadow || \"\";\n    let ox = 0, oy = 0, spread = 0, ring = parseFloat(cs.borderTopWidth) || 0;\n    for (const part of sh.split(/,(?![^(]*\\))/)) {\n      const n = part.match(/-?[\\d.]+px/g);\n      if (!n || !n.length) continue;\n      const dx = parseFloat(n[1] ?? \"0\"), dy = parseFloat(n[2] ?? \"0\"), sp = parseFloat(n[3] ?? \"0\");\n      const isOffset = dx !== 0 || dy !== 0;\n      if (isOffset) { ox = Math.max(ox, Math.abs(dx) + sp); oy = Math.max(oy, Math.abs(dy) + sp); }\n      else spread = Math.max(spread, sp);\n    }\n    const r = el.getBoundingClientRect();\n    return {\n      label: (el.textContent || \"\").replace(/\\s+/g, \" \").trim().slice(0, 22),\n      box: [r.left - (ring + spread), r.top - (ring + spread), r.right + ox, r.bottom + oy].map((v) => +v.toFixed(1)),\n      raw: [r.left, r.top, r.right, r.bottom].map((v) => +v.toFixed(1)),\n    };\n  };\n  const items = plates.map(extent);\n  const hits = [];\n  for (let i = 0; i < items.length; i++) {\n    for (let j = i + 1; j < items.length; j++) {\n      const a = items[i].box, b = items[j].box;\n      const ox = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);\n      const oy = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);\n      if (ox > 0 && oy > 0) hits.push({ a: items[i].label, b: items[j].label, overlapPx: [+ox.toFixed(1), +oy.toFixed(1)] });\n    }\n  }\n  const cs = getComputedStyle(root);\n  return {\n    viewport: [innerWidth, innerHeight],\n    gap: cs.getPropertyValue(\"--gap\").trim(),\n    plates: items.length,\n    overlaps: hits,\n    left: items.filter((p) => p.box[0] < innerWidth * 0.35 && p.box[1] < innerHeight * 0.6).map((p) => ({ label: p.label, box: p.box })),\n  };\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "after/1920x1080-hud"
+ },
+ {
+  "do": "viewport",
+  "width": 1280,
+  "height": 720
+ },
+ {
+  "do": "wait",
+  "ms": 1400
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const p = window.__tankRally?.runtime?.place?.players?.[0]; if (p?.state?.helpOpen) { dispatchEvent(new KeyboardEvent(\"keydown\", { key: \"h\" })); dispatchEvent(new KeyboardEvent(\"keyup\", { key: \"h\" })); } return !!p?.state?.helpOpen; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 500
+ },
+ {
+  "do": "eval",
+  "js": "// p23-hud.js — measure the HUD's plates and report every pair whose ink (border ring + hard offset\n// shadow) touches or overlaps. Returns the numbers a screenshot cannot give you.\n(() => {\n  const root = document.querySelector(\"#hud #rh\") || document.getElementById(\"rh\");\n  if (!root) return { error: \"no #rh\" };\n  const plates = [...root.querySelectorAll(\".plate\")];\n  // The plate's drawn extent is its border ring plus its hard offset shadow; a neighbour that lands on\n  // either of those is the defect, so that is the box we compare.\n  const extent = (el) => {\n    const cs = getComputedStyle(el);\n    const sh = cs.boxShadow || \"\";\n    let ox = 0, oy = 0, spread = 0, ring = parseFloat(cs.borderTopWidth) || 0;\n    for (const part of sh.split(/,(?![^(]*\\))/)) {\n      const n = part.match(/-?[\\d.]+px/g);\n      if (!n || !n.length) continue;\n      const dx = parseFloat(n[1] ?? \"0\"), dy = parseFloat(n[2] ?? \"0\"), sp = parseFloat(n[3] ?? \"0\");\n      const isOffset = dx !== 0 || dy !== 0;\n      if (isOffset) { ox = Math.max(ox, Math.abs(dx) + sp); oy = Math.max(oy, Math.abs(dy) + sp); }\n      else spread = Math.max(spread, sp);\n    }\n    const r = el.getBoundingClientRect();\n    return {\n      label: (el.textContent || \"\").replace(/\\s+/g, \" \").trim().slice(0, 22),\n      box: [r.left - (ring + spread), r.top - (ring + spread), r.right + ox, r.bottom + oy].map((v) => +v.toFixed(1)),\n      raw: [r.left, r.top, r.right, r.bottom].map((v) => +v.toFixed(1)),\n    };\n  };\n  const items = plates.map(extent);\n  const hits = [];\n  for (let i = 0; i < items.length; i++) {\n    for (let j = i + 1; j < items.length; j++) {\n      const a = items[i].box, b = items[j].box;\n      const ox = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);\n      const oy = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);\n      if (ox > 0 && oy > 0) hits.push({ a: items[i].label, b: items[j].label, overlapPx: [+ox.toFixed(1), +oy.toFixed(1)] });\n    }\n  }\n  const cs = getComputedStyle(root);\n  return {\n    viewport: [innerWidth, innerHeight],\n    gap: cs.getPropertyValue(\"--gap\").trim(),\n    plates: items.length,\n    overlaps: hits,\n    left: items.filter((p) => p.box[0] < innerWidth * 0.35 && p.box[1] < innerHeight * 0.6).map((p) => ({ label: p.label, box: p.box })),\n  };\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "after/1280x720-hud"
+ },
+ {
+  "do": "viewport",
+  "width": 1024,
+  "height": 640
+ },
+ {
+  "do": "wait",
+  "ms": 1400
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const p = window.__tankRally?.runtime?.place?.players?.[0]; if (p?.state?.helpOpen) { dispatchEvent(new KeyboardEvent(\"keydown\", { key: \"h\" })); dispatchEvent(new KeyboardEvent(\"keyup\", { key: \"h\" })); } return !!p?.state?.helpOpen; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 500
+ },
+ {
+  "do": "eval",
+  "js": "// p23-hud.js — measure the HUD's plates and report every pair whose ink (border ring + hard offset\n// shadow) touches or overlaps. Returns the numbers a screenshot cannot give you.\n(() => {\n  const root = document.querySelector(\"#hud #rh\") || document.getElementById(\"rh\");\n  if (!root) return { error: \"no #rh\" };\n  const plates = [...root.querySelectorAll(\".plate\")];\n  // The plate's drawn extent is its border ring plus its hard offset shadow; a neighbour that lands on\n  // either of those is the defect, so that is the box we compare.\n  const extent = (el) => {\n    const cs = getComputedStyle(el);\n    const sh = cs.boxShadow || \"\";\n    let ox = 0, oy = 0, spread = 0, ring = parseFloat(cs.borderTopWidth) || 0;\n    for (const part of sh.split(/,(?![^(]*\\))/)) {\n      const n = part.match(/-?[\\d.]+px/g);\n      if (!n || !n.length) continue;\n      const dx = parseFloat(n[1] ?? \"0\"), dy = parseFloat(n[2] ?? \"0\"), sp = parseFloat(n[3] ?? \"0\");\n      const isOffset = dx !== 0 || dy !== 0;\n      if (isOffset) { ox = Math.max(ox, Math.abs(dx) + sp); oy = Math.max(oy, Math.abs(dy) + sp); }\n      else spread = Math.max(spread, sp);\n    }\n    const r = el.getBoundingClientRect();\n    return {\n      label: (el.textContent || \"\").replace(/\\s+/g, \" \").trim().slice(0, 22),\n      box: [r.left - (ring + spread), r.top - (ring + spread), r.right + ox, r.bottom + oy].map((v) => +v.toFixed(1)),\n      raw: [r.left, r.top, r.right, r.bottom].map((v) => +v.toFixed(1)),\n    };\n  };\n  const items = plates.map(extent);\n  const hits = [];\n  for (let i = 0; i < items.length; i++) {\n    for (let j = i + 1; j < items.length; j++) {\n      const a = items[i].box, b = items[j].box;\n      const ox = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);\n      const oy = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);\n      if (ox > 0 && oy > 0) hits.push({ a: items[i].label, b: items[j].label, overlapPx: [+ox.toFixed(1), +oy.toFixed(1)] });\n    }\n  }\n  const cs = getComputedStyle(root);\n  return {\n    viewport: [innerWidth, innerHeight],\n    gap: cs.getPropertyValue(\"--gap\").trim(),\n    plates: items.length,\n    overlaps: hits,\n    left: items.filter((p) => p.box[0] < innerWidth * 0.35 && p.box[1] < innerHeight * 0.6).map((p) => ({ label: p.label, box: p.box })),\n  };\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "after/1024x640-hud"
+ },
+ {
+  "do": "viewport",
+  "width": 390,
+  "height": 844
+ },
+ {
+  "do": "wait",
+  "ms": 1400
+ },
+ {
+  "do": "eval",
+  "js": "(() => { const p = window.__tankRally?.runtime?.place?.players?.[0]; if (p?.state?.helpOpen) { dispatchEvent(new KeyboardEvent(\"keydown\", { key: \"h\" })); dispatchEvent(new KeyboardEvent(\"keyup\", { key: \"h\" })); } return !!p?.state?.helpOpen; })()"
+ },
+ {
+  "do": "wait",
+  "ms": 500
+ },
+ {
+  "do": "eval",
+  "js": "// p23-hud.js — measure the HUD's plates and report every pair whose ink (border ring + hard offset\n// shadow) touches or overlaps. Returns the numbers a screenshot cannot give you.\n(() => {\n  const root = document.querySelector(\"#hud #rh\") || document.getElementById(\"rh\");\n  if (!root) return { error: \"no #rh\" };\n  const plates = [...root.querySelectorAll(\".plate\")];\n  // The plate's drawn extent is its border ring plus its hard offset shadow; a neighbour that lands on\n  // either of those is the defect, so that is the box we compare.\n  const extent = (el) => {\n    const cs = getComputedStyle(el);\n    const sh = cs.boxShadow || \"\";\n    let ox = 0, oy = 0, spread = 0, ring = parseFloat(cs.borderTopWidth) || 0;\n    for (const part of sh.split(/,(?![^(]*\\))/)) {\n      const n = part.match(/-?[\\d.]+px/g);\n      if (!n || !n.length) continue;\n      const dx = parseFloat(n[1] ?? \"0\"), dy = parseFloat(n[2] ?? \"0\"), sp = parseFloat(n[3] ?? \"0\");\n      const isOffset = dx !== 0 || dy !== 0;\n      if (isOffset) { ox = Math.max(ox, Math.abs(dx) + sp); oy = Math.max(oy, Math.abs(dy) + sp); }\n      else spread = Math.max(spread, sp);\n    }\n    const r = el.getBoundingClientRect();\n    return {\n      label: (el.textContent || \"\").replace(/\\s+/g, \" \").trim().slice(0, 22),\n      box: [r.left - (ring + spread), r.top - (ring + spread), r.right + ox, r.bottom + oy].map((v) => +v.toFixed(1)),\n      raw: [r.left, r.top, r.right, r.bottom].map((v) => +v.toFixed(1)),\n    };\n  };\n  const items = plates.map(extent);\n  const hits = [];\n  for (let i = 0; i < items.length; i++) {\n    for (let j = i + 1; j < items.length; j++) {\n      const a = items[i].box, b = items[j].box;\n      const ox = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);\n      const oy = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);\n      if (ox > 0 && oy > 0) hits.push({ a: items[i].label, b: items[j].label, overlapPx: [+ox.toFixed(1), +oy.toFixed(1)] });\n    }\n  }\n  const cs = getComputedStyle(root);\n  return {\n    viewport: [innerWidth, innerHeight],\n    gap: cs.getPropertyValue(\"--gap\").trim(),\n    plates: items.length,\n    overlaps: hits,\n    left: items.filter((p) => p.box[0] < innerWidth * 0.35 && p.box[1] < innerHeight * 0.6).map((p) => ({ label: p.label, box: p.box })),\n  };\n})()"
+ },
+ {
+  "do": "shot",
+  "name": "after/390x844-hud"
+ }
+]
