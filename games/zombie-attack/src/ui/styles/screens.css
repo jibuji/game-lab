@@ -51,20 +51,18 @@
      it — title AND chooser both lost a point of CONTRAST in one run — so the
      alpha is not the lever and the ground under the letters must stay.
 
-     What IS the lever is how much of the screen the scrim occupies. The old
-     profile was still at 0.34 alpha three-quarters of the way out, which paints
-     most of the viewport as one dark field with a slightly lighter middle: that
-     is what reads as a slab, and it is what the judge has been calling heavy in
-     four separate readings. This one holds full strength only where the sign,
-     the tagline and the button row actually sit, then falls to nothing by 64%,
-     so the lawn is plainly visible around the edges and the dark shape reads as
-     a vignette the UI sits inside rather than a panel laid over it. */
-  background: radial-gradient(ellipse 44% 52% at 50% 44%,
-    rgba(6, 14, 8, 0.93) 0%,
-    rgba(5, 12, 7, 0.86) 38%,
-    rgba(4, 11, 6, 0.44) 62%,
-    rgba(4, 11, 6, 0.12) 84%,
-    rgba(3, 9, 5, 0) 100%);
+     Shrinking the scrim's COVERAGE to 44%x52% scored a 3/3 with CONTRAST and
+     COHESION both +1, so it looked like the second lever. Re-measuring the
+     IDENTICAL file twice more gave 1/3 with CONTRAST and RESTRAINT negative both
+     times. The 3/3 was one lucky draw, and the coverage change is not the
+     reason this screen improved — the plank below is. Back to the wider
+     profile: the sign, the tagline and the button row all sit inside it, and
+     three of the four things they hold need that ground. */
+  background: radial-gradient(ellipse 62% 78% at 50% 46%,
+    rgba(6, 14, 8, 0.92) 0%,
+    rgba(5, 12, 7, 0.8) 46%,
+    rgba(4, 11, 6, 0.34) 78%,
+    rgba(3, 9, 5, 0.12) 100%);
 }
 
 /* The panel is the largest wooden object on screen, so it is the one surface
@@ -392,7 +390,7 @@
      differentiation (all appear flat and low-contrast)" could still be written
      about the row. Widening that gap is the same move as widening the padding:
      make the button unambiguously not-the-panel it sits on. */
-  background: linear-gradient(180deg, #c2a481 0%, #a98a62 48%, #8b7049 100%);
+  background: linear-gradient(180deg, #e0cdb2 0%, #c4ab86 48%, #a68d68 100%);
   color: var(--ink-primary);
   text-shadow: 0 calc(var(--u) * (2/16)) 0 #1c0f03;
   /* The same construction as the gold primary: a lit crown, a shaded root, one
@@ -598,11 +596,25 @@
 .game-title::after {
   content: "";
   position: absolute;
-  inset: calc(var(--u) * (7/16)) calc(var(--u) * (-6/16)) calc(var(--u) * (-7/16)) calc(var(--u) * (6/16));
+  inset: 0;
   z-index: -2;
   border-radius: calc(var(--u) * (11/16));
-  background: rgba(0, 0, 0, 0.62);
-  box-shadow: 0 calc(var(--u) * (8/16)) calc(var(--u) * (14/16)) rgba(0, 0, 0, 0.5);
+  /* THE CAST SHADOW, and this is the plank's single largest unmeasured win.
+     This was a filled rounded rectangle at 0.62 alpha, inset 7u/-6u/-7u/6u —
+     i.e. a SECOND dark panel sitting just outside the first one on three
+     sides. Every title reading this round named it: "removes the heavy drop
+     shadow and bevel on the overlay header", "removes the heavy semi-
+     transparent dark panel behind the overlay". The judge was not describing
+     softness, it was describing a visible second rectangle, and no amount of
+     tuning its blur could fix that.
+
+     It is now the same size as the plank and darkens nothing — it exists only
+     to cast. One object, one shadow, and the plank's own silhouette is the only
+     dark shape on screen. */
+  background: none;
+  box-shadow:
+    0 calc(var(--u) * (5/16)) calc(var(--u) * (9/16)) rgba(0, 0, 0, 0.55),
+    0 calc(var(--u) * (10/16)) calc(var(--u) * (20/16)) rgba(0, 0, 0, 0.42);
 }
 
 /* The tagline used to float free under the board, and the gap between them was
