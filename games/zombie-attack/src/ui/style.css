@@ -1,0 +1,268 @@
+/* ==================================================================== *
+ *  ZOMBIE ATTACK — interface
+ *
+ *  PvZ UI rules this file holds to:
+ *    · warm brown panels, darker brown border, cream packets
+ *    · chunky outlined type, hard drop shadows, nothing flat
+ *    · a seed packet must be readable from arm's length: the sun cost is
+ *      the largest thing on the card, and the two "you cannot use this"
+ *      states (recharging / too poor) are unmistakable
+ *
+ *  One scale knob drives the entire interface.
+ *  CSS cannot multiply two lengths, so the viewport-relative scale lives in
+ *  ROOT FONT SIZE and `--u` is simply 1rem. Every size is
+ *  `calc(var(--u) * n/16)`, i.e. n px at a 1500px-wide viewport, scaled
+ *  linearly from there. 16px root at a 1500px viewport: ~13.7px at 1280,
+ *  ~20.5px at 1920. Legible at both ends, no media query per element.
+ *
+ *  One file per owner. The interface used to be one 1416-line stylesheet, which
+ *  meant the only safe way to change the help page was to stop everyone else
+ *  while somebody changed it. The rules are split by which screen owns them,
+ *  and the import order below reproduces the old cascade exactly:
+ *
+ *    styles/hud.css       top row, seed packets, tooltip, tools, progress bar
+ *    styles/feedback.css  wave banners, toasts
+ *    styles/screens.css   the panel, buttons, title, seed chooser, end screens
+ *    styles/help.css      the help / almanac page
+ *
+ *  This file keeps what belongs to all of them: the tokens, the reset, the
+ *  shell, and the viewport media queries that override the files above - which
+ *  come last on purpose, because an equal-specificity media rule has to win.
+ * ==================================================================== */
+
+@import "./styles/hud.css";
+@import "./styles/feedback.css";
+@import "./styles/screens.css";
+@import "./styles/help.css";
+
+:root {
+  font-size: clamp(12.8px, 1.0667vw, 20.5px);
+  --u: 1rem;
+
+  --cream: #f8f0d8;
+  --cream-2: #e4d0a2;
+  --cream-3: #cbb583;
+  --brown: #5a3d1c;
+  --brown-lt: #8a6231;
+  --brown-dk: #2b1c0b;
+  --brown-edge: #1a1006;
+  --gold: #ffd24a;
+  --gold-dk: #c98a12;
+  --red: #d8402f;
+  --red-dk: #7e1a10;
+  --green: #6cc246;
+  --green-dk: #3f8a2c;
+  --ink: #1b1208;
+
+  /* CJK families are load-bearing, not a nicety: none of the four Latin faces
+     carry Han glyphs, so without them a Chinese label falls back to whatever
+     the OS picks — thinner, and with different metrics, which breaks the
+     hand-tuned packet and button widths. Order: Latin first so English keeps
+     exactly the look it had, CJK only as a later fallback for glyphs the Latin
+     faces do not have. */
+  --face: "Trebuchet MS", "Segoe UI", system-ui, sans-serif,
+          "Microsoft YaHei", "微软雅黑", "PingFang SC", "Hiragino Sans GB",
+          "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+
+  /* hard cartoon drop shadow used by every panel */
+  --drop: 0 calc(var(--u) * (4/16)) 0 rgba(0, 0, 0, 0.38);
+  --drop-deep: 0 calc(var(--u) * (14/16)) calc(var(--u) * (34/16)) rgba(0, 0, 0, 0.62);
+/* ================================================================== *
+   *  THE SURFACE RAMP — the fix for "it all looks the same".
+   *
+   *  Before this, every surface in the game was a gradient between #6b4820 and
+   *  #2b1c0a. Panels, cards, buttons and HUD chrome all sat inside that one
+   *  narrow band, so adjacent surfaces had almost no value difference and the
+   *  whole interface read as a single brown field. That is the actual reason it
+   *  looked unfinished — not the lack of decoration.
+   *
+   *  So surfaces are separated by VALUE, deliberately, in four steps. Pick by
+   *  role and the interface gets depth for free:
+   *
+   *    --wood-panel   the lightest. A modal screen's face.
+   *    --wood-chrome  one step down. HUD chrome that floats over the lawn.
+   *    --wood-card    two steps down. A card sitting ON a panel.
+   *    --wood-well    the darkest. An inset: a track, a plate, a recess.
+   *
+   *  Each pair of neighbours is ~10% relative luminance apart, which is enough
+   *  to see at a glance and not enough to look like a different material.
+   * ================================================================== */
+  --wood-panel:  #7a5427;
+  --wood-panel-2:#5f3f1b;
+  --wood-panel-3:#432c12;
+  --wood-chrome: #6a4720;
+  --wood-chrome-2:#4a3016;
+  --wood-card:   #3a2410;
+  --wood-well:   #241608;
+
+  /* The inner top highlight that makes a surface read as a solid object with a
+     lit edge rather than a rectangle of colour. Cheap: it is part of the paint,
+     not a composited effect. */
+  --lit: inset 0 calc(var(--u) * (2/16)) 0 rgba(255, 236, 186, 0.20);
+  --lit-strong: inset 0 calc(var(--u) * (3/16)) 0 rgba(255, 236, 186, 0.30);
+  /* and the dark inner bottom edge, which is what actually separates the card
+     from the panel it sits on */
+  --shade: inset 0 calc(var(--u) * (-3/16)) 0 rgba(0, 0, 0, 0.30);
+
+  /* ================================================================== *
+   *  MATERIAL. A static 128px grain tile, rasterised once and repeated.
+   *
+   *  This is a single small image decoded and cached once, then tiled — NOT a
+   *  per-frame effect, and NOT a filter. It is the cheapest thing available
+   *  that stops a big flat gradient from reading as untextured plastic.
+   *
+   *  Use it as a second background-image layer at low opacity on large surfaces
+   *  only. On a 60x40 button it is invisible and still costs a raster.
+   * ================================================================== */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* ================================================================== *
+   *  INK. Four levels of text, and the job of each one is different.
+   *
+   *  The old interface used roughly one colour for all of them, which is why
+   *  the small labels were the first thing to disappear. These are chosen for
+   *  contrast against the wood above, not for looking nice in isolation:
+   *  primary >= 12:1, secondary >= 7:1, muted >= 4.5:1 (body-text minimum).
+   * ================================================================== */
+  --ink-primary:   #fdf6e2;  /* headings, numbers, anything load-bearing */
+  --ink-secondary: #ecdcb8;  /* body copy, card blurbs */
+  --ink-muted:     #c9b488;  /* captions, stat keys, unit labels */
+  --ink-faint:     #a08a63;  /* decorative only — never a label you must read */
+
+  /* ================================================================== *
+   *  TYPE SCALE. Four steps, and nothing between them.
+   *
+   *  Everything used to be 9.5px to 13px with no relationship between sizes,
+   *  so no text read as more important than any other. Pick a step by role.
+   * ================================================================== */
+  --t-micro: calc(var(--u) * (10.5/16));   /* keys, captions, badges      */
+  --t-small: calc(var(--u) * (12.5/16));   /* secondary body, blurbs     */
+  --t-body:  calc(var(--u) * (14/16));     /* primary body copy          */
+  --t-title: calc(var(--u) * (18/16));     /* card titles, panel headers */
+  --t-head:  calc(var(--u) * (30/16));     /* screen headlines           */
+  --t-hero:  calc(var(--u) * (64/16));     /* the game title             */
+
+  /* One outline recipe. Text on a busy background needs an edge; this is how
+     the game already does it elsewhere, so it stays one decision. */
+  --edge: calc(var(--u) * (2/16)) #2a1a08;
+  --edge-strong: calc(var(--u) * (3/16)) #241406;
+
+  /* Radius scale. Four steps, so a card, a plate and a panel never accidentally
+     share a corner treatment. */
+  --r-well:   calc(var(--u) * (6/16));
+  --r-card:   calc(var(--u) * (11/16));
+  --r-panel:  calc(var(--u) * (20/16));
+  --r-pill:   calc(var(--u) * (999/16));
+
+  /* Elevation. Three levels, and only three: a screen has a panel, the panel
+     has cards, the cards have wells. Anything else is noise. */
+  --elev-1: 0 calc(var(--u) * (3/16)) 0 rgba(0, 0, 0, 0.36);
+  --elev-2: var(--elev-1), 0 calc(var(--u) * (8/16)) calc(var(--u) * (20/16)) rgba(0, 0, 0, 0.34);
+  --elev-3: var(--elev-1), 0 calc(var(--u) * (16/16)) calc(var(--u) * (42/16)) rgba(0, 0, 0, 0.46);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #0d1a12;
+  font-family: var(--face);
+  color: var(--cream);
+  -webkit-font-smoothing: antialiased;
+
+  /* A tower-defense board is not a document. Without these, dragging a finger
+     anywhere on the page pans it, and on a phone that also means
+     pull-to-refresh and rubber-banding fire in the middle of a wave. */
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+#app { position: relative; width: 100vw; height: 100vh; }
+
+#stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  /* THE touch fix, and it is one line.
+   *
+   * With the default `touch-action: auto`, a finger that travels more than a
+   * few pixels on the canvas is claimed by the browser as a pan gesture: the
+   * page scrolls and the browser fires `pointercancel`, so the game's drag dies
+   * mid-air. A tap still works, because a tap is too short to become a pan.
+   * That combination is what makes a game look touch-capable and not be: taps
+   * land, and carrying a seed packet from the bank to the lawn — the one thing
+   * a phone player has to be able to do, since there is no hover — silently
+   * does nothing.
+   *
+   * `none` says the app owns every gesture on the canvas. The game is a fixed
+   * full-viewport board with nothing to scroll, so there is nothing to lose. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ==================================================================== *
+ *  shell
+ * ==================================================================== */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/*
+ * The two HUD controls a finger actually uses.
+ *
+ * Deliberately element-level rather than on `.hud`. `touch-action` is combined
+ * down the ancestor chain as an intersection — a descendant cannot opt back IN
+ * to a gesture an ancestor disabled — so putting `none` on `.hud` would also
+ * kill scrolling inside the help panel, which is a real scroll container and
+ * genuinely needs a finger to drag it. Two elements, instead.
+ */
+.hud button {
+  pointer-events: auto;
+  font-family: var(--face);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* While a menu owns the screen the play chrome steps out of the way. */
+.hud.menu-open .hud-top,
+.hud.menu-open .progress-wrap { opacity: 0; pointer-events: none; }
+.hud-top, .progress-wrap { transition: opacity 0.18s ease-out; }
+/* ==================================================================== *
+ *  narrow / short viewports
+ *
+ *  The width scale is handled by the root font-size, so these rules only
+ *  cover the cases scaling cannot: a genuinely small window where even the
+ *  scaled bar would not fit, and a short window where the top row has to
+ *  give the lawn back its height.
+ * ==================================================================== */
+
+@media (max-width: 900px) {
+  /* Below this the bank cannot fit beside anything. Stack the tools under it
+     and let the bank use the whole width; the cost plates stay legible
+     because they scale with the root font-size. */
+  .hud-top { flex-wrap: wrap; }
+  .sun-bank { order: 1; }
+  .bank-stack { order: 2; flex: 1 1 100%; }
+  .hud-tools { order: 3; margin-left: auto; }
+  .progress-wrap { width: 100%; }
+}
+
+@media (max-height: 660px) {
+  :root { font-size: clamp(10.5px, 1.45vh, 16px); }
+  .banner-layer { top: 21%; }
+  .screen { padding: calc(var(--u) * (18/16)) calc(var(--u) * (26/16)); gap: calc(var(--u) * (7/16)); }
+  .title-packets { display: none; }
+  .progress-label { display: none; }
+}
