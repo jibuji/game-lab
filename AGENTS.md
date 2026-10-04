@@ -5,8 +5,9 @@ It is kept short on purpose - every line here is paid on every session.
 
 ## Learnings
 
-- `game-lab` is a single Git tree: all four games are ordinary folders under `games/`, zero submodules and zero nested `.git` (zombie-attack was a submodule until `b047bf7`, 2026-10-04). Develop `games/zombie-attack` in place; `C:/code/projects/zombie-attack` is a stale 22-commit legacy copy with no remote.
-- `git rev-parse HEAD:games/zombie-attack` = `182ba55`; that tree hash is the proof the submodule-to-folder switch changed bookkeeping only, not a byte of code.
+- One Git tree, four games, all developed in place under `games/` — no submodules, no nested `.git`, no `git subtree` sync. `cd games/<name> && git commit` commits this repo's master. Never `git init` inside a game dir: that recreates the gitlink problem zombie-attack had until `b047bf7` (2026-10-04).
+- `C:/code/projects/{spirehold,tank-rally,zombie-attack}` are frozen legacy copies (`ARCHIVED.md`, excluded via `.git/info/exclude`); their histories live in `archive/*` branches here and as bare clones in `C:/code/projects/backup/`. Don't commit to them.
+- Blob-level equality is the cheap proof when moving code between repos: `git ls-tree -r HEAD games/<n>` vs the source repo's `git ls-tree -r <ref>`, strip the prefix, `sort`, `diff`. Tree hash `182ba55` for `games/zombie-attack` is what showed the submodule→folder switch changed bookkeeping only.
 
 ## Maintaining this file
 

@@ -1,7 +1,8 @@
 # game-lab
 
 四个游戏，一个私有仓库，**一棵 Git 树**：每个游戏都是 `games/` 下的普通子文件夹，没有 submodule，
-没有嵌套 `.git`。每个游戏都曾在汇总仓库外是独立的本地 Git 仓库，这个仓库把它们放在一起，方便浏览和整体 clone。
+没有嵌套 `.git`。四个游戏原本各自是独立的本地仓库，2026-10-04 起统一到这个仓库里就地开发，
+老仓库已冻结并归档（见下文「已冻结的老仓库」）。
 
 | | 游戏 | 是什么 | 技术栈 | 入口 | 资源 |
 |---|---|---|---|---|---|
@@ -30,46 +31,49 @@
 
 两个游戏都有商业游戏截图作为对标基准（`reference/sts2-*.jpg`、`reference/pvz/`）。它们**不入库**：本地盲选评审要用，但不是我们的东西，不该跟着仓库发布。
 
-## 日常同步
+## 怎么干活：只有一种方式
 
-### zombie-attack：直接在这里开发
-
-2026-10-04 起 `games/zombie-attack` 从 submodule 变回普通子文件夹，**game-lab 是它唯一真身**，
-直接 `cd games/zombie-attack && git commit` 即可，不需要 subtree 同步。
-那 4 个提交也留在 `jibuji/zombie-attack`（历史仍可查），但那已经是只读快照，不要再往里提交。
-
-`C:/code/projects/zombie-attack`（22 个提交、无远端）是更早的老副本，2026-10-03 之后不再更新，
-只作为历史参考——它 95 个追踪文件的内容都已在 game-lab 里。改游戏请只改 `game-lab/games/zombie-attack`。
-
-### 其余三个游戏：镜像只单向流动
-
-开发在各自的老地方进行，然后单向同步进汇总仓库：
+**所有游戏都在这个仓库里就地开发。** `games/` 下每个目录都没有自己的 `.git`，
+在哪个游戏目录里 `git commit`，提交的都是这个仓库的 `master`：
 
 ```bash
-# 1. 在游戏自己的仓库里干活
-cd C:/code/projects/spirehold
+cd C:/code/projects/game-lab/games/<name>
 git add -A && git commit -m "…"
-
-# 2. 同步进汇总仓库
-cd C:/code/projects/game-lab
-git subtree pull --prefix games/spirehold C:/code/projects/spirehold master --squash
-git push origin master
+cd C:/code/projects/game-lab && git push
 ```
 
-四条规则，踩过坑的：
+不需要再按游戏分仓库，也不需要 `git subtree` 同步。提交信息里写清是哪个游戏即可。
 
-1. **在游戏仓库里提交，不要在镜像里。** `cd game-lab/games/spirehold && git commit` 提交的是**汇总仓库**——`games/` 下所有目录都没有自己的 `.git`。
-2. **`add` 和 `pull` 两头都要 `--squash`。** 只加不拉会报 `fatal: refusing to merge unrelated histories`。
-3. **永远不要用 `git subtree push`。** 它推的是子仓库的提交，会把 `origin/master` 顶掉。同步只有 `pull` + 普通 `push`。
-4. **tank-rally 的开发分支是 `local`，不是 `master`。** 它的 104 个提交都在 `local` 上，`master` 只有一个初始提交。同步时 ref 要写 `local`。
+### 已冻结的老仓库（2026-10-04）
 
-新游戏加进来：
+这些目录的代码都已与 game-lab 内的副本逐文件核对：blob 级**零差异**（tank-rally 只少一条指向
+早已停服的 `git.spawn.co` 的 `.spawn/engine` gitlink）。它们的历史已全部收进本仓库的 `archive/*` 分支，
+所以老仓库随时可以删，也不用担心丢东西。
+
+| 老仓库 | 最后的提交 | 归档分支 | 本地 bare 备份 |
+|---|---|---|---|
+| `C:/code/projects/spirehold` | `981ceaa`（4 个提交） | `archive/spirehold-master` | `backup/spirehold-legacy.git` |
+| `C:/code/projects/tank-rally` | `c05fbf7`（`local` 104 个提交；`master` 只有 1 个） | `archive/tank-rally-local`、`archive/tank-rally-master` | `backup/tank-rally-legacy.git` |
+| `C:/code/projects/zombie-attack` | `436774a`（22 个提交） | `archive/zombie-attack-legacy22` | `backup/zombie-attack-legacy-22.git` |
+| submodule 时期的 `jibuji/zombie-attack` | `86f423f`（4 个提交） | `archive/zombie-attack-submodule4` | `backup/zombie-attack-submodule.git` |
+
+另外 `backup/tank-rally-spawn-engine.git` 存着 `git.spawn.co/engine/6.0.0.git` 那份克隆，
+它的工作区是空的，game-lab 里只保留了一个 gitlink 指针（现已移除），引擎对象本身只存在于这份备份里。
+
+老仓库根目录都放了 `ARCHIVED.md` 标记，通过 `.git/info/exclude` 排除，不弄脏 `git status`。
+查老历史用 `git log archive/tank-rally-local`。**不要**再往老仓库里提交。
+
+`games/bounce-hero` 没有外部仓库——它的代码从来只在 game-lab 里。
+
+### 新游戏加进来
 
 ```bash
-cd C:/code/projects/<new-game> && git init && git commit -am "first"
 cd C:/code/projects/game-lab
-git subtree add --prefix games/<new-game> C:/code/projects/<new-game> master --squash
+mkdir -p games/<new-game>          # 把代码放进这个目录
+git add games/<new-game>
+git commit -m "add games/<new-game>"
 git push origin master
 ```
 
-然后在上面那张表里加一行。
+然后在上面那张表里加一行。**不要**在新游戏目录里 `git init`——那会把它变成嵌套仓库，
+`git add` 时又变回 gitlink 指针，就是我们刚从 zombie-attack 上拆掉的那个东西。
