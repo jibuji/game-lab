@@ -1,8 +1,9 @@
 # game-lab
 
-四个游戏，一个私有仓库，**一棵 Git 树**：每个游戏都是 `games/` 下的普通子文件夹，没有 submodule，
-没有嵌套 `.git`。四个游戏原本各自是独立的本地仓库，2026-10-04 起统一到这个仓库里就地开发，
-老仓库已冻结并归档（见下文「已冻结的老仓库」）。
+七个游戏，一个私有仓库，**一棵 Git 树**：每个游戏都是 `games/` 下的普通子文件夹，没有 submodule，
+没有嵌套 `.git`。其中四个原本各自是独立的本地仓库，2026-10-04 起统一到这个仓库里就地开发，
+老仓库已冻结并归档（见下文「已冻结的老仓库」）；另外三个是 2026-10-04 从 `claude-opus-5-5-demo`
+整目录并入的 one-shot 成果（见下文「一批 one-shot 游戏」）。
 
 | | 游戏 | 是什么 | 技术栈 | 入口 | 资源 |
 |---|---|---|---|---|---|
@@ -10,12 +11,15 @@
 | [`games/zombie-attack`](games/zombie-attack) | **Zombie Attack** | PvZ 冒险模式对标，9×5 草坪、13 种植物 | Three.js + WebGL2 | `npm run dev` → :5180 | 无（美术/音频全程序化） |
 | [`games/tank-rally`](games/tank-rally) | **Tank Rally** | 第三人称 3D 坦克竞速，六辆坦克三圈 | Three.js + 自写 runtime 引擎 | `npm run dev` → :5173 | 音频/贴图在 OSS（尚未上传） |
 | [`games/bounce-hero`](games/bounce-hero) | **弹射小英雄 Bounce Hero** | 俯视角弹射英雄射击，拖动瞄准、松手发射、弹丸反弹 | Three.js + 原生 JS | `npm run dev`（在 `local/`）→ :5173 | 音效/立绘/字体在 OSS |
+| [`games/pelican-bike`](games/pelican-bike) | **鹈鹕骑自行车** | 海岸公路休闲骑行，围巾布料物理 + 昼夜循环 | Three.js r186 + 原生 JS + esbuild | `npm ci && node build.mjs` → 单文件 HTML | 无（程序化生成） |
+| [`games/cf-transport-ship`](games/cf-transport-ship) | **穿越火线·运输船** | FPS 团队枪战，还原经典地图「运输船」 | Three.js r186 + 原生 JS + esbuild | `npm ci && node build.mjs` → 单文件 HTML | 无（程序化生成） |
+| [`games/qq-speed`](games/qq-speed) | **QQ 飞车** | 竞速漂移，Shift 漂移 / Ctrl 氮气 / 小喷双喷，四张赛道 | Three.js r169 + 原生 JS + esbuild | `npm ci && node build.mjs` → 单文件 HTML | 无（程序化生成） |
 
 各游戏的完整说明在它自己的目录里：`games/<名字>/README.md`。
 
 ## 资源为什么不在仓库里
 
-四个游戏加起来 0 张图片、0 个音频文件。
+七个游戏加起来 0 张图片、0 个音频文件。
 
 - **spirehold**：37 MB 的手绘精灵图在 OSS，`src/render/sprites.ts` 直接读
   `https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/spirehold/assets/generated/<key>.png`。
@@ -28,8 +32,40 @@
 - **tank-rally**：树里写了 40 多个音频和贴图路径，但文件从不入库（README 里说清楚要你自己放）。
   `runtime/loader/asset.js` 是唯一的路径解析点，默认指向
   `https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/tank-rally/`。
+- **pelican-bike / cf-transport-ship / qq-speed**：同样一张图、一个音频文件都没有，而且比上面四个还更彻底——
+  esbuild 把 `three` 和全部 `three/addons` 内联进单个 HTML，贴图运行时程序化生成，音效 WebAudio 合成。
+  产物里唯一的外部 URL 是上游作者的两个署名 `<a href>` 链接。
 
 两个游戏都有商业游戏截图作为对标基准（`reference/sts2-*.jpg`、`reference/pvz/`）。它们**不入库**：本地盲选评审要用，但不是我们的东西，不该跟着仓库发布。
+
+## 一批 one-shot 游戏
+
+`pelican-bike`、`cf-transport-ship`、`qq-speed` 三个是一起进来的，来自独立仓库
+`C:/code/projects/claude-opus-5-5-demo`（上游提交 `54adc1f`，2026-09-23）。那个仓库是一次代码生成能力实测：
+每个游戏只给**一句话**提示词，单会话 one-shot 生成，源码零人工改动，直接部署上线。
+上游自己的叙述和提示词原文在各游戏的 README 里，这里不重复。
+
+和前四个不同，这三个是**一次性的外来成果**，不是在这里从零长出来的。所以有两条约定：
+
+**一、源码逐字节复制，不许"顺手优化"。** 59 个文件里 57 个的 git blob 与上游完全一致，可以这样复核：
+
+```bash
+cd C:/code/projects/claude-opus-5-5-demo
+for d in pelican-bike cf-transport-ship qq-speed; do git ls-tree -r HEAD $d; done
+# 拿去和 game-lab 里 games/<d> 的 blob 对比
+```
+
+上游的卖点就是"模型写出的原样"，任何改动都会让这个实验失去意义。要改就在 game-lab 里改，别回上游改。
+
+**二、`package-lock.json` 的 registry 被改过一次，别改回去。** 上游 `pelican-bike`（30 条）和
+`cf-transport-ship`（29 条）的 `resolved` 全部指向内网镜像 `https://bnpm.byted.org/`，
+外网 `npm ci` 必然失败（实测 `ECONNRESET`）。本仓库把它们换成 `https://registry.npmjs.org/`，
+**只换域名，版本号和 integrity 一律没动**——`npm ci` 能过正说明两个镜像的 tarball 是同一份。
+改动可复核：`pelican-bike` 的 lock 从 `2fc0fa5b` 变成 `3604927`，`cf-transport-ship` 从 `f12a9de8`
+变成 `060378e3`，其余字节不动。`qq-speed` 上游本来就指向 npmjs，原样入库。
+
+三个游戏都已实测 `npm ci` + `node build.mjs` 通过，产物 818 KB / 842 KB / 701 KB，与上游 README 声称的一致。
+上游的在线链接仍然可玩（见各游戏 README）；本仓库只保证能构建。
 
 ## 怎么干活：只有一种方式
 

@@ -1,0 +1,6 @@
+# Dependencies and build output — regenerable, and node_modules is enormous.
+node_modules/
+dist/
+
+# wrangler's local state (.wrangler/state, deploy logs) — machine state.
+.wrangler/
