@@ -1,7 +1,7 @@
 # game-lab
 
-四个游戏，一个私有仓库。每个游戏在汇总仓库外都曾是**独立的本地 Git 仓库**，各自开发、各自提交；
-这个仓库把它们放在一起，方便浏览和整体 clone。
+四个游戏，一个私有仓库，**一棵 Git 树**：每个游戏都是 `games/` 下的普通子文件夹，没有 submodule，
+没有嵌套 `.git`。每个游戏都曾在汇总仓库外是独立的本地 Git 仓库，这个仓库把它们放在一起，方便浏览和整体 clone。
 
 | | 游戏 | 是什么 | 技术栈 | 入口 | 资源 |
 |---|---|---|---|---|---|
@@ -32,7 +32,18 @@
 
 ## 日常同步
 
-开发永远在各自的老地方，镜像只单向流动：
+### zombie-attack：直接在这里开发
+
+2026-10-04 起 `games/zombie-attack` 从 submodule 变回普通子文件夹，**game-lab 是它唯一真身**，
+直接 `cd games/zombie-attack && git commit` 即可，不需要 subtree 同步。
+那 4 个提交也留在 `jibuji/zombie-attack`（历史仍可查），但那已经是只读快照，不要再往里提交。
+
+`C:/code/projects/zombie-attack`（22 个提交、无远端）是更早的老副本，2026-10-03 之后不再更新，
+只作为历史参考——它 95 个追踪文件的内容都已在 game-lab 里。改游戏请只改 `game-lab/games/zombie-attack`。
+
+### 其余三个游戏：镜像只单向流动
+
+开发在各自的老地方进行，然后单向同步进汇总仓库：
 
 ```bash
 # 1. 在游戏自己的仓库里干活
@@ -47,7 +58,7 @@ git push origin master
 
 四条规则，踩过坑的：
 
-1. **在游戏仓库里提交，不要在镜像里。** `cd game-lab/games/spirehold && git commit` 提交的是**汇总仓库**——镜像目录自己没有 `.git`。
+1. **在游戏仓库里提交，不要在镜像里。** `cd game-lab/games/spirehold && git commit` 提交的是**汇总仓库**——`games/` 下所有目录都没有自己的 `.git`。
 2. **`add` 和 `pull` 两头都要 `--squash`。** 只加不拉会报 `fatal: refusing to merge unrelated histories`。
 3. **永远不要用 `git subtree push`。** 它推的是子仓库的提交，会把 `origin/master` 顶掉。同步只有 `pull` + 普通 `push`。
 4. **tank-rally 的开发分支是 `local`，不是 `master`。** 它的 104 个提交都在 `local` 上，`master` 只有一个初始提交。同步时 ref 要写 `local`。
