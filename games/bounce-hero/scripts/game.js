@@ -9,10 +9,10 @@ const WAVES = LV.waves ?? 30, NLV = LV.levels.length;
 const lvRow = (n) => LV.levels[Math.max(1, Math.min(NLV, n)) - 1];
 import { animate } from "builtin/tween";
 
-// 运行期资源（音效/立绘/字体）已上传 OSS，游戏默认从 OSS 读，仓库不再入库二进制。
-// 断网或想用 local/public 里的本地副本时：地址栏加 ?assets=local。
+// 运行期资源（音效/立绘/字体）在 Cloudflare R2，经 Pages 的 /assets/* 同源路由读，
+// 仓库不再入库二进制。断网或想用 local/public 里的本地副本时：地址栏加 ?assets=local。
 // 音效另有兜底：audio.js 的 ensureBuf() 取不到会退回程序合成（synth/synthBuffer）。
-const OSS_ASSET_BASE = "https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/bounce-hero/public";
+const OSS_ASSET_BASE = "/assets/bounce-hero/public";
 const assetBase = new URLSearchParams(location.search).get("assets") === "local" ? "" : OSS_ASSET_BASE;
 const A = (p) => assetBase + p;
 const SFX = (n) => A(`/cdn/moodboard-toon-vibrant/sfx-${n}.mp3`);

@@ -89,7 +89,7 @@ export function spriteForEnemy(id: string): SpriteKey | null {
  */
 const ASSET_BASE =
   import.meta.env.VITE_ASSET_BASE ??
-  'https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/spirehold/';
+  '/assets/spirehold/';
 const dir = `${ASSET_BASE}assets/generated/`;
 
 const cache = new Map<SpriteKey, THREE.Texture>();

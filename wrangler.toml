@@ -1,0 +1,14 @@
+# Pages project config, read by `wrangler pages deploy` from the repo root.
+# CI (deploy-site.yml) and site/deploy.sh both run from here, so this one
+# file defines the project and the R2 binding for every deploy path.
+name = "game-lab"
+pages_build_output_dir = "site/dist"
+compatibility_date = "2026-09-21"
+
+# Same-origin asset serving: functions/assets/[[path]].js serves game media
+# (spirehold sprites, bounce-hero SFX/art/fonts, tank-rally assets later)
+# from this bucket under /assets/*. Bucket layout mirrors the old OSS prefix
+# (game-lab/ stripped), so the games only had to swap their base URLs.
+[[r2_buckets]]
+binding = "GAME_ASSETS"
+bucket_name = "game-lab-assets"

@@ -82,8 +82,10 @@ site/deploy.sh             # 构建 + wrangler 手动部署（先 npx wrangler l
 
 CI 在 `.github/workflows/deploy-site.yml`：推到 master 且动了 `site/**` 或
 `games/**` 就自动重建并部署，需要仓库 Secrets `CLOUDFLARE_API_TOKEN`（Pages:Edit
-权限）和 `CLOUDFLARE_ACCOUNT_ID`。游戏资源（spirehold/bounce-hero/tank-rally）
-仍从青岛 OSS 读，bucket CORS 已是 `AllowedOrigin: *`，新域名无需改 CORS。
+权限）和 `CLOUDFLARE_ACCOUNT_ID`。游戏资产（spirehold/bounce-hero，tank-rally 以后
+补）在 R2 桶 `game-lab-assets`，由 `functions/assets/[[path]].js` 以 `/assets/<key>`
+同源路由提供（零 CORS、边缘缓存）；桶内容用 `scripts/assets-to-r2.sh` 从青岛 OSS
+镜像过来（OSS 保留作国内备份，游戏代码已不再指向它）。
 
 ## 怎么干活：只有一种方式
 

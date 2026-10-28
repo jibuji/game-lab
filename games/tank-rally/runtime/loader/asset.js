@@ -7,9 +7,10 @@
  * and this is the one place that turns a tree path into something fetch() and
  * THREE.TextureLoader accept.
  *
- * By default they resolve against OSS:
+ * By default they resolve against the hub's same-origin R2 route (Pages
+ * function -> R2 bucket `game-lab-assets`):
  *
- *     https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/tank-rally/assets/...
+ *     /assets/tank-rally/assets/...
  *
  * Set VITE_ASSET_BASE to serve them from somewhere else — a local mirror while
  * offline, a CDN, a different bucket. Set it to "/" and you are back to the web
@@ -21,8 +22,7 @@
  * the whole reason media can live off-box.
  */
 
-const DEFAULT_BASE =
-  'https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/tank-rally/';
+const DEFAULT_BASE = '/assets/tank-rally/';
 
 const base = (import.meta.env?.VITE_ASSET_BASE ?? DEFAULT_BASE).replace(/\/*$/, '/');
 
