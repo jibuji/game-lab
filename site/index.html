@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>game-lab · 七个网页游戏</title>
+  <meta name="description" content="七个 Three.js 网页游戏：塔防、竞速、射击、骑行，全部免费开玩。" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #141926;
+      --card-hover: #1a2133;
+      --line: #232c42;
+      --text: #e8ecf4;
+      --muted: #8a94ab;
+      --accent: #5eb0ff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 64px; }
+    header { margin-bottom: 40px; }
+    h1 {
+      font-size: 2.2rem;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #5eb0ff, #a78bfa 60%, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+    header p { color: var(--muted); margin-top: 6px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      position: relative;
+      display: block;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px 20px 18px;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.15s, transform 0.15s, border-color 0.15s;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--bar, var(--accent));
+    }
+    .card:hover {
+      background: var(--card-hover);
+      border-color: var(--bar, var(--accent));
+      transform: translateY(-2px);
+    }
+    .emoji { font-size: 1.9rem; line-height: 1; }
+    .card h2 { font-size: 1.15rem; margin-top: 10px; }
+    .card h2 .en { color: var(--muted); font-weight: 400; font-size: 0.85rem; margin-left: 6px; }
+    .card p.desc { color: var(--muted); font-size: 0.9rem; margin-top: 6px; min-height: 2.6em; }
+    .tags { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+    .tag.warn { color: #fbbf24; border-color: #57430f; }
+    .play {
+      position: absolute;
+      right: 18px;
+      bottom: 16px;
+      font-size: 0.85rem;
+      color: var(--accent);
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .card:hover .play { opacity: 1; }
+    footer {
+      margin-top: 48px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      border-top: 1px solid var(--line);
+      padding-top: 20px;
+    }
+    @media (max-width: 480px) {
+      h1 { font-size: 1.7rem; }
+      .card p.desc { min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>game-lab</h1>
+      <p>七个 Three.js 网页游戏，一棵 Git 树。点开即玩，无需安装。</p>
+    </header>
+
+    <main class="grid">
+      <a class="card" href="/games/spirehold/" style="--bar:#a78bfa">
+        <div class="emoji">🏰</div>
+        <h2>Spirehold</h2>
+        <p class="desc">塔防 roguelike，目标是盲选下"读起来就是杀戮尖塔 2"。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag">Vite</span><span class="tag">TS</span><span class="tag">资源在 OSS</span></div>
+        <span class="play">开始 →</span>
+      </a>
+
+      <a class="card" href="/games/zombie-attack/" style="--bar:#4ade80">
+        <div class="emoji">🧟</div>
+        <h2>Zombie Attack<span class="en">植物大战僵尸对标</span></h2>
+        <p class="desc">PvZ 冒险模式，9×5 草坪、13 种植物，美术音频全程序化。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag">WebGL2</span></div>
+        <span class="play">开始 →</span>
+      </a>
+
+      <a class="card" href="/games/tank-rally/" style="--bar:#fb923c">
+        <div class="emoji">🪖</div>
+        <h2>Tank Rally<span class="en">坦克拉力</span></h2>
+        <p class="desc">第三人称 3D 坦克竞速，六辆坦克跑三圈。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag tag" title="贴图/音频尚未上传 OSS，画面音频可能残缺">资源未上传 ⚠</span></div>
+        <span class="play">开始 →</span>
+      </a>
+
+      <a class="card" href="/games/bounce-hero/" style="--bar:#38bdf8">
+        <div class="emoji">🎯</div>
+        <h2>弹射小英雄<span class="en">Bounce Hero</span></h2>
+        <p class="desc">俯视角弹射英雄射击：拖动瞄准、松手发射、弹丸反弹。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag">原生 JS</span><span class="tag">手机可玩</span></div>
+        <span class="play">开始 →</span>
+      </a>
+
+      <a class="card" href="/games/pelican-bike/" style="--bar:#2dd4bf">
+        <div class="emoji">🚲</div>
+        <h2>鹈鹕骑自行车<span class="en">Pelican Bike</span></h2>
+        <p class="desc">海岸公路休闲骑行，围巾布料物理 + 昼夜循环。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag">单文件</span></div>
+        <span class="play">开始 →</span>
+      </a>
+
+      <a class="card" href="/games/cf-transport-ship/" style="--bar:#f87171">
+        <div class="emoji">🚢</div>
+        <h2>穿越火线·运输船<span class="en">Transport Ship</span></h2>
+        <p class="desc">FPS 团队枪战，还原经典地图「运输船」。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag">FPS</span><span class="tag">单文件</span></div>
+        <span class="play">开始 →</span>
+      </a>
+
+      <a class="card" href="/games/qq-speed/" style="--bar:#facc15">
+        <div class="emoji">🏎️</div>
+        <h2>QQ 飞车<span class="en">QQ Speed</span></h2>
+        <p class="desc">竞速漂移：Shift 漂移 / Ctrl 氮气 / 小喷双喷，四张赛道。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag">竞速</span><span class="tag">单文件</span></div>
+        <span class="play">开始 →</span>
+      </a>
+    </main>
+
+    <footer>
+      全部免费、无广告、无追踪。静态托管由 Cloudflare Pages 提供 · 音频美术资源在阿里云 OSS。
+    </footer>
+  </div>
+</body>
+</html>

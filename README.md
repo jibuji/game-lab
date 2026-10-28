@@ -67,6 +67,24 @@ for d in pelican-bike cf-transport-ship qq-speed; do git ls-tree -r HEAD $d; don
 三个游戏都已实测 `npm ci` + `node build.mjs` 通过，产物 818 KB / 842 KB / 701 KB，与上游 README 声称的一致。
 上游的在线链接仍然可玩（见各游戏 README）；本仓库只保证能构建。
 
+## 建站：site/ 下的 hub 站
+
+`site/` 是整个仓库的静态门面：landing page + 七个游戏各占一个子路径
+（`/games/<名>/`），托管在 Cloudflare Pages（项目名 `game-lab`）。纯静态，
+无后端；游戏自身的工具链不变，`site/build.mjs` 只负责挨个构建并收进
+`site/dist/`（Vite 游戏带 `--base=/games/<名>/`，esbuild 单文件游戏直接拷贝）。
+
+```bash
+node site/build.mjs        # 本地构建，产物在 site/dist/（已 gitignore）
+node site/build.mjs && npx serve site/dist   # 本地预览
+site/deploy.sh             # 构建 + wrangler 手动部署（先 npx wrangler login）
+```
+
+CI 在 `.github/workflows/deploy-site.yml`：推到 master 且动了 `site/**` 或
+`games/**` 就自动重建并部署，需要仓库 Secrets `CLOUDFLARE_API_TOKEN`（Pages:Edit
+权限）和 `CLOUDFLARE_ACCOUNT_ID`。游戏资源（spirehold/bounce-hero/tank-rally）
+仍从青岛 OSS 读，bucket CORS 已是 `AllowedOrigin: *`，新域名无需改 CORS。
+
 ## 怎么干活：只有一种方式
 
 **所有游戏都在这个仓库里就地开发。** `games/` 下每个目录都没有自己的 `.git`，
