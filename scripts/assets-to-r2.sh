@@ -37,8 +37,10 @@ for pair in "${PAIRS[@]}"; do
   "$OSS" cp -r -f "oss://pub-static1/game-lab/$pair/" "$STAGING/$pair/"
   find "$STAGING/$pair" -type f | sort | while read -r f; do
     key="${f#"$STAGING"/}"
+    # --remote is REQUIRED: wrangler v4 defaults `r2 object` commands to the
+    # local miniflare state, which silently no-ops the real bucket.
     npx wrangler r2 object put "$BUCKET/$key" \
-      --file "$f" --content-type "$(content_type "$key")" >/dev/null
+      --file "$f" --content-type "$(content_type "$key")" --remote >/dev/null
     echo "    put $key"
   done
 done
