@@ -173,7 +173,9 @@ fs.mkdirSync(OUT, { recursive: true });
 for (const f of ["index.html", "404.html"]) {
   fs.copyFileSync(path.join(HERE, f), path.join(OUT, f));
 }
-fs.copyFileSync(path.join(HERE, "src", "_headers"), path.join(OUT, "_headers"));
+for (const f of ["_headers", "_redirects"]) {
+  fs.copyFileSync(path.join(HERE, "src", f), path.join(OUT, f));
+}
 
 // --- games ---
 // spirehold's own script runs `tsc && vite build`; the typecheck is for dev

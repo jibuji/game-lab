@@ -1,0 +1,7 @@
+# Cloudflare Pages redirects (must sit at the deploy root as "_redirects").
+# 2026-10-29 trademark-hygiene rename: keep old links working and steer any
+# cached copies of the retired names onto the current games.
+/games/qq-speed/*    /games/drift-circuit/:splat    301
+/games/qq-speed      /games/drift-circuit/          301
+/games/cf-transport-ship/*    /games/cargo-deck/:splat    301
+/games/cf-transport-ship      /games/cargo-deck/          301
