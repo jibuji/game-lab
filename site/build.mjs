@@ -214,6 +214,48 @@ vite(path.join(ROOT, "games", "bounce-hero", "local"), "bounce-hero");
   fs.writeFileSync(bh, html);
 }
 
+// --- Google AdSense (see DEPLOY.md § AdSense) ---
+// site/src/ads.config.json is the single source of truth. When enabled with a
+// format-valid publisher ID, the loader script is injected into every page
+// (hub, 404, all seven games) and ads.txt is written to the deploy root.
+// Anything else ships zero ad code, so a placeholder can never half-deploy.
+const injectAdSense = () => {
+  let cfg = {};
+  try {
+    cfg = JSON.parse(fs.readFileSync(path.join(HERE, "src", "ads.config.json"), "utf8"));
+  } catch { /* missing or broken config = ads off */ }
+  const client = typeof cfg.adsenseClient === "string" ? cfg.adsenseClient.trim() : "";
+  if (!cfg.enabled || !/^ca-pub-\d{16}$/.test(client)) {
+    console.log("adsense: disabled or client not set (site/src/ads.config.json) — no ad code injected");
+    return;
+  }
+  const snippet = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}" crossorigin="anonymous"></script>`;
+  const targets = [
+    path.join(OUT, "index.html"),
+    path.join(OUT, "404.html"),
+    ...fs.readdirSync(path.join(OUT, "games"))
+      .map((n) => path.join(OUT, "games", n, "index.html")),
+  ];
+  let injected = 0;
+  for (const file of targets) {
+    if (!fs.existsSync(file)) continue;
+    let html = fs.readFileSync(file, "utf8");
+    if (html.includes("adsbygoogle.js")) continue; // idempotent on re-runs
+    if (!html.includes("</head>")) {
+      console.warn(`adsense: no </head> in ${file}, skipped`);
+      continue;
+    }
+    fs.writeFileSync(file, html.replace("</head>", `  ${snippet}\n</head>`));
+    injected++;
+  }
+  fs.writeFileSync(
+    path.join(OUT, "ads.txt"),
+    `google.com, ${client}, DIRECT, f08c47fec0942fa0\n`,
+  );
+  console.log(`adsense: ${client} injected into ${injected} page(s), ads.txt written`);
+};
+injectAdSense();
+
 // --- summary ---
 const size = (p) => {
   let n = 0;

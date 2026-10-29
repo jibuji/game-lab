@@ -96,6 +96,16 @@ CI runs `wrangler pages deploy site/dist --project-name=game-lab` from the
 repo root, so root `wrangler.toml` supplies the project config AND the R2
 binding for every deploy path.
 
+## AdSense (2026-10-29)
+
+Monetization is build-time injected; game sources never change.
+
+- Config: `site/src/ads.config.json` — `enabled` + `adsenseClient` (`ca-pub-XXXXXXXXXXXXXXXX`). This is the single source of truth.
+- `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` in every deployed page: hub `index.html`, `404.html`, and all seven `games/*/index.html`, and writes `ads.txt` to the deploy root.
+- Safety: the client ID must match `ca-pub-\d{16}` or nothing is injected at all — a placeholder can never half-ship. Injection is idempotent (skips pages already containing `adsbygoogle.js`).
+- Console side (one-time, in the AdSense account): add the site, enable **Auto ads** (anchor/vignette/inline place themselves — no `<ins>` units are hard-coded), confirm `https://game.youme.xin/ads.txt` resolves, and turn on GDPR/consent messaging for EEA traffic.
+- Ad units are created in-console under auto ads; if a fixed manual unit (e.g. a leaderboard on the hub) is ever wanted, add its slot ID to the config and render an `<ins>` — not needed today.
+
 ## Game assets (R2)
 
 Bucket `game-lab-assets`, bound as `GAME_ASSETS` via `wrangler.toml`.
