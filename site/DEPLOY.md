@@ -5,18 +5,29 @@ assets reach the browser. Update this file whenever the pipeline changes.
 
 ## Production URL
 
-`https://game-lab-4cg.pages.dev`
+`https://game.youme.xin` (custom domain, primary)
 
+Fallback: `https://game-lab-4cg.pages.dev` (still serves; pages.dev URLs keep
+working and are not redirected).
+
+- Custom domain set up 2026-11-20: Pages → Custom domains has
+  `game.youme.xin`; Aliyun DNS (domain `youme.xin`, NS `*.hichina.com`) has
+  the CNAME record `game` → `game-lab-4cg.pages.dev` (TTL 600,
+  RecordId `2115631366330206208`). Subdomains work via CNAME from any DNS
+  provider; apex domains would require moving the zone to Cloudflare.
+- TLS is fully managed by Cloudflare: the ~90-day edge cert (Google Trust
+  Services) is re-issued and renewed automatically, at no cost. The only
+  maintenance duty is keeping the Aliyun CNAME record intact — deleting or
+  editing that record breaks revalidation and takes the domain offline.
 - The Pages subdomain gets a random suffix per project. The clean name
-  `game-lab.pages.dev` is globally owned by a stranger — a clean name needs a
-  custom domain (Pages → Custom domains; the domain itself is not free).
+  `game-lab.pages.dev` is globally owned by a stranger.
 - Pages project name: `game-lab` (created once via
   `wrangler pages project create game-lab --production-branch master`).
 
 ## Architecture
 
 ```
-visitor → game-lab-4cg.pages.dev (Cloudflare global edge)
+visitor → game.youme.xin (CNAME → game-lab-4cg.pages.dev, Cloudflare edge)
   ├── /                    hub landing page        site/index.html (hand-written, no JS)
   ├── /games/<name>/       seven games             build output per game
   └── /assets/<key>        game media              functions/assets/[[path]].js → R2 bucket
