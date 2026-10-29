@@ -1,0 +1,117 @@
+# site/ — hub site: build, deploy, assets
+
+Authoritative doc for how the game-lab site is built, deployed, and how game
+assets reach the browser. Update this file whenever the pipeline changes.
+
+## Production URL
+
+`https://game-lab-4cg.pages.dev`
+
+- The Pages subdomain gets a random suffix per project. The clean name
+  `game-lab.pages.dev` is globally owned by a stranger — a clean name needs a
+  custom domain (Pages → Custom domains; the domain itself is not free).
+- Pages project name: `game-lab` (created once via
+  `wrangler pages project create game-lab --production-branch master`).
+
+## Architecture
+
+```
+visitor → game-lab-4cg.pages.dev (Cloudflare global edge)
+  ├── /                    hub landing page        site/index.html (hand-written, no JS)
+  ├── /games/<name>/       seven games             build output per game
+  └── /assets/<key>        game media              functions/assets/[[path]].js → R2 bucket
+```
+
+Static hosting: Cloudflare Pages (free tier: unlimited bandwidth/requests,
+500 builds/month). Assets: R2 `game-lab-assets` (free tier: 10 GB storage,
+egress always $0). Aliyun OSS (Qingdao, bucket `pub-static1`) keeps a full
+copy as backup; no game code points at it anymore.
+
+## Build
+
+```bash
+node site/build.mjs                          # build everything -> site/dist/ (gitignored)
+node site/build.mjs && npx serve site/dist   # local preview
+```
+
+`site/build.mjs` installs deps (`npm ci`, skipped when `node_modules` exists,
+with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`) and builds each game into
+`site/dist/games/<name>/`:
+
+| Games | Toolchain | Hub build treatment |
+|---|---|---|
+| spirehold, tank-rally, zombie-attack, bounce-hero (in `local/`) | Vite | `vite build --base=/games/<name>/` — base is mandatory or assets 404 |
+| pelican-bike, cf-transport-ship, qq-speed | esbuild → single HTML | build, then copy `dist/index.html` verbatim |
+
+Special cases handled in the script:
+- **spirehold**: `tsc` typecheck skipped (dev-only, no deploy value).
+- **zombie-attack**: built through `tools/build.mjs` (wraps vite for a
+  workspace-local TEMP on Windows; extra argv passes through to vite).
+- **bounce-hero**: font fallback paths rewritten to be subpath-relative.
+
+Adding a new game: add its build step to `site/build.mjs`, then a card to
+`site/index.html`. Nothing else.
+
+## Deploy
+
+**CI (default)** — `.github/workflows/deploy-site.yml`: push to `master`
+touching `site/**`, `games/**`, or the workflow redeploys automatically.
+
+Required repo secrets (Settings → Secrets and variables → Actions):
+- `CLOUDFLARE_API_TOKEN` — token with **Cloudflare Pages: Edit**
+- `CLOUDFLARE_ACCOUNT_ID`
+
+**Manual** — `site/deploy.sh` (needs `npx wrangler login` once; wrangler is
+already authorized on this machine).
+
+CI runs `wrangler pages deploy site/dist --project-name=game-lab` from the
+repo root, so root `wrangler.toml` supplies the project config AND the R2
+binding for every deploy path.
+
+## Game assets (R2)
+
+Bucket `game-lab-assets`, bound as `GAME_ASSETS` via `wrangler.toml`.
+`functions/assets/[[path]].js` serves `GET /assets/<key>` → `bucket.get(key)`
+with content-type metadata from the object and `Cache-Control: max-age=86400`
+(sprite names are stable keys, not hashes). Same origin → no CORS anywhere.
+
+Key layout mirrors the old OSS prefix with `game-lab/` stripped:
+
+| Game | Asset base in code | Reads |
+|---|---|---|
+| spirehold | `/assets/spirehold/` | `assets/generated/<key>.png` |
+| bounce-hero | `/assets/bounce-hero/public` | `/cdn/...`, `/fonts/...` |
+| tank-rally | `/assets/tank-rally/` | `assets/**` (files don't exist yet) |
+
+Each base is the `??` fallback in one file (override via `VITE_ASSET_BASE`):
+- `games/spirehold/src/render/sprites.ts`
+- `games/bounce-hero/scripts/game.js` (imported by `local/src/main.js`)
+- `games/tank-rally/runtime/loader/asset.js`
+
+### Asset operations
+
+```bash
+bash scripts/assets-to-r2.sh   # mirror OSS -> R2, idempotent, ~70 objects
+```
+
+When tank-rally assets finally exist, upload them to OSS
+`game-lab/tank-rally/assets/` (or drop them in a local dir and extend the
+script's `PAIRS`), then re-run the script.
+
+## Gotchas — each of these bit us once (2026-10-28)
+
+1. **wrangler v4 `r2 object put/get` defaults to LOCAL miniflare state.**
+   Without `--remote` the command reports success while the real bucket stays
+   empty. `scripts/assets-to-r2.sh` passes `--remote` for this reason.
+2. **CI cannot auto-create the Pages project.** `wrangler pages deploy` in
+   non-interactive mode fails with `Project not found [code: 8000007]` until
+   the project exists — create it once manually.
+3. **`game-lab.pages.dev` is not ours.** pages.dev subdomains are globally
+   unique; ours is `game-lab-4cg.pages.dev`.
+4. **Never commit `.wrangler/`.** wrangler writes local R2/dev state there
+   (~40 MB of blobs). It is gitignored; keep it that way.
+5. **Local http.server holding `site/dist` as cwd** blocks `rmSync` on
+   Windows (`EPERM`). Serve with `--directory` from the repo root instead.
+6. **R2 had to be enabled in the dashboard first** (requires a payment card
+   on file even for the free tier) — `bucket create` fails with
+   `[code: 10042]` otherwise.

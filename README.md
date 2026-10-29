@@ -70,22 +70,21 @@ for d in pelican-bike cf-transport-ship qq-speed; do git ls-tree -r HEAD $d; don
 ## 建站：site/ 下的 hub 站
 
 `site/` 是整个仓库的静态门面：landing page + 七个游戏各占一个子路径
-（`/games/<名>/`），托管在 Cloudflare Pages（项目名 `game-lab`）。纯静态，
-无后端；游戏自身的工具链不变，`site/build.mjs` 只负责挨个构建并收进
-`site/dist/`（Vite 游戏带 `--base=/games/<名>/`，esbuild 单文件游戏直接拷贝）。
+（`/games/<名>/`），托管在 Cloudflare Pages，资产走 R2 同源路由。
+线上地址 `https://game-lab-4cg.pages.dev`（`game-lab.pages.dev` 被别人占了）。
 
 ```bash
 node site/build.mjs        # 本地构建，产物在 site/dist/（已 gitignore）
 node site/build.mjs && npx serve site/dist   # 本地预览
-site/deploy.sh             # 构建 + wrangler 手动部署（先 npx wrangler login）
+site/deploy.sh             # 构建 + wrangler 手动部署（wrangler 已登录）
 ```
 
-CI 在 `.github/workflows/deploy-site.yml`：推到 master 且动了 `site/**` 或
-`games/**` 就自动重建并部署，需要仓库 Secrets `CLOUDFLARE_API_TOKEN`（Pages:Edit
-权限）和 `CLOUDFLARE_ACCOUNT_ID`。游戏资产（spirehold/bounce-hero，tank-rally 以后
-补）在 R2 桶 `game-lab-assets`，由 `functions/assets/[[path]].js` 以 `/assets/<key>`
-同源路由提供（零 CORS、边缘缓存）；桶内容用 `scripts/assets-to-r2.sh` 从青岛 OSS
-镜像过来（OSS 保留作国内备份，游戏代码已不再指向它）。
+推到 master 且动了 `site/**` 或 `games/**` 会自动构建部署（Secrets
+`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`）。游戏资产在 R2 桶
+`game-lab-assets`，由 `functions/assets/[[path]].js` 以 `/assets/<key>` 同源
+路由提供；桶内容用 `scripts/assets-to-r2.sh` 从青岛 OSS 镜像（OSS 保留作备份）。
+
+**完整手册（架构、逐游戏构建方式、R2 操作、踩坑记录）见 [site/DEPLOY.md](site/DEPLOY.md)。**
 
 ## 怎么干活：只有一种方式
 
