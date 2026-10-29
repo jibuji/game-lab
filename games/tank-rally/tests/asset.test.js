@@ -1,13 +1,15 @@
 // The media base URL. Nothing under assets/ is committed, so this is the one
-// function that decides where a clip or a texture is actually fetched from — and
-// therefore the one thing worth a test: get it wrong and every sound is silent
-// and every texture is flat, with no error anywhere to say so.
+// function that decides where an optional clip or texture override is fetched
+// from — and therefore the one thing worth a test: get it wrong and every
+// dropped-in file 404s, with no error anywhere to say so. The soundtrack and
+// the terrain grains themselves need no files: they are synthesised at runtime
+// (runtime/builtins/audio.js, builtin/texture.js recipes).
 import { describe, test, expect } from "vitest";
 import { ASSET_BASE, assetUrl } from "../runtime/loader/asset.js";
 
 describe("asset urls", () => {
-  test("defaults to the game-lab prefix on OSS", () => {
-    expect(ASSET_BASE).toBe("https://pub-static1.oss-cn-qingdao.aliyuncs.com/game-lab/tank-rally/");
+  test("defaults to the hub's same-origin R2 route", () => {
+    expect(ASSET_BASE).toBe("/assets/tank-rally/");
   });
 
   test("a tree path becomes an absolute url", () => {

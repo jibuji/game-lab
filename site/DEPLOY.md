@@ -81,7 +81,7 @@ Key layout mirrors the old OSS prefix with `game-lab/` stripped:
 |---|---|---|
 | spirehold | `/assets/spirehold/` | `assets/generated/<key>.png` |
 | bounce-hero | `/assets/bounce-hero/public` | `/cdn/...`, `/fonts/...` |
-| tank-rally | `/assets/tank-rally/` | `assets/**` (files don't exist yet) |
+| tank-rally | `/assets/tank-rally/` | optional overrides only — audio and terrain grains are synthesised at runtime (see `world.assets.yaml`) |
 
 Each base is the `??` fallback in one file (override via `VITE_ASSET_BASE`):
 - `games/spirehold/src/render/sprites.ts`
@@ -94,9 +94,10 @@ Each base is the `??` fallback in one file (override via `VITE_ASSET_BASE`):
 bash scripts/assets-to-r2.sh   # mirror OSS -> R2, idempotent, ~70 objects
 ```
 
-When tank-rally assets finally exist, upload them to OSS
-`game-lab/tank-rally/assets/` (or drop them in a local dir and extend the
-script's `PAIRS`), then re-run the script.
+When tank-rally wants real sampled media later, drop files under its `assets/`
+(or point the manifest at them) — the engine prefers them over the built-in
+synthesis. The R2 route already serves `/assets/tank-rally/assets/**`.
+Until then nothing needs uploading.
 
 ## Gotchas — each of these bit us once (2026-10-28)
 
