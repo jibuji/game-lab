@@ -24,7 +24,17 @@
       min-height: 100vh;
     }
     .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 64px; }
-    header { margin-bottom: 40px; }
+    header { margin-bottom: 40px; position: relative; }
+    .lang-toggle {
+      position: absolute; top: 6px; right: 0;
+      background: var(--card); color: var(--muted);
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 4px 14px; font-size: 0.85rem; cursor: pointer;
+      font-family: inherit;
+    }
+    .lang-toggle:hover { border-color: var(--accent); }
+    .lang-toggle .on { color: var(--text); font-weight: 600; }
+    .lang-toggle .sep { margin: 0 6px; color: var(--line); }
     h1 {
       font-size: 2.2rem;
       letter-spacing: 0.02em;
@@ -105,70 +115,165 @@
   <div class="wrap">
     <header>
       <h1>game-lab</h1>
-      <p>七个 Three.js 网页游戏，一棵 Git 树。点开即玩，无需安装。</p>
+      <p data-i18n="header.sub">七个 Three.js 网页游戏，一棵 Git 树。点开即玩，无需安装。</p>
+      <button id="lang-toggle" class="lang-toggle" type="button" aria-label="切换语言 / switch language"><span class="l-zh">中</span><span class="sep">/</span><span class="l-en">EN</span></button>
     </header>
 
     <main class="grid">
       <a class="card" href="/games/spirehold/" style="--bar:#a78bfa">
         <div class="emoji">🏰</div>
         <h2>Spirehold</h2>
-        <p class="desc">塔防 roguelike，目标是盲选下"读起来就是杀戮尖塔 2"。</p>
-        <div class="tags"><span class="tag">Three.js</span><span class="tag">Vite</span><span class="tag">TS</span><span class="tag">资源在 R2</span></div>
-        <span class="play">开始 →</span>
+        <p class="desc" data-i18n="spire.desc">塔防 roguelike，目标是盲选下“读起来就是杀戮尖塔 2”。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag">Vite</span><span class="tag">TS</span><span class="tag" data-i18n="spire.tag.r2">资源在 R2</span></div>
+        <span class="play" data-i18n="play">开始 →</span>
       </a>
 
       <a class="card" href="/games/zombie-attack/" style="--bar:#4ade80">
         <div class="emoji">🧟</div>
         <h2>Zombie Attack<span class="en">植物大战僵尸对标</span></h2>
-        <p class="desc">PvZ 冒险模式，9×5 草坪、13 种植物，美术音频全程序化。</p>
+        <p class="desc" data-i18n="zombie.desc">PvZ 冒险模式，9×5 草坪、13 种植物，美术音频全程序化。</p>
         <div class="tags"><span class="tag">Three.js</span><span class="tag">WebGL2</span></div>
-        <span class="play">开始 →</span>
+        <span class="play" data-i18n="play">开始 →</span>
       </a>
 
       <a class="card" href="/games/tank-rally/" style="--bar:#fb923c">
         <div class="emoji">🪖</div>
         <h2>Tank Rally<span class="en">坦克拉力</span></h2>
-        <p class="desc">第三人称 3D 坦克竞速，六辆坦克跑三圈。</p>
-        <div class="tags"><span class="tag">Three.js</span><span class="tag">竞速</span><span class="tag">全程序合成</span></div>
-        <span class="play">开始 →</span>
+        <p class="desc" data-i18n="tank.desc">第三人称 3D 坦克竞速，六辆坦克跑三圈。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag" data-i18n="tag.race">竞速</span><span class="tag" data-i18n="tank.tag.proc">全程序合成</span></div>
+        <span class="play" data-i18n="play">开始 →</span>
       </a>
 
       <a class="card" href="/games/bounce-hero/" style="--bar:#38bdf8">
         <div class="emoji">🎯</div>
         <h2>弹射小英雄<span class="en">Bounce Hero</span></h2>
-        <p class="desc">俯视角弹射英雄射击：拖动瞄准、松手发射、弹丸反弹。</p>
-        <div class="tags"><span class="tag">Three.js</span><span class="tag">原生 JS</span><span class="tag">手机可玩</span></div>
-        <span class="play">开始 →</span>
+        <p class="desc" data-i18n="bounce.desc">俯视角弹射英雄射击：拖动瞄准、松手发射、弹丸反弹。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag" data-i18n="tag.vanilla">原生 JS</span><span class="tag" data-i18n="tag.mobile">手机可玩</span></div>
+        <span class="play" data-i18n="play">开始 →</span>
       </a>
 
       <a class="card" href="/games/pelican-bike/" style="--bar:#2dd4bf">
         <div class="emoji">🚲</div>
         <h2>鹈鹕骑自行车<span class="en">Pelican Bike</span></h2>
-        <p class="desc">海岸公路休闲骑行，围巾布料物理 + 昼夜循环。</p>
-        <div class="tags"><span class="tag">Three.js</span><span class="tag">单文件</span></div>
-        <span class="play">开始 →</span>
+        <p class="desc" data-i18n="pelican.desc">海岸公路休闲骑行，围巾布料物理 + 昼夜循环。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag" data-i18n="tag.single">单文件</span></div>
+        <span class="play" data-i18n="play">开始 →</span>
       </a>
 
       <a class="card" href="/games/cargo-deck/" style="--bar:#f87171">
         <div class="emoji">🚢</div>
         <h2>货舱甲板<span class="en">Cargo Deck</span></h2>
-        <p class="desc">FPS 团队枪战，货轮甲板攻防对战。</p>
-        <div class="tags"><span class="tag">Three.js</span><span class="tag">FPS</span><span class="tag">单文件</span></div>
-        <span class="play">开始 →</span>
+        <p class="desc" data-i18n="cargo.desc">FPS 团队枪战，货轮甲板攻防对战。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag">FPS</span><span class="tag" data-i18n="tag.single">单文件</span></div>
+        <span class="play" data-i18n="play">开始 →</span>
       </a>
 
       <a class="card" href="/games/drift-circuit/" style="--bar:#facc15">
         <div class="emoji">🏎️</div>
         <h2>漂移环道<span class="en">Drift Circuit</span></h2>
-        <p class="desc">竞速漂移：Shift 漂移 / Ctrl 氮气 / 小喷双喷，四张赛道。</p>
-        <div class="tags"><span class="tag">Three.js</span><span class="tag">竞速</span><span class="tag">单文件</span></div>
-        <span class="play">开始 →</span>
+        <p class="desc" data-i18n="drift.desc">竞速漂移：Shift 漂移 / Ctrl 氮气 / 小喷双喷，四张赛道。</p>
+        <div class="tags"><span class="tag">Three.js</span><span class="tag" data-i18n="tag.race">竞速</span><span class="tag" data-i18n="tag.single">单文件</span></div>
+        <span class="play" data-i18n="play">开始 →</span>
       </a>
     </main>
 
-    <footer>
+    <footer data-i18n="footer">
       全部免费、无广告、无追踪。静态托管与资产分发由 Cloudflare Pages + R2 提供。
     </footer>
   </div>
+
+  <script>
+  (function () {
+    /*
+     * Hub i18n — same rules as the games' i18n (see
+     * games/zombie-attack/src/i18n/index.js): stored choice wins, then the
+     * browser's FIRST preference decides (zh* -> zh, anything else -> en).
+     * One shared storage key "gl.locale" across hub and all games, so one
+     * click here follows the player into every game.
+     */
+    var DICT = {
+      zh: {
+        "meta.title": "game-lab · 七个网页游戏",
+        "meta.desc": "七个 Three.js 网页游戏：塔防、竞速、射击、骑行，全部免费开玩。",
+        "header.sub": "七个 Three.js 网页游戏，一棵 Git 树。点开即玩，无需安装。",
+        "play": "开始 →",
+        "footer": "全部免费、无广告、无追踪。静态托管与资产分发由 Cloudflare Pages + R2 提供。",
+        "spire.desc": "塔防 roguelike，目标是盲选下“读起来就是杀戮尖塔 2”。",
+        "spire.tag.r2": "资源在 R2",
+        "zombie.desc": "PvZ 冒险模式，9×5 草坪、13 种植物，美术音频全程序化。",
+        "tank.desc": "第三人称 3D 坦克竞速，六辆坦克跑三圈。",
+        "tank.tag.proc": "全程序合成",
+        "bounce.desc": "俯视角弹射英雄射击：拖动瞄准、松手发射、弹丸反弹。",
+        "tag.vanilla": "原生 JS",
+        "tag.mobile": "手机可玩",
+        "pelican.desc": "海岸公路休闲骑行，围巾布料物理 + 昼夜循环。",
+        "tag.single": "单文件",
+        "cargo.desc": "FPS 团队枪战，货轮甲板攻防对战。",
+        "drift.desc": "竞速漂移：Shift 漂移 / Ctrl 氮气 / 小喷双喷，四张赛道。",
+        "tag.race": "竞速"
+      },
+      en: {
+        "meta.title": "game-lab · Seven Web Games",
+        "meta.desc": "Seven Three.js web games: tower defense, racing, shooters, cycling — all free to play.",
+        "header.sub": "Seven Three.js web games on one Git tree. Click and play — nothing to install.",
+        "play": "Play →",
+        "footer": "All free, no ads, no tracking. Static hosting and asset delivery by Cloudflare Pages + R2.",
+        "spire.desc": "Tower-defense roguelike — built to pass a blind read as “Slay the Spire 2”.",
+        "spire.tag.r2": "Assets on R2",
+        "zombie.desc": "PvZ adventure mode: a 9×5 lawn, 13 plants, fully procedural art and audio.",
+        "tank.desc": "Third-person 3D tank racing — six tanks, three laps.",
+        "tank.tag.proc": "Procedural",
+        "bounce.desc": "Top-down launch shooter: drag to aim, release to fire, shots ricochet.",
+        "tag.vanilla": "Vanilla JS",
+        "tag.mobile": "Mobile-friendly",
+        "pelican.desc": "Casual coastal bike ride — scarf cloth physics and a day-night cycle.",
+        "tag.single": "Single file",
+        "cargo.desc": "FPS team gunfight — attack and defend across a cargo ship deck.",
+        "drift.desc": "Drift racing: Shift to drift, Ctrl for nitro, chain mini-turbos — four tracks.",
+        "tag.race": "Racing"
+      }
+    };
+    var KEY = "gl.locale";
+    function stored() {
+      try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
+    }
+    function detect() {
+      var s = stored();
+      if (s === "zh" || s === "en") return s;
+      var tags = (navigator.languages && navigator.languages.length)
+        ? navigator.languages : [navigator.language];
+      for (var i = 0; i < tags.length; i++) {
+        if (!tags[i]) continue;
+        return /^zh([-_]|$)/i.test(tags[i].toLowerCase()) ? "zh" : "en";
+      }
+      return "en";
+    }
+    var lang = detect();
+    function apply() {
+      var d = DICT[lang];
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.title = d["meta.title"];
+      var m = document.querySelector('meta[name="description"]');
+      if (m) m.setAttribute("content", d["meta.desc"]);
+      var els = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < els.length; i++) {
+        var k = els[i].getAttribute("data-i18n");
+        if (d[k] !== undefined) els[i].textContent = d[k];
+      }
+      var t = document.getElementById("lang-toggle");
+      if (t) {
+        t.querySelector(".l-zh").classList.toggle("on", lang === "zh");
+        t.querySelector(".l-en").classList.toggle("on", lang === "en");
+      }
+    }
+    var btn = document.getElementById("lang-toggle");
+    if (btn) btn.addEventListener("click", function () {
+      lang = lang === "zh" ? "en" : "zh";
+      try { window.localStorage.setItem(KEY, lang); } catch (e) {}
+      apply();
+    });
+    apply();
+  })();
+  </script>
 </body>
 </html>

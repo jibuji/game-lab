@@ -23,8 +23,42 @@
 <body>
   <div class="box">
     <h1>404</h1>
-    <p>这个页面打野去了。</p>
-    <a href="/">回首页</a>
+    <p data-i18n="msg">这个页面打野去了。</p>
+    <a href="/" data-i18n="back">回首页</a>
   </div>
+
+  <script>
+  (function () {
+    /* Same locale rules as index.html — shared key "gl.locale", no toggle:
+       a 404 page is transient, the stored choice (if any) is enough. */
+    var DICT = {
+      zh: { "meta.title": "404 · game-lab", "msg": "这个页面打野去了。", "back": "回首页" },
+      en: { "meta.title": "404 · game-lab", "msg": "This page wandered off to farm jungle.", "back": "Back home" }
+    };
+    var KEY = "gl.locale";
+    function stored() {
+      try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
+    }
+    function detect() {
+      var s = stored();
+      if (s === "zh" || s === "en") return s;
+      var tags = (navigator.languages && navigator.languages.length)
+        ? navigator.languages : [navigator.language];
+      for (var i = 0; i < tags.length; i++) {
+        if (!tags[i]) continue;
+        return /^zh([-_]|$)/i.test(tags[i].toLowerCase()) ? "zh" : "en";
+      }
+      return "en";
+    }
+    var lang = detect(), d = DICT[lang];
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.title = d["meta.title"];
+    var els = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < els.length; i++) {
+      var k = els[i].getAttribute("data-i18n");
+      if (d[k] !== undefined) els[i].textContent = d[k];
+    }
+  })();
+  </script>
 </body>
 </html>
