@@ -1,4 +1,4 @@
-// 武器数据（参考穿越火线手感：步枪首发精准，连射上跳后左右摆动；狙击枪开镜才准）
+// 武器数据（对标同类 FPS 手感：步枪首发精准，连射上跳后左右摆动；狙击枪开镜才准）
 export const WEAPONS = {
   ak47: {
     id: 'ak47', name: 'AK-47', slot: 0, type: 'rifle', auto: true,

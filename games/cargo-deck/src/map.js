@@ -1,5 +1,5 @@
 // 运输船地图构建
-// 坐标：X 沿船长方向（-X 船尾/上层建筑/潜伏者出生点，+X 船头/保卫者出生点），Z 沿船宽，Y 向上，甲板 Y=0，海面 Y=-7.5
+// 坐标：X 沿船长方向（-X 船尾/上层建筑/进攻方出生点，+X 船头/防守方出生点），Z 沿船宽，Y 向上，甲板 Y=0，海面 Y=-7.5
 import * as THREE from 'three';
 import { SIGN_UV, mulberry32 } from './textures.js';
 
@@ -273,7 +273,7 @@ export function buildMap(scene, T, world, opts = {}) {
     box(-4, 0.08, sz * 12.12, 120, 0.16, 0.06, 0, 'yellow');
   }
 
-  // ================== 对称结构（s=+1 潜伏者一侧；s=-1 旋转 180° 为保卫者一侧） ==================
+  // ================== 对称结构（s=+1 进攻方一侧；s=-1 旋转 180° 为防守方一侧） ==================
   const sideColors = { 1: [1, 3, 7, 1, 3], [-1]: [0, 5, 4, 0, 5] };
   for (const s of [1, -1]) {
     const X = (x) => x * s, Z = (z) => z * s, YAW = (deg) => deg + (s < 0 ? 180 : 0);
@@ -454,7 +454,7 @@ export function buildMap(scene, T, world, opts = {}) {
   crate(-5.2, 1.4, 1.2, 1.2, 1.2, 2, 0, -8);
   crate(-6.9, 1.3, 1.0, 0.8, 1.0, 1, 1.6, 20);
 
-  // ================== 保卫者背后：集装箱墙与船头 ==================
+  // ================== 防守方背后：集装箱墙与船头 ==================
   const stackCols = [0, 5, 4, 1, 2, 6, 3, 7];
   for (let tier = 0; tier < 3; tier++) for (let i = 0; i < 4; i++) {
     container(37.6, -9.09 + i * L20, 90, 20, stackCols[(i + tier * 3) % 8], tier, { collide: tier === 0 });
@@ -470,7 +470,7 @@ export function buildMap(scene, T, world, opts = {}) {
   geom('white', cylG8, 64, 13, 0, 0, 0, Math.PI / 2, 0.08, 6, 0.08);
   geom('redLamp', sphG, 64, 16.3, 0, 0, 0, 0, 0.2, 0.2, 0.2);
 
-  // ================== 上层建筑（潜伏者背后） ==================
+  // ================== 上层建筑（进攻方背后） ==================
   const sx0 = -56, sx1 = -36.7, sw = 11.2;
   for (let lvl = 0; lvl < 5; lvl++) {
     const y0 = lvl * 3, inset = lvl * 0.4;

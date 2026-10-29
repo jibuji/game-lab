@@ -283,7 +283,7 @@ function buildStartGate(parent, track, style) {
   };
 }
 
-// 漂浮吉祥物气球（11城原画里的小橘子气球）
+// 漂浮吉祥物气球（夜城赛道配色的橘子气球）
 function buildMascotBalloon(color = 0xff9a1f) {
   const g = new THREE.Group();
   const head = new THREE.Mesh(new THREE.SphereGeometry(3, 24, 18), std(color, { roughness: 0.35 }));
@@ -540,7 +540,7 @@ function commonTrackside(ctx, opts) {
   }
 }
 
-// ======================= 11城 =======================
+// ======================= 夜城 =======================
 function cityProps(ctx) {
   const { track, batch, rnd, groundAt, parent, updaters } = ctx;
   const hw = track.halfW;
@@ -602,7 +602,7 @@ function cityProps(ctx) {
     billboards: [
       TX.billboardTexture('SPEED', '极速飞车', '#ff6a00', '#ffc400'),
       TX.billboardTexture('N2O', '氮气加速', '#1565c0', '#27c7ff'),
-      TX.billboardTexture('11城', 'CITY RACE', '#7b3df0', '#ff6fd8'),
+      TX.billboardTexture('夜城', 'CITY RACE', '#7b3df0', '#ff6fd8'),
       TX.billboardTexture('DRIFT', '漂移集气', '#e53935', '#ff8a65'),
     ],
   });
@@ -656,7 +656,7 @@ function cityProps(ctx) {
       bt.rotation.z = Math.sin(t * 0.9 + bt.userData.v) * 0.05;
     }
   });
-  return buildStartGate(parent, track, { pillar: 0xf2f4f8, beam: 0x1d4fb0, text: 'START · 11城', bannerBg: '#1d4fb0', band: 0xe53935, metal: 0.3 });
+  return buildStartGate(parent, track, { pillar: 0xf2f4f8, beam: 0x1d4fb0, text: 'START · 夜城', bannerBg: '#1d4fb0', band: 0xe53935, metal: 0.3 });
 }
 
 function findFree(track, rnd, x, z, r, spread, tries = 60) {
@@ -720,7 +720,7 @@ function buildTowerBridge(ctx, d) {
     arch.position.set(0, 11, 0);
     arch.scale.set(1, 0.5, 1);
     tw.add(arch);
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.4), new THREE.MeshStandardMaterial({ map: TX.textTexture('SPEEDQQ.COM', { w: 512, h: 96, bg: '#ff6a00', fg: '#fff', font: 'bold 60px Arial' }), emissive: 0x552200 }));
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.4), new THREE.MeshStandardMaterial({ map: TX.textTexture('DRIFTZONE.CN', { w: 512, h: 96, bg: '#ff6a00', fg: '#fff', font: 'bold 60px Arial' }), emissive: 0x552200 }));
     sign.position.set(0, 17.5, -3.6);
     sign.rotation.y = Math.PI;
     tw.add(sign);
@@ -801,7 +801,7 @@ function buildArchBridge(ctx, d, color) {
   }
 }
 
-// ======================= 情迷爱琴海 =======================
+// ======================= 爱琴海岸 =======================
 function aegeanProps(ctx) {
   const { track, batch, rnd, groundAt, parent, updaters } = ctx;
   const hw = track.halfW;
@@ -883,7 +883,7 @@ function aegeanProps(ctx) {
   }, 5);
   commonTrackside(ctx, {
     chevrons: true, chevronBg: '#ffd000', chevronFg: '#1a1a1a',
-    billboards: [TX.billboardTexture('AEGEAN', '情迷爱琴海', '#1d63c9', '#5ab0ff'), TX.billboardTexture('SPEED', '极速飞车', '#ff8a00', '#ffd54a')],
+    billboards: [TX.billboardTexture('AEGEAN', '爱琴海岸', '#1d63c9', '#5ab0ff'), TX.billboardTexture('SPEED', '极速飞车', '#ff8a00', '#ffd54a')],
     bbStep: 260,
   });
   // 海滩遮阳伞
@@ -937,7 +937,7 @@ function aegeanProps(ctx) {
   return buildStartGate(parent, track, { pillar: 0xf7f5f0, beam: 0xf7f5f0, text: 'START · AEGEAN', bannerBg: '#2a64c0', band: 0x2a64c0 });
 }
 
-// ======================= 法老金字塔 =======================
+// ======================= 沙漠遗迹 =======================
 function egyptProps(ctx) {
   const { track, batch, rnd, groundAt, parent } = ctx;
   const hw = track.halfW;
@@ -1067,7 +1067,7 @@ function egyptProps(ctx) {
   }
   commonTrackside(ctx, {
     chevrons: true, chevronBg: '#5b3f9e', chevronFg: '#f3e3b5',
-    billboards: [TX.billboardTexture('PHARAOH', '法老金字塔', '#5b3f9e', '#e8c547'), TX.billboardTexture('SPEED', '沙漠飞跃', '#e0861f', '#ffd54a')],
+    billboards: [TX.billboardTexture('PHARAOH', '沙漠遗迹', '#5b3f9e', '#e8c547'), TX.billboardTexture('SPEED', '沙漠飞跃', '#e0861f', '#ffd54a')],
     bbStep: 240,
   });
   return buildStartGate(parent, track, { pillar: 0xe0c08a, beam: 0xe0c08a, text: 'START · PHARAOH', bannerBg: '#5b3f9e', band: 0x3a62c9, pylon: true, sunDisk: true, h: 12 });
@@ -1128,7 +1128,7 @@ function buildSphinx() {
   return g;
 }
 
-// ======================= 雪地大冒险 =======================
+// ======================= 雪原飞驰 =======================
 function snowProps(ctx) {
   const { track, batch, rnd, groundAt, parent, updaters } = ctx;
   const hw = track.halfW;
@@ -1148,7 +1148,7 @@ function snowProps(ctx) {
   }, 9);
   commonTrackside(ctx, {
     lamps: true, lampStep: 60,
-    billboards: [TX.billboardTexture('SPEED', '雪地大冒险', '#1e4fb0', '#39c5ff'), TX.billboardTexture('Victory', '冲刺吧！', '#c62828', '#ff7a59')],
+    billboards: [TX.billboardTexture('SPEED', '雪原飞驰', '#1e4fb0', '#39c5ff'), TX.billboardTexture('Victory', '冲刺吧！', '#c62828', '#ff7a59')],
     bbStep: 200,
   });
   addGrandstand(parent, batch, track.sample(track.length - 40, {}), 1, 70, hw, groundAt, 0xc62828, track);

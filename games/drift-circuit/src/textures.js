@@ -125,7 +125,7 @@ export function roadTexture(style) {
         g.fillStyle = `rgba(${rnd() > 0.5 ? '255,240,200' : '90,60,30'},${rnd() * 0.12})`;
         g.fillRect(rnd() * W, rnd() * H, 2, 2);
       }
-      // 紫色路边（参考法老金字塔原画）
+      // 紫色路边（沙漠遗迹配色）
       g.fillStyle = '#5b3f9e';
       g.fillRect(0, 0, 18, H);
       g.fillRect(W - 18, 0, 18, H);
@@ -218,7 +218,7 @@ export function wallTexture(style) {
       g.font = 'bold 64px Arial Black, Arial';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      const txt = ['SPEED', 'SPEEDQQ.COM', 'NITRO', 'SPEEDQQ.COM'];
+      const txt = ['SPEED', 'DRIFTZONE.CN', 'NITRO', 'DRIFTZONE.CN'];
       const tc = ['#ffffff', '#1565c0', '#ffffff', '#e53935'];
       for (let i = 0; i < 4; i++) {
         g.fillStyle = tc[i];
@@ -491,7 +491,7 @@ export function chevronTexture(bg = '#ffd000', fg = '#1a1a1a') {
   });
 }
 
-// 加速带：蓝色霓虹箭头（11城原画中的蓝色箭头）
+// 加速带：蓝色霓虹箭头（夜城赛道的蓝色箭头）
 export function boostPadTexture(color = '#27c7ff') {
   return cached('boost' + color, () => {
     const [c, g] = mk(256, 512);

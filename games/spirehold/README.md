@@ -1,7 +1,8 @@
 # Spirehold
 
 A browser tower-defence roguelike built to one testable claim: **side by side,
-blind, this reads as Slay the Spire 2.** Not "inspired by". Not "in the genre".
+blind, this reads as a peer of the genre's best deckbuilding roguelikes.**
+Not "inspired by". Not "in the genre".
 
 Three.js + Vite + TypeScript. No engine, no art pipeline vendor, no build step
 beyond `tsc`. Every sprite, every texture and every screenshot is produced by a

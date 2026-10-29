@@ -1,5 +1,5 @@
 /**
- * 程序化合成音效模块（运输船 FPS）
+ * 程序化合成音效模块（货舱甲板 FPS）
  * 只使用 Web Audio API（+ 可选 speechSynthesis），无外部音频文件、无依赖。
  * 位置一律为普通对象 {x,y,z}（米，Y 轴向上）。
  *
@@ -586,7 +586,7 @@ export class AudioSystem {
       const v = this._voice(null, { bus: 'ui', g: 1.5, wet: 0 });
       const t = this._now();
       if (headshot) {
-        // 穿越火线式清脆金属"叮"：金属板非谐波泛音 + 轻微拍频
+        // 清脆金属"叮"：金属板非谐波泛音 + 轻微拍频
         const f = 2450 * jit(0.015);
         this._nz(v, t, { n: 'white', a: 0.0002, dur: 0.004, g: 0.35, flt: [{ t: 'highpass', f: 5000, q: 0 }] });
         this._metal(v, t, f, 0.3, [[1, 1, 0.5], [1.004, 0.5, 0.45], [2.76, 0.45, 0.28], [5.4, 0.22, 0.14]]);

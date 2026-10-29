@@ -12,10 +12,10 @@ export const DIFF = {
 export const BOT_NAMES = [
   '丶夜猫子', 'CF灬战神', '狙神小白', '枪王之王', '火麒麟丶', '无敌小旋风', '天使の翼', '爆头专业户', '穿越者丨龙', '雷神M4',
   '灬冷血杀手', '沙鹰一哥', '老六本六', '我是菜鸟', '运输船之王', 'Sniper丶K', '二楼架枪', '管道守门员', '一枪一个', '闪电侠丶',
-  '黑名单丶影', '保卫者老王', '夜袭者', '零度丶', '狂暴战神', '别打我头', '满血复活', '疾风步',
+  '黑名单丶影', '防守方老王', '夜袭者', '零度丶', '狂暴战神', '别打我头', '满血复活', '疾风步',
 ];
 
-// 各阵营的架点（潜伏者坐标，保卫者取反）
+// 各阵营的架点（进攻方坐标，防守方取反）
 const HOLDS = [[-20.5, -7.2, 0.2], [-24.6, 5.8, -0.15], [-16.4, 1.3, 0.1], [-9.8, -6.8, 0.25], [-26.2, -6.5, 0.05]];
 const LANES = [-6.8, -0.4, 6.8];
 
@@ -36,7 +36,7 @@ export class Bot extends Actor {
     this.heard = null; this.heardT = -99;
     this.fireHeld = false;
     this.wantJump = false;
-    this.side = this.team === 'BL' ? 1 : -1; // 潜伏者坐标系转换
+    this.side = this.team === 'BL' ? 1 : -1; // 进攻方坐标系转换
   }
   onSpawn() {
     this.path = null; this.goal = null; this.target = null; this.visible = false; this.lastSeen = null;

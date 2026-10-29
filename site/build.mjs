@@ -196,8 +196,8 @@ await tankRallyData(path.join(ROOT, "games", "tank-rally"), "tank-rally");
 }
 
 singleFile(path.join(ROOT, "games", "pelican-bike"), "pelican-bike");
-singleFile(path.join(ROOT, "games", "cf-transport-ship"), "cf-transport-ship");
-singleFile(path.join(ROOT, "games", "qq-speed"), "qq-speed");
+singleFile(path.join(ROOT, "games", "cargo-deck"), "cargo-deck");
+singleFile(path.join(ROOT, "games", "drift-circuit"), "drift-circuit");
 
 vite(path.join(ROOT, "games", "bounce-hero", "local"), "bounce-hero");
 // bounce-hero's OSS-off fallback points at the site root ("/fonts/..."),

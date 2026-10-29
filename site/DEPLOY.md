@@ -41,7 +41,7 @@ with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`) and builds each game into
 | Games | Toolchain | Hub build treatment |
 |---|---|---|
 | spirehold, tank-rally, zombie-attack, bounce-hero (in `local/`) | Vite | `vite build --base=/games/<name>/` — base is mandatory or assets 404 |
-| pelican-bike, cf-transport-ship, qq-speed | esbuild → single HTML | build, then copy `dist/index.html` verbatim |
+| pelican-bike, cargo-deck, drift-circuit | esbuild → single HTML | build, then copy `dist/index.html` verbatim |
 
 Special cases handled in the script:
 - **spirehold**: `tsc` typecheck skipped (dev-only, no deploy value).
