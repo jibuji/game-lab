@@ -5,20 +5,31 @@ assets reach the browser. Update this file whenever the pipeline changes.
 
 ## Production URL
 
-`https://game.youme.xin` (custom domain, primary)
+`https://tot.hk` (custom domain, primary; `www.tot.hk` serves the same site)
+
+`https://game.youme.xin` (custom domain, still serves — same Pages project)
 
 Fallback: `https://game-lab-4cg.pages.dev` (still serves; pages.dev URLs keep
 working and are not redirected).
 
-- Custom domain set up 2026-10-29: Pages → Custom domains has
-  `game.youme.xin`; Aliyun DNS (domain `youme.xin`, NS `*.hichina.com`) has
-  the CNAME record `game` → `game-lab-4cg.pages.dev` (TTL 600,
-  RecordId `2115631366330206208`). Subdomains work via CNAME from any DNS
-  provider; apex domains would require moving the zone to Cloudflare.
+- **tot.hk became primary 2026-10-29.** Its zone lives on Cloudflare (NS
+  `sid/zoe.ns.cloudflare.com`, moved off `*.hichina.com`). Apex + www are
+  proxied CNAMEs to `game-lab-4cg.pages.dev`; the apex works via CF CNAME
+  flattening, which is exactly why the zone had to move. Pages → Custom
+  domains has both `tot.hk` and `www.tot.hk`.
+- **The `youme.xin` zone stays on `*.hichina.com`, untouched**: `game` CNAME →
+  `game-lab-4cg.pages.dev` (TTL 600, RecordId `2115631366330206208`), `t`
+  CNAME → OSS token domain (live static site, must stay DNS-only/grey),
+  `test-btb` CNAME → netlify. Do not migrate this zone without re-checking
+  those three records first.
+- AdSense publisher `ca-pub-4340233415362951`: tot.hk's root serves the hub,
+  so `ads.txt` sits at the root domain where Google's checker looks
+  (`site/build.mjs` writes it); `game.youme.xin/ads.txt` also resolves.
 - TLS is fully managed by Cloudflare: the ~90-day edge cert (Google Trust
-  Services) is re-issued and renewed automatically, at no cost. The only
-  maintenance duty is keeping the Aliyun CNAME record intact — deleting or
-  editing that record breaks revalidation and takes the domain offline.
+  Services) is re-issued and renewed automatically, at no cost. On the
+  `youme.xin` side the only maintenance duty is keeping the Aliyun CNAME
+  record intact — deleting or editing that record breaks revalidation and
+  takes the domain offline.
 - The Pages subdomain gets a random suffix per project. The clean name
   `game-lab.pages.dev` is globally owned by a stranger.
 - Pages project name: `game-lab` (created once via
@@ -103,7 +114,12 @@ Monetization is build-time injected; game sources never change.
 - Config: `site/src/ads.config.json` — `enabled` + `adsenseClient` (`ca-pub-XXXXXXXXXXXXXXXX`). This is the single source of truth.
 - `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` in every deployed page: hub `index.html`, `404.html`, and all seven `games/*/index.html`, and writes `ads.txt` to the deploy root.
 - Safety: the client ID must match `ca-pub-\d{16}` or nothing is injected at all — a placeholder can never half-ship. Injection is idempotent (skips pages already containing `adsbygoogle.js`).
-- Console side (one-time, in the AdSense account): add the site, enable **Auto ads** (anchor/vignette/inline place themselves — no `<ins>` units are hard-coded), confirm `https://game.youme.xin/ads.txt` resolves, and turn on GDPR/consent messaging for EEA traffic.
+- Console side (one-time, in the AdSense account): add the site **tot.hk**
+  (its root serves the hub, so code + ads.txt are already live for the
+  checker), enable **Auto ads** (anchor/vignette/inline place themselves — no
+  `<ins>` units are hard-coded), and turn on GDPR/consent messaging for EEA
+  traffic. `youme.xin` sits in the Sites list as pending; either remove it or
+  ignore it — tot.hk is the review target.
 - Ad units are created in-console under auto ads; if a fixed manual unit (e.g. a leaderboard on the hub) is ever wanted, add its slot ID to the config and render an `<ins>` — not needed today.
 
 ## Game assets (R2)
