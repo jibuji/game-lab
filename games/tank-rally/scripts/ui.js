@@ -9,10 +9,22 @@ import TRACK from "./lib/data/track.yml";
 import RACE from "./lib/data/race.yml";
 import ITEMCFG from "./lib/data/items.yml";
 import TANK from "./lib/data/tank.yml";
+import { t, locale, setLocale, tRacer } from "./i18n/index.js";
+
+// The HUD's live language switch. This script re-renders every frame, so the
+// frame after the click is already in the new locale; the memo caches below
+// key on the locale so no stale block survives the switch.
+if (typeof window !== "undefined") window.__glLocale = (code) => setLocale(code);
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const ord = (n) => { const s = ["TH", "ST", "ND", "RD"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
-const ordl = (n) => { const o = ord(n); return `${n}<span class="sfx">${o.slice(String(n).length).toLowerCase()}</span>`; };
+const zh = () => locale() === "zh";
+const ord = (n) => { if (zh()) return String(n); const s = ["TH", "ST", "ND", "RD"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const ordl = (n) => { if (zh()) return `第${n}`; const o = ord(n); return `${n}<span class="sfx">${o.slice(String(n).length).toLowerCase()}</span>`; };
+// a racer's name reads through the dictionary (the race.yml callsigns); a name
+// nobody translated — a human player's own — falls back to itself
+const nm = (s) => esc(tRacer(s));
+// the English house style shouts names; Chinese has no case, so it reads plain
+const nmUp = (s) => (zh() ? nm(s) : esc(String(tRacer(s)).toUpperCase()));
 const fmt = (ms) => { if (ms == null || !isFinite(ms)) return "--:--.--"; ms = Math.max(0, ms); const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60, c = Math.floor(ms / 10) % 100; return `${m}:${String(s).padStart(2, "0")}.${String(c).padStart(2, "0")}`; };
 // a lap time nobody has set yet reads "--.--", not a full empty clock
 const fmtLap = (ms) => (ms == null || !isFinite(ms) ? "--.--" : fmt(ms).replace(/^0:/, ""));
@@ -35,16 +47,9 @@ const ICONS = {
   smoke: `<circle cx="11" cy="19" r="7" fill="#c9ccd2" stroke="#141a26" stroke-width="2.5"/><circle cx="20" cy="14" r="8" fill="#e2e4e8" stroke="#141a26" stroke-width="2.5"/><circle cx="22" cy="22" r="6" fill="#b3b7bf" stroke="#141a26" stroke-width="2.5"/><path d="M4 28l6-4" stroke="#e4572e" stroke-width="3"/>`,
   shield: `<path d="M16 3 5 7v8c0 7 5 12 11 14 6-2 11-7 11-14V7z" fill="#4a6fa5" stroke="#141a26" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 7v18M9 13h14" stroke="#8fb8de" stroke-width="2.5"/>`,
 };
-// key, full name (the card and the pickup flash), short name (the slot caption), what it does
-const ITEMS = [
-  ["boost", "TURBO BOOST", "TURBO", "a shove forward — longer the further back you are"],
-  ["shell", "HOMING SHELL", "HOMING", "hunts the racer ahead; from mid or back, the LEADER"],
-  ["mine", "MINE", "MINE", "behind you — unless you are last, when it lands on the leader's road"],
-  ["oil", "OIL SLICK", "OIL", "spins whoever drives in — the leader's road, if you are last"],
-  ["shield", "SHIELD", "SHIELD", "7 s, nothing hurts you"],
-  ["smoke", "SMOKE GRENADE", "SMOKE", "9 m behind you for 9 s; blinded 1.3 s after you leave"],
-];
-const ITEM_SHORT = Object.fromEntries(ITEMS.map(([k, , s]) => [k, s]));
+// the ids the race hands out; names and blurbs read through the i18n
+// dictionary (item.<id>.name/.short/.desc), covered by tools/i18n-check.mjs
+const ITEM_KEYS = ["boost", "shell", "mine", "oil", "shield", "smoke"];
 
 // The rules the card has to state, read from the files rather than typed in, so it cannot drift from the game.
 // A card that quotes a number the referee no longer uses is worse than no card.
@@ -167,6 +172,11 @@ const THEME = `<style>
    It never stops being there — being stranded is exactly when a player needs to find it. */
 #rh .hb.quit{background:var(--paper);animation:none}
 #rh .hb.quit .q{background:var(--red);color:var(--paper);font-size:1em}
+/* the language tag: 中/EN on the same paper, the active one inked. Same family
+   as the help and quit tags — one more small plate in the corner, not a menu. */
+#rh .hb.lang{background:var(--paper);animation:none;gap:7px;padding:8px 10px}
+#rh .hb.lang .lo{cursor:pointer;opacity:.4;line-height:1.1}
+#rh .hb.lang .lo.on{opacity:1;background:var(--ink);color:var(--gold);border-radius:2px;padding:1px 4px}
 
 /* banners live in the middle band and stack: they can never land on a panel or on each other */
 #rh .banner{padding:8px 16px;font-weight:900;letter-spacing:.06em;border-radius:4px;
@@ -387,9 +397,9 @@ function results(race, myId, now) {
     const g = s === win ? null : behind(s, win);
     return `<tr${s.id === myId ? ' class="me"' : ""}>`
       + `<td class="num">${ord(s.pos)}</td>`
-      + `<td><div class="who"><i class="chip" style="background:${esc(s.color)}"></i><span>${esc(s.name)}</span>`
-      + `${s.id === myId ? `<span class="you">YOU</span>` : ""}${s.id === win?.id ? `<span class="win">WIN</span>` : ""}</div></td>`
-      + `<td class="num">${ran ? fmt(s.time) : `LAP ${s.lap}/${race.laps}`}</td>`
+      + `<td><div class="who"><i class="chip" style="background:${esc(s.color)}"></i><span>${nm(s.name)}</span>`
+      + `${s.id === myId ? `<span class="you">${t("res.you")}</span>` : ""}${s.id === win?.id ? `<span class="win">${t("res.win")}</span>` : ""}</div></td>`
+      + `<td class="num">${ran ? fmt(s.time) : t("res.lapOf", { n: s.lap, total: race.laps })}</td>`
       + `<td class="num">${g == null ? "—" : signed(g)}</td>`
       + `<td class="num">${fmtLap(s.bestLap)}</td></tr>`;
   }).join("");
@@ -399,27 +409,27 @@ function results(race, myId, now) {
   const cell = (o, up) => {
     const g = behind(mine, o);
     return `<div class="gx ${o ? (up ? "up" : "dn") : "none"}"><span class="ar">${up ? "▲" : "▼"}</span>`
-      + `<span class="lb">${up ? "AHEAD" : "BEHIND"}</span>`
-      + `<span class="nm">${o ? esc(o.name) : (up ? "NOBODY — YOU LEAD" : "NOBODY — YOU ARE LAST")}</span>`
+      + `<span class="lb">${up ? t("res.ahead") : t("res.behind")}</span>`
+      + `<span class="nm">${o ? nm(o.name) : (up ? t("res.nobodyAhead") : t("res.nobodyBehind"))}</span>`
       + `<span class="gs">${o ? (g == null ? "—" : secs(g)) : ""}</span></div>`;
   };
   const sec = race.nextAt ? Math.max(0, Math.ceil((race.nextAt - now) / 1000)) : null;
   const youWon = !!mine && mine.id === win?.id;
-  const head = !mine ? `${esc(win?.name ?? "")} WINS`
-    : youWon ? "YOU WON"
-      : `${esc(win?.name ?? "")} WINS · YOU FINISHED ${ord(mine.pos)} OF ${rows.length}`;
-  return `<div class="sheet"><div class="hd"><div><h1>RACE ${race.raceNo ?? ""} RESULTS</h1>`
+  const head = !mine ? t("res.wins", { name: nm(win?.name ?? "") })
+    : youWon ? t("res.youWon")
+      : `${t("res.wins", { name: nm(win?.name ?? "") })} · ${t("res.finishedOf", { pos: ord(mine.pos), total: rows.length })}`;
+  return `<div class="sheet"><div class="hd"><div><h1>${t("res.title", { no: race.raceNo ?? "" })}</h1>`
     + `<div class="sub">${youWon ? `<b class="won">${head}</b>` : head}</div></div>`
-    + `<button class="btn go" onclick="sendAction('quit')">RACE AGAIN</button></div>`
+    + `<button class="btn go" onclick="sendAction('quit')">${t("res.again")}</button></div>`
     + `<table><colgroup><col class="c1"><col><col class="c3"><col class="c4"><col class="c5"></colgroup>`
-    + `<thead><tr><th class="num">POS</th><th>RACER</th><th class="num">TIME</th><th class="num">GAP</th><th class="num">BEST LAP</th></tr></thead>`
+    + `<thead><tr><th class="num">${t("res.th.pos")}</th><th>${t("res.th.racer")}</th><th class="num">${t("res.th.time")}</th><th class="num">${t("res.th.gap")}</th><th class="num">${t("res.th.best")}</th></tr></thead>`
     + `<tbody>${body}</tbody></table>`
     + `<div class="g2">${cell(rows[at - 1], true)}${cell(rows[at + 1], false)}</div>`
-    + `<div class="ft"><div class="nx"><span class="lb">${sec != null ? "NEXT RACE IN" : "THE PACK IS STILL CROSSING"}</span>`
+    + `<div class="ft"><div class="nx"><span class="lb">${sec != null ? t("res.next") : t("res.crossing")}</span>`
     + `${sec != null ? `<span class="cd">${sec}</span>` : ""}</div>`
-    + `<div class="acts"><button class="btn" onclick="sendAction('help')">HOW TO PLAY</button>`
-    + `<button class="btn" onclick="sendAction('quit')">QUIT</button></div></div>`
-    + `<div class="lb" style="margin-top:.7em;opacity:.6">the next race lines up on its own if you do nothing</div></div>`;
+    + `<div class="acts"><button class="btn" onclick="sendAction('help')">${t("help.title")}</button>`
+    + `<button class="btn" onclick="sendAction('quit')">${t("quit.short")}</button></div></div>`
+    + `<div class="lb" style="margin-top:.7em;opacity:.6">${t("res.auto")}</div></div>`;
 }
 
 // the tank ahead and behind, in seconds of track, hung under the standings table
@@ -430,7 +440,7 @@ function gaps(race, me, phase) {
     if (!o || o.prog == null) return "";
     const sec = Math.abs((o.prog - me.prog) / (RACE.gapSpeed ?? 20));
     return `<div class="gap ${up ? "up" : "dn"}"><span>${up ? "▲" : "▼"}</span><span class="gc" style="background:${esc(o.color)}"></span>`
-      + `<span class="gn">${esc(o.name)}</span><span class="gs">${o.finishedAt != null ? "FIN" : (up ? "+" : "-") + sec.toFixed(1) + "s"}</span></div>`;
+      + `<span class="gn">${nm(o.name)}</span><span class="gs">${o.finishedAt != null ? t("gap.fin") : (up ? "+" : "-") + sec.toFixed(1) + "s"}</span></div>`;
   };
   const a = row(st.find((s) => s.pos === me.pos - 1), true), b = row(st.find((s) => s.pos === me.pos + 1), false);
   // `no-up` says there is nobody ahead. A phone hides the BEHIND row (there is only room for the one that
@@ -459,7 +469,7 @@ export default function render(ctx, player) {
   const bleed = []; // full-screen effects, above the panels
 
   if (!race || phase === "waiting" || !myId) {
-    out.push(`<div class="banner paper mid" style="font-size:var(--fz-mid)">${myId ? "WAITING FOR RACERS…" : "ROLLING OUT THE TANKS…"}</div>`);
+    out.push(`<div class="banner paper mid" style="font-size:var(--fz-mid)">${myId ? t("wait.racers") : t("wait.tanks")}</div>`);
   }
 
   // top-left: where you are, which lap, and the order
@@ -469,12 +479,12 @@ export default function render(ctx, player) {
     // the order the referee publishes is the order of the array (places/main/sim.js re-sorts and reassigns it),
 // so the table reads it as given rather than re-deciding the order here
 const order = race.standings.slice(0, 8);
-    const rows = cached(boardMemo, order.map((s) => `${s.pos}:${s.id === myId ? 1 : 0}:${s.color}:${s.name}`).join("|"),
+    const rows = cached(boardMemo, `${locale()}|` + order.map((s) => `${s.pos}:${s.id === myId ? 1 : 0}:${s.color}:${s.name}`).join("|"),
       () => order.map((s) => `<div class="r${s.id === myId ? " me" : ""}"><span class="p">${ord(s.pos)}</span>`
-        + `<span class="c" style="background:${esc(s.color)}"></span><span class="n">${esc(s.name)}</span></div>`).join(""));
-    tl = `<div class="plate"><div class="lbl">POS</div><div id="p${me.pos}" class="pos" style="animation:rhkick .25s">${ordl(me.pos)}<span class="of"> / ${n}</span></div></div>
-      <div class="plate"><div class="lbl">LAP</div><div id="l${lap}" class="mid" style="animation:rhkick .25s">${lap}<span class="of"> / ${laps}</span></div></div>
-      <div class="plate board"><div class="hd"><span>P</span><span></span><span>RACER</span></div>${rows}${gaps(race, me, phase)}</div>`;
+        + `<span class="c" style="background:${esc(s.color)}"></span><span class="n">${nm(s.name)}</span></div>`).join(""));
+    tl = `<div class="plate"><div class="lbl">${t("hud.pos")}</div><div id="p${me.pos}" class="pos" style="animation:rhkick .25s">${ordl(me.pos)}<span class="of"> / ${n}</span></div></div>
+      <div class="plate"><div class="lbl">${t("hud.lap")}</div><div id="l${lap}" class="mid" style="animation:rhkick .25s">${lap}<span class="of"> / ${laps}</span></div></div>
+      <div class="plate board"><div class="hd"><span>${t("board.p")}</span><span></span><span>${t("board.racer")}</span></div>${rows}${gaps(race, me, phase)}</div>`;
   }
 
   // top-centre: the lap clock and your best lap — cream paper like every other plate
@@ -495,8 +505,8 @@ const order = race.standings.slice(0, 8);
     const done = me.finishedAt != null;
     const over = phase === "finished" && !done;
     const cur = done ? me.time : (over ? (race.finishAt ?? now) : now) - (me.lapStartAt ?? race.startAt);
-    tc = `<div class="plate timer"><div class="lbl">${done ? "RACE TIME" : over ? "RACE OVER" : "LAP TIME"}</div>`
-      + `<div class="mid${over ? " over" : ""}">${fmt(cur)}</div><div class="lbl best">BEST ${fmtLap(me.bestLap)}</div></div>`;
+    tc = `<div class="plate timer"><div class="lbl">${done ? t("time.race") : over ? t("time.over") : t("time.lap")}</div>`
+      + `<div class="mid${over ? " over" : ""}">${fmt(cur)}</div><div class="lbl best">${t("time.best", { t: fmtLap(me.bestLap) })}</div></div>`;
   }
 
   // top-right: the map, on the same cream paper as everything else
@@ -527,19 +537,21 @@ const order = race.standings.slice(0, 8);
       : (ts.boostUntil ?? 0) > now ? [(ts.boostUntil - now) / 1000 / (ITEMCFG.boost?.seconds ?? 1.8), "var(--red)"] : null;
     const boxBg = rolling ? (Math.floor(now / 90) % 2 ? "var(--gold)" : "var(--paper)") : item ? "var(--gold)" : "var(--paper)";
     const boxRing = refused ? "inset 0 0 0 3px var(--red)" : item || rolling ? "inset 0 0 0 3px var(--ink)" : "inset 0 0 0 3px rgba(20,26,38,.4)";
-    bot = `<div class="plate speed"><div class="lbl">KM/H</div><div id="kmh${Math.round(kmh / 5)}" class="spd">${kmh}</div>
-        <div class="lbl" style="margin-top:5px;opacity:1">TURBO</div><div class="segs">${segs}</div></div>
-      <div class="plate item"><div class="lbl${full || refused ? " warn" : ""}">${full ? "SLOT FULL · USE IT" : refused ? "TOO SOON" : `ITEM${touch || small ? "" : " [E]"}`}</div>
+    bot = `<div class="plate speed"><div class="lbl">${t("speed.kmh")}</div><div id="kmh${Math.round(kmh / 5)}" class="spd">${kmh}</div>
+        <div class="lbl" style="margin-top:5px;opacity:1">${t("speed.turbo")}</div><div class="segs">${segs}</div></div>
+      <div class="plate item"><div class="lbl${full || refused ? " warn" : ""}">${full ? t("item.full") : refused ? t("item.tooSoon") : `${t("item.slot")}${touch || small ? "" : " [E]"}`}</div>
         <div id="ib${rolling ? "roll" : (item ?? "none") + (ts.itemAt ?? "")}" class="box" style="background:${boxBg};box-shadow:${boxRing};animation:${rolling || !item ? "none" : "rhkick .3s"}">
           ${icon || `<span class="mid" style="opacity:.28">?</span>`}${act ? `<span class="act"><i style="width:${Math.round(Math.min(1, act[0]) * 100)}%;background:${act[1]}"></i></span>` : ""}</div>
-        <div id="ic${rolling ? "roll" : (item ?? "none") + (ts.itemAt ?? "")}" class="cap${full || refused ? " warn" : ""}">${rolling ? "…" : item ? ITEM_SHORT[item] ?? String(item).toUpperCase() : "EMPTY"}</div></div>`;
-    if (refused) out.push(`<div id="iw${ts.itemWaitAt}" class="banner gold mid">STILL ROLLING · ${(rollLeft / 1000).toFixed(1)}s</div>`);
+        <div id="ic${rolling ? "roll" : (item ?? "none") + (ts.itemAt ?? "")}" class="cap${full || refused ? " warn" : ""}">${rolling ? "…" : item ? t(`item.${item}.short`) : t("item.empty")}</div></div>`;
+    if (refused) out.push(`<div id="iw${ts.itemWaitAt}" class="banner gold mid">${t("item.rolling", { s: (rollLeft / 1000).toFixed(1) })}</div>`);
   }
-  const helpBtn = `<button onclick="sendAction('help')" class="hb"><span class="q">?</span><span class="w">HOW TO PLAY</span>${touch || small ? "" : `<span class="k">[H]</span>`}</button>`;
+  const helpBtn = `<button onclick="sendAction('help')" class="hb"><span class="q">?</span><span class="w">${t("help.title")}</span>${touch || small ? "" : `<span class="k">[H]</span>`}</button>`;
+  // the language tag: 中/EN, the active one inked; one click, next frame speaks it
+  const langBtn = `<button class="hb lang"><span class="lo${zh() ? " on" : ""}" onclick="__glLocale('zh')">中</span><span class="lo${!zh() ? " on" : ""}" onclick="__glLocale('en')">EN</span></button>`;
   // The way out of a race you have lost. It says what it does, it is in the corner the eye already goes to,
   // and it costs one press: the referee parks everyone on the grid and the next countdown starts by itself.
   const quitBtn = myId && phase !== "waiting"
-    ? `<button onclick="sendAction('quit')" class="hb quit"><span class="q">✕</span><span class="w">QUIT RACE</span>${touch || small ? "" : `<span class="k">[ESC]</span>`}</button>` : "";
+    ? `<button onclick="sendAction('quit')" class="hb quit"><span class="q">✕</span><span class="w">${t("quit.race")}</span>${touch || small ? "" : `<span class="k">[ESC]</span>`}</button>` : "";
 
   // incoming homing shell: a blinking red edge with the range, and a warning across the middle
   const hin = ts.homingIn;
@@ -548,36 +560,37 @@ const order = race.standings.slice(0, 8);
     const dm = hf && mf ? Math.round(Math.hypot(hf.x - mf.x, hf.z - mf.z)) : null;
     const close = dm != null && dm < 40;
     bleed.push(`<div style="box-shadow:inset 0 0 ${close ? 90 : 50}px ${close ? 24 : 10}px rgba(228,87,46,.55);animation:rhblink ${close ? ".25s" : ".6s"} steps(2) infinite"></div>`);
-    out.push(`<div class="banner red mid" style="animation:rhblink ${close ? ".25s" : ".6s"} steps(2) infinite">⚠ INCOMING HOMING${dm != null ? ` · ${dm} m` : ""}</div>`);
+    out.push(`<div class="banner red mid" style="animation:rhblink ${close ? ".25s" : ".6s"} steps(2) infinite">${t("warn.homing")}${dm != null ? ` · ${dm} m` : ""}</div>`);
   }
 
   // blinded in a rival's smoke: grey fog over the screen and a plate, gone as the blind lifts
   if (myId && (ts.blindUntil ?? 0) > now) {
     const k = Math.min(1, (ts.blindUntil - now) / 900);
     bleed.push(`<div class="fog" style="background:radial-gradient(ellipse at 50% 55%,rgba(200,203,210,${(0.35 * k).toFixed(2)}),rgba(170,174,182,${(0.75 * k).toFixed(2)}))"></div>`);
-    bleed.push(`<div style="position:absolute;inset:0;display:grid;place-items:center"><div class="banner paper mid" style="opacity:${k.toFixed(2)}">SMOKE · NO AIM</div></div>`);
+    bleed.push(`<div style="position:absolute;inset:0;display:grid;place-items:center"><div class="banner paper mid" style="opacity:${k.toFixed(2)}">${t("warn.smoke")}</div></div>`);
   }
 
   // you got hit: a banner naming the weapon and who fired it, and a red edge that fades (scripts/tank.js writes lastHit)
   const lh = ts.lastHit;
   if (myId && lh && now - lh.at < 1600 && (ts.shieldUntil ?? 0) <= now) {
-    const what = { shell: "SHELL HIT", homing: "HOMING HIT", mine: "MINE!", oil: "OIL SLICK" }[lh.kind] ?? "HIT";
+    const what = { shell: t("hit.shell"), homing: t("hit.homing"), mine: t("hit.mine"), oil: t("hit.oil") }[lh.kind] ?? t("hit.generic");
     bleed.push(`<div style="box-shadow:inset 0 0 110px 30px rgba(228,60,30,.6);animation:rhfade .9s .5s forwards"></div>`);
-    out.push(`<div id="hb${lh.at}" class="banner red mid" style="animation:rhin .18s,rhfade .4s 1.2s forwards">${what}${lh.by ? `<span class="who">BY ${esc(String(lh.by).toUpperCase())}</span>` : ""}</div>`);
+    out.push(`<div id="hb${lh.at}" class="banner red mid" style="animation:rhin .18s,rhfade .4s 1.2s forwards">${what}${lh.by ? `<span class="who">${t("hit.by", { name: nmUp(lh.by) })}</span>` : ""}</div>`);
   }
 
   // your shot landed: a gold flag in the middle band
   const ll = ts.lastLanded;
   if (myId && ll && now - ll.at < 1300 && !(lh && now - lh.at < 1600)) {
-    out.push(`<div id="hl${ll.at}" class="banner gold mid" style="animation:rhin .18s,rhfade .3s 1s forwards">${ll.kind === "homing" ? "HOMING HIT!" : "HIT!"}${ll.name ? ` ▸ ${esc(String(ll.name).toUpperCase())}` : ""}</div>`);
+    out.push(`<div id="hl${ll.at}" class="banner gold mid" style="animation:rhin .18s,rhfade .3s 1s forwards">${ll.kind === "homing" ? t("land.homing") : t("land.hit")}${ll.name ? ` ▸ ${nmUp(ll.name)}` : ""}</div>`);
   }
 
   // the countdown: three lamps and a numeral that cannot land on a panel — the middle band is its own
   if (phase === "countdown" || (phase === "racing" && now - race.goAt < 1000)) {
     const left = race.goAt - now;
     const sec = Math.max(1, Math.ceil(left / 1000));
-    const [txt, col] = left <= 0 ? ["GO!", "var(--green)"] : sec > 3 ? ["READY", "var(--paper)"] : [String(sec), ["", "var(--gold)", "#f08a4b", "var(--red)"][sec]];
-    const lit = left <= 0 ? 4 : sec > 3 ? 0 : 4 - sec;
+    const ready = sec > 3;
+    const [txt, col] = left <= 0 ? [t("cd.go"), "var(--green)"] : ready ? [t("cd.ready"), "var(--paper)"] : [String(sec), ["", "var(--gold)", "#f08a4b", "var(--red)"][sec]];
+    const lit = left <= 0 ? 4 : ready ? 0 : 4 - sec;
     // The glow is a box-shadow, not more background. It used to be appended to `background` as
     // `#ff3b2e,0 0 16px 3px #ff3b2e`, which is not a colour and not a shorthand: the browser threw the whole
     // declaration away, so every lamp the countdown meant to LIGHT was drawn with no background at all and the
@@ -587,7 +600,7 @@ const order = race.standings.slice(0, 8);
     const lamp = (i) => { const c = left <= 0 ? "#5fe07a" : i < lit ? "#ff3b2e" : "#c9bfa9";
       return `<i style="background:${c}${c === "#ff3b2e" ? ";box-shadow:0 0 0 3px var(--ink),0 0 16px 3px #ff3b2e" : ""}"></i>`; };
     out.push(`<div class="plate lamps">${[0, 1, 2].map(lamp).join("")}</div>`);
-    out.push(`<div id="cd${race.raceNo}-${txt}" class="big" style="color:${col};font-size:${txt === "READY" ? "calc(var(--fz-big)*.42)" : "var(--fz-big)"};animation:rhpop 1s forwards">${txt}</div>`);
+    out.push(`<div id="cd${race.raceNo}-${left <= 0 ? "go" : sec}" class="big" style="color:${col};font-size:${ready ? "calc(var(--fz-big)*.42)" : "var(--fz-big)"};animation:rhpop 1s forwards">${txt}</div>`);
   }
 
   if (me && phase !== "waiting") {
@@ -595,11 +608,11 @@ const order = race.standings.slice(0, 8);
     // happened and not why, in a soft sky-blue that reads as information rather than as a penalty. It now
     // names the rule, in the wrong-way flag's own red and blink, because being put back on the road should
     // be a rule the player can see themselves break.
-    if (me.rescuedAt && now - me.rescuedAt < (RACE.rescue?.humans?.bannerMs ?? 2600)) out.push(`<div id="rs${me.rescuedAt}" class="banner red mid" style="animation:rhblink .5s steps(1) infinite;font-size:calc(var(--fz-mid)*1.2)">TRACK LIMITS — RESET</div>`);
+    if (me.rescuedAt && now - me.rescuedAt < (RACE.rescue?.humans?.bannerMs ?? 2600)) out.push(`<div id="rs${me.rescuedAt}" class="banner red mid" style="animation:rhblink .5s steps(1) infinite;font-size:calc(var(--fz-mid)*1.2)">${t("warn.rescue")}</div>`);
     // Keyed like every other banner, or the HUD's diff never removes it and WRONG WAY survives into
     // the next race's grid, long after the flag that raised it has fallen.
-    if (me.wrongWay) out.push(`<div id="ww${race.raceNo}" class="banner red mid" style="animation:rhblink .5s steps(1) infinite;font-size:calc(var(--fz-mid)*1.6)">WRONG WAY</div>`);
-    if (me.finalLapAt && now - me.finalLapAt < 3200 && me.finishedAt == null) out.push(`<div id="fl${me.finalLapAt}" class="big" style="color:var(--gold);font-size:calc(var(--fz-big)*.6);animation:rhslide 3.2s forwards">FINAL LAP!</div>`);
+    if (me.wrongWay) out.push(`<div id="ww${race.raceNo}" class="banner red mid" style="animation:rhblink .5s steps(1) infinite;font-size:calc(var(--fz-mid)*1.6)">${t("warn.wrongWay")}</div>`);
+    if (me.finalLapAt && now - me.finalLapAt < 3200 && me.finishedAt == null) out.push(`<div id="fl${me.finalLapAt}" class="big" style="color:var(--gold);font-size:calc(var(--fz-big)*.6);animation:rhslide 3.2s forwards">${t("banner.finalLap")}</div>`);
   }
 
   // the finish, and then the results screen
@@ -608,24 +621,24 @@ const order = race.standings.slice(0, 8);
     const showResults = now >= (race.resultsAt ?? Infinity) || (me?.finishedAt != null && now - me.finishedAt > 4000);
     if (me?.finishedAt != null && !showResults) {
       const win = me.pos === 1;
-      out.push(`<div id="fin${race.raceNo}" class="big" style="color:var(--gold);font-size:${win ? "calc(var(--fz-big)*.8)" : "var(--fz-big)"};animation:rhin .35s">${win ? "YOU WIN!" : ord(me.pos)}</div>`);
+      out.push(`<div id="fin${race.raceNo}" class="big" style="color:var(--gold);font-size:${win ? "calc(var(--fz-big)*.8)" : "var(--fz-big)"};animation:rhin .35s">${win ? t("fin.win") : ord(me.pos)}</div>`);
       out.push(`<div class="banner paper mid">${fmt(me.time)}</div>`);
     } else if (me && me.finishedAt == null && !showResults) {
       const w = race.standings.find((s) => s.id === race.winner);
       const left = Math.max(0, Math.ceil((race.resultsAt - now) / 1000));
-      out.push(`<div class="banner paper mid" style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="lbl" style="opacity:1">${esc(w?.name ?? "")} WINS · FINISH IN</span><span class="pos" style="color:var(--red)">${left}</span></div>`);
+      out.push(`<div class="banner paper mid" style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="lbl" style="opacity:1">${t("fin.winsIn", { name: nm(w?.name ?? "") })}</span><span class="pos" style="color:var(--red)">${left}</span></div>`);
     }
     if (showResults) veil = `<div class="veil screen">${cached(resMemo,
-      `${race.raceNo}|${myId}|${race.laps}|${race.winner}|${race.nextAt}|${Math.max(0, Math.ceil(((race.nextAt ?? 0) - now) / 1000))}|${(race.standings ?? []).map((s) => `${s.pos}${s.id}${s.name}${s.color}${s.lap}${s.finishedAt}${s.time}${s.bestLap}${s.prog}`).join("|")}`,
+      `${locale()}|${race.raceNo}|${myId}|${race.laps}|${race.winner}|${race.nextAt}|${Math.max(0, Math.ceil(((race.nextAt ?? 0) - now) / 1000))}|${(race.standings ?? []).map((s) => `${s.pos}${s.id}${s.name}${s.color}${s.lap}${s.finishedAt}${s.time}${s.bestLap}${s.prog}`).join("|")}`,
       () => results(race, myId, now))}</div>`;
   }
 
   // a warm-up lap for late arrivals
   if (mine?.joinNext && (phase === "racing" || phase === "finished")) {
-    out.push(`<div class="banner gold mid" style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="mid">WARM-UP</span><span class="lbl" style="opacity:1">you join the next race</span></div>`);
+    out.push(`<div class="banner gold mid" style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="mid">${t("warm.title")}</span><span class="lbl" style="opacity:1">${t("warm.sub")}</span></div>`);
   }
 
-  if (!touch && myId && phase === "countdown" && !helpOpen) out.push(`<div id="hint${race.raceNo}" class="hint" style="margin-top:auto;animation:rhfade 1s 6s forwards">W/S DRIVE · A/D STEER · CLICK TO FIRE WHERE YOU POINT · E ITEM · SHIFT TURBO · R RESET</div>`);
+  if (!touch && myId && phase === "countdown" && !helpOpen) out.push(`<div id="hint${race.raceNo}" class="hint" style="margin-top:auto;animation:rhfade 1s 6s forwards">${t("hint.keys")}</div>`);
 
   // how to play: open on a first visit until closed, H or the ? tag toggles it
   if (helpOpen) {
@@ -633,30 +646,30 @@ const order = race.standings.slice(0, 8);
     // LAP plate beside it read race.laps, so the one number the card states about the race was the one number
     // it could get wrong on its own. It is keyed on `laps` now, and reads the same source the plate does — and
     // on the rule numbers too, so a tuning change in race.yml, items.yml or tank.yml reaches the card.
-    veil += `<div class="veil">${cached(helpMemo, `${touch ? 1 : 0}${small ? 1 : 0}:${laps}:${JSON.stringify(FACTS)}`, () => {
+    veil += `<div class="veil">${cached(helpMemo, `${locale()}|${touch ? 1 : 0}${small ? 1 : 0}:${laps}:${JSON.stringify(FACTS)}`, () => {
       const kk = (k) => `<span class="kk">${k.split(" ").map((x) => `<kbd>${x}</kbd>`).join("")}</span>`;
       const rows = (touch || small)
-        ? [[`<span>STICK</span>`, "left thumb drives and steers"], ["FIRE", "tap to shoot ahead · hold and drag to aim"], ["ITEM", "use what the box gave you"], ["TURBO", "a budget, not a button — see RULES"], ["RESET", "back on the road beside you"], [kk("?"), "this card, any time"], [kk("✕"), "quit the race"]]
-        : [[kk("W S"), "throttle / brake and reverse"], [kk("A D"), "steer"], [kk("CLICK"), "fire the cannon where you point"], [kk("E"), "use your item — not while the box is still rolling"],
-           [kk("SHIFT"), "turbo — a budget, not a button"], [kk("R"), "stuck? back on the road beside you"],
-           [kk("H"), "open and close this card"], [kk("ESC"), "quit this race — everyone parks, the next starts itself"]];
+        ? [[`<span>${t("help.k.stick")}</span>`, t("help.t.stick")], [t("help.k.fire"), t("help.t.fire")], [t("help.k.item"), t("help.t.item")], [t("help.k.turbo"), t("help.t.turbo")], [t("help.k.reset"), t("help.t.reset")], [kk("?"), t("help.t.card")], [kk("✕"), t("help.t.quit")]]
+        : [[kk("W S"), t("help.c.drive")], [kk("A D"), t("help.c.steer")], [kk("CLICK"), t("help.c.fire")], [kk("E"), t("help.c.item")],
+           [kk("SHIFT"), t("help.c.turbo")], [kk("R"), t("help.c.reset")],
+           [kk("H"), t("help.c.help")], [kk("ESC"), t("help.c.quit")]];
       // Every one of these was a rule the game applied and the card did not say. Each line says what the thing
       // is, what it costs, and when it is not available — which is the whole job of an instruction card.
       const rules = [
-        [`<b>TURBO is a budget, not a button.</b> The bar is ${FACTS.turboS} s of boost. It empties, and then it takes ${FACTS.turboF} s to fill again.`],
-        [`<b>You carry one item.</b> A second ? box will not replace it. Use it or it is wasted — the slot says SLOT FULL for a moment and then looks ordinary. It is not ordinary.`],
-        [`<b>From the back of the pack, MINE and OIL SLICK land on the LEADER's road ahead</b>, not behind you. From the front they drop behind.`],
-        [`<b>Two rescues, two rules.</b> <span class="q">R</span> puts you on the road beside you at ${FACTS.half} m/s. The referee fetches you after ${FACTS.stuckS} s of no progress past ${FACTS.edgeM} m off the middle — or ${FACTS.offS} s past ${FACTS.offM} m. About 1.5 s, and never back where you already were.`],
-        [`<b>The gully on the east side is 42 m shorter and worth about 0.7 s.</b> Narrow, loose, and a gamble — not a shortcut you can lean on.`],
-        [`<b>The cannon reloads in ${FACTS.reload} s</b> and can only spin, stall or shove. Nobody is ever destroyed; every racer finishes.`],
+        [t("help.r.turbo", { s: FACTS.turboS, f: FACTS.turboF })],
+        [t("help.r.oneItem")],
+        [t("help.r.behind")],
+        [t("help.r.rescue", { half: FACTS.half, stuck: FACTS.stuckS, edge: FACTS.edgeM, off: FACTS.offS, offM: FACTS.offM })],
+        [t("help.r.gully")],
+        [t("help.r.cannon", { r: FACTS.reload })],
       ];
-      return `<div class="card"><div class="hd"><h1>HOW TO PLAY</h1>
-          <button onclick="sendAction('help')" class="x">${touch || small ? "GOT IT" : "GOT IT · H"}</button></div>
-        <div class="pitch">${laps} laps. <b>first across the line wins</b>. drive through a <b>? box</b> for an item — you cannot destroy a rival, only slow them down.</div>
+      return `<div class="card"><div class="hd"><h1>${t("help.title")}</h1>
+          <button onclick="sendAction('help')" class="x">${t("help.ok")}${touch || small ? "" : " · H"}</button></div>
+        <div class="pitch">${t("help.pitch", { laps })}</div>
         <div class="cols">
-          <div><div class="ttl">CONTROLS</div>${rows.map(([k, d]) => `<div class="krow">${k}<span>${d}</span></div>`).join("")}</div>
-          <div><div class="ttl">ITEMS</div>${ITEMS.map(([k, n, , d]) => `<div class="irow"><span class="ic"><svg viewBox="0 0 32 32" width="100%" height="100%">${ICONS[k]}</svg></span><span><b>${n}</b> — ${d}</span></div>`).join("")}</div>
-          <div><div class="ttl">RULES</div>${rules.map(([r]) => `<div class="rrow">${r}</div>`).join("")}</div>
+          <div><div class="ttl">${t("help.controls")}</div>${rows.map(([k, d]) => `<div class="krow">${k}<span>${d}</span></div>`).join("")}</div>
+          <div><div class="ttl">${t("help.items")}</div>${ITEM_KEYS.map((k) => `<div class="irow"><span class="ic"><svg viewBox="0 0 32 32" width="100%" height="100%">${ICONS[k]}</svg></span><span><b>${t(`item.${k}.name`)}</b> — ${t(`item.${k}.desc`)}</span></div>`).join("")}</div>
+          <div><div class="ttl">${t("help.rules")}</div>${rules.map(([r]) => `<div class="rrow">${r}</div>`).join("")}</div>
         </div></div>`;
     })}</div>`;
   }
@@ -665,7 +678,7 @@ const order = race.standings.slice(0, 8);
   // bottom band never shifts and the tag is one keypress away the instant the card is closed. The quit tag
   // sits beside it for the whole race, for the same reason: the moment you want to leave is the moment you
   // are least willing to hunt for a menu.
-  bot += helpBtn + quitBtn;
+  bot += langBtn + helpBtn + quitBtn;
 
   return `${THEME}<div id="rh"><div class="frame"><div class="top"><div class="tl">${tl}</div><div class="tc">${tc}</div><div class="tr">${tr}</div></div>`
     + `<div class="centre">${out.join("")}</div><div class="bot">${bot}</div></div>`

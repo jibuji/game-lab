@@ -1,15 +1,17 @@
 import * as THREE from 'three';
-import { softDotTexture, textTexture } from './textures.js';
+import { softDotTexture, liveTexture } from './textures.js';
+import { tRacer } from './i18n/index.js';
 
+// 车名是 stable id（i18n-skip），显示经 skin.<id> key 解析
 export const CAR_SKINS = [
-  { id: 'red', name: '烈焰战神', body: 0xe0262b, accent: 0xffc93a, glow: 0xff5a1f, rim: 0xd9d9d9 },
-  { id: 'blue', name: '冰蓝幻影', body: 0x1f6ff2, accent: 0x6ff3ff, glow: 0x27c7ff, rim: 0xe6f2ff },
-  { id: 'purple', name: '紫电魅影', body: 0x7b3df0, accent: 0xff6fd8, glow: 0xc26bff, rim: 0xf0e0ff },
-  { id: 'yellow', name: '黄金闪电', body: 0xffc21a, accent: 0x1b1b1b, glow: 0xffe066, rim: 0x2b2b2b },
-  { id: 'white', name: '白鲸号', body: 0xf3f5f8, accent: 0x2a7bff, glow: 0x5ab0ff, rim: 0x9aa7b8 },
-  { id: 'pink', name: '粉红甜心', body: 0xff7eb6, accent: 0xffffff, glow: 0xff9ed0, rim: 0xffffff },
-  { id: 'green', name: '翡翠之星', body: 0x19b86a, accent: 0xe8ff5a, glow: 0x6dff9e, rim: 0xe8ffe8 },
-  { id: 'black', name: '暗夜猎手', body: 0x1b1d22, accent: 0xff2d55, glow: 0xff2d55, rim: 0x707782 },
+  { id: 'red', name: '烈焰战神', body: 0xe0262b, accent: 0xffc93a, glow: 0xff5a1f, rim: 0xd9d9d9 }, // i18n-skip
+  { id: 'blue', name: '冰蓝幻影', body: 0x1f6ff2, accent: 0x6ff3ff, glow: 0x27c7ff, rim: 0xe6f2ff }, // i18n-skip
+  { id: 'purple', name: '紫电魅影', body: 0x7b3df0, accent: 0xff6fd8, glow: 0xc26bff, rim: 0xf0e0ff }, // i18n-skip
+  { id: 'yellow', name: '黄金闪电', body: 0xffc21a, accent: 0x1b1b1b, glow: 0xffe066, rim: 0x2b2b2b }, // i18n-skip
+  { id: 'white', name: '白鲸号', body: 0xf3f5f8, accent: 0x2a7bff, glow: 0x5ab0ff, rim: 0x9aa7b8 }, // i18n-skip
+  { id: 'pink', name: '粉红甜心', body: 0xff7eb6, accent: 0xffffff, glow: 0xff9ed0, rim: 0xffffff }, // i18n-skip
+  { id: 'green', name: '翡翠之星', body: 0x19b86a, accent: 0xe8ff5a, glow: 0x6dff9e, rim: 0xe8ffe8 }, // i18n-skip
+  { id: 'black', name: '暗夜猎手', body: 0x1b1d22, accent: 0xff2d55, glow: 0xff2d55, rim: 0x707782 }, // i18n-skip
 ];
 
 function profileShape(pts) {
@@ -217,10 +219,20 @@ export function buildCar(skin, { name = null, isPlayer = false } = {}) {
     flames.push(fg);
   }
 
-  // 名字标签
+  // 名字标签（canvas 烘焙文字：语言切换时经 liveTexture 重绘）
   let tag = null;
   if (name) {
-    const tex = textTexture(name, { w: 512, h: 96, fg: '#ffffff', font: 'bold 56px "PingFang SC","Microsoft YaHei",sans-serif', stroke: 'rgba(0,0,0,0.75)' });
+    const tex = liveTexture('tag:' + name, 512, 96, (g, w, h) => {
+      g.clearRect(0, 0, w, h);
+      g.font = 'bold 56px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.strokeStyle = 'rgba(0,0,0,0.75)';
+      g.lineWidth = 10;
+      g.strokeText(tRacer(name), w / 2, h / 2);
+      g.fillStyle = '#ffffff';
+      g.fillText(tRacer(name), w / 2, h / 2);
+    });
     tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: true, transparent: true }));
     tag.scale.set(4.2, 0.8, 1);
     tag.position.set(0, 2.5, 0);

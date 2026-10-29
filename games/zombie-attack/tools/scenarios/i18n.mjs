@@ -455,8 +455,8 @@ export default async function i18n(ctx) {
     await NAV("");
     const s = await strings();
     ok(s.locale === "zh", "stored choice survived the reload", s.locale);
-    const stored = await page.evaluate("return localStorage.getItem('zoo.locale');");
-    ok(stored === "zh", "the choice is persisted under zoo.locale", stored);
+    const stored = await page.evaluate("return localStorage.getItem('gl.locale');");
+    ok(stored === "zh", "the choice is persisted under gl.locale", stored);
   });
 
   await phase("console stayed clean", async () => {

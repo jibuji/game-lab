@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Batch, M } from './world.js';
 import * as TX from './textures.js';
 import { clamp } from './util.js';
+import { t } from './i18n/index.js';
 
 // ---------- 缓存 ----------
 const MATS = new Map();
@@ -223,7 +224,18 @@ function buildStartGate(parent, track, style) {
   const beam = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 2.4, 2.8, 1.6), std(style.beam, { roughness: 0.5, metalness: style.metal || 0 }));
   beam.position.y = H + 0.6;
   grp.add(beam);
-  const bannerTex = TX.textTexture(style.text || 'START', { w: 1024, h: 128, bg: style.bannerBg || '#1d4fb0', fg: '#ffffff', font: 'italic 900 96px "Arial Black", Arial' });
+  const bannerTex = TX.liveTexture('gate:' + (style.gateId ?? 'def'), 1024, 128, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = style.bannerBg || '#1d4fb0';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ffffff';
+    g.font = 'italic 900 96px "Arial Black", Arial';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    // style.text 可以是字符串（静态拉丁文案）或 () => t('gate.*')（随语言重绘）
+    const text = typeof style.text === 'function' ? style.text() : (style.text || 'START');
+    g.fillText(text, w / 2, h / 2);
+  });
   for (const zz of [0.81, -0.81]) {
     const bn = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2 - 1, 2.2), new THREE.MeshStandardMaterial({ map: bannerTex, emissiveMap: bannerTex, emissive: 0xffffff, emissiveIntensity: 0.35 }));
     bn.position.set(0, H + 0.6, zz);
@@ -600,10 +612,10 @@ function cityProps(ctx) {
   commonTrackside(ctx, {
     lamps: true,
     billboards: [
-      TX.billboardTexture('SPEED', '极速飞车', '#ff6a00', '#ffc400'),
-      TX.billboardTexture('N2O', '氮气加速', '#1565c0', '#27c7ff'),
-      TX.billboardTexture('夜城', 'CITY RACE', '#7b3df0', '#ff6fd8'),
-      TX.billboardTexture('DRIFT', '漂移集气', '#e53935', '#ff8a65'),
+      TX.billboardTexture('cityFast', 'SPEED', () => t('sign.fast'), '#ff6a00', '#ffc400'),
+      TX.billboardTexture('cityN2o', 'N2O', () => t('sign.n2o'), '#1565c0', '#27c7ff'),
+      TX.billboardTexture('cityName', () => t('sign.city'), 'CITY RACE', '#7b3df0', '#ff6fd8'),
+      TX.billboardTexture('cityDrift', 'DRIFT', () => t('sign.drift'), '#e53935', '#ff8a65'),
     ],
   });
   addGrandstand(parent, batch, track.sample(track.length - 30, {}), -1, 60, hw, groundAt, 0x2e6fd6, track);
@@ -656,7 +668,7 @@ function cityProps(ctx) {
       bt.rotation.z = Math.sin(t * 0.9 + bt.userData.v) * 0.05;
     }
   });
-  return buildStartGate(parent, track, { pillar: 0xf2f4f8, beam: 0x1d4fb0, text: 'START · 夜城', bannerBg: '#1d4fb0', band: 0xe53935, metal: 0.3 });
+  return buildStartGate(parent, track, { pillar: 0xf2f4f8, beam: 0x1d4fb0, gateId: 'city', text: () => t('gate.city'), bannerBg: '#1d4fb0', band: 0xe53935, metal: 0.3 });
 }
 
 function findFree(track, rnd, x, z, r, spread, tries = 60) {
@@ -883,7 +895,7 @@ function aegeanProps(ctx) {
   }, 5);
   commonTrackside(ctx, {
     chevrons: true, chevronBg: '#ffd000', chevronFg: '#1a1a1a',
-    billboards: [TX.billboardTexture('AEGEAN', '爱琴海岸', '#1d63c9', '#5ab0ff'), TX.billboardTexture('SPEED', '极速飞车', '#ff8a00', '#ffd54a')],
+    billboards: [TX.billboardTexture('aegeanName', 'AEGEAN', () => t('sign.aegean'), '#1d63c9', '#5ab0ff'), TX.billboardTexture('aegeanFast', 'SPEED', () => t('sign.fast'), '#ff8a00', '#ffd54a')],
     bbStep: 260,
   });
   // 海滩遮阳伞
@@ -934,7 +946,7 @@ function aegeanProps(ctx) {
     for (const b of boats) { b.position.y = -1 + Math.sin(t + b.userData.p) * 0.25; b.rotation.z = Math.sin(t * 0.8 + b.userData.p) * 0.06; }
   });
   addGrandstand(parent, batch, track.sample(track.length - 36, {}), 1, 50, hw, groundAt, 0x2a64c0, track);
-  return buildStartGate(parent, track, { pillar: 0xf7f5f0, beam: 0xf7f5f0, text: 'START · AEGEAN', bannerBg: '#2a64c0', band: 0x2a64c0 });
+  return buildStartGate(parent, track, { pillar: 0xf7f5f0, beam: 0xf7f5f0, gateId: 'aegean', text: () => t('gate.aegean'), bannerBg: '#2a64c0', band: 0x2a64c0 });
 }
 
 // ======================= 沙漠遗迹 =======================
@@ -1067,10 +1079,10 @@ function egyptProps(ctx) {
   }
   commonTrackside(ctx, {
     chevrons: true, chevronBg: '#5b3f9e', chevronFg: '#f3e3b5',
-    billboards: [TX.billboardTexture('PHARAOH', '沙漠遗迹', '#5b3f9e', '#e8c547'), TX.billboardTexture('SPEED', '沙漠飞跃', '#e0861f', '#ffd54a')],
+    billboards: [TX.billboardTexture('pharaohName', 'PHARAOH', () => t('sign.pharaoh'), '#5b3f9e', '#e8c547'), TX.billboardTexture('pharaohJump', 'SPEED', () => t('sign.jump'), '#e0861f', '#ffd54a')],
     bbStep: 240,
   });
-  return buildStartGate(parent, track, { pillar: 0xe0c08a, beam: 0xe0c08a, text: 'START · PHARAOH', bannerBg: '#5b3f9e', band: 0x3a62c9, pylon: true, sunDisk: true, h: 12 });
+  return buildStartGate(parent, track, { pillar: 0xe0c08a, beam: 0xe0c08a, gateId: 'egypt', text: () => t('gate.egypt'), bannerBg: '#5b3f9e', band: 0x3a62c9, pylon: true, sunDisk: true, h: 12 });
 }
 
 function buildSphinx() {
@@ -1148,7 +1160,7 @@ function snowProps(ctx) {
   }, 9);
   commonTrackside(ctx, {
     lamps: true, lampStep: 60,
-    billboards: [TX.billboardTexture('SPEED', '雪原飞驰', '#1e4fb0', '#39c5ff'), TX.billboardTexture('Victory', '冲刺吧！', '#c62828', '#ff7a59')],
+    billboards: [TX.billboardTexture('snowFast', 'SPEED', () => t('sign.snow'), '#1e4fb0', '#39c5ff'), TX.billboardTexture('snowVictory', 'Victory', () => t('sign.sprint'), '#c62828', '#ff7a59')],
     bbStep: 200,
   });
   addGrandstand(parent, batch, track.sample(track.length - 40, {}), 1, 70, hw, groundAt, 0xc62828, track);
@@ -1264,7 +1276,7 @@ function snowProps(ctx) {
       pts.position.set(cam.x, cam.y - 20, cam.z);
     });
   }
-  return buildStartGate(parent, track, { pillar: 0xf4f8ff, beam: 0x1e4fb0, text: 'START · SNOW', bannerBg: '#c62828', band: 0x39c5ff, metal: 0.2 });
+  return buildStartGate(parent, track, { pillar: 0xf4f8ff, beam: 0x1e4fb0, gateId: 'snow', text: () => t('gate.snow'), bannerBg: '#c62828', band: 0x39c5ff, metal: 0.2 });
 }
 
 export { clamp };

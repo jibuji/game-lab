@@ -1,6 +1,6 @@
 // The whole run, on the player's own machine: aim, volley, bounces, monsters, rows stepping down, cards, death.
 // Everything drawn here is a local entity (only this player sees their own run); the HUD reads ctx.self.state.
-import { langOf, popText } from "./lib/i18n.js";
+import { tr } from "./lib/i18n.js";
 import { B, colX, rowZ, unproject, project } from "./lib/board.js";
 import T from "./lib/data/tuning.yml";
 import { CARDS } from "./lib/cards.js";
@@ -335,7 +335,6 @@ const NUM_POP = {
   rally: { keys: [0.8, 1.9, 1.28, 1.2, 1.12, 1.04, 0], ease: "easeOutExpo", life: 1.25, rise: 0.9, delay: 0 },
 };
 function popNumber(ctx, R, pos, text, kind = "hit", key = null, sizeMul = 1) {
-  text = popText(langOf(ctx.self.state), text);
   const [fill, w0] = NUM_STYLE[kind] ?? NUM_STYLE.hit, mul = w0 * sizeMul;
   const pop = NUM_POP[kind] ?? NUM_POP.hit;
   // 天花板与定尺都必须按**弹出曲线的峰值缩放**算：sprite 的 center 是 (0.5,0)、pivot 是 feet，
@@ -522,7 +521,7 @@ pop smoke burst=40 on=disc(1.1) life=.8..1.4 v=up(.6..1.4)+sdir()*(1..2) size=.4
 pop sparks burst=30 on=disc(1) life=.5..0.9 v=up(2..4)+sdir()*(1..2) size=.05..0.09 acc=grav()*.8+drag(.6) col=hdr(4,1,.3)>hdr(1.5,.3,.1) a=1>.6:1>0 r=sprite(ember,add,velocity,.02)`;
 const BOSS_SHIELD = `fx
 pop ring burst=26 on=disc(.6) life=.6..0.9 v=up(1..1.8) size=.1..0.18 acc=drag(1) col=hdr(.8,1.6,3) a=1>.6:.8>0 sz=$size*(1>.3) r=sprite(soft-disc,add)`;
-const MOVES = ["summon", "orbs", "shield"], MOVE_NAME = { summon: "召唤小弟!", orbs: "光球雨!", shield: "全员护盾!" };
+const MOVES = ["summon", "orbs", "shield"], MOVE_NAME = (mv) => tr(`pop.${mv}`); // resolved at call time: a mid-run language switch shows on the next boss move
 function spawnBoss(ctx, R, c, round) {
   const S = ctx.self.state, hp = Math.round(baseHp(round, R.L) * T.bossHpMult / 100) * 100;
   const b = { col: c, row: 0, w: 2, hs: T.bossHalf, boss: true, kind: "boss", hp, max: hp, blue: true, burn: 0, lvl: round, move: 0, born: round };
@@ -572,7 +571,7 @@ function bossDown(ctx, R, b) {
   out(ctx, "slowMo", { scale: 0.35, duration: 0.7 }); out(ctx, "screenFlash", { color: "#ffd23f", duration: 0.35, intensity: 0.4 });
   out(ctx, "shockwave", { position: pos, speed: 10, thickness: 1, intensity: 0.8 }); out(ctx, "screenShake", { intensity: 0.6, duration: 0.5 });
   out(ctx, "fx", { position: pos, script: BOOM }); out(ctx, "fx", { position: pos, script: CARD_BURST });
-  popNumber(ctx, R, { x: b.x, y: 2.4, z: b.z }, "击败BOSS!", "rally", null, 1.5);
+  popNumber(ctx, R, { x: b.x, y: 2.4, z: b.z }, tr("pop.boss"), "rally", null, 1.5);
   sound(ctx, "boss-defeated-explosion-fanfare", pos, 1, 1);
   for (let i = 0; i < 6; i++) at(R, 0.25 + i * 0.22, () => { const p = { x: rnd(ctx, -3, 3), y: rnd(ctx, 2.8, 4.4), z: rnd(ctx, -6, 1) }; out(ctx, "fx", { position: p, script: FIREWORK, params: fwHue([30, 85, 145, 220, 300, 55][i]) }); sound(ctx, "firework-pop-crackle", p, rnd(ctx, 0.85, 1.2), 0.5); });
 }
@@ -633,7 +632,7 @@ function kill(ctx, R, b) {
     S.bonusCards = (S.bonusCards ?? 0) + 1;
     out(ctx, "fx", { position: { x: b.x, y: 0.6, z: b.z }, script: CARD_BURST });
     out(ctx, "shockwave", { position: pos, speed: 9, thickness: 0.6, intensity: 0.4 });
-    popNumber(ctx, R, { x: b.x, y: 1.5, z: b.z }, "技能补给!", "rocket");
+    popNumber(ctx, R, { x: b.x, y: 1.5, z: b.z }, tr("pop.bonus"), "rocket");
     sound(ctx, "mystery-box-powerup-sparkle", pos, 1, 0.9);
   }
   out(ctx, "shockwave", { position: pos, speed: 7, thickness: 0.4, intensity: b.super ? 0.45 : 0.3 }); // 爆浆冲击波比原0.25更明显
@@ -1097,7 +1096,7 @@ function stepBalls(ctx, R, dt) {
           if (ball.inside.has(b.id)) continue; // already punching through this one
           if (ball.pierce && ctx.random() < pass) { // each monster it meets is its own roll: one, two, or a whole column
             ball.inside.add(b.id); onHit(ctx, R, b, ball, n); ball.pierced = (ball.pierced ?? 0) + 1; st(R, "pierce");
-            if (ball.pierced >= 2) popNumber(ctx, R, { x: b.x, y: 1.5, z: b.z }, `穿透×${ball.pierced}`, "crit");
+            if (ball.pierced >= 2) popNumber(ctx, R, { x: b.x, y: 1.5, z: b.z }, tr("pop.pierce", { n: ball.pierced }), "crit");
             out(ctx, "fx", { position: { x: n.cx, y: B.ballY, z: n.cz }, script: PIERCE_FX });
             if (R.t - (R.lastPierceSfx ?? -1) > 0.05) { R.lastPierceSfx = R.t; sound(ctx, "armor-pierce-zing", { x: n.cx, y: B.ballY, z: n.cz }, rnd(ctx, 0.95, 1.15), 0.5); }
           } else if (ball.pierce && ball.inside.size) { // still inside the monster it just pierced: no room to bounce, so it strikes and comes home
@@ -1140,7 +1139,7 @@ function stepBalls(ctx, R, dt) {
 // a ball rattling behind the pack: every rallyEvery contacts a gold 连弹×N climbs off it, the chime rising with the count
 function rallyPop(ctx, R, ball) {
   const k = ball.rally / (T.rallyEvery ?? 10);
-  popNumber(ctx, R, { x: Math.max(B.left + 1.2, Math.min(B.right - 1.2, ball.x)), y: 1.8, z: ball.z + 0.6 }, `连弹×${ball.rally}`, "rally", null, Math.min(1.5, 1 + 0.1 * (k - 1)));
+  popNumber(ctx, R, { x: Math.max(B.left + 1.2, Math.min(B.right - 1.2, ball.x)), y: 1.8, z: ball.z + 0.6 }, tr("pop.rally", { n: ball.rally }), "rally", null, Math.min(1.5, 1 + 0.1 * (k - 1)));
   sound(ctx, "combo-streak-chime", { x: ball.x, y: 1, z: ball.z }, Math.min(2, 1 + 0.12 * (k - 1)), 0.6);
   out(ctx, "flash", { target: ball.id, color: "#ffd23f", duration: 0.15 });
   if (k === 1) out(ctx, "screenShake", { intensity: 0.08, duration: 0.12 });
@@ -1164,7 +1163,7 @@ function onHit(ctx, R, b, ball, n) {
   // P4-R7（lead 裁决）：3D 世界角标已删除，连击读数只剩 ui.js 的 DOM 版一处。
   // 之前这里是 comboBadge(ctx, R, S.combo) —— 与 DOM 版同屏两个读数、手机档直接叠在一起。
   if (!R.recordLive && S.combo > (R.recordFrom ?? 0) && S.combo >= T.comboRecordMin) { // the record falls mid-volley: say it now, pay it when the volley lands
-    R.recordLive = true; popNumber(ctx, R, { x: R.heroX, y: 2.4, z: B.heroZ - 1.2 }, "新纪录!", "rally", null, 1.2);
+    R.recordLive = true; popNumber(ctx, R, { x: R.heroX, y: 2.4, z: B.heroZ - 1.2 }, tr("pop.record"), "rally", null, 1.2);
     sound(ctx, "combo-record-fanfare", { x: R.heroX, y: 1, z: B.heroZ }, 1, 0.7);
   }
   const crit = ctx.random() < T.critChance + 0.12 * (S.skills?.crit ?? 0);
@@ -1194,7 +1193,7 @@ function healHit(ctx, R, b) {
   out(ctx, "fx", { position: { x: b.x, y: 0.7, z: b.z }, script: HEAL_TICK });
   out(ctx, "flash", { target: b.id, color: "#7dffa0", duration: 0.1 });
   popNumber(ctx, R, { x: b.x + rnd(ctx, -0.2, 0.2), y: 1.25, z: b.z + 0.3 }, n > 1 ? `❤×${n}` : "❤", "heal", "healsrc" + b.id, Math.min(1.3, 0.7 + n * 0.08));
-  if (got <= 0) { if (S.hp >= S.maxHp && R.t - (R.lastFullMsg ?? -9) > 0.8) { R.lastFullMsg = R.t; popNumber(ctx, R, { x: R.heroX, y: 1.9, z: B.heroZ }, "满血", "heal", "heal", 0.9); } return; }
+  if (got <= 0) { if (S.hp >= S.maxHp && R.t - (R.lastFullMsg ?? -9) > 0.8) { R.lastFullMsg = R.t; popNumber(ctx, R, { x: R.heroX, y: 1.9, z: B.heroZ }, tr("pop.full"), "heal", "heal", 0.9); } return; }
   R.stat?.heal.push([n, amt, got, b.hp]); R.volleyHeal = (R.volleyHeal ?? 0) + got; R.healPending = (R.healPending ?? 0) + got;
   // a green orb flies to the hero; the health lands when it arrives
   const orb = ctx.spawn({ audience: "local", tags: ["bs"], lifetime: 0.34, castShadow: false, feetPosition: { x: b.x, y: 0.7, z: b.z }, pivot: "center", scale: 0.6 + Math.min(n, 8) * 0.08,
@@ -1230,7 +1229,7 @@ function special(ctx, R, b, ball, amt) {
     if (!b.frozen) b.ice = ctx.spawn({ audience: "local", tags: ["bs"], parent: b.id, feetPosition: { x: 0, y: -0.02, z: 0 }, castShadow: false, primitive: { kind: "box", width: 0.98, height: 1.05, depth: 0.98 }, material: { color: "oklch(0.88 0.08 220 / 0.45)", emissive: "oklch(0.8 0.1 220)", emissiveIntensity: 0.5, transparent: true, opacity: 0.45, roughness: 0.1, depthWrite: false } });
     b.frozen = Math.max(b.frozen ?? 0, turns);
     out(ctx, "fx", { position: { x: b.x, y: 0.5, z: b.z }, script: FREEZE_FX });
-    popNumber(ctx, R, { x: b.x, y: 1.4, z: b.z }, `冰冻${b.frozen}回合`, "freeze");
+    popNumber(ctx, R, { x: b.x, y: 1.4, z: b.z }, tr("pop.frozen", { n: b.frozen }), "freeze");
     sound(ctx, "ice-freeze-crackle", b, rnd(ctx, 0.95, 1.1), 0.6);
   } else if (ball.kind === "blast") { // splash on the eight cells around the hit
     const d = amt * (T.blastFrac + T.blastFracStep * (l - 1));
@@ -1376,7 +1375,7 @@ function nextRound(ctx, R) {
   S.ballsLeft = S.balls;
   if ((S.skills?.strong ?? 0) > 0 && (S.strongPct ?? 0) < 50) { // 强壮: +1% max HP every round, 50% in all (buji 2026-09-30); counted on its own so 强身健体 can't block it (the old cap did, silently)
     const pct = Math.min(S.skills.strong, 50 - (S.strongPct ?? 0)); /* 1/2/3% a round by level */ const add = Math.round(S.maxHp * pct / 100); S.strongPct = (S.strongPct ?? 0) + pct; S.maxHp += add; S.hp += add;
-    popNumber(ctx, R, { x: R.heroX, y: 2.1, z: B.heroZ }, `上限+${add}`, "heal", "strong", 0.85);
+    popNumber(ctx, R, { x: R.heroX, y: 2.1, z: B.heroZ }, tr("pop.strong", { n: add }), "heal", "strong", 0.85);
     out(ctx, "fx", { position: { x: R.heroX, y: 0.6, z: B.heroZ }, script: HEAL_LAND }); out(ctx, "flash", { target: R.hero, color: "#5dff8a", duration: 0.15 });
     sound(ctx, "heal-sparkle-chime", { x: R.heroX, y: 1, z: B.heroZ }, 1.25, 0.6);
   }
@@ -1436,7 +1435,7 @@ function finishRun(ctx, R, cleared) {
   submitScore(ctx, lvl, score, stars, Math.min(S.round, WAVES));
 }
 async function submitScore(ctx, lvl, score, stars, wave) {
-  const name = ctx.self.displayName ?? "玩家";
+  const name = ctx.self.displayName ?? tr("player.name");
   try {
     await ctx.sql`INSERT INTO best (user_id, name, level, score, stars, wave, at) VALUES (@caller, ${name}, ${lvl}, ${score}, ${stars}, ${wave}, ${ctx.now()}) ON CONFLICT(user_id, level) DO UPDATE SET name = excluded.name, score = MAX(best.score, excluded.score), stars = MAX(best.stars, excluded.stars), wave = MAX(best.wave, excluded.wave), at = excluded.at`;
   } catch (e) { ctx.log("score submit failed", { e: String(e) }); }
@@ -1466,7 +1465,7 @@ function winLevel(ctx, R) {
   out(ctx, "fx", { position: { x: 0, y: 0.8, z: -2 }, script: CARD_BURST });
   out(ctx, "shockwave", { position: { x: R.heroX, y: 0.3, z: B.heroZ }, speed: 10, thickness: 0.8, intensity: 0.5 });
   out(ctx, "slowMo", { scale: 0.5, duration: 0.5 });
-  out(ctx, "milestone", { step: S.level, name: `通关第${S.level}关` });
+  out(ctx, "milestone", { step: S.level, name: tr("milestone.clear", { n: S.level }) });
   sound(ctx, "level-clear-victory-fanfare", { x: 0, y: 1, z: 0 }, 1, 1);
   out(ctx, "screenFlash", { color: "#fff3b0", duration: 0.35, intensity: 0.35 });
   // 喜庆: a volley of fireworks over the board, one pop each, while the banner is up

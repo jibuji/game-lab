@@ -1,5 +1,6 @@
 import render, { aimDown, aimMove, aimLost, aimCancel, aimUp, declineRevive, onMount } from "../../scripts/ui.js";
 import { project } from "../../scripts/lib/board.js";
+import { getLocale, onLocaleChange, setLocale } from "./i18n/index.js";
 
 function clocks(s, now) {
   const bit = (t, ms) => (t && now - t < ms ? "1" : "0");
@@ -14,6 +15,12 @@ function clocks(s, now) {
 
 export function mountHud(ctx) {
   window.sendAction = (name, data) => ctx.pushInput(name, data);
+  // language switch: ui.js's 中/EN chip calls window.setGLLocale; the i18n module owns the choice
+  // (gl.locale) and broadcasts; here we mirror it into the game state, whose re-render signature
+  // already keys on s.lang — so the whole HUD redraws in the new language on the next tick.
+  window.setGLLocale = (code) => setLocale(code);
+  onLocaleChange((code) => { try { window.sendAction("lang", { pick: code }); } catch {} });
+  try { window.sendAction("lang", { pick: getLocale() }); } catch {} // boot: resolve once so state.lang matches from frame one
   addEventListener("keydown", (e) => { // the local build's dev switch: key 0 toggles devOpen (every level open)
     if (e.key === "0") { e.preventDefault(); ctx.pushInput("devOpen"); }
   });

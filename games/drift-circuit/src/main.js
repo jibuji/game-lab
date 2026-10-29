@@ -19,18 +19,34 @@ import { HUD } from './hud.js';
 import { ItemSystem } from './items.js';
 import { clamp, lerp, damp, dampAngle, wrapAngle, mulberry32, formatTime, smoothstep } from './util.js';
 import { setMaxAniso } from './textures.js';
+import { t, tRacer, setLocale, onLocaleChange } from './i18n/index.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'feiche3d.v1';
+
+// 把 index.html 里带 data-i18n / data-i18n-html / data-i18n-attr 的静态文案刷成当前语言
+function applyStaticText() {
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-attr]').forEach((el) => {
+    for (const pair of el.dataset.i18nAttr.split(';')) {
+      const [attr, key] = pair.split(':').map((s) => s.trim());
+      if (attr && key) el.setAttribute(attr, t(key));
+    }
+  });
+  document.querySelectorAll('#lang button').forEach((b) => b.classList.toggle('sel', b.dataset.loc === document.documentElement.dataset.locale));
+}
+
+// stable 数据：名字保留中文作 id，显示经 diff.* / quality.* key 解析
 const DIFFS = [
-  { id: 0, name: '新手', skill: [0.55, 0.75], rubber: [0.88, 1.03] },
-  { id: 1, name: '熟练', skill: [0.85, 1.05], rubber: [0.93, 1.06] },
-  { id: 2, name: '车神', skill: [1.2, 1.38], rubber: [0.97, 1.1] },
+  { id: 0, name: '新手', skill: [0.55, 0.75], rubber: [0.88, 1.03] }, // i18n-skip
+  { id: 1, name: '熟练', skill: [0.85, 1.05], rubber: [0.93, 1.06] }, // i18n-skip
+  { id: 2, name: '车神', skill: [1.2, 1.38], rubber: [0.97, 1.1] }, // i18n-skip
 ];
 const QUALITY = [
-  { id: 'low', name: '流畅' },
-  { id: 'mid', name: '均衡' },
-  { id: 'high', name: '极致' },
+  { id: 'low', name: '流畅' }, // i18n-skip
+  { id: 'mid', name: '均衡' }, // i18n-skip
+  { id: 'high', name: '极致' }, // i18n-skip
 ];
 const LAPS = [1, 2, 3, 5];
 const IS_TOUCH = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
@@ -124,6 +140,22 @@ class Game {
     }
     this.setupQuality();
     this.buildMenu();
+    // 语言切换：小按钮常驻右上角，菜单里在顶角、比赛中让位到小地图下方
+    document.querySelectorAll('#lang button').forEach((b) => {
+      b.addEventListener('click', () => {
+        setLocale(b.dataset.loc);
+        applyStaticText();
+        b.blur();
+      });
+    });
+    onLocaleChange(() => {
+      applyStaticText();
+      this.renderMenuTexts();
+      this.refreshMenuSel();
+      // 结算面板开着时切语言：就地重渲染
+      if (this.resultShown && !$('result').classList.contains('hidden')) this.showResults();
+    });
+    applyStaticText();
     window.addEventListener('resize', () => this.resize());
     this.resize();
     const unlock = () => {
@@ -195,29 +227,37 @@ class Game {
   }
 
   // ---------- 菜单 ----------
+  // 文案随语言重渲染；事件绑定只做一次，innerHTML 替换不影响挂在容器上的监听
+  renderMenuTexts() {
+    const S = this.settings;
+    $('maps').innerHTML = MAPS.map((m) => `<div class="map" data-id="${m.id}"><div class="nm">${t('map.' + m.id + '.name')}</div><div class="en">${m.en}</div><div class="tg">${t('map.' + m.id + '.tag')}</div></div>`).join('');
+    const opts = (el, list, label, sub) => {
+      el.innerHTML = list.map((it, i) => `<div class="opt" data-i="${i}">${label(it, i)}${sub ? `<small>${sub(it, i)}</small>` : ''}</div>`).join('');
+    };
+    opts($('modes'), MODES, (m) => t('mode.' + m.id + '.name'), (m) => t('mode.' + m.id + '.desc'));
+    opts($('laps'), LAPS, (l) => (l === 1 ? t('menu.lap1') : t('menu.lapsN', { n: l })));
+    opts($('diff'), DIFFS, (d, i) => t('diff.' + i));
+    opts($('quality'), QUALITY, (q) => t('quality.' + q.id));
+    $('skins').innerHTML = CAR_SKINS.map((s, i) => `<div class="skin" data-i="${i}" title="${t('skin.' + s.id)}" style="background:linear-gradient(135deg,#${s.body.toString(16).padStart(6, '0')} 55%,#${s.accent.toString(16).padStart(6, '0')} 56%)"></div>`).join('');
+  }
+
+  refreshMenuSel() {
+    const S = this.settings;
+    document.querySelectorAll('#maps .map').forEach((e) => e.classList.toggle('sel', e.dataset.id === S.map));
+    $('modes').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', MODES[e.dataset.i].id === S.mode));
+    $('laps').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', LAPS[e.dataset.i] === S.laps));
+    $('diff').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', +e.dataset.i === S.diff));
+    $('quality').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', QUALITY[e.dataset.i].id === S.quality));
+    $('skins').querySelectorAll('.skin').forEach((e) => e.classList.toggle('sel', +e.dataset.i === S.skin));
+    $('skinname').textContent = t('skin.' + CAR_SKINS[S.skin].id);
+    this.save();
+  }
+
   buildMenu() {
     const S = this.settings;
-    const mapsEl = $('maps');
-    mapsEl.innerHTML = MAPS.map((m) => `<div class="map" data-id="${m.id}"><div class="nm">${m.name}</div><div class="en">${m.en}</div><div class="tg">${m.tag}</div></div>`).join('');
-    const opts = (el, list, key, label, sub) => {
-      el.innerHTML = list.map((it, i) => `<div class="opt" data-i="${i}">${label(it)}${sub ? `<small>${sub(it)}</small>` : ''}</div>`).join('');
-    };
-    opts($('modes'), MODES, 'mode', (m) => m.name, (m) => m.desc);
-    opts($('laps'), LAPS, 'laps', (l) => `${l} 圈`);
-    opts($('diff'), DIFFS, 'diff', (d) => d.name);
-    opts($('quality'), QUALITY, 'quality', (q) => q.name);
-    $('skins').innerHTML = CAR_SKINS.map((s, i) => `<div class="skin" data-i="${i}" title="${s.name}" style="background:linear-gradient(135deg,#${s.body.toString(16).padStart(6, '0')} 55%,#${s.accent.toString(16).padStart(6, '0')} 56%)"></div>`).join('');
-    const refresh = () => {
-      mapsEl.querySelectorAll('.map').forEach((e) => e.classList.toggle('sel', e.dataset.id === S.map));
-      $('modes').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', MODES[e.dataset.i].id === S.mode));
-      $('laps').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', LAPS[e.dataset.i] === S.laps));
-      $('diff').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', +e.dataset.i === S.diff));
-      $('quality').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', QUALITY[e.dataset.i].id === S.quality));
-      $('skins').querySelectorAll('.skin').forEach((e) => e.classList.toggle('sel', +e.dataset.i === S.skin));
-      $('skinname').textContent = CAR_SKINS[S.skin].name;
-      this.save();
-    };
-    mapsEl.addEventListener('click', (e) => {
+    this.renderMenuTexts();
+    const refresh = () => this.refreshMenuSel();
+    $('maps').addEventListener('click', (e) => {
       const m = e.target.closest('.map');
       if (!m || m.dataset.id === S.map || this.loading) return;
       S.map = m.dataset.id;
@@ -260,10 +300,10 @@ class Game {
       if (this.state === 'race' || this.state === 'countdown' || this.state === 'paused') this.togglePause();
     } else if (code === 'KeyC') this.camMode = (this.camMode + 1) % 3;
     else if (code === 'KeyH') this.hud.toggleKeys();
-    else if (code === 'KeyM') this.hud.song(this.audio.toggleMusic() ? '音乐：开' : '音乐：关');
+    else if (code === 'KeyM') this.hud.song(this.audio.toggleMusic() ? t('hud.songOn') : t('hud.songOff'));
     else if (code === 'PageUp' || code === 'PageDown') {
       this.settings.song = (this.settings.song ?? 0) + (code === 'PageUp' ? -1 : 1);
-      this.hud.song(this.audio.setSong(this.settings.song));
+      this.hud.song(t('song.' + this.audio.setSong(this.settings.song)));
     } else if (code === 'Enter' && this.state === 'menu' && !$('menu').classList.contains('hidden')) this.startRace();
   }
 
@@ -284,7 +324,7 @@ class Game {
   async loadMap(id) {
     this.loading = true;
     $('loading').classList.remove('hidden');
-    $('loadtxt').textContent = `正在生成赛道：${MAPS.find((m) => m.id === id).name}…`;
+    $('loadtxt').textContent = t('load.genNamed', { name: t('map.' + id + '.name') });
     await new Promise((r) => setTimeout(r, 30));
     if (this.level) this.disposeLevel();
     const map = MAPS.find((m) => m.id === id);
@@ -392,7 +432,7 @@ class Game {
       let r;
       if (k === playerSlot) {
         const model = buildCar(CAR_SKINS[S.skin], { isPlayer: true });
-        r = new PlayerCar(this.track, model, '我');
+        r = new PlayerCar(this.track, model, '我'); // i18n-skip：stable id，显示经 tRacer 解析
         r.reset(d, lat);
       } else {
         const skin = CAR_SKINS[withPlayer ? skins[ai % skins.length] : (k + S.skin) % CAR_SKINS.length];
@@ -578,7 +618,7 @@ class Game {
     const P = this.player;
     P.startBoost = 1.4;
     P.s = Math.max(P.s, 16);
-    this.hud.message('起步加速!', '#ffd23a');
+    this.hud.message(t('msg.start'), '#ffd23a');
     this.audio.play('small');
   }
 
@@ -590,7 +630,7 @@ class Game {
     Object.assign(P, keepLap);
     P.h = P.m = s.hd;
     P.s = 12;
-    this.hud.message('复位', '#ffffff', true);
+    this.hud.message(t('msg.reset'), '#ffffff', true);
   }
 
   autopilot(r) {
@@ -627,16 +667,16 @@ class Game {
 
   onLap(r) {
     if (this.state !== 'race' && this.state !== 'finish') return;
-    const t = this.raceTime - (r.lapStart || 0);
+    const lapT = this.raceTime - (r.lapStart || 0);
     r.lapStart = this.raceTime;
-    r.lapTimes.push(t);
+    r.lapTimes.push(lapT);
     const laps = this.settings.laps;
     if (r.lapsDone >= laps && !r.finished) {
       r.finished = true;
       r.finishTime = this.raceTime;
       if (this.firstFinish < 0) this.firstFinish = this.raceTime;
       if (r.isPlayer) {
-        this.hud.message('完成比赛!', '#ffd23a');
+        this.hud.message(t('msg.finished'), '#ffd23a');
         this.audio.play('finish');
         this.state = 'finish';
         this.finishT = 0;
@@ -646,8 +686,8 @@ class Game {
     if (r.isPlayer) {
       const best = Math.min(...r.lapTimes);
       this.audio.play('lap');
-      this.hud.message(`第 ${r.lapsDone} 圈 ${formatTime(t)}${t <= best && r.lapTimes.length > 1 ? ' 最佳!' : ''}`, '#6dff9e', true);
-      if (r.lapsDone === laps - 1) setTimeout(() => this.hud.message('最后一圈!', '#ff5fa8'), 900);
+      this.hud.message(t('msg.lap', { n: r.lapsDone, time: formatTime(lapT) }) + (lapT <= best && r.lapTimes.length > 1 ? ' ' + t('msg.lapBest') : ''), '#6dff9e', true);
+      if (r.lapsDone === laps - 1) setTimeout(() => this.hud.message(t('msg.finalLap'), '#ff5fa8'), 900);
     }
   }
 
@@ -662,7 +702,7 @@ class Game {
     }
     if (this.firstFinish >= 0 && !P.finished) {
       const left = 10 - (this.raceTime - this.firstFinish);
-      this.hud.finalCount(`有车手已冲线！剩余 ${Math.max(0, Math.ceil(left))} 秒`);
+      this.hud.finalCount(t('final.left', { n: Math.max(0, Math.ceil(left)) }));
       if (left <= 0) this.showResults();
     }
   }
@@ -675,17 +715,17 @@ class Game {
     const order = [...this.standings];
     const P = this.player;
     const place = order.indexOf(P) + 1;
-    const title = !P.finished ? '未完成比赛' : place === 1 ? '冠军！' : `第 ${place} 名`;
+    const title = !P.finished ? t('res.dnf') : place === 1 ? t('res.champ') : t('res.place', { n: place });
     $('resTitle').textContent = title;
     $('resTitle').classList.toggle('win', P.finished && place === 1);
     const st = P.stats;
     $('resStats').innerHTML = [
-      ['漂移', st.drift], ['小喷', st.small], ['完美小喷', st.perfect], ['双喷', st.double], ['氮气', st.nitro], ['最高时速', Math.round(st.top) + ''], ['碰撞', st.crash],
+      [t('res.stat.drift'), st.drift], [t('res.stat.small'), st.small], [t('res.stat.perfect'), st.perfect], [t('res.stat.double'), st.double], [t('res.stat.nitro'), st.nitro], [t('res.stat.top'), Math.round(st.top) + ''], [t('res.stat.crash'), st.crash],
     ].map(([k, v]) => `<div class="stat"><b>${v}</b>${k}</div>`).join('');
     $('resBody').innerHTML = order.map((r, i) => {
       const best = r.lapTimes.length ? Math.min(...r.lapTimes) : 0;
-      const total = r.finished ? formatTime(r.finishTime) : `未完成 (${Math.floor(Math.max(0, Math.min(99, (r.progress / L) * 100 / this.settings.laps)))}%)`;
-      return `<tr class="${r.isPlayer ? 'me' : ''}"><td class="pos">${i + 1}</td><td>${r.name}</td><td>${total}</td><td>${formatTime(best)}</td></tr>`;
+      const total = r.finished ? formatTime(r.finishTime) : t('res.cellDnf', { p: Math.floor(Math.max(0, Math.min(99, (r.progress / L) * 100 / this.settings.laps))) });
+      return `<tr class="${r.isPlayer ? 'me' : ''}"><td class="pos">${i + 1}</td><td>${tRacer(r.name)}</td><td>${total}</td><td>${formatTime(best)}</td></tr>`;
     }).join('');
     setTimeout(() => {
       $('result').classList.remove('hidden');
@@ -758,7 +798,7 @@ class Game {
     if (r.shield > 0) {
       r.shield = 0;
       this.sfx('shield', r);
-      if (r.isPlayer) this.hud.message('天使护体!', '#ffe28a', true);
+      if (r.isPlayer) this.hud.message(t('msg.shield'), '#ffe28a', true);
       return;
     }
     r.spin = kind === 'missile' ? 1.3 : 1.0;
@@ -766,7 +806,7 @@ class Game {
     if (kind === 'missile') { r.airborne = true; r.vy = 8; }
     if (r.isPlayer) {
       r.endDrift(false);
-      this.hud.message(kind === 'missile' ? '被导弹击中!' : '踩到香蕉皮!', '#ff4b4b');
+      this.hud.message(kind === 'missile' ? t('msg.missile') : t('msg.banana'), '#ff4b4b');
       this.hud.flash();
       this.shake = 0.8;
     }
@@ -799,30 +839,30 @@ class Game {
         case 'smallBoost':
           st.small++;
           if (e.data.perfect) st.perfect++;
-          this.hud.message(e.data.perfect ? '完美小喷!' : '小喷!', '#ff9a1f');
+          this.hud.message(e.data.perfect ? t('msg.perfect') : t('msg.small'), '#ff9a1f');
           this.audio.play('small');
           this.fx.boostBurst(P, 0xffa040);
           break;
         case 'landBoost':
           st.small++;
-          this.hud.message('落地喷!', '#ff9a1f');
+          this.hud.message(t('msg.land'), '#ff9a1f');
           this.audio.play('small');
           this.fx.boostBurst(P, 0xffa040);
           break;
         case 'double':
           st.double++;
-          setTimeout(() => this.hud.message('双喷!!', '#ff5fa8'), 120);
+          setTimeout(() => this.hud.message(t('msg.double'), '#ff5fa8'), 120);
           this.audio.play('double');
           break;
         case 'nitro':
           st.nitro++;
-          this.hud.message('氮气加速!', '#27c7ff');
+          this.hud.message(t('msg.nitro'), '#27c7ff');
           this.audio.play('nitro');
           this.fx.boostBurst(P, 0x39a8ff);
           this.shake = Math.max(this.shake, 0.25);
           break;
         case 'gaugeFull':
-          this.hud.message('集气完成 +1 N₂O', '#7af0ff', true);
+          this.hud.message(t('msg.gauge'), '#7af0ff', true);
           this.audio.play('gauge');
           break;
         case 'crash':
@@ -843,7 +883,7 @@ class Game {
           }
           break;
         case 'pad':
-          this.hud.message('加速带!', '#27c7ff', true);
+          this.hud.message(t('msg.pad'), '#27c7ff', true);
           this.audio.play('pad');
           break;
       }
@@ -855,7 +895,7 @@ class Game {
     const P = this.player;
     const laps = this.settings.laps;
     const standings = this.standings.map((r) => ({
-      name: r.name,
+      name: tRacer(r.name),
       me: r.isPlayer,
       fin: r.finished,
       color: '#' + r.model.userData.skin.body.toString(16).padStart(6, '0'),
@@ -878,8 +918,8 @@ class Game {
     this.hud.drawSpeedo(P.speedKmh, P.nitroTime > 0);
     this.hud.drawMinimap(this.racers, P);
     let warn = null;
-    if (P.wrongWay > 1.2 && this.state === 'race') warn = '⚠ 方向错误！';
-    if (this.missileWarn > 0) { this.missileWarn -= dt; warn = '⚠ 导弹锁定！'; }
+    if (P.wrongWay > 1.2 && this.state === 'race') warn = t('warn.wrong');
+    if (this.missileWarn > 0) { this.missileWarn -= dt; warn = t('warn.missile'); }
     this.hud.warn(warn);
   }
 
@@ -1066,7 +1106,7 @@ window.addEventListener('DOMContentLoaded', () => {
   try {
     window.game = new Game();
   } catch (e) {
-    document.body.innerHTML = `<div style="padding:40px;color:#fff;font-family:sans-serif">无法初始化 WebGL：${e.message}</div>`;
+    document.body.innerHTML = `<div style="padding:40px;color:#fff;font-family:sans-serif">${t('err.webgl', { msg: e.message })}</div>`;
     throw e;
   }
 });

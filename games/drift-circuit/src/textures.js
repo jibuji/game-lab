@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mulberry32 } from './util.js';
+import { onLocaleChange, t } from './i18n/index.js';
 
 export let MAX_ANISO = 8;
 export function setMaxAniso(v) { MAX_ANISO = v; }
@@ -35,6 +36,72 @@ const cache = new Map();
 function cached(key, fn) {
   if (!cache.has(key)) cache.set(key, fn());
   return cache.get(key);
+}
+
+/* -------------------------------------------------------------------- */
+/* locale-sensitive bakes                                               */
+/* -------------------------------------------------------------------- */
+/* Text baked into a canvas cannot follow a variable, so every
+ * locale-sensitive bake (billboards, gate banners, racer name tags)
+ * registers a repaint: on locale change the SAME canvas is redrawn and the
+ * texture flipped dirty — every material sharing it updates for free, even
+ * mid-race. `paint` must fully repaint the canvas (clear first when the
+ * background is transparent). Text arguments may be plain strings (static in
+ * both languages, e.g. "SPEED") or functions resolved fresh on every bake
+ * (usually () => t(...) with a sign.* key). */
+const liveBakes = new Map();
+let liveWired = false;
+const live = (v) => (typeof v === 'function' ? v() : v);
+
+export function liveTexture(id, w, h, paint) {
+  if (!liveWired) {
+    liveWired = true;
+    onLocaleChange(() => {
+      for (const b of liveBakes.values()) {
+        b.paint();
+        b.tex.needsUpdate = true;
+      }
+    });
+  }
+  let b = liveBakes.get(id);
+  if (!b) {
+    const [c, g] = mk(w, h);
+    b = { paint: () => paint(g, w, h), tex: toTex(c, { repeat: false }) };
+    liveBakes.set(id, b);
+  }
+  b.paint();
+  return b.tex;
+}
+
+function drawBillboard(g, w, h, title, sub, c1, c2, fg) {
+  const grd = g.createLinearGradient(0, 0, w, h);
+  grd.addColorStop(0, c1);
+  grd.addColorStop(1, c2);
+  g.fillStyle = grd;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,255,255,0.15)';
+  for (let i = 0; i < 6; i++) g.fillRect(-40 + i * 110, 0, 40, h);
+  g.strokeStyle = 'rgba(255,255,255,0.9)';
+  g.lineWidth = 10;
+  g.strokeRect(5, 5, w - 10, h - 10);
+  g.fillStyle = fg;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = 'italic 900 92px "Arial Black", Arial, sans-serif';
+  g.shadowColor = 'rgba(0,0,0,0.35)';
+  g.shadowBlur = 8;
+  g.fillText(title, w / 2, sub ? 108 : 128);
+  if (sub) {
+    g.font = 'bold 40px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillText(sub, w / 2, 196);
+  }
+  g.shadowBlur = 0;
+}
+
+/** Trackside billboard. `id` is the stable rebake identity; `title`/`sub` may
+ * be strings or () => t(...) resolvers (see liveTexture above). */
+export function billboardTexture(id, title, sub, c1 = '#ff7a00', c2 = '#ffd000', fg = '#ffffff') {
+  return liveTexture('bb:' + id, 512, 256, (g, w, h) => drawBillboard(g, w, h, live(title), live(sub), c1, c2, fg));
 }
 
 // 路面：u 横跨整个路宽，v 沿路方向（一张 = 24 米）
@@ -440,34 +507,7 @@ export function facadeTexture(kind) {
   });
 }
 
-export function billboardTexture(title, sub, c1 = '#ff7a00', c2 = '#ffd000', fg = '#ffffff') {
-  return cached(`bb${title}${sub}${c1}${c2}`, () => {
-    const [c, g] = mk(512, 256);
-    const grd = g.createLinearGradient(0, 0, 512, 256);
-    grd.addColorStop(0, c1);
-    grd.addColorStop(1, c2);
-    g.fillStyle = grd;
-    g.fillRect(0, 0, 512, 256);
-    g.fillStyle = 'rgba(255,255,255,0.15)';
-    for (let i = 0; i < 6; i++) g.fillRect(-40 + i * 110, 0, 40, 256);
-    g.strokeStyle = 'rgba(255,255,255,0.9)';
-    g.lineWidth = 10;
-    g.strokeRect(5, 5, 502, 246);
-    g.fillStyle = fg;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.font = 'italic 900 92px "Arial Black", Arial, sans-serif';
-    g.shadowColor = 'rgba(0,0,0,0.35)';
-    g.shadowBlur = 8;
-    g.fillText(title, 256, sub ? 108 : 128);
-    if (sub) {
-      g.font = 'bold 40px "PingFang SC","Microsoft YaHei",sans-serif';
-      g.fillText(sub, 256, 196);
-    }
-    const t = toTex(c, { repeat: false });
-    return t;
-  });
-}
+
 
 export function chevronTexture(bg = '#ffd000', fg = '#1a1a1a') {
   return cached('chev' + bg + fg, () => {

@@ -7,8 +7,8 @@ export const STAND_H = 1.8, CROUCH_H = 1.15, EYE_STAND = 1.62, EYE_CROUCH = 1.05
 const GRAV = 19, JUMP_V = 6.6, RUN = 5.7;
 
 export class Actor {
-  constructor(game, { id, name, team, isPlayer = false }) {
-    this.game = game; this.id = id; this.name = name; this.team = team; this.isPlayer = isPlayer;
+  constructor(game, { id, name, nameKey = null, team, isPlayer = false }) {
+    this.game = game; this.id = id; this.name = name; this.nameKey = nameKey; this.team = team; this.isPlayer = isPlayer;
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3();
     this.radius = 0.36; this.height = STAND_H; this.stepHeight = 0.42;
     this.onGround = false; this.crouch = false; this.eyeH = EYE_STAND;

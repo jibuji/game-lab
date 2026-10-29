@@ -1,7 +1,8 @@
 import { clamp, damp, wrapAngle } from './util.js';
 import { updateFlames, TUNE } from './vehicle.js';
 
-export const AI_NAMES = ['小橘子', '秋名山车神', '漂移少女', '氮气小王子', '风之子', '夜の车神', '闪电旋风', '小飞侠'];
+// AI 车手名是 stable id（i18n-skip），显示经 tRacer → racer.* key 解析
+export const AI_NAMES = ['小橘子', '秋名山车神', '漂移少女', '氮气小王子', '风之子', '夜の车神', '闪电旋风', '小飞侠']; // i18n-skip
 
 export class AICar {
   constructor(track, model, name, skill, rnd) {

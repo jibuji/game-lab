@@ -38,6 +38,10 @@ right half carries FIRE / TURBO / ITEM / RESET.
   `onCollide(ctx, other, contact)`, `onInput(ctx, input)` and others. `scripts/lib/data/*.yml` is
   importable. `sim.js` and `places/main/sim.js` run the game's own program on a timer.
 - `ui/nametag.js` — the tag over another player's head.
+- `scripts/i18n/` — the bilingual layer (en/zh, storage key `gl.locale`, site-wide). HUD and boot strings
+  read `t()`; the race.yml callsigns read `tRacer()`. `npm run i18n` (tools/i18n-check.mjs) fails on a
+  key missing from either dictionary, an untranslated zh value, or a placeholder mismatch — run it when
+  you touch user-visible copy.
 - `design.md` — the game's one page: what it is, how a player wins and loses, the loop, who decided
   what. Read it whole before changing the game, and keep it current when you do.
 - `runtime/` — the local engine (NOT game data; see below).

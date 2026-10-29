@@ -107,7 +107,7 @@ nothing. This bug shipped once already; do not reintroduce it.
 ## Localisation — `src/i18n/`
 
 Two locales ship: **en** and **zh** (Simplified). Resolution order is
-`localStorage["zoo.locale"]` → `navigator.languages` → `navigator.language` → `en`.
+`localStorage["gl.locale"]` → `navigator.languages` → `navigator.language` → `en`.
 
 ```js
 import { t, tPlant, tZombie, getLocale, setLocale, onLocaleChange } from "../i18n/index.js";

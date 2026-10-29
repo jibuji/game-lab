@@ -1,0 +1,175 @@
+/**
+ * 简体中文 — military-racing tone, short lines. Same key set as en.js (the
+ * check tool enforces it), same {placeholders}, and no value may be a copy
+ * of the English. Keyboard names (W S, SHIFT, ESC) and the KM/H unit stay
+ * Latin on purpose: they name physical keys and a unit, not prose.
+ */
+export default {
+  "meta.lang": "zh-CN",
+  "meta.name": "Chinese",
+  "meta.native": "简体中文",
+  "meta.title": "坦克拉力",
+
+  /* waiting room */
+  "wait.racers": "等待车手加入…",
+  "wait.tanks": "坦克出场中…",
+
+  /* top-left: position, lap, standings board */
+  "hud.pos": "名次",
+  "hud.lap": "圈数",
+  "board.p": "名",
+  "board.racer": "车手",
+
+  /* the clock */
+  "time.race": "比赛用时",
+  "time.over": "比赛结束",
+  "time.lap": "单圈用时",
+  "time.best": "最佳 {t}",
+
+  /* speed plate */
+  "speed.kmh": "KM/H",
+  "speed.turbo": "涡轮",
+
+  /* item slot */
+  "item.slot": "道具",
+  "item.empty": "空",
+  "item.full": "槽已满 · 快用",
+  "item.tooSoon": "太快了",
+  "item.rolling": "还在转 · {s}秒",
+
+  /* banners and warnings */
+  "warn.homing": "⚠ 导弹来袭",
+  "warn.smoke": "烟雾 · 无法瞄准",
+  "warn.rescue": "冲出赛道 — 已重置",
+  "warn.wrongWay": "方向反了！",
+  "hit.shell": "被炮弹命中",
+  "hit.homing": "被导弹命中",
+  "hit.mine": "压到地雷！",
+  "hit.oil": "碾上油污！",
+  "hit.generic": "被命中",
+  "hit.by": "来自 {name}",
+  "land.homing": "导弹命中！",
+  "land.hit": "命中！",
+
+  /* countdown and lap banners */
+  "cd.go": "冲！",
+  "cd.ready": "预备",
+  "banner.finalLap": "最后一圈！",
+
+  /* the finish */
+  "fin.win": "你赢了！",
+  "fin.winsIn": "{name} 已夺冠 · 冲线倒计时",
+
+  /* warm-up for late arrivals */
+  "warm.title": "热身圈",
+  "warm.sub": "你将在下一场加入",
+
+  /* the desktop control hint under the countdown */
+  "hint.keys": "W/S 行驶 · A/D 转向 · 点击瞄准开炮 · E 道具 · SHIFT 涡轮 · R 重置",
+
+  /* the results sheet */
+  "res.title": "第 {no} 场 · 结算",
+  "res.again": "再来一场",
+  "res.you": "你",
+  "res.win": "胜",
+  "res.lapOf": "第 {n}/{total} 圈",
+  "res.ahead": "前车",
+  "res.behind": "后车",
+  "res.nobodyAhead": "无人 — 你在领跑",
+  "res.nobodyBehind": "无人 — 你在垫底",
+  "gap.fin": "已完赛",
+  "res.wins": "{name} 夺冠",
+  "res.youWon": "你赢了",
+  "res.finishedOf": "你在 {total} 台中获得第 {pos} 名",
+  "res.th.pos": "名次",
+  "res.th.racer": "车手",
+  "res.th.time": "用时",
+  "res.th.gap": "差距",
+  "res.th.best": "最佳单圈",
+  "res.next": "下一场",
+  "res.crossing": "车群仍在冲线",
+  "res.auto": "不操作的话，下一场会自动开始",
+  "quit.short": "退出",
+  "quit.race": "退出比赛",
+
+  /* the how-to-play card */
+  "help.title": "玩法说明",
+  "help.ok": "知道了",
+  "help.pitch":
+    "共 {laps} 圈，<b>最先冲线者获胜</b>。穿过 <b>? 箱</b>拿道具——你打不毁对手，只能拖慢他们。",
+  "help.controls": "操作",
+  "help.items": "道具",
+  "help.rules": "规则",
+
+  /* desktop control rows — the kbd names stay English in both locales */
+  "help.c.drive": "油门 / 刹车与倒车",
+  "help.c.steer": "转向",
+  "help.c.fire": "炮口指哪打哪",
+  "help.c.item": "使用道具 — 箱子还在转时按了无效",
+  "help.c.turbo": "涡轮 — 是预算，不是按钮",
+  "help.c.reset": "卡住了？把你放回身边的路面",
+  "help.c.help": "开关这张卡片",
+  "help.c.quit": "退出本场 — 全员回位，下一场自动开始",
+
+  /* touch control rows */
+  "help.k.stick": "摇杆",
+  "help.k.fire": "开火",
+  "help.k.item": "道具",
+  "help.k.turbo": "涡轮",
+  "help.k.reset": "重置",
+  "help.t.stick": "左摇杆驾驶与转向",
+  "help.t.fire": "点按向前开炮 · 按住拖动瞄准",
+  "help.t.item": "使用箱子给的道具",
+  "help.t.turbo": "是预算不是按钮 — 见规则",
+  "help.t.reset": "回到身边的路面",
+  "help.t.card": "随时打开这张卡片",
+  "help.t.quit": "退出比赛",
+
+  /* the rules */
+  "help.r.turbo":
+    "<b>涡轮是预算，不是按钮。</b>满条可喷 {s} 秒；耗尽后需 {f} 秒回满。",
+  "help.r.oneItem":
+    "<b>身上只能带一件道具。</b>再吃一个 ? 箱不会替换它。不用就浪费——槽位会闪一下「槽已满」，然后看起来跟平时一样。它不一样。",
+  "help.r.behind":
+    "<b>在队伍后方时，地雷和油污会落在前方领跑者的路上</b>，而不是你身后。领跑时则落在身后。",
+  "help.r.rescue":
+    "<b>两种救援，两条规则。</b>按 <span class=\"q\">R</span> 以 {half} m/s 把你放回身边的路面。出中线 {edge} 米外停滞 {stuck} 秒、或 {offM} 米外 {off} 秒，裁判就会把你捞回。约 1.5 秒，且绝不放回原地。",
+  "help.r.gully":
+    "<b>东侧冲沟短 42 米，约省 0.7 秒。</b>窄、松、赌一把——不是能一直依赖的捷径。",
+  "help.r.cannon":
+    "<b>炮弹 {r} 秒装填</b>，只会打转、熄火、撞推。没人会被摧毁；人人都能完赛。",
+
+  /* the items, keyed by the ids items.yml and scripts/lib/items.js use */
+  "item.boost.name": "涡轮加速",
+  "item.boost.short": "涡轮",
+  "item.boost.desc": "向前猛推一把——排位越靠后推得越久",
+  "item.shell.name": "追踪炮弹",
+  "item.shell.short": "导弹",
+  "item.shell.desc": "追踪前车；中后位时追领跑者",
+  "item.mine.name": "地雷",
+  "item.mine.short": "地雷",
+  "item.mine.desc": "落在你身后——但垫底时会落到领跑者的路上",
+  "item.oil.name": "油污",
+  "item.oil.short": "油污",
+  "item.oil.desc": "碾上就打转——你垫底时落在领跑者的路上",
+  "item.shield.name": "护盾",
+  "item.shield.short": "护盾",
+  "item.shield.desc": "7 秒内无人能伤你",
+  "item.smoke.name": "烟雾弹",
+  "item.smoke.short": "烟雾",
+  "item.smoke.desc": "在你身后 9 米处停留 9 秒；驶离后致盲 1.3 秒",
+
+  /* the bots' callsigns, from race.yml */
+  "racer.ironside.name": "铁壁",
+  "racer.rusty.name": "锈壳",
+  "racer.bulldog.name": "斗牛犬",
+  "racer.majortom.name": "汤姆少校",
+  "racer.kettle.name": "水壶",
+  "racer.sgtboom.name": "爆破中士",
+  "racer.panzy.name": "紫罗兰",
+  "racer.gravel.name": "碎石",
+
+  /* boot screen (runtime/main.js) */
+  "boot.loading": "正在加载世界数据…",
+  "boot.failed": "启动失败：{msg}\n\n完整错误见浏览器控制台。",
+};

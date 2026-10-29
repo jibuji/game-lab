@@ -1,5 +1,6 @@
 // 程序化纹理：全部由 Canvas 生成，零外部资源
 import * as THREE from 'three';
+import { t, getLocale, onLocaleChange } from './i18n/index.js';
 
 export function mulberry32(a) {
   return function () {
@@ -345,9 +346,11 @@ function containerRoof(W, H, seed) {
 }
 
 // ============== 木箱 / 军用铁箱 ==============
-function woodCrate(seed, variant) {
+// canvas 可传入：语言切换时原地重画（见 buildTextures 的 onLocaleChange）
+function woodCrate(seed, variant, canvas) {
   const S = 512, rnd = mulberry32(seed);
-  const c = mkCanvas(S, S), ctx = c.getContext('2d', { willReadFrequently: true });
+  const c = canvas || mkCanvas(S, S);
+  const ctx = c.getContext('2d', { willReadFrequently: true });
   const grain = fbm(S, S, 2, 32, 4, seed);
   const n = fbm(S, S, 8, 8, 4, seed + 1);
   const hgt = new Float32Array(S * S);
@@ -380,7 +383,7 @@ function woodCrate(seed, variant) {
     const pos = [[frame / 2, frame + s * (S - 2 * frame) / 3], [S - frame / 2, frame + s * (S - 2 * frame) / 3], [frame + s * (S - 2 * frame) / 3, frame / 2], [frame + s * (S - 2 * frame) / 3, S - frame / 2]][t];
     ctx.beginPath(); ctx.arc(pos[0], pos[1], 3, 0, 7); ctx.fill();
   }
-  const labels = ['FRAGILE', 'CF-07', 'HANDLE WITH CARE', 'NO.36', '易碎物品', 'LAGOS'];
+  const labels = ['FRAGILE', 'CF-07', 'HANDLE WITH CARE', 'NO.36', t('sign.fragile'), 'LAGOS'];
   weatheredText(ctx, labels[seed % labels.length], S / 2, S / 2 + (variant === 1 ? 0 : 60), `bold ${labels[seed % labels.length].length > 8 ? 34 : 54}px "Arial Black", Impact, sans-serif`, 'rgba(25,25,25,0.8)', rnd, 0.5);
   if (seed % 2 === 0) { // 向上箭头
     ctx.fillStyle = 'rgba(25,25,25,0.7)';
@@ -633,9 +636,14 @@ function sparkTex() {
 }
 
 // ============== 标识牌图集 ==============
-function signAtlas() {
-  const S = 1024, c = mkCanvas(S, S), ctx = c.getContext('2d', { willReadFrequently: true });
+// 牌子文字走 t()。图集烘焙在 canvas 上，切语言后 drawSignAtlas() 原地重画
+// （zombie-attack fx.js 的模式）：纹理对象不变，引用它的材质零改动。
+let _signCtx = null, _signTex = null, _localeWired = false;
+function drawSignAtlas() {
+  const ctx = _signCtx;
+  const S = 1024;
   const rnd = mulberry32(123);
+  const zh = getLocale() === 'zh'; // 主行随语言、副行留另一语言：真实船牌就是双语
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, S, S);
   // 0: 黄黑警示条 (0,0,512,128)
   for (let i = -4; i < 40; i++) {
@@ -650,23 +658,31 @@ function signAtlas() {
     lines.forEach((l, i) => { ctx.font = l[1]; ctx.fillText(l[0], x + w / 2, y + l[2]); });
     if (icon) icon(x, y, w, h);
   };
-  sign(512, 0, 256, 256, '#f2f2ec', '#c0201c', [['禁止烟火', 'bold 40px sans-serif', 200], ['NO SMOKING', 'bold 22px Arial', 236]], (x, y) => {
+  sign(512, 0, 256, 256, '#f2f2ec', '#c0201c', zh
+    ? [[t('sign.noSmoke'), 'bold 40px sans-serif', 200], [t('sign.noSmokeSub'), 'bold 22px Arial', 236]]
+    : [[t('sign.noSmoke'), 'bold 32px Arial', 198], [t('sign.noSmokeSub'), 'bold 24px sans-serif', 236]], (x, y) => {
     ctx.strokeStyle = '#c0201c'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(x + 128, y + 95, 70, 0, 7); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x + 78, y + 45); ctx.lineTo(x + 178, y + 145); ctx.stroke();
     ctx.fillStyle = '#222'; ctx.fillRect(x + 90, y + 88, 70, 14);
   });
   // 2: DANGER (768,0,256,256)
-  sign(768, 0, 256, 256, '#e0b21c', '#111', [['DANGER', 'bold 50px "Arial Black"', 70], ['危险', 'bold 64px sans-serif', 150], ['高压 · 禁止攀爬', 'bold 24px sans-serif', 220]]);
+  sign(768, 0, 256, 256, '#e0b21c', '#111', zh
+    ? [['DANGER', 'bold 50px "Arial Black"', 70], [t('sign.danger'), 'bold 64px sans-serif', 150], [t('sign.dangerSub'), 'bold 24px sans-serif', 220]]
+    : [['DANGER', 'bold 50px "Arial Black"', 70], [t('sign.danger'), 'bold 30px Arial', 150], [t('sign.dangerSub'), 'bold 22px Arial', 220]]);
   // 3: 舱号 (0,128,512,128)
   ctx.fillStyle = '#d9dad4'; ctx.fillRect(0, 128, 512, 128);
   ctx.fillStyle = '#1b2a4a'; ctx.font = 'bold 76px "Arial Black", Impact'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('HOLD No.3', 256, 192);
   // 4: 救生圈标识 / 集合点 (0,256,256,256)
-  sign(0, 256, 256, 256, '#1f8a3a', '#fff', [['集合点', 'bold 50px sans-serif', 190], ['MUSTER STATION', 'bold 20px Arial', 230]], (x, y) => {
+  sign(0, 256, 256, 256, '#1f8a3a', '#fff', zh
+    ? [[t('sign.muster'), 'bold 50px sans-serif', 190], [t('sign.musterSub'), 'bold 20px Arial', 230]]
+    : [[t('sign.muster'), 'bold 26px Arial', 190], [t('sign.musterSub'), 'bold 26px sans-serif', 230]], (x, y) => {
     ctx.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + 70 + i * 38, y + 90, 16, 0, 7); ctx.fill(); }
   });
   // 5: 消防 (256,256,256,256)
-  sign(256, 256, 256, 256, '#c0201c', '#fff', [['消防栓', 'bold 56px sans-serif', 170], ['FIRE HYDRANT', 'bold 22px Arial', 225]], (x, y) => {
+  sign(256, 256, 256, 256, '#c0201c', '#fff', zh
+    ? [[t('sign.hydrant'), 'bold 56px sans-serif', 170], [t('sign.hydrantSub'), 'bold 22px Arial', 225]]
+    : [[t('sign.hydrant'), 'bold 30px Arial', 170], [t('sign.hydrantSub'), 'bold 28px sans-serif', 225]], (x, y) => {
     ctx.fillStyle = '#fff'; ctx.fillRect(x + 108, y + 40, 40, 70); ctx.fillRect(x + 90, y + 60, 76, 18);
   });
   // 6: 船名 (0,512,1024,160)
@@ -686,7 +702,14 @@ function signAtlas() {
   const n = fbm(S, S, 16, 16, 3, 124);
   paintNoise(ctx, S, S, n, (v, r, g, b) => { const k = 0.8 + v * 0.3; return [r * k, g * k, b * k]; });
   for (let i = 0; i < 300; i++) { ctx.fillStyle = `rgba(90,60,40,${rnd() * 0.3})`; ctx.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 8, 2 + rnd() * 20); }
-  return tex(c, { repeat: false });
+}
+
+function signAtlas() {
+  const S = 1024, c = mkCanvas(S, S), ctx = c.getContext('2d', { willReadFrequently: true });
+  _signCtx = ctx;
+  drawSignAtlas();
+  _signTex = tex(c, { repeat: false });
+  return _signTex;
 }
 
 export const SIGN_UV = {
@@ -722,9 +745,12 @@ export function buildTextures(quality = 'high') {
   });
   // 木箱与铁箱
   T.crates = [];
+  const woodRedraw = []; // 木箱喷字含 t() 文案，语言切换时原地重画
   for (let i = 0; i < 4; i++) {
     const w = woodCrate(500 + i, i % 2);
-    T.crates.push({ map: tex(w.map), normalMap: tex(normalFromHeight(w.hgt, 512, 512, 3), { srgb: false }), kind: 'wood' });
+    const wmap = tex(w.map);
+    woodRedraw.push(() => { woodCrate(500 + i, i % 2, w.map); wmap.needsUpdate = true; });
+    T.crates.push({ map: wmap, normalMap: tex(normalFromHeight(w.hgt, 512, 512, 3), { srgb: false }), kind: 'wood' });
   }
   for (let i = 0; i < 2; i++) {
     const m = metalCrate(600 + i);
@@ -749,5 +775,14 @@ export function buildTextures(quality = 'high') {
   T.glow = glow();
   T.spark = sparkTex();
   T.signs = signAtlas();
+  // 标识牌与木箱喷字都烘焙在 canvas 里：语言切换后原地重画并翻转 needsUpdate。
+  // 纹理对象不变，引用它们的材质零改动；只注册一次，防止重复 build 时叠加监听。
+  if (!_localeWired) {
+    _localeWired = true;
+    onLocaleChange(() => {
+      if (_signCtx) { drawSignAtlas(); _signTex.needsUpdate = true; }
+      for (const fn of woodRedraw) fn();
+    });
+  }
   return T;
 }

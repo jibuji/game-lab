@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "build": "node build.mjs",
+    "i18n": "node tools/i18n-check.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

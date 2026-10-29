@@ -99,6 +99,13 @@ body.touch #clinks{top:16px;right:238px}
 #clinks svg{width:18px;height:18px;fill:currentColor}
 @media (max-width:860px){#clinks{top:150px}body.touch #clinks{top:16px;right:158px}}
 
+/* ---------- 语言切换 ---------- */
+#lang{position:fixed;right:16px;top:16px;z-index:40;display:flex;gap:4px;padding:5px;pointer-events:auto}
+#lang button{pointer-events:auto;cursor:pointer;border:none;border-radius:8px;padding:4px 10px;font-size:12px;font-family:var(--ui);background:transparent;color:var(--muted);font-weight:700;letter-spacing:1px;transition:all .15s}
+#lang button:hover{background:rgba(255,255,255,.12);color:#fff}
+#lang button.sel{background:linear-gradient(135deg,var(--orange),#ffb13b);color:#fff;box-shadow:0 0 10px rgba(255,138,0,.45)}
+body.racing #lang{top:236px}
+
 /* ---------- 菜单 ---------- */
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow:auto;padding:18px 16px}
 #menu{background:linear-gradient(180deg,rgba(8,20,55,.35),rgba(8,20,55,.78) 70%,rgba(8,20,55,.92))}
@@ -169,6 +176,7 @@ table.res td.pos{font-family:var(--num);font-style:italic;color:var(--yellow);fo
   #gauge{width:200px}
   .msg{font-size:30px}
   #countdown{font-size:120px}
+  body.racing #lang{top:156px}
 }
 </style>
 </head>
@@ -181,18 +189,18 @@ table.res td.pos{font-family:var(--num);font-style:italic;color:var(--yellow);fo
 <div id="hud" class="hidden">
   <div id="rank" class="glass"></div>
   <div id="topc">
-    <div id="lapbox" class="glass"><div class="l" id="lap">1/3</div><div class="s">圈数 LAP</div></div>
-    <div id="timebox" class="glass"><div class="t" id="time">00:00.00</div><div class="s" id="best">最佳单圈 --:--.--</div></div>
+    <div id="lapbox" class="glass"><div class="l" id="lap">1/3</div><div class="s" data-i18n="hud.lap">圈数 LAP</div></div>
+    <div id="timebox" class="glass"><div class="t" id="time">00:00.00</div><div class="s" id="best" data-i18n="hud.bestInit">最佳单圈 --:--.--</div></div>
     <div id="items" class="glass hidden">
       <div class="slot first" id="slot0"></div><div class="slot" id="slot1"></div>
-      <div class="hint">Ctrl 使用<br>Alt 换位</div>
+      <div class="hint" data-i18n-html="hud.itemHint">Ctrl 使用<br>Alt 换位</div>
     </div>
   </div>
   <div id="minimap" class="glass"><canvas id="mm" width="420" height="420"></canvas></div>
   <div id="bigrank"><span class="r" id="rk">1</span><span class="of" id="rkof">/6</span></div>
   <div id="speedo"><canvas id="sp" width="460" height="460"></canvas><div class="v" id="spd">0</div><div class="u">KM/H</div></div>
   <div id="gaugebox" class="glass">
-    <span class="lbl" id="gaugelbl">集气</span>
+    <span class="lbl" id="gaugelbl" data-i18n="hud.gauge">集气</span>
     <div id="gauge"><i id="gaugefill"></i></div>
     <div class="n2o" id="n2o0">N₂O</div><div class="n2o" id="n2o1">N₂O</div>
   </div>
@@ -202,79 +210,78 @@ table.res td.pos{font-family:var(--num);font-style:italic;color:var(--yellow);fo
   <div id="finalcount" class="hidden"></div>
   <div id="songtip" class="glass"></div>
   <div id="keys" class="glass">
-    <div><b>↑</b>油门 <b>↓</b>刹车/倒车 <b>←→</b>转向</div>
-    <div><b>Shift</b>+方向 漂移（按住越久角度越大）</div>
-    <div>出弯车身回正瞬间点按 <b>↑</b> 或 <b>W</b> = 小喷</div>
-    <div><b>Ctrl</b> 氮气 / 道具（<b>空格</b>同效）<b>Alt</b> 道具换位</div>
-    <div>小喷 + 氮气 = 双喷 · 落地瞬间点 <b>↑</b> = 落地喷</div>
-    <div><b>R</b>复位 <b>C</b>视角 <b>M</b>音乐 <b>PgUp/PgDn</b>切歌 <b>Esc</b>暂停</div>
-    <div class="close"><b>H</b> 隐藏/显示此面板</div>
+    <div data-i18n-html="keys.1"><b>↑</b>油门 <b>↓</b>刹车/倒车 <b>←→</b>转向</div>
+    <div data-i18n-html="keys.2"><b>Shift</b>+方向 漂移（按住越久角度越大）</div>
+    <div data-i18n-html="keys.3">出弯车身回正瞬间点按 <b>↑</b> 或 <b>W</b> = 小喷</div>
+    <div data-i18n-html="keys.4"><b>Ctrl</b> 氮气 / 道具（<b>空格</b>同效）<b>Alt</b> 道具换位</div>
+    <div data-i18n-html="keys.5">小喷 + 氮气 = 双喷 · 落地瞬间点 <b>↑</b> = 落地喷</div>
+    <div data-i18n-html="keys.6"><b>R</b>复位 <b>C</b>视角 <b>M</b>音乐 <b>PgUp/PgDn</b>切歌 <b>Esc</b>暂停</div>
+    <div class="close" data-i18n-html="keys.7"><b>H</b> 隐藏/显示此面板</div>
   </div>
 </div>
 
-<div id="clinks"><a href="https://github.com/riba2534/claude-opus-5-5-demo" target="_blank" rel="noopener noreferrer" title="GitHub 源码" aria-label="GitHub 源码"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://x.com/riba2534" target="_blank" rel="noopener noreferrer" title="X @riba2534" aria-label="X @riba2534"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></div>
+<div id="clinks"><a href="https://github.com/riba2534/claude-opus-5-5-demo" target="_blank" rel="noopener noreferrer" data-i18n-attr="title:menu.repoTitle;aria-label:menu.repoTitle" title="GitHub 源码" aria-label="GitHub 源码"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://x.com/riba2534" target="_blank" rel="noopener noreferrer" title="X @riba2534" aria-label="X @riba2534"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></div>
+
+<div id="lang" class="glass"><button data-loc="zh">中</button><button data-loc="en">EN</button></div>
 
 <div id="touch" class="hidden">
-  <div class="tb" id="t-left">◀</div><div class="tb" id="t-right">▶</div><div class="tb" id="t-brake">刹</div>
-  <div class="tb" id="t-drift">漂移</div><div class="tb" id="t-nitro">氮气</div><div class="tb" id="t-boost">小喷</div><div class="tb" id="t-swap">换位</div>
+  <div class="tb" id="t-left">◀</div><div class="tb" id="t-right">▶</div><div class="tb" id="t-brake" data-i18n="touch.brake">刹</div>
+  <div class="tb" id="t-drift" data-i18n="touch.drift">漂移</div><div class="tb" id="t-nitro" data-i18n="touch.nitro">氮气</div><div class="tb" id="t-boost" data-i18n="touch.boost">小喷</div><div class="tb" id="t-swap" data-i18n="touch.swap">换位</div>
 </div>
 
 <div id="menu" class="screen">
-  <div class="logo">飞车 3D</div>
-  <div class="sub">漂移 · 集气 · 小喷 · 双喷 · 氮气 · 街机竞速</div>
+  <div class="logo" data-i18n="menu.logo">飞车 3D</div>
+  <div class="sub" data-i18n="menu.sub">漂移 · 集气 · 小喷 · 双喷 · 氮气 · 街机竞速</div>
   <div class="menu-grid">
     <div class="glass card">
-      <h3>选择赛道</h3>
+      <h3 data-i18n="menu.pickTrack">选择赛道</h3>
       <div class="maps" id="maps"></div>
-      <h3 style="margin-top:14px">比赛模式</h3>
+      <h3 style="margin-top:14px" data-i18n="menu.pickMode">比赛模式</h3>
       <div class="opts" id="modes"></div>
     </div>
     <div class="glass card">
-      <h3>选择赛车</h3>
+      <h3 data-i18n="menu.pickCar">选择赛车</h3>
       <div class="skins" id="skins"></div>
       <div id="skinname"></div>
-      <h3 style="margin-top:12px">圈数</h3>
+      <h3 style="margin-top:12px" data-i18n="menu.laps">圈数</h3>
       <div class="opts" id="laps"></div>
-      <h3 style="margin-top:12px">对手水平</h3>
+      <h3 style="margin-top:12px" data-i18n="menu.diff">对手水平</h3>
       <div class="opts" id="diff"></div>
-      <h3 style="margin-top:12px">画质</h3>
+      <h3 style="margin-top:12px" data-i18n="menu.quality">画质</h3>
       <div class="opts" id="quality"></div>
     </div>
     <div class="glass card" style="grid-column:1/-1">
-      <h3>键位（还原端游默认）</h3>
-      <div class="keylist">
-        <b>↑</b>加速　<b>↓</b>刹车/倒车　<b>←</b><b>→</b>转向　<b>Shift</b>+方向 漂移　<b>Ctrl</b> 氮气/道具　<b>Alt</b> 道具换位　<b>W</b> 小喷　<b>R</b> 复位　<b>C</b> 切换视角　<b>M</b> 音乐　<b>PgUp/PgDn</b> 切歌　<b>Esc</b> 暂停
-      </div>
-      <div class="tip">技巧：漂移时集气条增长，集满获得 1 个氮气（最多 2 个）。松开 Shift 后车身回正的瞬间点一下 ↑ 触发小喷（越早越好，出现“完美”）；
-        小喷与氮气叠加即“双喷”。倒计时“GO”出现瞬间按 ↑ 可以起步加速；跳台落地瞬间点 ↑ 触发落地喷。蓝色箭头是加速带。</div>
+      <h3 data-i18n="menu.keysTitle">键位（还原端游默认）</h3>
+      <div class="keylist" data-i18n-html="keys.menu"><b>↑</b>加速　<b>↓</b>刹车/倒车　<b>←</b><b>→</b>转向　<b>Shift</b>+方向 漂移　<b>Ctrl</b> 氮气/道具　<b>Alt</b> 道具换位　<b>W</b> 小喷　<b>R</b> 复位　<b>C</b> 切换视角　<b>M</b> 音乐　<b>PgUp/PgDn</b> 切歌　<b>Esc</b> 暂停</div>
+      <div class="tip" data-i18n-html="menu.tip">技巧：漂移时集气条增长，集满获得 1 个氮气（最多 2 个）。松开 Shift 后车身回正的瞬间点一下 ↑ 触发小喷（越早越好，出现“完美”）；小喷与氮气叠加即“双喷”。倒计时“GO”出现瞬间按 ↑ 可以起步加速；跳台落地瞬间点 ↑ 触发落地喷。蓝色箭头是加速带。</div>
     </div>
   </div>
-  <button class="go" id="start">开始比赛</button>
-  <div class="mlinks"><a href="https://github.com/riba2534/claude-opus-5-5-demo" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub 开源仓库</a><a href="https://x.com/riba2534" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>关注作者 X</a></div>
-  <div class="foot">本作与任何商业竞速游戏无关。所有模型、贴图、音乐均为程序实时生成。</div>
+  <button class="go" id="start" data-i18n="menu.start">开始比赛</button>
+  <div class="mlinks"><a href="https://github.com/riba2534/claude-opus-5-5-demo" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span data-i18n="menu.repo">GitHub 开源仓库</span></a><a href="https://x.com/riba2534" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span data-i18n="menu.follow">关注作者 X</span></a></div>
+  <div class="foot" data-i18n="menu.foot">本作与任何商业竞速游戏无关。所有模型、贴图、音乐均为程序实时生成。</div>
 </div>
 
-<div id="loading" class="screen hidden"><div style="font-size:20px;font-weight:800;letter-spacing:3px" id="loadtxt">正在生成赛道…</div><div class="bar"><i></i></div></div>
+<div id="loading" class="screen hidden"><div style="font-size:20px;font-weight:800;letter-spacing:3px" id="loadtxt" data-i18n="load.gen">正在生成赛道…</div><div class="bar"><i></i></div></div>
 
 <div id="pause" class="screen hidden">
   <div class="glass box">
-    <h2>暂停</h2>
+    <h2 data-i18n="pause.title">暂停</h2>
     <div class="btns">
-      <button class="go" id="resume">继续比赛</button>
-      <button class="go sec" id="restart">重新开始</button>
-      <button class="go sec" id="quit">返回大厅</button>
+      <button class="go" id="resume" data-i18n="btn.resume">继续比赛</button>
+      <button class="go sec" id="restart" data-i18n="btn.restart">重新开始</button>
+      <button class="go sec" id="quit" data-i18n="btn.lobby">返回大厅</button>
     </div>
   </div>
 </div>
 
 <div id="result" class="screen hidden">
   <div class="glass box">
-    <h2 id="resTitle">比赛结束</h2>
+    <h2 id="resTitle" data-i18n="res.title">比赛结束</h2>
     <div class="stats" id="resStats"></div>
-    <table class="res"><thead><tr><th>名次</th><th>车手</th><th>总时间</th><th>最佳单圈</th></tr></thead><tbody id="resBody"></tbody></table>
+    <table class="res"><thead><tr><th data-i18n="res.colPos">名次</th><th data-i18n="res.colDriver">车手</th><th data-i18n="res.colTotal">总时间</th><th data-i18n="res.colBest">最佳单圈</th></tr></thead><tbody id="resBody"></tbody></table>
     <div class="btns">
-      <button class="go" id="again">再来一局</button>
-      <button class="go sec" id="back">返回大厅</button>
+      <button class="go" id="again" data-i18n="btn.again">再来一局</button>
+      <button class="go sec" id="back" data-i18n="btn.back">返回大厅</button>
     </div>
   </div>
 </div>

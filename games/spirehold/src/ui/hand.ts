@@ -240,6 +240,28 @@ export class Hand {
     this.layout();
   }
 
+  /**
+   * Repaint every card face in place.
+   *
+   * The faces are baked canvas textures, so they cannot follow a locale
+   * switch on their own. This swaps each view's texture for a fresh paint
+   * while keeping the mesh, its geometry, hover and animation state intact —
+   * rebuilding the views instead would snap a mid-hover fan back to rest.
+   */
+  repaintFaces(): void {
+    for (const v of this.cards) {
+      const tex = cardTexture(v.card);
+      const mat = v.mesh.material as THREE.MeshBasicMaterial;
+      const old = mat.map;
+      mat.map = tex;
+      mat.needsUpdate = true;
+      // The texture is disposables[0] by construction (createView); keeping
+      // the slot in sync is what lets destroyView() free the new one.
+      v.disposables[0] = tex;
+      old?.dispose();
+    }
+  }
+
   /** Rebuild the fan from a hand. Anything already on screen animates in. */
   setHand(hand: readonly CardInstance[], energy: number, now: number): void {
     this.hand = hand.slice();

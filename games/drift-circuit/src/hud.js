@@ -1,14 +1,11 @@
 import { formatTime } from './util.js';
+import { t } from './i18n/index.js';
 
 const $ = (id) => document.getElementById(id);
 
-export const ITEM_INFO = {
-  nitro: { icon: '🔥', name: '氮气' },
-  missile: { icon: '🚀', name: '导弹' },
-  banana: { icon: '🍌', name: '香蕉皮' },
-  shield: { icon: '😇', name: '天使' },
-  magnet: { icon: '🧲', name: '磁铁' },
-};
+// 道具图标是语言无关的；名字经 item.* key 解析
+const ITEM_ICONS = { nitro: '🔥', missile: '🚀', banana: '🍌', shield: '😇', magnet: '🧲' };
+export const ITEM_INFO = ITEM_ICONS;
 
 export class HUD {
   constructor() {
@@ -51,7 +48,12 @@ export class HUD {
     this.fx.height = Math.floor(window.innerHeight * r);
   }
 
-  show(v) { this.el.classList.toggle('hidden', !v); if (!v) this.clearFx(); }
+  show(v) {
+    this.el.classList.toggle('hidden', !v);
+    // 语言切换按钮在比赛里让位给小地图（下移），回菜单后复位
+    document.body.classList.toggle('racing', v);
+    if (!v) this.clearFx();
+  }
 
   set(key, el, val, prop = 'textContent') {
     if (this.cache[key] === val) return;
@@ -193,7 +195,7 @@ export class HUD {
   update(st) {
     this.set('lap', this.lap, st.lap);
     this.set('time', this.time, formatTime(st.time));
-    this.set('best', this.best, '最佳单圈 ' + formatTime(st.best));
+    this.set('best', this.best, t('hud.best') + ' ' + formatTime(st.best));
     this.set('spd', this.spd, String(Math.round(st.kmh)));
     this.set('rk', this.rk, String(st.rank));
     this.set('rkof', this.rkof, '/' + st.total);
@@ -206,7 +208,7 @@ export class HUD {
     if (st.items) {
       for (let k = 0; k < 2; k++) {
         const it = st.items[k];
-        const html = it ? `${ITEM_INFO[it].icon}<small>${ITEM_INFO[it].name}</small>` : '';
+        const html = it ? `${ITEM_ICONS[it]}<small>${t('item.' + it)}</small>` : '';
         this.set('slot' + k, this.slots[k], html, 'innerHTML');
       }
     }

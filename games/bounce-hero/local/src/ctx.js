@@ -1,6 +1,7 @@
 import { stepTweens } from "./tween.js";
 import { playClip, unlockAudio } from "./audio.js";
 import { loadPlayer, savePlayer, sql } from "./store.js";
+import { t } from "./i18n/index.js"; // imported for its init side effect: resolves gl.locale before any string is built
 
 export function createCtx() {
   let n = 0;
@@ -24,7 +25,7 @@ export function createCtx() {
       id: "local",
       isLocal: true,
       isEditor: false,
-      displayName: "玩家",
+      displayName: t("player.name"),
       vignette: 0,
       state: { ...saved },
     },

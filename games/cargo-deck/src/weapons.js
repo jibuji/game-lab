@@ -33,7 +33,7 @@ export const WEAPONS = {
     sound: 'mp5', hudName: 'MP5',
   },
   deagle: {
-    id: 'deagle', name: '沙漠之鹰', slot: 1, type: 'pistol', auto: false,
+    id: 'deagle', name: '沙漠之鹰', slot: 1, type: 'pistol', auto: false, // i18n-skip（稳定 id，显示名走 weapon.* 词典）
     dmg: 54, headMul: 3.8, limbMul: 0.75, rpm: 260, mag: 7, reserve: 35, reload: 2.0, draw: 0.55,
     speed: 1.0, range: 150, falloff: 0.98, pen: 1.0, armorPen: 0.8,
     spread: { base: 0.004, move: 0.05, air: 0.18, crouch: 0.7, perShot: 0.028, max: 0.07, recover: 5 },
@@ -41,12 +41,12 @@ export const WEAPONS = {
     sound: 'deagle', hudName: 'DESERT EAGLE',
   },
   knife: {
-    id: 'knife', name: '军刀', slot: 2, type: 'melee', auto: true,
+    id: 'knife', name: '军刀', slot: 2, type: 'melee', auto: true, // i18n-skip（稳定 id，显示名走 weapon.* 词典）
     dmgLight: 52, dmgHeavy: 100, rangeLight: 1.9, rangeHeavy: 1.6, rateLight: 0.42, rateHeavy: 1.05, draw: 0.4,
     speed: 1.08, sound: 'knife', hudName: 'KNIFE', mag: 0, reserve: 0,
   },
   he: {
-    id: 'he', name: '手雷', slot: 3, type: 'grenade', auto: false,
+    id: 'he', name: '手雷', slot: 3, type: 'grenade', auto: false, // i18n-skip（稳定 id，显示名走 weapon.* 词典）
     dmg: 115, radius: 7.5, fuse: 2.6, count: 1, draw: 0.5, speed: 1.0, sound: 'grenade', hudName: 'HE GRENADE', mag: 1, reserve: 0,
   },
 };

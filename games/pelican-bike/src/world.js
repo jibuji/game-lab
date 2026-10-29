@@ -5,7 +5,7 @@ import { clamp, smoothstep, lerp, mulberry32, loft, DynamicTube, v3, paint, norm
 import {
   makeDetailTexture,
   makeRoadTextures,
-  makeSignTexture,
+  makeSignMaterials,
   makeSpriteTexture,
   makeStripeTexture,
 } from './textures.js';
@@ -423,9 +423,7 @@ export function createWorld(scene, opts) {
     pool: poolGeometry(),
     signPost: signGeometry(),
   };
-  const signMats = ['crossing', 'speed', 'fish'].map(
-    (k) => new THREE.MeshStandardMaterial({ map: makeSignTexture(k), transparent: true, alphaTest: 0.4, roughness: 0.5, side: THREE.DoubleSide }),
-  );
+  const signMats = makeSignMaterials();
   const signPlate = new THREE.PlaneGeometry(1.1, 1.1);
   signPlate.rotateY(-Math.PI / 2);
 

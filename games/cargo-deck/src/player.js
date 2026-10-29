@@ -1,6 +1,7 @@
 // 玩家：输入、镜头
 import * as THREE from 'three';
 import { Actor } from './actor.js';
+import { t } from './i18n/index.js';
 
 export class Player extends Actor {
   constructor(game, o) {
@@ -80,7 +81,7 @@ export class Player extends Actor {
         for (let k = 0; k < 4; k++) { n = (n + dir + 4) % 4; if (this.inv[n] && !(this.inv[n].def.type === 'grenade' && this.inv[n].mag <= 0)) break; }
         sw = n;
       }
-      if (sw !== null && this.inv[sw] && this.inv[sw].def.type === 'grenade' && this.inv[sw].mag <= 0) { g.hud.toast('没有手雷了', 1.2); sw = null; }
+      if (sw !== null && this.inv[sw] && this.inv[sw].def.type === 'grenade' && this.inv[sw].mag <= 0) { g.hud.toast(t('toast.noNade'), 1.2); sw = null; }
       const lp = this.mouse.lp || this.touch.firePressed, rp = this.mouse.rp;
       this.mouse.lp = this.mouse.rp = false; this.touch.firePressed = false;
       this.weaponUpdate(dt, { fire: this.mouse.l || this.touch.fire, firePressed: lp, alt: this.mouse.r, altPressed: rp, reload: this.consumePressed('KeyR'), sw });

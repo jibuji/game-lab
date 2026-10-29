@@ -38,6 +38,23 @@ Static hosting: Cloudflare Pages (free tier: unlimited bandwidth/requests,
 egress always $0). Aliyun OSS (Qingdao, bucket `pub-static1`) keeps a full
 copy as backup; no game code points at it anymore.
 
+## i18n (zh / en, 2026-11-21)
+
+Every page and game is bilingual. Canonical implementation and the full
+rationale: `games/zombie-attack/src/i18n/index.js`.
+
+- Locale resolution, same everywhere: `localStorage["gl.locale"]` (shared
+  site-wide, so one click follows the player across hub and games) →
+  `navigator.languages` first preference (`zh*` → zh, else en) → en fallback.
+- Each game: `i18n/index.js` (+ `locales/{en,zh}.js` static imports, no
+  fetch) + a 中/EN toggle in its HUD + an `npm run i18n` static coverage
+  check (key parity, zh≠en, no unwired user-visible strings). Run it after
+  touching UI strings; a missing key returns the key itself by design.
+- Canvas-baked text must re-bake on `onLocaleChange` (see zombie-attack
+  `src/render/fx.js`).
+- Hub `index.html`/`404.html` are plain HTML: inline script + `data-i18n`
+  attributes, same rules, no build step.
+
 ## Build
 
 ```bash

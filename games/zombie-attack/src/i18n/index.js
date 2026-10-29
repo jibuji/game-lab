@@ -7,7 +7,7 @@
  *   wave banner and both end screens were in a language they did not choose.
  *
  * HOW THE LOCALE IS CHOSN, in order:
- *   1. localStorage["zoo.locale"]  — an explicit choice the player made. This is
+ *   1. localStorage["gl.locale"]  — an explicit choice the player made. This is
  *      sticky forever and beats detection, because someone who clicked "中文"
  *      once did so because detection got it wrong.
  *   2. navigator.languages          — the browser's ordered preference list, which
@@ -43,7 +43,9 @@ import { PLANTS, SUN } from "../config.js";
 import en from "./locales/en.js";
 import zh from "./locales/zh.js";
 
-const STORAGE_KEY = "zoo.locale";
+/* Shared site-wide (hub + every game), so one click follows the player
+ * everywhere. Was "zoo.locale" before the hub went bilingual. */
+const STORAGE_KEY = "gl.locale";
 
 /**
  * `match(tag)` answers "is this browser tag a speaker of this locale?".

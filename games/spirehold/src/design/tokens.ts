@@ -155,18 +155,22 @@ export const FONT = {
       Spectral is the *display* slot, deliberately distinct from body: four of
       the six slots used to be the identical Kreon string, which collapsed the
       whole type ladder into one voice — a real defect, because a screen with
-      no serif/display contrast has no hierarchy no matter what the sizes are. */
-  display: '"Spectral", "Kreon", "Fraunces", Georgia, serif',
+      no serif/display contrast has no hierarchy no matter what the sizes are.
+      Every stack that draws user strings carries a CJK fallback before the
+      generic keyword: the Latin faces own every Latin glyph, so English
+      rendering is unchanged, and zh text lands on Noto/YaHei/PingFang
+      instead of the browser's generic serif. */
+  display: '"Spectral", "Kreon", "Fraunces", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", Georgia, serif',
   /** Rules text, numbers, UI body. */
-  body: '"Kreon", "Fraunces", "Alegreya", Georgia, serif',
+  body: '"Kreon", "Fraunces", "Alegreya", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", Georgia, serif',
   /** Italic / keyword emphasis. */
-  italic: '"Bitter", "Kreon", Georgia, serif',
+  italic: '"Bitter", "Kreon", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", Georgia, serif',
   /** The mono slot StS reserves for stat lines. */
   mono: '"Source Code Pro", "Consolas", monospace',
   /** Anything that must read at a glance over the battlefield. */
-  ui: '"Kreon", "Fraunces", Georgia, serif',
+  ui: '"Kreon", "Fraunces", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", Georgia, serif',
   /** Damage numbers, cost numerals — heavy, high impact. */
-  impact: '"Fraunces", "Kreon", Georgia, serif',
+  impact: '"Fraunces", "Kreon", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", Georgia, serif',
 } as const;
 
 /** The Google Fonts link to inject. Kreon is the real StS face. */

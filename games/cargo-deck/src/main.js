@@ -1,9 +1,12 @@
 // 入口
+// i18n 先于 game.js 求值：模块加载时即解析语言（localStorage > 浏览器 > en），
+// 保证 HUD 首帧拿到的就是正确文案，不闪语言。
+import { t } from './i18n/index.js';
 import { Game } from './game.js';
 
 const game = new Game();
 game.init().catch((e) => {
   console.error(e);
   const el = document.getElementById('loadTxt');
-  if (el) el.textContent = '加载失败：' + (e && e.message ? e.message : e) + '（请使用最新版 Chrome / Edge / Safari）';
+  if (el) el.textContent = t('load.fail', { err: e && e.message ? e.message : e });
 });

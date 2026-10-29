@@ -22,6 +22,7 @@ import { L, M, SHAKE } from './design/tokens';
 import type { CombatState, RunState } from './game/types';
 import { Battlefield } from './render/battlefield';
 import { preloadSprites } from './render/sprites';
+import { getLocale, onLocaleChange, setLocale } from './i18n';
 
 const app = document.getElementById('app')!;
 
@@ -187,6 +188,14 @@ function boot(seed = 12345) {
   battlefield.placeTower('frostbinder', 4, 6, true);
 
   combat.beginWave(0);
+
+  // Locale switch: the band captions, the pile labels and every card face are
+  // baked canvas text, so they cannot follow a variable — they rebuild here.
+  onLocaleChange(() => {
+    hud.repaint();
+    hand.repaintFaces();
+  });
+
   wireResize();
 }
 
@@ -274,6 +283,13 @@ canvas.addEventListener('pointerleave', () => {
 
 canvas.addEventListener('pointerdown', (e) => {
   const p = toOverlay(e);
+  // The chrome wins first: the lang switch lives in the top bar, and the
+  // End Turn plate overlaps the icon row, so the bar's own hit order decides.
+  const btn = hud.hitTest(p.x, p.y);
+  if (btn === 'lang') {
+    setLocale(getLocale() === 'zh' ? 'en' : 'zh');
+    return;
+  }
   const hit = hand.hitTest(p.x, p.y);
   if (!hit) return;
   if (!controller.canPlay(hit.card)) {

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mulberry32 } from './util.js';
+import { t, onLocaleChange } from './i18n/index.js';
 
 function makeCanvas(w, h) {
   const c = document.createElement('canvas');
@@ -314,6 +315,16 @@ function drawPelicanGlyph(ctx, x, y, s) {
   ctx.restore();
 }
 
+// 英文文案比中文长：按最大宽度逐步缩小字号，任何语言都不超框
+function fitText(ctx, text, maxW, size, weight, family) {
+  let s = size;
+  ctx.font = `${weight} ${s}px ${family}`;
+  while (ctx.measureText(text).width > maxW && s > 24) {
+    s -= 2;
+    ctx.font = `${weight} ${s}px ${family}`;
+  }
+}
+
 // 路牌：黄色菱形警示牌
 export function makeSignTexture(kind) {
   const S = 512;
@@ -344,8 +355,8 @@ export function makeSignTexture(kind) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('45', S / 2, S / 2 - 18);
-    ctx.font = '700 46px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText('鹈鹕限速', S / 2, S / 2 + 110);
+    fitText(ctx, t('sign.speed'), 370, 46, 700, '"PingFang SC", "Microsoft YaHei", sans-serif');
+    ctx.fillText(t('sign.speed'), S / 2, S / 2 + 110);
   } else {
     // 蓝色指示牌：前方有鱼
     ctx.fillStyle = '#0f5fa8';
@@ -356,14 +367,30 @@ export function makeSignTexture(kind) {
     roundRect(ctx, 36, 126, S - 72, S - 252, 24);
     ctx.stroke();
     ctx.fillStyle = '#fff';
-    ctx.font = '800 76px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('前方有鱼', S / 2, S / 2 - 40);
+    fitText(ctx, t('sign.fishTop'), 420, 76, 800, '"PingFang SC", "Microsoft YaHei", sans-serif');
+    ctx.fillText(t('sign.fishTop'), S / 2, S / 2 - 40);
     ctx.font = '700 44px "Arial", sans-serif';
-    ctx.fillText('FISH AHEAD  ➜', S / 2, S / 2 + 56);
+    ctx.fillText(t('sign.fishSub'), S / 2, S / 2 + 56);
   }
   return toTexture(c, { repeat: false });
+}
+
+// 三种路牌材质。文字烤在 canvas 贴图里，变量追不上 —— 换语言时重烤一遍并换掉贴图
+export function makeSignMaterials() {
+  const kinds = ['crossing', 'speed', 'fish'];
+  const mats = kinds.map(
+    (k) => new THREE.MeshStandardMaterial({ map: makeSignTexture(k), transparent: true, alphaTest: 0.4, roughness: 0.5, side: THREE.DoubleSide }),
+  );
+  onLocaleChange(() => {
+    mats.forEach((m, i) => {
+      const old = m.map;
+      m.map = makeSignTexture(kinds[i]);
+      if (old) old.dispose();
+    });
+  });
+  return mats;
 }
 
 function roundRect(ctx, x, y, w, h, r) {

@@ -10,6 +10,7 @@ import { ViewModel } from './viewmodel.js';
 import { HUD } from './hud.js';
 import { audio } from './audio.js';
 import { WEAPONS, jitterDir } from './weapons.js';
+import { t, tWeapon, onLocaleChange } from './i18n/index.js';
 import { buildGunMerged } from './guns.js';
 import { Player } from './player.js';
 import { Bot, BOT_NAMES } from './bots.js';
@@ -17,7 +18,7 @@ import { TouchControls } from './touch.js';
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 const MULTI = ['', '', 'DOUBLE KILL', 'TRIPLE KILL', 'MULTI KILL', 'ULTRA KILL', 'RAMPAGE', 'UNSTOPPABLE', 'GODLIKE'];
-const MULTI_CN = ['', '', '双杀', '三杀', '四杀', '五杀', '六杀！', '无人能挡', '超神'];
+// 连杀副标签走 streak.* 词典（大字 MULTI 是 FPS 通用英语，两种语言都保留）
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _d = new THREE.Vector3();
 
 export class Game {
@@ -34,18 +35,18 @@ export class Game {
     this.opts = this.hud.opts;
     if (this.qs.get('q')) this.opts.quality = this.qs.get('q');
     this.hud.show('loading');
-    this.hud.loading(0.05, '初始化渲染器');
+    this.hud.loading(0.05, t('load.renderer'));
     await nextFrame();
     this.renderer = new Renderer(document.getElementById('c'), this.opts.quality);
     this.renderer.camera.fov = this.opts.fov;
-    this.hud.loading(0.12, '生成集装箱 / 甲板 / 船体纹理');
+    this.hud.loading(0.12, t('load.textures'));
     await nextFrame(); await nextFrame();
     this.T = buildTextures(this.opts.quality);
-    this.hud.loading(0.55, '搭建运输船');
+    this.hud.loading(0.55, t('load.ship'));
     await nextFrame();
     this.world = new World();
     this.map = buildMap(this.renderer.scene, this.T, this.world);
-    this.hud.loading(0.68, '天空与海洋');
+    this.hud.loading(0.68, t('load.sky'));
     await nextFrame();
     this.env = new Environment(this.renderer.renderer, this.renderer.scene, this.opts.quality);
     this.env.extraScenes = [this.renderer.vmScene];
@@ -53,17 +54,17 @@ export class Game {
     this.fx = new Effects(this.renderer.scene, this.T, this.renderer.camera);
     this.fx.initAmbient(this.map.funnelTop);
     this.vm = new ViewModel(this.renderer.vmScene, this.T, this.opts.team);
-    this.hud.loading(0.8, '计算寻路网格');
+    this.hud.loading(0.8, t('load.nav'));
     await nextFrame();
     this.nav = new NavGrid(this.world, -36.2, -12.1, 36.2, 12.1, 0.5, 0.42);
     this.hud.buildRadar(this.world);
-    this.hud.loading(0.88, '武器图标 / 预编译着色器');
+    this.hud.loading(0.88, t('load.icons'));
     await nextFrame();
     this.hud.setIcons(this.makeIcons());
     this.lampLights();
     this.renderer.camera.position.set(-20, 12, 30); this.renderer.camera.lookAt(0, 2, 0);
     try { this.renderer.renderer.compile(this.renderer.scene, this.renderer.camera); } catch (e) { /* 忽略 */ }
-    this.hud.loading(1, '完成');
+    this.hud.loading(1, t('load.done'));
     await nextFrame();
     this.hud.show('menu');
     document.addEventListener('pointerlockchange', () => this.onLockChange());
@@ -73,6 +74,8 @@ export class Game {
     this.loop = this.loop.bind(this);
     requestAnimationFrame(this.loop);
     if (this.qs.has('autostart')) setTimeout(() => this.startMatch(), 300);
+    // 队友头顶名牌是 canvas 烘焙的名字：换语言后重画（见 addTag / onLocale）。
+    this._unwireLocale = onLocaleChange(() => this.onLocale());
     window.__game = this;
   }
   lampLights() {
@@ -132,9 +135,10 @@ export class Game {
     this.goal = o.goal; this.timeLeft = 600;
     this.env.apply(o.tod);
     const my = o.team, other = my === 'BL' ? 'GR' : 'BL';
-    const names = [...BOT_NAMES].sort(() => Math.random() - 0.5);
+    // 绰号走 bot.* 词典：名字是显示层文案；nameKey 让换语言后能就地改名。
+    const nameIdx = BOT_NAMES.map((_, i) => i).sort(() => Math.random() - 0.5);
     let id = 0;
-    this.player = new Player(this, { id: id++, name: '我', team: my });
+    this.player = new Player(this, { id: id++, name: t('player.you'), nameKey: 'player.you', team: my });
     this.player.primary = o.primary;
     this.player.bind(document.getElementById('c'));
     this.actors.push(this.player);
@@ -148,7 +152,8 @@ export class Game {
     for (const team of [my, other]) {
       const count = team === my ? N - 1 : N;
       for (let i = 0; i < count; i++) {
-        const b = new Bot(this, { id: id++, name: names.pop() || 'Bot' + id, team, diff: o.diff });
+        const nk = 'bot.' + nameIdx.pop();
+        const b = new Bot(this, { id: id++, name: t(nk), nameKey: nk, team, diff: o.diff });
         b.primary = prim(team, team === my ? i + 1 : i);
         this.actors.push(b);
         if (team === my) this.addTag(b);
@@ -161,7 +166,7 @@ export class Game {
     this.hud.show(null);
     this.lock();
     setTimeout(() => audio.announce('Go go go!'), 400);
-    this.hud.toast(`团队竞技 · 率先达到 <b style="color:#f5b321">${this.goal}</b> 击杀的队伍获胜`, 3.5);
+    this.hud.toast(t('toast.matchStart', { n: this.goal }), 3.5);
   }
   addTag(b) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 48;
@@ -174,6 +179,16 @@ export class Game {
     s.scale.set(1.3, 0.244, 1); s.renderOrder = 20;
     this.renderer.scene.add(s);
     this.tags.push({ sprite: s, actor: b });
+  }
+  /** 语言切换：改 live 名字（击杀播报/计分板用），再重画队友头顶的名牌。 */
+  onLocale() {
+    for (const a of this.actors) if (a.nameKey) a.name = t(a.nameKey);
+    for (const tg of this.tags) {
+      this.renderer.scene.remove(tg.sprite);
+      tg.sprite.material.map.dispose(); tg.sprite.material.dispose();
+    }
+    this.tags = [];
+    if (this.player) for (const a of this.actors) if (!a.isPlayer && a.team === this.player.team) this.addTag(a);
   }
   spawnActor(a, first) {
     const pts = this.map.spawns[a.team];
@@ -252,8 +267,8 @@ export class Game {
       p.primary = id; p.inv[0] = new (p.inv[0].constructor)(id); p.inv[0].patternSeed = Math.random() * 6;
       p.slot = 0; p.readyAt = this.time + WEAPONS[id].draw; p.soldier.setWeapon(id);
       this.vm.equip(id, WEAPONS[id].draw); this.hud.slots(p.inv, 0);
-      this.hud.toast(`已更换为 ${WEAPONS[id].name}`, 1.5);
-    } else this.hud.toast(`复活后使用 ${WEAPONS[id].name}`, 1.5);
+      this.hud.toast(t('toast.equipped', { w: tWeapon(id) }), 1.5);
+    } else this.hud.toast(t('toast.onRespawn', { w: tWeapon(id) }), 1.5);
     audio.playUI('buy');
   }
   onOption(k, v) {
@@ -503,12 +518,12 @@ export class Game {
     this.hud.killFeed(att && att !== v ? att : null, v, wid, hs, wall, att === p || v === p);
     if (att === p && v !== p) {
       const m = Math.min(att.multi, 8);
-      let text, sub = `击杀 ${v.name}`;
-      if (m >= 2) { text = MULTI[m]; sub = MULTI_CN[m] + ' · ' + sub; setTimeout(() => audio.announce(MULTI[m].toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) + '!'), 150); }
-      else if (hs) { text = 'HEADSHOT'; sub = '爆头 · ' + sub; setTimeout(() => audio.announce('Headshot!'), 150); }
-      else if (wid === 'knife') { text = 'KNIFE KILL'; sub = '刀杀 · ' + sub; }
-      else if (wid === 'he') { text = 'GRENADE KILL'; sub = '手雷击杀 · ' + sub; }
-      else if (wall) { text = 'WALLBANG'; sub = '穿墙击杀 · ' + sub; }
+      let text, sub = t('kill.sub', { name: v.name });
+      if (m >= 2) { text = MULTI[m]; sub = t('streak.' + m) + ' · ' + sub; setTimeout(() => audio.announce(MULTI[m].toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) + '!'), 150); }
+      else if (hs) { text = 'HEADSHOT'; sub = t('kill.hs') + ' · ' + sub; setTimeout(() => audio.announce('Headshot!'), 150); }
+      else if (wid === 'knife') { text = 'KNIFE KILL'; sub = t('kill.knife') + ' · ' + sub; }
+      else if (wid === 'he') { text = 'GRENADE KILL'; sub = t('kill.nade') + ' · ' + sub; }
+      else if (wall) { text = 'WALLBANG'; sub = t('kill.wall') + ' · ' + sub; }
       else { text = 'KILL'; }
       this.hud.badge(text, sub, hs);
       audio.playKillConfirm(hs);
@@ -517,8 +532,14 @@ export class Game {
       p.startDeathCam(att);
       this.vm.setVisible(false);
       audio.setLowHealth(false);
-      const wn = WEAPONS[wid]?.name || wid;
-      this.killedBy = att && att !== v ? `被 <span style="color:${att.team === 'BL' ? '#ff9b70' : '#8cc8ff'}">${att.name}</span> 用 ${wn}${hs ? ' <span style="color:#ff5040">爆头</span>' : ''}击杀` : '你阵亡了';
+      const wn = tWeapon(wid);
+      this.killedBy = att && att !== v
+        ? t('hud.killedBy', {
+          attacker: `<span style="color:${att.team === 'BL' ? '#ff9b70' : '#8cc8ff'}">${att.name}</span>`,
+          weapon: wn,
+          hs: hs ? t('kill.hsTag') : '',
+        })
+        : t('hud.dead');
     }
     this.fx.bloodSplat(v.pos);
     if (this.score.BL >= this.goal || this.score.GR >= this.goal) setTimeout(() => { if (this.playing) this.endMatch(); }, 1200);
@@ -635,10 +656,10 @@ export class Game {
     if (this.fpsAcc > 1) {
       this.fps = Math.round(this.fpsN / this.fpsAcc); this.fpsAcc = 0; this.fpsN = 0;
       const lbl = document.querySelector('#radarWrap .lbl');
-      if (lbl) lbl.textContent = `运输船 · ${this.fps} FPS`;
+      if (lbl) lbl.textContent = t('hud.mapFps', { n: this.fps });
       if (this.playing && !this.paused && this.time > 8 && !this.fpsHinted && this.fps < 32 && this.opts.quality !== 'low') {
         this.fpsHinted = true;
-        this.hud.toast('帧率较低：可按 Esc 在主菜单把画质调到「均衡」或「流畅」', 5);
+        this.hud.toast(t('toast.fps'), 5);
       }
     }
     // 音频监听者

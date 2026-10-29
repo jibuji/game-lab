@@ -29,6 +29,7 @@
 import * as THREE from 'three';
 import { BAR, C, L, M, T } from '../design/tokens';
 import type { RunState } from '../game/types';
+import { t, getLocale } from '../i18n';
 
 /** Supersample factor for every canvas here. Text is the whole HUD; 1x on a
     34px numeral over a moving background aliases visibly at 1600x900. */
@@ -88,6 +89,9 @@ const GEO = {
   /** Scrim: how far the plate backs off a pile, and the width of its fade. */
   scrimPad: 10,
   scrimFade: 12,
+  /** The lang switch is wider than the icon squares: it carries both
+      language names side by side, and 30px fits neither pair. */
+  langBtnW: 44,
   /** BRIEF 5: #1a1a24 at 55-65%. */
   scrimAlpha: 0.62,
   /** Band under a pile for its label. */
@@ -228,15 +232,16 @@ function outlinedText(
 }
 
 /**
- * The three tiers in one string: "ACT I" at T.hudLabel, the act numeral at
- * T.hudValue x numericScale, "WAVE n" at T.hudDisplay x displayScale.
+ * The three tiers in one string: the act caption at T.hudLabel, the act
+ * numeral at T.hudValue x numericScale, the wave label at T.hudDisplay x
+ * displayScale.
  *
- * Before this the bar's display and numeric tiers were both 34px, so
- * the ladder had no rungs above the body tier and the chrome read as a debug
- * overlay. At 11 / 24.5 / 46px it is a 4.2x ladder, all three in one frame.
+ * English composes the act as "ACT I"; Chinese as "第 1 幕" — the noun closes
+ * the phrase, so a suffix tier is drawn after the numeral when the active
+ * locale carries one. Either way the ladder keeps its small-big-biggest shape.
  */
 function tieredText(
-  g: CanvasRenderingContext2D, cap: string, act: number, wave: number, x: number, y: number,
+  g: CanvasRenderingContext2D, act: number, wave: number, x: number, y: number,
 ): number {
   g.textAlign = 'left';
   g.textBaseline = 'middle';
@@ -246,23 +251,36 @@ function tieredText(
   g.letterSpacing = T.hudLabel.tracking;
   g.globalAlpha = 0.68;
   g.fillStyle = BAR.textBody;
+  const cap = t('hud.act');
   g.fillText(cap, x, y);
-  const cx = x + g.measureText(cap).width;
+  let cx = x + g.measureText(cap).width;
   g.globalAlpha = 1;
-  g.letterSpacing = '0px';
 
-  // numeric tier - the loudest static thing in the chrome
+  // numeric tier - the loudest static thing in the chrome. Roman for the
+  // Latin script, plain digits where the phrase is built around a number.
   g.font = fontOf(T.hudValue, CHROME.numericScale);
-  const num = roman(act);
+  const num = getLocale() === 'zh' ? String(act) : roman(act);
   outlinedText(g, num, cx, y + 1, 2);
-  const nw = g.measureText(num).width;
+  cx += g.measureText(num).width;
+
+  const suffix = t('hud.actSuffix');
+  if (suffix) {
+    g.font = fontOf(T.hudLabel);
+    g.letterSpacing = T.hudLabel.tracking;
+    g.globalAlpha = 0.68;
+    g.fillStyle = BAR.textBody;
+    g.fillText(suffix, cx + 5, y);
+    cx += 5 + g.measureText(suffix).width;
+    g.globalAlpha = 1;
+    g.letterSpacing = '0px';
+  }
 
   // display tier, gold, from the same ladder
-  const dx = cx + nw + 9;
+  const dx = cx + 9;
   g.font = fontOf(T.hudDisplay, CHROME.displayScale);
   g.letterSpacing = T.hudDisplay.tracking;
   g.fillStyle = BAR.textGold;
-  const label = `WAVE ${wave}`;
+  const label = t('hud.wave', { n: wave });
   outlinedText(g, label, dx, y + 1, 2);
   g.letterSpacing = '0px';
   return dx + g.measureText(label).width;
@@ -438,7 +456,7 @@ export interface HudSnapshot {
 }
 
 export type HudButtonId =
-'pause' | 'x1' | 'x2' | 'x4' | 'settings' | 'endTurn';
+'pause' | 'x1' | 'x2' | 'x4' | 'settings' | 'lang' | 'endTurn';
 export type HudButtonState = 'normal' | 'hover' | 'active' | 'disabled';
 
 /**
@@ -464,7 +482,19 @@ function barBottom(y0: number, x: number, w: number): number {
     lists: the row is a fixed strip, the plate is the wide one and it is
     tested first, because its box overlaps the row's left end. */
 export const HUD_BUTTONS: readonly HudButtonId[] = [
-  'pause', 'x1', 'x2', 'x4', 'settings'];
+  'pause', 'x1', 'x2', 'x4', 'settings', 'lang'];
+
+/** Width of one row button; the lang switch is the only non-square one. */
+function btnW(id: HudButtonId): number {
+  return id === 'lang' ? GEO.langBtnW : GEO.btn;
+}
+
+/** Full width of the icon row, gaps included. */
+function rowSpan(): number {
+  let span = 0;
+  for (const id of HUD_BUTTONS) span += btnW(id);
+  return span + (HUD_BUTTONS.length - 1) * GEO.btnGap;
+}
 
 /** How far each tier of the ladder is scaled off its token size, so the three
     tiers never collapse onto each other. Tokens carry px; this is the only
@@ -513,7 +543,7 @@ function bandHeight(barH: number): number {
     the chips anchor to the row's left, so the row stays hard right and the
     middle of the bar is left to the type ladder. */
 function buttonRow(w: number, barH: number, pad: number) {
-  const span = HUD_BUTTONS.length * GEO.btn + (HUD_BUTTONS.length - 1) * GEO.btnGap;
+  const span = rowSpan();
   if (w < pad + span + pad) return null;
   return { x0: w - pad - span, y: Math.round((barH - GEO.btn) / 2), span };
 }
@@ -600,15 +630,16 @@ function paintBarBand(
   g.stroke();
 
   /* --- left: the three type tiers, one string --- */
-  tieredText(g, 'ACT ', 1, s.wave, pad, barH * 0.66);
+  tieredText(g, 1, s.wave, pad, barH * 0.66);
 
   /* --- right: controls, then resources --- */
   const row = buttonRow(w, barH, pad);
   let chipsRight = w - pad;
   if (row) {
-    for (let i = 0; i < HUD_BUTTONS.length; i++) {
-      const id = HUD_BUTTONS[i]!;
-      paintButton(g, row.x0 + i * (GEO.btn + GEO.btnGap), row.y, id, buttons[id]);
+    let bx = row.x0;
+    for (const id of HUD_BUTTONS) {
+      paintButton(g, bx, row.y, id, buttons[id]);
+      bx += btnW(id) + GEO.btnGap;
     }
     chipsRight = row.x0 - GEO.btnGapX;
   }
@@ -688,7 +719,7 @@ function paintAction(
   g.textBaseline = 'middle';
   g.font = fontOf(T.hudValue, 0.62);
   g.letterSpacing = T.hudLabel.tracking;
-  const label = state === 'active' ? 'WAITING' : 'END TURN';
+  const label = state === 'active' ? t('hud.waiting') : t('hud.endTurn');
   g.letterSpacing = '0px';
   if (dim) {
     g.globalAlpha = 0.45;
@@ -792,6 +823,26 @@ function paintButton(
     for (const [dy, kx] of rows) {
       g.fillRect(x + 7, y + dy, 14, 2);
       g.fillRect(x + kx - 2, y + dy - 1, 4, 4);
+    }
+  } else if (id === 'lang') {
+    // Both language names, always in the same slots — the highlight moves,
+    // so the control reads the same way in either locale. Language names are
+    // self-identifying and are never translated. The active side gets the
+    // bright fill plus a neon underline, the inactive side dims.
+    g.font = fontOf(T.hudLabel);
+    g.letterSpacing = '0px';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const cur = getLocale();
+    const opts: readonly (readonly [string, number])[] = [['中', 12], ['EN', 31]];
+    for (const [name, lx] of opts) {
+      const active = (name === '中') === (cur === 'zh');
+      g.fillStyle = active ? BAR.textBody : shade(BAR.textBody, 0.4);
+      g.fillText(name, x + lx, y + S / 2 + 1);
+      if (active) {
+        g.fillStyle = BAR.neon;
+        g.fillRect(x + lx - 7, y + S - 7, 14, 2);
+      }
     }
   } else {
     g.font = fontOf(T.hudLabel);
@@ -1020,7 +1071,7 @@ export function paintHud(s: HudSnapshot, w: number, h: number, gold = s.gold, li
     const pg = pc.getContext('2d')!;
     pg.scale(SS, SS);
     paintPile(pg, box.boxW, box.boxH, side === 'draw' ? s.deckCount : s.discardCount,
-      side.toUpperCase(), side);
+      t(side === 'draw' ? 'hud.draw' : 'hud.discard'), side);
     const cx = side === 'discard' ? L.pileX : w - L.pileX;
     g.drawImage(pc, cx - box.boxW / 2, h - L.pileY - L.pileH / 2 - GEO.scrimPad);
   }
@@ -1030,7 +1081,7 @@ export function paintHud(s: HudSnapshot, w: number, h: number, gold = s.gold, li
 function emptyButtons(): Record<HudButtonId, HudButtonState> {
   return {
     pause: 'normal', x1: 'normal', x2: 'normal', x4: 'normal',
-    settings: 'normal', endTurn: 'normal',
+    settings: 'normal', lang: 'normal', endTurn: 'normal',
   };
 }
 
@@ -1250,7 +1301,7 @@ export class Hud {
         g.scale(SS, SS);
         paintPile(g, box.boxW, box.boxH,
           p.kind === 'draw' ? this.snap.deckCount : this.snap.discardCount,
-          p.kind.toUpperCase(), p.kind);
+          t(p.kind === 'draw' ? 'hud.draw' : 'hud.discard'), p.kind);
         p.tex.needsUpdate = true;
       }
       this.paintedDeck = this.snap.deckCount;
@@ -1341,11 +1392,12 @@ export class Hud {
 
     const row = buttonRow(this.w, barH, pad);
     if (!row || cy < row.y || cy > row.y + GEO.btn) return null;
-    for (let i = 0; i < HUD_BUTTONS.length; i++) {
-      const bx = row.x0 + i * (GEO.btn + GEO.btnGap);
-      if (cx < bx || cx > bx + GEO.btn) continue;
-      const id = HUD_BUTTONS[i]!;
-      return this.buttons[id] === 'disabled' ? null : id;
+    let bx = row.x0;
+    for (const id of HUD_BUTTONS) {
+      if (cx >= bx && cx <= bx + btnW(id)) {
+        return this.buttons[id] === 'disabled' ? null : id;
+      }
+      bx += btnW(id) + GEO.btnGap;
     }
     return null;
   }
@@ -1354,6 +1406,20 @@ export class Hud {
     if (this.buttons[id] === state) return;
     this.buttons[id] = state;
     this.dirty = true;
+  }
+
+  /**
+   * Force every baked-text surface to repaint on the next update().
+   *
+   * The band captions, the End Turn label, the pile labels and the lang
+   * switch itself are all painted into canvases, so they cannot follow a
+   * locale switch on their own: resetting the painted-value bookkeeping is
+   * what makes the next frame redraw them in the new language.
+   */
+  repaint(): void {
+    this.dirty = true;
+    this.paintedDeck = -1;
+    this.paintedDiscard = -1;
   }
 
   getButtonState(id: HudButtonId): HudButtonState {

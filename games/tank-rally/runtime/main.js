@@ -9,13 +9,14 @@ import { Hud } from "./engine/hud.js";
 import { integrate } from "./builtins/physics.js";
 import { stepTweens } from "./builtins/tween.js";
 import { loadWorld, loadModule } from "./loader/tree.js";
+import { t } from "../scripts/i18n/index.js";
 
 const canvas = document.getElementById("view");
 const overlay = document.getElementById("hud");
 const bootMsg = document.getElementById("boot");
 
 async function boot() {
-  bootMsg.textContent = "loading the world tree…";
+  bootMsg.textContent = t("boot.loading");
   const world = await loadWorld();
 
   const runtime = new Runtime(world);
@@ -186,5 +187,5 @@ async function placeStatics(runtime, renderer) {
 boot().catch((e) => {
   console.error(e);
   const b = document.getElementById("boot");
-  if (b) { b.style.display = "block"; b.textContent = "failed to start: " + (e?.message ?? e) + "\n\nSee the browser console for the full trace."; }
+  if (b) { b.style.display = "block"; b.textContent = t("boot.failed", { msg: (e?.message ?? e) }); }
 });

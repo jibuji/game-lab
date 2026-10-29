@@ -4,7 +4,7 @@
 import { project } from "./lib/board.js";
 import { CARDS } from "./lib/cards.js";
 import { PIECES, WAVE } from "./lib/progress.js";
-import { LEVEL_EN, CARDS_EN } from "./lib/i18n.js";
+import { curLang, has, NATIVE, tr } from "./lib/i18n.js";
 
 const REVIVE_S = 8;          // the revive window, seconds
 const REROLL_COST = 60;      // mirrors tuning.yml rerollCost
@@ -548,14 +548,16 @@ function armRing() {
   requestAnimationFrame(loop);
 }
 
-// language: the player's pick (state.lang) or the browser's; L(zh, en) picks the line
-let LANG = "zh", autoSent = "", autoAt = 0;
-function detectLang() { try { const ls = (navigator.languages?.length ? navigator.languages : [navigator.language || ""]).map((x) => String(x).toLowerCase()); for (const l of ls) { if (l.startsWith("zh")) return "zh"; if (l.startsWith("en")) return "en"; } return "en"; } catch { return "zh"; } }
-const L = (zh, en) => (LANG === "en" ? en : zh);
-const cardName = (id) => (LANG === "en" ? CARDS_EN[id]?.name : null) ?? CARDS[id]?.name ?? id;
-const cardDesc = (id) => (LANG === "en" ? CARDS_EN[id]?.desc : null) ?? CARDS[id]?.desc ?? "";
-const lvName = (n, zh) => (LANG === "en" ? LEVEL_EN[n] ?? zh : zh) ?? "";
-const lvTag = (n) => L(`第${n}关`, `Lv ${n}`);
+// language: the host's i18n module (local/src/i18n) owns the choice (gl.locale > the pre-i18n
+// bh-local-player pick > browser > en) and hands dictionaries + getter down through scripts/lib/i18n.js
+// (scripts/ must stay import-free: game.js is also loaded as a string path by templates/player.js).
+// Every string reads the dictionaries through tr(); LANG mirrors the live code for the few branches
+// that are layout, not copy (record-banner font metrics) and for the switch chip.
+let LANG = "zh";
+const cardName = (id) => tr(`card.${id}.name`);
+const cardDesc = (id) => tr(`card.${id}.desc`);
+const lvName = (n, zh) => (n && has(`level.${n}.name`) ? tr(`level.${n}.name`) : zh ?? "");
+const lvTag = (n) => tr("level.tag", { n });
 let lastSend = 0, down = false, skew = 0, declinedFor = -1;
 
 // P9-r8 · focus retention across the whole-HUD rewrite. See the note at the queueMicrotask in render() for
@@ -639,7 +641,7 @@ function showResult() {
 }
 
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const scoreLine = (s) => { const r = s.result; if (!r) return ""; return `<div style="background:#1d2340;border-radius:12px;padding:6px 10px 8px;margin-bottom:10px;color:#fff"><div style="font-size:11px;opacity:.75;font-weight:400">${L("本局得分", "Score")}${r.best ? ` <span style="background:#f5a300;border-radius:6px;padding:0 5px;color:#fff">${L("最佳", "BEST")}</span>` : ""}</div><div class="stroke-s" style="font-size:32px;color:#ffd23f;line-height:1.1">${fmt(r.score)}</div><div style="font-size:13px;opacity:.9">${r.rank ? L(`本关排名 第${r.rank}名`, `Rank #${r.rank} on this level`) : L("排名计算中…", "Ranking…")}</div></div>`; };
+const scoreLine = (s) => { const r = s.result; if (!r) return ""; return `<div style="background:#1d2340;border-radius:12px;padding:6px 10px 8px;margin-bottom:10px;color:#fff"><div style="font-size:11px;opacity:.75;font-weight:400">${tr("score.title")}${r.best ? ` <span style="background:#f5a300;border-radius:6px;padding:0 5px;color:#fff">${tr("score.best")}</span>` : ""}</div><div class="stroke-s" style="font-size:32px;color:#ffd23f;line-height:1.1">${fmt(r.score)}</div><div style="font-size:13px;opacity:.9">${r.rank ? tr("score.rank", { n: r.rank }) : tr("score.rankWait")}</div></div>`; };
 // P9-r8 · one way to write a menu control. The top bar keeps a11y() (R5/R6) and is not touched:
 // role=button on a div is a preserved win and re-deciding it is not this round's business. What was
 // wrong with it was that it was never applied to the MENU, where every control was a bare <div onclick>
@@ -650,7 +652,7 @@ const scoreLine = (s) => { const r = s.result; if (!r) return ""; return `<div s
 // the inline onkeydown dance the top bar still needs is not repeated here. Every one of them also gets a
 // STABLE data-k, and that is what makes item 3 possible at all: #hud is rebuilt from a string on every
 // state tick, so a node identity is worth nothing across a tick and a NAME is everything.
-const mbtn = (k, zh, en, extra = "") => `type="button" data-k="${k}" aria-label="${esc(L(zh, en))}"${extra}`;
+const mbtn = (k, key, params, extra = "") => `type="button" data-k="${k}" aria-label="${esc(tr(key, params))}"${extra}`;
 // a full-bleed dismiss layer is not a control, and putting one in the tab ring is a bug of its own. It is
 // marked as what it is so an accessibility audit can skip it instead of guessing from its size.
 const SCRIM = 'aria-hidden="true"';
@@ -658,31 +660,31 @@ const SCRIM = 'aria-hidden="true"';
 const fmt = (n) => Math.max(0, Math.round(n ?? 0)).toLocaleString("en-US");
 
 // ---- 玩法帮助: the ? button (and H) opens it; everything a new player needs, one scrolling card
-const MON_EN = [["#7dd35a", "Green", "Basic monster: steps down one row per turn and rams you at the bottom"], ["#4f7fe0", "Blue Robot", "More HP, hits harder"], ["#9b3fe0", "Super", "Purple outline: fires a red orb at you every turn"], ["#f08ab4", "Healer", "Hit it to heal yourself: more hits, more healing"], ["#f5c21a", "Mystery", "Pops on one touch and gives a bonus skill card"], ["#d8323a", "BOSS", "Arrives on waves 10/20/30, fills 2×2 cells, takes turns summoning, raining orbs and shielding; drops 300 coins and a card"]];
-const MON = [["#7dd35a", "绿怪", "普通怪，每回合往下走一格，到最底下会撞你"], ["#4f7fe0", "蓝机器人", "血更厚，撞得更疼"], ["#9b3fe0", "超级怪", "紫色描边，每回合朝你打一发红色光球"], ["#f08ab4", "补血怪", "打它就给你回血，连打越多回得越多"], ["#f5c21a", "问号怪", "碰一下就爆，送一张额外技能卡"], ["#d8323a", "魔王 BOSS", "第10/20/30波出场，占2×2格，轮流召唤小弟、光球雨、全员护盾；打爆送300金币和技能卡"]];
+// the help panel's monster almanac: colour chip + monster.<id>.name/.desc from the dictionaries
+const MONSTERS = [["#7dd35a", "green"], ["#4f7fe0", "blue"], ["#9b3fe0", "super"], ["#f08ab4", "heal"], ["#f5c21a", "mystery"], ["#d8323a", "boss"]];
 function helpPanel(topPad) {
   const sec = (t) => `<div style="font-size:16px;color:#1d2340;margin:12px 0 6px;border-left:5px solid #3b82f6;padding-left:8px">${t}</div>`;
   const line = (t) => `<div style="font-size:14px;font-weight:400;color:#33405e;line-height:1.5;margin:3px 0">${t}</div>`;
   return `<div class="absolute inset-0 pointer-events-auto" style="background:#0b1030a0;z-index:40" ${SCRIM} onclick="sendAction('menu',{m:'help'})"></div>
     <div class="panel pointer-events-auto" style="top:calc(${topPad} + 10px);z-index:41;animation:pop .25s ease-out">
-      <div class="phead stroke" style="background:linear-gradient(#ffd45a,#f0a300)">${L("玩法帮助", "How to Play")}<button class="xbtn" ${mbtn("x-help", "关闭玩法帮助", "Close how to play")} onclick="sendAction('menu',{m:'help'})">${closeGlyph}</button></div>
+      <div class="phead stroke" style="background:linear-gradient(#ffd45a,#f0a300)">${tr("help.title")}<button class="xbtn" ${mbtn("x-help", "help.close")} onclick="sendAction('menu',{m:'help'})">${closeGlyph}</button></div>
       <div style="max-height:min(66vh,560px);overflow-y:auto;padding:4px 14px 16px;touch-action:pan-y">
-        ${sec(L("怎么玩", "How to play"))}
-        ${line(L("电脑：按住鼠标拖到想打的地方，白色虚线就是子弹真实的路线；松手开火。", "Desktop: hold the mouse and drag to your target. The white dashed line is the real path; release to fire."))}
-        ${line(L("手机：手指按住想打的位置，瞄准线马上出现，按住拖动微调，松手发射；拖回小兵下方再松手就取消。", "Phone: press where you want to hit and the aim line appears. Drag to adjust, lift to fire; drag back below the soldier to cancel."))}
-        ${line(L("子弹会在墙壁和怪物之间来回弹，<b>从空出来的那条通道打进后排</b>，一颗子弹能连撞几十下。", "Shots bounce between walls and monsters. <b>Send them up the open lane into the back rows</b> and one shot can hit dozens of times."))}
-        ${line(L("子弹全部回来后，怪物往下走一格，新的一排从上面出来。", "When every shot is back, monsters step down a row and a new row appears at the top."))}
-        ${sec(L("输赢", "Win & lose"))}
-        ${line(L("撑过第30波并把场上的怪全部清掉，就通关。血量掉到0就输了，每局可以复活一次。", "Survive wave 30 and clear the board to win. HP at 0 loses; you can revive once per run."))}
-        ${line(L("通关时剩的血越多星越多：80%以上且没复活拿三星。", "More HP left means more stars: 80%+ with no revive earns three."))}
-        ${sec(L("怪物", "Monsters"))}
-        ${(LANG === "en" ? MON_EN : MON).map(([c, n, d]) => `<div style="display:flex;gap:10px;align-items:center;margin:6px 0"><div style="width:26px;height:26px;border-radius:7px;background:${c};border:3px solid #1d2340;flex:none"></div><div style="font-size:14px;color:#1d2340">${n}<div style="font-weight:400;color:#33405e;font-size:13px">${d}</div></div></div>`).join("")}
-        ${sec(L("技能卡", "Skill cards"))}
-        ${line(L("每隔几波可以挑一张技能卡，同一张可以升级。", "Every few waves you pick a skill card; picking the same one levels it up."))}
-        ${Object.entries(CARDS).map(([id, c]) => `<div style="display:flex;gap:10px;align-items:center;margin:6px 0">${icon(id, 34)}<div style="font-size:14px;color:#1d2340">${cardName(id)} <span style="font-weight:400;font-size:12px;opacity:.6">${L(`最高${c.max > 20 ? "∞" : c.max}级`, `max Lv ${c.max > 20 ? "∞" : c.max}`)}</span><div style="font-weight:400;color:#33405e;font-size:13px">${cardDesc(id)}</div></div></div>`).join("")}
-        ${sec(L("小技巧", "Tips"))}
-        ${line(L("连击破本关纪录会回血，连得越多回得越多。", "Beating this level's combo record heals you; the bigger the combo, the bigger the heal."))}
-        ${line(L("左上角可以暂停、切换2倍速；点「第几关」选关，🏆看排行榜。键盘：P暂停、F倍速、R重来、H帮助。", "Top left: pause and 2x speed; tap the level chip to pick a level, 🏆 for the leaderboard. Keys: P pause, F speed, R restart, H help."))}
+        ${sec(tr("help.sec.how"))}
+        ${line(tr("help.desktop"))}
+        ${line(tr("help.phone"))}
+        ${line(tr("help.bounce"))}
+        ${line(tr("help.turn"))}
+        ${sec(tr("help.sec.winlose"))}
+        ${line(tr("help.winlose"))}
+        ${line(tr("help.stars"))}
+        ${sec(tr("help.sec.monsters"))}
+        ${MONSTERS.map(([c, id]) => `<div style="display:flex;gap:10px;align-items:center;margin:6px 0"><div style="width:26px;height:26px;border-radius:7px;background:${c};border:3px solid #1d2340;flex:none"></div><div style="font-size:14px;color:#1d2340">${tr(`monster.${id}.name`)}<div style="font-weight:400;color:#33405e;font-size:13px">${tr(`monster.${id}.desc`)}</div></div></div>`).join("")}
+        ${sec(tr("help.sec.cards"))}
+        ${line(tr("help.cards"))}
+        ${Object.entries(CARDS).map(([id, c]) => `<div style="display:flex;gap:10px;align-items:center;margin:6px 0">${icon(id, 34)}<div style="font-size:14px;color:#1d2340">${cardName(id)} <span style="font-weight:400;font-size:12px;opacity:.6">${tr("help.maxlvl", { max: c.max > 20 ? "∞" : c.max })}</span><div style="font-weight:400;color:#33405e;font-size:13px">${cardDesc(id)}</div></div></div>`).join("")}
+        ${sec(tr("help.sec.tips"))}
+        ${line(tr("help.tips.combo"))}
+        ${line(tr("help.tips.chrome"))}
       </div></div>`;
 }
 
@@ -797,9 +799,7 @@ export default function render(ctx, player) {
   captureFocus();
   queueMicrotask(restoreFocus);
   const s = player.state ?? {}, now = ctx.now();
-  const det = detectLang();
-  LANG = s.lang === "zh" || s.lang === "en" ? s.lang : det;
-  if (s.langAuto !== det && (autoSent !== det || Date.now() - autoAt > 3000)) { autoSent = det; autoAt = Date.now(); try { sendAction("lang", { auto: det }); } catch {} }
+  LANG = curLang(); // the host's i18n module is the only authority; hud.js feeds the choice into the game state
   skew = Date.now() - now;
   const phase = s.phase ?? "aim";
   const hpPct = Math.max(0, Math.min(100, 100 * (s.hp ?? 0) / (s.maxHp || 1)));
@@ -823,7 +823,7 @@ export default function render(ctx, player) {
   // (this.click() re-dispatches, so the same inline handler runs — no second code path to keep in sync).
   // Scope note: the menu chrome (.xbtn / .tab / .card) has the same gap and is NOT fixed here — see
   // docs/logs/P9-r5.md §5 for the hand-off.
-  const a11y = (zh, en) => ` role="button" tabindex="0" aria-label="${esc(L(zh, en))}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"`;
+  const a11y = (key, params) => ` role="button" tabindex="0" aria-label="${esc(tr(key, params))}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"`;
   // P9-r6 · both control rows are ONE flex column (.topbar), so the gap between them is --sp, the same
   // value as the gap inside them. They used to be two independently positioned divs at safeTop+14 and
   // safeTop+66 — a 4px row gap belonging to no tier, and a row-2 offset that had to be re-derived by hand
@@ -831,19 +831,19 @@ export default function render(ctx, player) {
   // the BOSS plate carries z-index 12 and the banner z-index 30, and the rows sit at the left anyway.
   html += `<div class="topbar" style="left:14px;top:${topPad};--ring:${ringCss("topbar")}">
     <div class="toprow">
-    <div class="rbtn pointer-events-auto" data-k="pause"${a11y(s.paused ? "继续游戏" : "暂停游戏", s.paused ? "Resume" : "Pause")} onclick="sendAction('pause')">${s.paused
+    <div class="rbtn pointer-events-auto" data-k="pause"${a11y(s.paused ? "hud.resume" : "hud.pause")} onclick="sendAction('pause')">${s.paused
       ? `<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 2l12 7-12 7z" fill="#fff"/></svg>`
       : `<svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="2" width="4.5" height="14" rx="1.5" fill="#fff"/><rect x="10.5" y="2" width="4.5" height="14" rx="1.5" fill="#fff"/></svg>`}</div>
-    <div class="rbtn spd pointer-events-auto" data-k="speed"${a11y(fast ? "关闭 2 倍速" : "开启 2 倍速", fast ? "Turn off 2x speed" : "Turn on 2x speed")} style="${fast ? "background:#f5a300" : ""}" onclick="sendAction('speed')">
+    <div class="rbtn spd pointer-events-auto" data-k="speed"${a11y(fast ? "hud.speed.off" : "hud.speed.on")} style="${fast ? "background:#f5a300" : ""}" onclick="sendAction('speed')">
       <svg width="13" height="12" viewBox="0 0 20 18">${fast ? `<path d="M1 2l9 7-9 7zM10 2l9 7-9 7z" fill="#fff"/>` : `<path d="M5 2l12 7-12 7z" fill="#fff"/>`}</svg>
       <span class="stroke-s spd-x">x${fast ? 2 : 1}</span></div>
-    <div id="round-${s.round ?? 1}" class="waveplate" role="status" aria-label="${esc(L(`第 ${Math.min(s.round ?? 1, s.waves ?? 30)} 波，共 ${s.waves ?? 30} 波`, `Wave ${Math.min(s.round ?? 1, s.waves ?? 30)} of ${s.waves ?? 30}`))}" style="animation:${roundPop ? "pop .35s ease-out" : "none"}"><span class="waverun" aria-hidden="true"><span class="wave-n">${Math.min(s.round ?? 1, s.waves ?? 30)}</span><span class="wave-s">/${s.waves ?? 30}</span></span></div>
+    <div id="round-${s.round ?? 1}" class="waveplate" role="status" aria-label="${esc(tr("hud.wave.aria", { n: Math.min(s.round ?? 1, s.waves ?? 30), total: s.waves ?? 30 }))}" style="animation:${roundPop ? "pop .35s ease-out" : "none"}"><span class="waverun" aria-hidden="true"><span class="wave-n">${Math.min(s.round ?? 1, s.waves ?? 30)}</span><span class="wave-s">/${s.waves ?? 30}</span></span></div>
     </div>
     <div class="toprow">
-    <div class="pointer-events-auto lvchip" data-k="lvchip"${a11y(`选择关卡：${lvTag(s.level ?? 1)} ${lvName(s.level ?? 1, s.levelName)}`, `Choose level: ${lvTag(s.level ?? 1)} ${lvName(s.level ?? 1, s.levelName)}`)} onclick="sendAction('menu',{m:'levels'})"><span style="color:#ffd23f">${lvTag(s.level ?? 1)}</span><span class="lvname" style="font-weight:400;opacity:.9;font-size:13px">${lvName(s.level ?? 1, s.levelName)}</span><span style="font-size:11px">▼</span></div>
-    <div class="rbtn pointer-events-auto" data-k="board"${a11y("排行榜", "Leaderboard")} onclick="sendAction('menu',{m:'board',tab:'level'})">${trophySvg(26)}</div>
-    <div class="rbtn pointer-events-auto helpbtn" data-k="help"${a11y("玩法帮助", "How to play")} style="background:linear-gradient(#ffd45a,#f0a300)" onclick="sendAction('menu',{m:'help'})">${helpQSvg(26)}</div>
-    <div class="pointer-events-auto langchip" data-k="lang" role="button" tabindex="0" aria-label="${esc(L(`切换语言，当前${LANG === "zh" ? "中文" : "English"}`, `Switch language, currently ${LANG === "zh" ? "Chinese" : "English"}`))}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="sendAction('lang',{pick:'${LANG === "en" ? "zh" : "en"}'})">${[["zh", "中"], ["en", "EN"]].map(([id, t]) => `<div style="min-width:36px;display:flex;align-items:center;justify-content:center;padding:0 7px;${LANG === id ? "background:#3b82f6;color:#fff" : "color:#ffffff80"}">${t}</div>`).join("")}</div>
+    <div class="pointer-events-auto lvchip" data-k="lvchip"${a11y("hud.lv.aria", { tag: lvTag(s.level ?? 1), name: lvName(s.level ?? 1, s.levelName) })} onclick="sendAction('menu',{m:'levels'})"><span style="color:#ffd23f">${lvTag(s.level ?? 1)}</span><span class="lvname" style="font-weight:400;opacity:.9;font-size:13px">${lvName(s.level ?? 1, s.levelName)}</span><span style="font-size:11px">▼</span></div>
+    <div class="rbtn pointer-events-auto" data-k="board"${a11y("hud.board")} onclick="sendAction('menu',{m:'board',tab:'level'})">${trophySvg(26)}</div>
+    <div class="rbtn pointer-events-auto helpbtn" data-k="help"${a11y("hud.help")} style="background:linear-gradient(#ffd45a,#f0a300)" onclick="sendAction('menu',{m:'help'})">${helpQSvg(26)}</div>
+    <div class="pointer-events-auto langchip" data-k="lang" role="button" tabindex="0" aria-label="${esc(tr("hud.lang.aria", { cur: NATIVE[LANG] }))}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="window.setGLLocale('${LANG === "en" ? "zh" : "en"}')">${[["zh", "中"], ["en", "EN"]].map(([id, t]) => `<div style="min-width:36px;display:flex;align-items:center;justify-content:center;padding:0 7px;${LANG === id ? "background:#3b82f6;color:#fff" : "color:#ffffff80"}">${t}</div>`).join("")}</div>
     </div>
   </div>`;
   // BOSS: a compact crimson-and-gold plate in the free top-centre strip while it lives, and a warning banner as it lands
@@ -851,13 +851,13 @@ export default function render(ctx, player) {
     const bp = Math.max(0, Math.min(100, 100 * s.boss.hp / s.boss.max));
     html += `<div class="bossbar" style="width:min(58vw,440px)">
       <div style="display:flex;align-items:center;gap:8px;background:#2a0d16f0;border:3px solid #12060a;border-radius:14px;padding:5px 10px;box-shadow:0 4px 0 #0b1030a0">
-        ${crownSvg(20)}<span class="stroke-s" style="font-size:13px;color:#ffd23f;white-space:nowrap">${L("魔王", "BOSS")}</span>
+        ${crownSvg(20)}<span class="stroke-s" style="font-size:13px;color:#ffd23f;white-space:nowrap">${tr("hud.boss")}</span>
         <div style="flex:1;height:18px;border-radius:9px;background:#3a0d16;border:2px solid #27131a;box-shadow:inset 0 2px 4px #00000060;overflow:hidden;position:relative">
           <div style="height:100%;width:${bp.toFixed(1)}%;background:linear-gradient(#ff6b6b,#c4122f);transition:width .15s"></div>
           <div class="stroke-s" style="position:absolute;inset:0;text-align:center;font-size:12px;line-height:14px">${fmt(s.boss.hp)} / ${fmt(s.boss.max)}</div></div></div></div>`;
   }
   if (now - (s.bossAt ?? 0) < 2400) html += `<div id="bossin-${s.bossAt}" class="absolute inset-x-0 text-center" style="top:22%;z-index:30;pointer-events:none">
-    <span class="stroke" style="display:inline-block;background:#2a0d16cc;border:3px solid #7a1020;border-radius:14px;padding:8px 20px;font-size:34px;color:#ff5252;letter-spacing:2px;animation:bossin 2.4s ease-out both">${L("⚠ BOSS 来袭 ⚠", "⚠ BOSS INCOMING ⚠")}</span></div>`;
+    <span class="stroke" style="display:inline-block;background:#2a0d16cc;border:3px solid #7a1020;border-radius:14px;padding:8px 20px;font-size:34px;color:#ff5252;letter-spacing:2px;animation:bossin 2.4s ease-out both">${tr("hud.boss.incoming")}</span></div>`;
   html += `<div id="coinplate" class="absolute coinplate" style="right:calc(${RAIL} + 20px);top:${topPad};--ring:${ringCss("topbar")}">
     <span class="coin" id="coinicon"></span><span id="coins" class="stroke-s coinnum">${fmt(shown)}</span></div>`;
 
@@ -865,9 +865,9 @@ export default function render(ctx, player) {
   if (s.record && Date.now() - (recSeen[s.record.at] ??= Date.now()) < 2400) {
     const r = s.record;
     html += `<div id="rec-${r.at}" style="position:absolute;left:50%;top:30%;transform:translateX(-50%);text-align:center;pointer-events:none;animation:recpop 2.4s ease-out forwards;z-index:30">
-      <div class="stroke-s" style="font-size:${L(34, 24)}px;color:#ffd23f;letter-spacing:${L(2, 0)}px;white-space:nowrap">${L(`连击新纪录 ${r.n}!`, `New combo record ${r.n}!`)}</div>
-      ${r.prev ? `<div class="stroke-s" style="font-size:15px;color:#fff;opacity:.85">${L(`上次最高 ${r.prev}`, `Previous best ${r.prev}`)}</div>` : ""}
-      <div class="stroke-s" style="font-size:28px;color:#46ff6e;margin-top:2px">${r.heal > 0 ? L(`回血 +${fmt(r.heal)}`, `Heal +${fmt(r.heal)}`) : L("血量已满", "HP full")}</div></div>`;
+      <div class="stroke-s" style="font-size:${LANG === "en" ? 24 : 34}px;color:#ffd23f;letter-spacing:${LANG === "en" ? 0 : 2}px;white-space:nowrap">${tr("hud.record", { n: r.n })}</div>
+      ${r.prev ? `<div class="stroke-s" style="font-size:15px;color:#fff;opacity:.85">${tr("hud.record.prev", { n: r.prev })}</div>` : ""}
+      <div class="stroke-s" style="font-size:28px;color:#46ff6e;margin-top:2px">${r.heal > 0 ? tr("hud.record.heal", { n: fmt(r.heal) }) : tr("hud.record.full")}</div></div>`;
   }
   // ---- combo: red number + 连击, tilted, near the right wall; it kicks per hit and fades itself 1.2 s after the last
   if ((s.combo ?? 0) >= 2 && (phase === "fire" || phase === "step")) {
@@ -888,7 +888,7 @@ export default function render(ctx, player) {
     html += `<div class="absolute text-center" style="right:calc(${RAIL} + 18px + ${cKick}px);top:calc(${topPad} + 70px)">
       <div id="combo-${s.combo}" style="transform:rotate(-8deg);animation:kick .2s ease-out,cfade .35s 1.2s forwards">
         <div style="color:${big};font-size:${Math.min(80, 50 + s.combo * 0.8)}px;line-height:.9;-webkit-text-stroke:0;text-shadow:-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff,3px 3px 0 #fff,0 -3px 0 #fff,0 3px 0 #fff,-5px 0 0 #fff,5px 0 0 #fff,0 7px 0 #7a0014,4px 7px 0 #7a0014">${s.combo}</div>
-        <div style="color:${big};font-size:19px;margin-top:4px;text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,0 3px 0 #7a0014">${L("连击", "COMBO")}</div>
+        <div style="color:${big};font-size:19px;margin-top:4px;text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,0 3px 0 #7a0014">${tr("hud.combo")}</div>
       </div></div>`;
   }
 
@@ -917,28 +917,28 @@ export default function render(ctx, player) {
 
   // ---- first-seconds hint: a fading strip in the reserved bottom lane — the battlefield's top row stays clear
   // (never under a menu/pause panel: a full-screen panel owns the whole viewport, P9-r3)
-  if (phase === "aim" && !s.menu && !s.paused && (s.round ?? 1) === 1 && now - (s.startedAt ?? 0) < 9000) html += `<div id="hintdock" class="hintdock"><div class="hintpill" id="hintpill">${isTouch() ? L("按住目标瞄准，松手发射", "Press your target to aim, lift to fire") : L("按住拖动瞄准，松手发射", "Hold & drag to aim, release to fire")}</div></div>`;
+  if (phase === "aim" && !s.menu && !s.paused && (s.round ?? 1) === 1 && now - (s.startedAt ?? 0) < 9000) html += `<div id="hintdock" class="hintdock"><div class="hintpill" id="hintpill">${tr(isTouch() ? "hud.hint.touch" : "hud.hint.desktop")}</div></div>`;
 
   // ---- skill cards
   if (phase === "cards" && s.cards) {
     const free = (s.rerolls ?? 0) > 0, rich = (s.coins ?? 0) >= REROLL_COST;
     html += `<div class="absolute inset-0 pointer-events-auto" ${SCRIM} style="background:#0b1030b0;animation:fadein .2s"></div>
     <div data-modal class="panel pointer-events-auto" style="top:50%;transform:translateY(-50%)"><div style="animation:pop .3s ease-out">
-      <div class="phead stroke" style="${s.cardsBonus ? "background:linear-gradient(#ffd23f,#f0a300)" : ""}">${s.cardsBonus ? L("❓ 技能补给", "❓ Bonus Card") : L("选择技能", "Pick a Skill")}</div>
+      <div class="phead stroke" style="${s.cardsBonus ? "background:linear-gradient(#ffd23f,#f0a300)" : ""}">${s.cardsBonus ? tr("cards.bonus.head") : tr("cards.head")}</div>
       <div style="padding:12px;display:flex;flex-direction:column;gap:10px">
-      ${s.cards.map((id, i) => { const c = { name: cardName(id), desc: cardDesc(id) }, lvl = s.skills?.[id] ?? 0; return `<button class="card" id="card-${i}-${id}-${s.cardsAt}" ${mbtn(`card-${i}`, `${L("选择技能卡", "Choose skill card")}: ${c.name ?? id}`, `Choose skill card: ${c.name ?? id}`)} style="animation:pop .3s ${i * 0.07}s ease-out both" onclick="sendAction('pick',{i:${i}})">
+      ${s.cards.map((id, i) => { const c = { name: cardName(id), desc: cardDesc(id) }, lvl = s.skills?.[id] ?? 0; return `<button class="card" id="card-${i}-${id}-${s.cardsAt}" ${mbtn(`card-${i}`, "cards.choose.aria", { name: c.name ?? id })} style="animation:pop .3s ${i * 0.07}s ease-out both" onclick="sendAction('pick',{i:${i}})">
         ${icon(id, 52)}
-        <div style="color:var(--ink);flex:1;min-width:0"><div style="font-size:18px;color:#2a5bd7">${c.name ?? id}${lvl ? ` <span style="font-size:11px;color:#fff;background:#f5a300;border-radius:6px;padding:1px 5px;vertical-align:2px">Lv${lvl}→${lvl + 1}</span>` : ` <span style="font-size:11px;color:#fff;background:#2fc265;border-radius:6px;padding:1px 5px;vertical-align:2px">${L("新", "NEW")}</span>`}</div><div style="font-size:12px;color:#5a6484;font-weight:400;line-height:1.3">${c.desc ?? ""}</div></div></button>`; }).join("")}
+        <div style="color:var(--ink);flex:1;min-width:0"><div style="font-size:18px;color:#2a5bd7">${c.name ?? id}${lvl ? ` <span style="font-size:11px;color:#fff;background:#f5a300;border-radius:6px;padding:1px 5px;vertical-align:2px">Lv${lvl}→${lvl + 1}</span>` : ` <span style="font-size:11px;color:#fff;background:#2fc265;border-radius:6px;padding:1px 5px;vertical-align:2px">${tr("cards.new")}</span>`}</div><div style="font-size:12px;color:#5a6484;font-weight:400;line-height:1.3">${c.desc ?? ""}</div></div></button>`; }).join("")}
       <div class="flex justify-center" style="margin-top:4px;gap:12px">
-        <button class="btn ${free ? "" : "off"}" ${mbtn("reroll-free", `${L("免费重置技能卡", "Free reroll")} x${s.rerolls ?? 0}`, `Free reroll x${s.rerolls ?? 0}`)} style="background:linear-gradient(#5be38a,#27b556);height:44px;flex:1;max-width:140px;font-size:17px" onclick="sendAction('reroll',{paid:false})">
-          <svg width="20" height="20" viewBox="0 0 20 20"><path d="M16 7a7 7 0 1 0 1 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M17 2v6h-6z" fill="#fff"/></svg><span class="stroke-s">${L("重置", "Reroll")}</span><span class="stroke-s" style="font-size:12px">×${s.rerolls ?? 0}</span></button>
-        <button class="btn ${rich ? "" : "off"}" ${mbtn("reroll-paid", `${L("花金币重置技能卡", "Reroll with coins")} ${REROLL_COST}`, `Reroll with coins ${REROLL_COST}`)} style="background:linear-gradient(#ffd966,#f5a300);height:44px;flex:1;max-width:140px;font-size:17px" onclick="sendAction('reroll',{paid:true})">
-          <span class="coin" style="width:18px;height:18px"></span><span class="stroke-s" style="font-size:13px">${REROLL_COST}</span><span class="stroke-s">${L("重置", "Reroll")}</span></button>
+        <button class="btn ${free ? "" : "off"}" ${mbtn("reroll-free", "cards.reroll.free.aria", { n: s.rerolls ?? 0 })} style="background:linear-gradient(#5be38a,#27b556);height:44px;flex:1;max-width:140px;font-size:17px" onclick="sendAction('reroll',{paid:false})">
+          <svg width="20" height="20" viewBox="0 0 20 20"><path d="M16 7a7 7 0 1 0 1 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M17 2v6h-6z" fill="#fff"/></svg><span class="stroke-s">${tr("cards.reroll")}</span><span class="stroke-s" style="font-size:12px">×${s.rerolls ?? 0}</span></button>
+        <button class="btn ${rich ? "" : "off"}" ${mbtn("reroll-paid", "cards.reroll.paid.aria", { n: REROLL_COST })} style="background:linear-gradient(#ffd966,#f5a300);height:44px;flex:1;max-width:140px;font-size:17px" onclick="sendAction('reroll',{paid:true})">
+          <span class="coin" style="width:18px;height:18px"></span><span class="stroke-s" style="font-size:13px">${REROLL_COST}</span><span class="stroke-s">${tr("cards.reroll")}</span></button>
       </div></div></div></div>`;
   }
 
   // ---- paused
-  if (s.paused) html += `<div class="absolute inset-0 pointer-events-auto flex flex-col items-center justify-center" ${SCRIM} style="background:#0b1030a8;gap:16px;padding-right:${RAIL};padding-left:12px" onclick="sendAction('pause')"><div class="stroke" style="font-size:46px;letter-spacing:2px">${L("暂停", "Paused")}</div><button class="btn" ${mbtn("resume", "继续游戏", "Resume")} style="background:linear-gradient(#5be38a,#27b556);height:54px;width:200px;font-size:22px"><span class="stroke-s">${L("继续", "Resume")}</span></button><div style="font-size:13px;opacity:.75;font-weight:400">${L("点击任意处继续 · P / ESC", "Tap anywhere to resume · P / ESC")}</div></div>`;
+  if (s.paused) html += `<div class="absolute inset-0 pointer-events-auto flex flex-col items-center justify-center" ${SCRIM} style="background:#0b1030a8;gap:16px;padding-right:${RAIL};padding-left:12px" onclick="sendAction('pause')"><div class="stroke" style="font-size:46px;letter-spacing:2px">${tr("pause.title")}</div><button class="btn" ${mbtn("resume", "hud.resume")} style="background:linear-gradient(#5be38a,#27b556);height:54px;width:200px;font-size:22px"><span class="stroke-s">${tr("pause.resume")}</span></button><div style="font-size:13px;opacity:.75;font-weight:400">${tr("pause.tip")}</div></div>`;
 
   // ---- game over: the revive card counts down first, then the result card
   if (phase === "over") {
@@ -947,32 +947,32 @@ export default function render(ctx, player) {
     const canRevive = !s.revived && left > 0 && declinedFor !== overAt;
     html += `<div class="absolute inset-0 pointer-events-auto" ${SCRIM} style="background:#0b1030c0;animation:fadein .4s"></div>`;
     html += `<div id="revive" data-modal data-over="${overAt}" class="panel pointer-events-auto text-center" style="top:50%;transform:translateY(-50%);${canRevive ? "" : "display:none"}"><div style="animation:pop .35s ease-out">
-      <div class="phead stroke">${L("复活", "Revive")}<button class="xbtn" ${mbtn("x-revive", L("放弃复活", "Give up the revive"), L("Give up the revive", "Give up the revive"))} onclick="declineRevive()">${closeGlyph}</button></div>
+      <div class="phead stroke">${tr("revive.title")}<button class="xbtn" ${mbtn("x-revive", "revive.close")} onclick="declineRevive()">${closeGlyph}</button></div>
       <div style="color:var(--ink);padding:12px 14px 14px">
-        <div style="font-size:19px">${L("差一点就守住了！", "So close!")}</div>
+        <div style="font-size:19px">${tr("revive.soclose")}</div>
         <div style="position:relative;width:118px;height:118px;margin:10px auto 12px">
           <svg width="118" height="118" viewBox="0 0 100 100" style="transform:rotate(-90deg)"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#dde6f5" stroke-width="12"/>
             <circle cx="50" cy="50" r="40" fill="none" stroke="#ffc21a" stroke-width="12" stroke-linecap="round" stroke-dasharray="251" style="animation:ring ${REVIVE_S}s linear -${(elapsed / 1000).toFixed(2)}s forwards"/></svg>
           <div id="rv-num" class="stroke" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px;color:#ffd23f">${left}</div></div>
         <div style="display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #bcd0f0;border-radius:14px;padding:8px 10px;text-align:left">
           <svg width="44" height="40" viewBox="0 0 48 44" style="flex:none"><path d="M24 41S5 29 5 16a9 9 0 0 1 19-4 9 9 0 0 1 19 4c0 13-19 25-19 25z" fill="#ff4d6a" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/><path d="M13 14a5 5 0 0 1 6-3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-          <div style="flex:1"><div style="font-size:17px">${L("100% 满血", "100% HP")}</div><div style="font-size:12px;color:#5a6484;font-weight:400">${L("并清除最靠近英雄的三排怪物", "and clear the three rows closest to you")}</div></div></div>
-        <button class="btn" ${mbtn("revive", L("免费复活", "Free Revive"), L("Free Revive", "Free Revive"))} style="background:linear-gradient(#5be38a,#27b556);height:54px;font-size:23px;margin:14px auto 10px;width:210px;animation:pulse 1s infinite" onclick="sendAction('revive')"><span class="stroke-s">${L("免费复活", "Free Revive")}</span></button>
-        <button class="lnkbtn" ${mbtn("no-thanks", L("不，谢谢", "No thanks"), L("No thanks", "No thanks"))} style="font-size:15px;color:#6b7597;padding:12px 24px" onclick="declineRevive()">${L("不，谢谢", "No thanks")}</button>
+          <div style="flex:1"><div style="font-size:17px">${tr("revive.hp")}</div><div style="font-size:12px;color:#5a6484;font-weight:400">${tr("revive.hp.desc")}</div></div></div>
+        <button class="btn" ${mbtn("revive", "revive.btn")} style="background:linear-gradient(#5be38a,#27b556);height:54px;font-size:23px;margin:14px auto 10px;width:210px;animation:pulse 1s infinite" onclick="sendAction('revive')"><span class="stroke-s">${tr("revive.btn")}</span></button>
+        <button class="lnkbtn" ${mbtn("no-thanks", "revive.no")} style="font-size:15px;color:#6b7597;padding:12px 24px" onclick="declineRevive()">${tr("revive.no")}</button>
       </div></div></div>`;
     html += `<div id="result" data-modal class="panel pointer-events-auto text-center" style="top:50%;transform:translateY(-50%);${canRevive ? "display:none" : ""}"><div style="animation:pop .35s ease-out">
-      <div class="phead stroke" style="background:linear-gradient(#ff7a7a,#e53b3b)">${L("游戏结束", "Game Over")}</div>
+      <div class="phead stroke" style="background:linear-gradient(#ff7a7a,#e53b3b)">${tr("over.title")}</div>
       <div style="color:var(--ink);padding:14px">
-        <div style="font-size:15px;color:#5a6484">${L(`第${s.level ?? 1}关 · 坚持到第`, `Level ${s.level ?? 1} · reached wave`)}</div>
+        <div style="font-size:15px;color:#5a6484">${tr("over.reached", { n: s.level ?? 1 })}</div>
         <div class="stroke" style="font-size:64px;line-height:1.05;color:#ffd23f">${s.round ?? 1}</div>
-        <div style="font-size:15px;color:#5a6484;margin-bottom:12px">${L("波", "")} / ${s.waves ?? 30}${(s.round ?? 1) >= (s.best ?? 0) ? ` <span style="color:#fff;background:#f5a300;border-radius:6px;padding:1px 6px;font-size:12px">${L("新纪录", "NEW BEST")}</span>` : ""}</div>
+        <div style="font-size:15px;color:#5a6484;margin-bottom:12px">${tr("over.waves", { total: s.waves ?? 30 })}${(s.round ?? 1) >= (s.best ?? 0) ? ` <span style="color:#fff;background:#f5a300;border-radius:6px;padding:1px 6px;font-size:12px">${tr("over.newbest")}</span>` : ""}</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
-          ${[[L("最高连击", "Best combo"), s.bestCombo ?? 0, "#ff2d2d"], [L("击败", "Kills"), s.kills ?? 0, "#2a5bd7"], [L("最佳回合", "Best wave"), s.best ?? s.round ?? 1, "#f5a300"]].map(([l, v, c]) => `<div style="background:#fff;border:3px solid #bcd0f0;border-radius:12px;padding:6px 2px"><div style="font-size:11px;color:#6b7597;font-weight:400">${l}</div><div style="font-size:22px;color:${c}">${fmt(v)}</div></div>`).join("")}
+          ${[[tr("stat.combo"), s.bestCombo ?? 0, "#ff2d2d"], [tr("stat.kills"), s.kills ?? 0, "#2a5bd7"], [tr("stat.bestwave"), s.best ?? s.round ?? 1, "#f5a300"]].map(([l, v, c]) => `<div style="background:#fff;border:3px solid #bcd0f0;border-radius:12px;padding:6px 2px"><div style="font-size:11px;color:#6b7597;font-weight:400">${l}</div><div style="font-size:22px;color:${c}">${fmt(v)}</div></div>`).join("")}
         </div>
         ${scoreLine(s)}
         <div style="display:flex;gap:8px;justify-content:center">
-          <button class="btn" ${mbtn("retry", L("重新挑战", "Try Again"), L("Try Again", "Try Again"))} style="background:linear-gradient(#6aa8ff,#2f6fe0);height:52px;font-size:20px;flex:1" onclick="sendAction('restart')"><span class="stroke-s">${L("重新挑战", "Try Again")}</span></button>
-          <button class="btn" ${mbtn("trophy-result", L("查看排行榜", "Open the leaderboard"), L("Open the leaderboard", "Open the leaderboard"))} style="background:linear-gradient(#ffd45a,#f0a300);height:52px;font-size:20px;width:64px" onclick="sendAction('menu',{m:'board',tab:'level'})">${trophySvg(26)}</button></div>
+          <button class="btn" ${mbtn("retry", "over.retry")} style="background:linear-gradient(#6aa8ff,#2f6fe0);height:52px;font-size:20px;flex:1" onclick="sendAction('restart')"><span class="stroke-s">${tr("over.retry")}</span></button>
+          <button class="btn" ${mbtn("trophy-result", "over.board")} style="background:linear-gradient(#ffd45a,#f0a300);height:52px;font-size:20px;width:64px" onclick="sendAction('menu',{m:'board',tab:'level'})">${trophySvg(26)}</button></div>
       </div></div></div>`;
   }
 
@@ -985,20 +985,20 @@ export default function render(ctx, player) {
     let conf = "";
     for (let i = 0; i < 46; i++) { const k = (i * 37 + (s.level ?? 1) * 11) % 100; conf += `<i style="left:${(i * 53) % 100}%;background:${CC[i % 6]};width:${6 + (k % 6)}px;height:${10 + (k % 8)}px;animation:confall ${2.4 + (k % 20) / 10}s ${(i % 12) * 0.12}s linear both, confspin ${0.6 + (k % 7) / 10}s linear infinite"></i>`; }
     html += `<div id="conf-${s.overAt}" class="absolute inset-0" style="pointer-events:none;overflow:hidden;z-index:45">${conf}</div>`;
-    html += `<div id="cheer-${s.overAt}" class="absolute stroke" style="left:50%;top:9%;z-index:46;pointer-events:none;white-space:nowrap;font-size:44px;color:#ffd23f;letter-spacing:4px;animation:cheer 2.6s ease-out both${st >= 3 ? ", cheerbeat 0.9s 2.6s infinite" : ""}">${st >= 3 ? L("🌟 完美通关 🌟", "🌟 PERFECT 🌟") : L("🎉 恭喜通关 🎉", "🎉 LEVEL CLEAR 🎉")}</div>`;
+    html += `<div id="cheer-${s.overAt}" class="absolute stroke" style="left:50%;top:9%;z-index:46;pointer-events:none;white-space:nowrap;font-size:44px;color:#ffd23f;letter-spacing:4px;animation:cheer 2.6s ease-out both${st >= 3 ? ", cheerbeat 0.9s 2.6s infinite" : ""}">${st >= 3 ? tr("win.perfect") : tr("win.cheer")}</div>`;
     html += `<div id="win-${s.overAt}" data-modal class="panel pointer-events-auto text-center" style="top:50%;transform:translateY(-50%)"><div style="animation:pop .4s .9s ease-out both">
-      <div class="phead stroke" style="background:linear-gradient(#ffd45a,#f0a300)">${L(`第${s.level}关 通关!`, `Level ${s.level} clear!`)}</div>
+      <div class="phead stroke" style="background:linear-gradient(#ffd45a,#f0a300)">${tr("win.title", { n: s.level })}</div>
       <div style="color:var(--ink);padding:12px 14px 14px">
         <div style="display:flex;justify-content:center;gap:6px;margin:2px 0 6px">${[1, 2, 3].map((i) => `<svg width="${i === 2 ? 70 : 56}" height="${i === 2 ? 70 : 56}" viewBox="0 0 48 48" style="${i === 2 ? "margin-top:-8px;" : ""}animation:starin .45s ${0.25 + i * 0.25}s both"><path d="M24 4l6 13 14 1.5-10.5 9.5 3 14L24 35l-12.5 7 3-14L4 18.5 18 17z" fill="${i <= st ? "#ffd23f" : "#d5dcea"}" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/></svg>`).join("")}</div>
-        <div style="font-size:12px;color:#6b7597;font-weight:400;margin-bottom:8px">${st >= 3 ? L("完美通关!", "Perfect clear!") : st === 2 ? L("血量 ≥80% 且不复活 得三星", "HP ≥80% with no revive for three stars") : L("通关时血量 ≥50% 得两星", "Clear with HP ≥50% for two stars")}</div>
+        <div style="font-size:12px;color:#6b7597;font-weight:400;margin-bottom:8px">${st >= 3 ? tr("win.stars3") : st === 2 ? tr("win.stars2") : tr("win.stars1")}</div>
         ${scoreLine(s)}
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
-          ${[[L("最高连击", "Best combo"), s.bestCombo ?? 0, "#ff2d2d"], [L("击败", "Kills"), s.kills ?? 0, "#2a5bd7"], [L("剩余血量", "HP left"), s.hp ?? 0, "#22a355"]].map(([l, v, c]) => `<div style="background:#fff;border:3px solid #bcd0f0;border-radius:12px;padding:6px 2px"><div style="font-size:11px;color:#6b7597;font-weight:400">${l}</div><div style="font-size:20px;color:${c}">${fmt(v)}</div></div>`).join("")}
+          ${[[tr("stat.combo"), s.bestCombo ?? 0, "#ff2d2d"], [tr("stat.kills"), s.kills ?? 0, "#2a5bd7"], [tr("stat.hp"), s.hp ?? 0, "#22a355"]].map(([l, v, c]) => `<div style="background:#fff;border:3px solid #bcd0f0;border-radius:12px;padding:6px 2px"><div style="font-size:11px;color:#6b7597;font-weight:400">${l}</div><div style="font-size:20px;color:${c}">${fmt(v)}</div></div>`).join("")}
         </div>
         <div style="display:flex;gap:8px">
-          ${(s.level ?? 1) < 20 ? `<button class="btn" ${mbtn("next", L("下一关", "Next level"), L("Next level", "Next level"))} style="background:linear-gradient(#5be38a,#27b556);height:52px;font-size:20px;flex:1.4;animation:pulse 1.2s infinite" onclick="sendAction('next')"><span class="stroke-s">${L("下一关 ▶", "Next ▶")}</span></button>` : `<button class="btn" disabled aria-disabled="true" ${mbtn("allclear", L("已全部通关", "All levels cleared"), L("All levels cleared", "All levels cleared"))} style="background:linear-gradient(#c77dff,#8b2fd6);height:52px;font-size:18px;flex:1.4"><span class="stroke-s">${L("全部通关!", "All clear!")}</span></button>`}
-          <button class="btn" ${mbtn("again", L("再来一次", "Play again"), L("Play again", "Play again"))} style="background:linear-gradient(#6aa8ff,#2f6fe0);height:52px;font-size:17px;flex:1" onclick="sendAction('restart')"><span class="stroke-s">${L("再来", "Again")}</span></button>
-          <button class="btn" ${mbtn("trophy-win", L("查看排行榜", "Open the leaderboard"), L("Open the leaderboard", "Open the leaderboard"))} style="background:linear-gradient(#ffd45a,#f0a300);height:52px;font-size:20px;width:56px" onclick="sendAction('menu',{m:'board',tab:'level'})">${trophySvg(26)}</button>
+          ${(s.level ?? 1) < 20 ? `<button class="btn" ${mbtn("next", "win.next.aria")} style="background:linear-gradient(#5be38a,#27b556);height:52px;font-size:20px;flex:1.4;animation:pulse 1.2s infinite" onclick="sendAction('next')"><span class="stroke-s">${tr("win.next")}</span></button>` : `<button class="btn" disabled aria-disabled="true" ${mbtn("allclear", "win.allclear.aria")} style="background:linear-gradient(#c77dff,#8b2fd6);height:52px;font-size:18px;flex:1.4"><span class="stroke-s">${tr("win.allclear")}</span></button>`}
+          <button class="btn" ${mbtn("again", "win.again.aria")} style="background:linear-gradient(#6aa8ff,#2f6fe0);height:52px;font-size:17px;flex:1" onclick="sendAction('restart')"><span class="stroke-s">${tr("win.again")}</span></button>
+          <button class="btn" ${mbtn("trophy-win", "over.board")} style="background:linear-gradient(#ffd45a,#f0a300);height:52px;font-size:20px;width:56px" onclick="sendAction('menu',{m:'board',tab:'level'})">${trophySvg(26)}</button>
         </div></div></div></div>`;
   }
 
@@ -1008,13 +1008,13 @@ export default function render(ctx, player) {
     const un = s.devOpen ? 20 : s.unlocked ?? 1;
     html += `<div class="absolute inset-0 pointer-events-auto" style="background:#0b1030a0;z-index:40" ${SCRIM} onclick="sendAction('menu',{m:'levels'})"></div>`;
     html += `<div data-modal class="panel pointer-events-auto" style="top:50%;transform:translateY(-50%);z-index:41"><div style="animation:pop .3s ease-out">
-      <div class="phead stroke">${L("选择关卡", "Levels")}<button class="xbtn" ${mbtn("x-levels", L("关闭选关", "Close the level map"), L("Close the level map", "Close the level map"))} onclick="sendAction('menu',{m:'levels'})">${closeGlyph}</button></div>
+      <div class="phead stroke">${tr("levels.title")}<button class="xbtn" ${mbtn("x-levels", "levels.close")} onclick="sendAction('menu',{m:'levels'})">${closeGlyph}</button></div>
       <div style="padding:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;color:var(--ink)">
         ${Array.from({ length: 20 }, (_, i) => { const n = i + 1, open = n <= un, st = s.stars?.[n] ?? 0, cur = n === s.level;
-          return `<button class="tile" ${open ? mbtn(`tile-${n}`, `${L("进入关卡", "Go to level")} ${lvTag(n)}${st ? ` ${L("已得", "earned")} ${st} ★` : ""}`, `Go to level ${lvTag(n)}${st ? ` ${st} stars earned` : ""}`) : 'type="button" disabled aria-disabled="true"'} style="background:${!open ? "#aeb8c6" : cur ? "linear-gradient(#ffd45a,#f0a300)" : n % 5 === 0 ? "linear-gradient(#c77dff,#8b2fd6)" : "linear-gradient(#6aa8ff,#2f6fe0)"};${open ? "" : "cursor:default"}" ${open ? `onclick="sendAction('level',{n:${n}})"` : ""}>
+          return `<button class="tile" ${open ? mbtn(`tile-${n}`, st ? "levels.tile.aria" : "levels.tile.go", { tag: lvTag(n), n: st }) : 'type="button" disabled aria-disabled="true"'} style="background:${!open ? "#aeb8c6" : cur ? "linear-gradient(#ffd45a,#f0a300)" : n % 5 === 0 ? "linear-gradient(#c77dff,#8b2fd6)" : "linear-gradient(#6aa8ff,#2f6fe0)"};${open ? "" : "cursor:default"}" ${open ? `onclick="sendAction('level',{n:${n}})"` : ""}>
             ${open ? `<div class="stroke-s" style="font-size:22px;line-height:1;color:#fff">${n}</div><div style="font-size:10px;letter-spacing:-1px;margin-top:2px">${[1, 2, 3].map((k) => `<span style="color:${k <= st ? "#ffe45c" : "#ffffff55"}">★</span>`).join("")}</div>` : `<svg width="20" height="22" viewBox="0 0 20 22"><rect x="2" y="9" width="16" height="12" rx="3" fill="#fff" stroke="#1d2340" stroke-width="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="#1d2340" stroke-width="2.4"/></svg><div style="font-size:11px;color:#fff">${n}</div>`}</button>`; }).join("")}
       </div>
-      <div style="text-align:center;font-size:13px;color:#5a6484;padding:0 0 12px;font-weight:400">${L("总星数", "Stars")} <b style="color:#f0a300">${Object.values(s.stars ?? {}).reduce((a, b) => a + b, 0)}</b> / 60 · ${L("通关解锁下一关", "clear a level to unlock the next")}</div>
+      <div style="text-align:center;font-size:13px;color:#5a6484;padding:0 0 12px;font-weight:400">${tr("levels.stars")} <b style="color:#f0a300">${Object.values(s.stars ?? {}).reduce((a, b) => a + b, 0)}</b> / 60 · ${tr("levels.unlock")}</div>
     </div></div>`;
   }
 
@@ -1023,29 +1023,29 @@ export default function render(ctx, player) {
     const b = s.board, tab = b?.tab ?? "level", lvl = b?.level ?? s.level ?? 1;
     html += `<div class="absolute inset-0 pointer-events-auto" style="background:#0b1030a0;z-index:40" ${SCRIM} onclick="sendAction('menu',{m:'board'})"></div>`;
     html += `<div data-modal class="panel pointer-events-auto" style="top:50%;transform:translateY(-50%);z-index:41;max-height:calc(100vh - 40px);overflow:auto"><div style="animation:pop .3s ease-out">
-      <div class="phead stroke" style="background:linear-gradient(#ffd45a,#f0a300)"><span style="display:inline-flex;align-items:center;gap:6px">${trophySvg(22)}${L("排行榜", "Leaderboard")}</span><button class="xbtn" ${mbtn("x-board", L("关闭排行榜", "Close the leaderboard"), L("Close the leaderboard", "Close the leaderboard"))} onclick="sendAction('menu',{m:'board'})">${closeGlyph}</button></div>
+      <div class="phead stroke" style="background:linear-gradient(#ffd45a,#f0a300)"><span style="display:inline-flex;align-items:center;gap:6px">${trophySvg(22)}${tr("board.title")}</span><button class="xbtn" ${mbtn("x-board", "board.close")} onclick="sendAction('menu',{m:'board'})">${closeGlyph}</button></div>
       <div style="padding:10px 12px 12px;color:var(--ink)">
         <div style="display:flex;gap:6px;margin-bottom:8px;text-align:center">
-          <button class="tab" ${mbtn("tab-level", `${L("本关排行榜", "Leaderboard for")} ${lvTag(lvl)}`, `Leaderboard for ${lvTag(lvl)}`)} aria-pressed="${tab === "level"}" style="background:${tab === "level" ? "#3b82f6;color:#fff" : "#fff"}" onclick="sendAction('menu',{m:'board',tab:'level',lvl:${lvl}})">${lvTag(lvl)}</button>
-          <button class="tab" ${mbtn("tab-stars", L("总星榜", "Total stars board"), L("Total stars board", "Total stars board"))} aria-pressed="${tab === "stars"}" style="background:${tab === "stars" ? "#3b82f6;color:#fff" : "#fff"}" onclick="sendAction('menu',{m:'board',tab:'stars'})">${L("总星榜", "Total Stars")}</button></div>
+          <button class="tab" ${mbtn("tab-level", "board.tab.level.aria", { tag: lvTag(lvl) })} aria-pressed="${tab === "level"}" style="background:${tab === "level" ? "#3b82f6;color:#fff" : "#fff"}" onclick="sendAction('menu',{m:'board',tab:'level',lvl:${lvl}})">${lvTag(lvl)}</button>
+          <button class="tab" ${mbtn("tab-stars", "board.tab.stars.aria")} aria-pressed="${tab === "stars"}" style="background:${tab === "stars" ? "#3b82f6;color:#fff" : "#fff"}" onclick="sendAction('menu',{m:'board',tab:'stars'})">${tr("board.tab.stars")}</button></div>
         ${tab === "level" ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px">
-          <button class="navstep" ${lvl > 1 ? `${mbtn("board-prev", L("上一关的排行榜", "Previous level board"), L("Previous level board", "Previous level board"))} onclick="sendAction('menu',{m:'board',tab:'level',lvl:${lvl - 1}})"` : 'type="button" disabled aria-disabled="true" style="opacity:.3"'}>◀</button>
-          <span>${b?.rank ? `${L("我的名次", "My rank")} <b style="color:#f0a300">${L(`第${b.rank}名`, `#${b.rank}`)}</b>` : L("还没有成绩", "No score yet")}</span>
-          <button class="navstep" ${lvl < 20 ? `${mbtn("board-next", L("下一关的排行榜", "Next level board"), L("Next level board", "Next level board"))} onclick="sendAction('menu',{m:'board',tab:'level',lvl:${lvl + 1}})"` : 'type="button" disabled aria-disabled="true" style="opacity:.3"'}>▶</button></div>` : ""}
+          <button class="navstep" ${lvl > 1 ? `${mbtn("board-prev", "board.prev")} onclick="sendAction('menu',{m:'board',tab:'level',lvl:${lvl - 1}})"` : 'type="button" disabled aria-disabled="true" style="opacity:.3"'}>◀</button>
+          <span>${b?.rank ? `${tr("board.myrank")} <b style="color:#f0a300">${tr("board.rank", { n: b.rank })}</b>` : tr("board.noscore")}</span>
+          <button class="navstep" ${lvl < 20 ? `${mbtn("board-next", "board.next")} onclick="sendAction('menu',{m:'board',tab:'level',lvl:${lvl + 1}})"` : 'type="button" disabled aria-disabled="true" style="opacity:.3"'}>▶</button></div>` : ""}
         <div style="display:flex;flex-direction:column;gap:5px">
-          ${!b ? `<div style="text-align:center;padding:20px;color:#6b7597">${L("读取中…", "Loading…")}</div>` : b.error ? `<div style="text-align:center;padding:20px;color:#e53b3b">${L("排行榜暂时读不到", "Leaderboard unavailable")}</div>` : !b.top.length ? `<div style="text-align:center;padding:20px;color:#6b7597">${L("还没有人上榜，快来当第一名!", "No one here yet. Be the first!")}</div>` :
+          ${!b ? `<div style="text-align:center;padding:20px;color:#6b7597">${tr("board.loading")}</div>` : b.error ? `<div style="text-align:center;padding:20px;color:#e53b3b">${tr("board.error")}</div>` : !b.top.length ? `<div style="text-align:center;padding:20px;color:#6b7597">${tr("board.empty")}</div>` :
             b.top.map((r, i) => `<div class="brow" style="${r.me ? "background:#fff4c9;border-color:#f0a300" : ""}">
               ${i < 3 ? `<span class="rank" style="background:${["#ffd23f", "#d8e2f0", "#f0b27a"][i]}">${i + 1}</span>` : `<span style="width:24px;text-align:center;font-size:13px;color:#8a94ad;flex:none">${i + 1}</span>`}
-              <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}${r.me ? ` <span style="font-size:11px;color:#f0a300">(${L("我", "me")})</span>` : ""}</span>
-              ${tab === "stars" ? `<span style="color:#f0a300">★${r.stars}</span><span style="font-size:12px;color:#6b7597;width:66px;text-align:right">${fmt(r.score)}</span>` : `<span style="font-size:12px;color:#f0a300;letter-spacing:-1px">${"★".repeat(r.stars ?? 0)}</span><span style="font-size:12px;color:#6b7597">${r.stars ? "" : L(`${r.wave}波`, `W${r.wave}`)}</span><span style="width:70px;text-align:right;color:#2a5bd7">${fmt(r.score)}</span>`}</div>`).join("")}
+              <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}${r.me ? ` <span style="font-size:11px;color:#f0a300">(${tr("board.me")})</span>` : ""}</span>
+              ${tab === "stars" ? `<span style="color:#f0a300">★${r.stars}</span><span style="font-size:12px;color:#6b7597;width:66px;text-align:right">${fmt(r.score)}</span>` : `<span style="font-size:12px;color:#f0a300;letter-spacing:-1px">${"★".repeat(r.stars ?? 0)}</span><span style="font-size:12px;color:#6b7597">${r.stars ? "" : tr("board.wave", { n: r.wave })}</span><span style="width:70px;text-align:right;color:#2a5bd7">${fmt(r.score)}</span>`}</div>`).join("")}
         </div></div></div></div>`;
   }
 
   // ---- progress board
   if (s.showProgress && player.isEditor) {
     html += `<div class="absolute pointer-events-auto" style="left:12px;top:calc(${topPad} + 88px);width:min(330px,calc(100vw - 36px - ${RAIL}));max-height:65vh;overflow:auto;background:#1d2340ee;border:3px solid #000;border-radius:12px;padding:10px;font-size:12px;font-weight:400">
-      <div style="font-size:16px;margin-bottom:6px">打磨进度 · 第 ${WAVE} 波 <button class="lnkbtn" ${mbtn("progress-close", L("关闭进度面板", "Close the progress board"), L("Close the progress board", "Close the progress board"))} style="float:right;font-size:14px;padding:0 2px" onclick="sendAction('progress')">✕</button></div>
-      ${PIECES.map((p) => `<div style="border-top:1px solid #ffffff22;padding:5px 0"><div><b>${p.name}</b> <span style="opacity:.7">第${p.round}轮</span> <span style="float:right;color:${p.verdict === "胜" ? "#39d26b" : p.verdict === "负" ? "#ff7a7a" : "#ffd23f"}">${p.verdict}</span></div><div style="opacity:.75">${p.note}</div></div>`).join("")}
+      <div style="font-size:16px;margin-bottom:6px">${tr("progress.title", { n: WAVE })} <button class="lnkbtn" ${mbtn("progress-close", "progress.close")} style="float:right;font-size:14px;padding:0 2px" onclick="sendAction('progress')">✕</button></div>
+      ${PIECES.map((p) => `<div style="border-top:1px solid #ffffff22;padding:5px 0"><div><b>${p.name}</b> <span style="opacity:.7">${tr("progress.round", { n: p.round })}</span> <span style="float:right;color:${p.verdict === "胜" ? "#39d26b" : p.verdict === "负" ? "#ff7a7a" : "#ffd23f"}">${p.verdict}</span></div><div style="opacity:.75">${p.note}</div></div>`).join("")}
     </div>`;
   }
   html += `</div>`;

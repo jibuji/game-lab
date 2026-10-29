@@ -41,6 +41,7 @@ import { Rng } from '../core/rng';
 import { BAR, C, FONT, L, RARITY_COLOR, T } from '../design/tokens';
 import { cachedTexture, type SpriteKey } from '../render/sprites';
 import type { CardInstance } from '../game/types';
+import { t, tc } from '../i18n';
 import { CARD_VALUE as CV, FACE } from './card-face';
 
 const TYPE_COLOR: Record<CardInstance['spec']['type'], string> = {
@@ -60,11 +61,12 @@ const TYPE_TAB: Record<CardInstance['spec']['type'], string> = {
   curse: BAR.plate,
 };
 
+/** Plaque labels resolve through the dictionary; these are the keys. */
 const TYPE_LABEL: Record<CardInstance['spec']['type'], string> = {
-  attack: 'ATTACK',
-  skill: 'SKILL',
-  power: 'POWER',
-  curse: 'CURSE',
+  attack: 'cardtype.attack',
+  skill: 'cardtype.skill',
+  power: 'cardtype.power',
+  curse: 'cardtype.curse',
 };
 
 /* ------------------------------------------------------------------ *
@@ -159,6 +161,18 @@ const KW_NEGATIVE = new Set([
   'unplayable', 'lose', 'loses', 'take', 'takes', 'discard', 'exhaust', 'curse', 'cursed',
 ]);
 
+/* The same classes for zh, per the StS official glossary (block 格挡,
+   weak 虚弱, burn 灼烧). Longer forms first in the split pattern so
+   "无法打出" is never cut in half by a shorter alternative. */
+const ZH_KIND: Record<string, RunKind> = {
+  造成: 'verb', 获得: 'verb', 施加: 'verb', 抽: 'verb', 推开: 'verb', 双倍: 'verb',
+  格挡: 'status', 灼烧: 'status', 虚弱: 'status', 冻结: 'status', 易伤: 'status',
+  能量: 'status', 护甲: 'status',
+  无法打出: 'negative', 受到: 'negative', 失去: 'negative', 消耗: 'negative',
+};
+const ZH_SPLIT =
+  /(\d+%?|无法打出|双倍|推开|造成|获得|施加|灼烧|虚弱|冻结|易伤|格挡|能量|护甲|受到|失去|消耗|抽)/g;
+
 function classify(word: string): RunKind {
   const low = word.toLowerCase();
   if (/^\+?\d+%?$/.test(word)) return 'number';
@@ -166,6 +180,26 @@ function classify(word: string): RunKind {
   if (KW_STATUS.has(low)) return 'status';
   if (KW_VERB.has(low)) return 'verb';
   return 'body';
+}
+
+/**
+ * Split a CJK chunk around numerals and known keywords.
+ *
+ * Chinese carries no spaces, so the whitespace split hands the whole sentence
+ * to the classifier as one token and everything would paint in body cream —
+ * a hand of twelve identical grey sentences. Numbers and glossary keywords
+ * are lifted out wherever they occur; the remaining prose stays body-coloured.
+ */
+function tokenizeCJK(part: string, out: Run[]): void {
+  let last = 0;
+  for (const m of part.matchAll(ZH_SPLIT)) {
+    const i = m.index!;
+    if (i > last) out.push({ text: part.slice(last, i), kind: 'body' });
+    const kw = m[0]!;
+    out.push({ text: kw, kind: /^\d/.test(kw) ? 'number' : ZH_KIND[kw] ?? 'body' });
+    last = i + kw.length;
+  }
+  if (last < part.length) out.push({ text: part.slice(last), kind: 'body' });
 }
 
 /**
@@ -180,6 +214,10 @@ function tokenize(text: string): Run[] {
   for (const part of text.split(/(\s+)/)) {
     if (!part) continue;
     if (/^\s+$/.test(part)) { out.push({ text: part, kind: 'body' }); continue; }
+    // CJK chunks have no word boundaries for the Latin path to peel; they get
+    // their own splitter. English strings take the original path unchanged,
+    // so an en card paints byte-identical runs to before.
+    if (/\p{Script=Han}/u.test(part)) { tokenizeCJK(part, out); continue; }
     const lead = part.match(/^[^\p{L}\p{N}]+/u)?.[0] ?? '';
     const body = part.slice(lead.length);
     const tail = body.match(/[^\p{L}\p{N}%]+$/u)?.[0] ?? '';
@@ -372,6 +410,12 @@ export function paintCard(card: CardInstance, affordable = true): HTMLCanvasElem
   const g = cv.getContext('2d')!;
   const spec = card.spec;
   const accent = TYPE_COLOR[spec.type];
+  // Display strings resolve through the dictionary; the spec keeps its
+  // canonical English as both the data and the fallback (see i18n/tc).
+  const name = tc(`card.${spec.id}.name`, spec.name);
+  const rules = tc(`card.${spec.id}.text`, spec.text);
+  const flavor = spec.flavor ? tc(`card.${spec.id}.flavor`, spec.flavor) : '';
+  const typeLabel = t(TYPE_LABEL[spec.type]);
 
   const x = FACE.padX * ss;
   const y = FACE.padTop * ss;
@@ -446,13 +490,13 @@ export function paintCard(card: CardInstance, affordable = true): HTMLCanvasElem
   // and why every parchment surface measured as blown.
   g.lineWidth = 3 * ss;
   g.strokeStyle = BAR.textOutline;
-  g.strokeText(spec.name, x + w / 2, by + bh / 2 + ss);
+  g.strokeText(name, x + w / 2, by + bh / 2 + ss);
   // Gold, not body cream. MEASURED: in the reference the card titles carry the
   // frame's own gold (BAR.textGold), which is what separates a name from the
   // rules text below it at hand scale. Both were BAR.textBody, so the title and
   // the prose were the same value and the card had no hierarchy at the top.
   g.fillStyle = spec.type === 'curse' ? C.textDim : BAR.textGold;
-  g.fillText(spec.name, x + w / 2, by + bh / 2 + ss);
+  g.fillText(name, x + w / 2, by + bh / 2 + ss);
 
   // --- art window ---
   const aw = L.cardArtW * ss;
@@ -537,7 +581,7 @@ export function paintCard(card: CardInstance, affordable = true): HTMLCanvasElem
   g.letterSpacing = `${parseFloat(T.cardType.tracking) * ss}px`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(TYPE_LABEL[spec.type], tx + tw / 2, ty + th / 2 + ss);
+  g.fillText(typeLabel, tx + tw / 2, ty + th / 2 + ss);
   g.letterSpacing = '0px';
 
   // --- rarity gem, rotated 45 degrees at the window's bottom-right ---
@@ -596,18 +640,18 @@ export function paintCard(card: CardInstance, affordable = true): HTMLCanvasElem
   // 14px below the window, not 8: the type plaque is 22 tall and flush inside
   // the window's foot, and at 8 the first rules line touches it.
   const textY = ay + ah + 14 * ss;
-  const lines = wrapRuns(g, tokenize(spec.text), textW - 10 * ss);
+  const lines = wrapRuns(g, tokenize(rules), textW - 10 * ss);
   drawRuns(g, lines.slice(0, FACE.maxLines), textX, textY, sc(FACE.lineH));
 
   // --- flavour, italic, at the foot ---
-  if (spec.flavor && lines.length <= 3) {
+  if (flavor && lines.length <= 3) {
     g.save();
     g.font = fontOf(T.cardFlavor, FONT.italic, ss);
     g.fillStyle = BAR.textBody;
     g.globalAlpha = FACE.flavorAlpha;
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
-    const fl = wrapText(g, spec.flavor, textW - 8 * ss).slice(0, 2);
+    const fl = wrapText(g, flavor, textW - 8 * ss).slice(0, 2);
     fl.forEach((ln, i) => {
       g.fillText(ln, x + w / 2, y + h - 40 * ss - (fl.length - 1 - i) * 13 * ss);
     });

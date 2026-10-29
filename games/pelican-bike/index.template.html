@@ -77,6 +77,9 @@ body.hide-ui .hud, body.hide-ui .hud * { opacity: 0 !important; visibility: hidd
 .icon-btn:hover { background: rgba(255,255,255,0.12); }
 .icon-btn.off::after { content: ""; position: absolute; width: 22px; height: 2px; background: var(--danger); transform: rotate(-45deg); border-radius: 2px; }
 .icon-btn.on { background: rgba(63, 208, 201, 0.22); }
+.icon-btn.lang { width: auto; padding: 0 7px; font-size: 12px; display: flex; gap: 2px; font-weight: 600; }
+.icon-btn.lang span { padding: 3px 5px; border-radius: 7px; color: var(--muted); transition: all 0.15s; }
+.icon-btn.lang span.on { background: rgba(63, 208, 201, 0.25); color: #fff; }
 .cams { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; }
 .cams button { pointer-events: auto; border: 0; background: transparent; cursor: pointer; padding: 7px 12px; border-radius: 10px; font-size: 13px; color: var(--muted); white-space: nowrap; transition: all 0.15s; }
 .cams button:hover { color: #fff; background: rgba(255,255,255,0.08); }
@@ -170,6 +173,7 @@ body.cinematic.started .dash, body.cinematic.started .score, body.cinematic.star
   .stats { display: none; }
   .tools { gap: 4px; padding: 5px; }
   .tools .icon-btn { width: 32px; height: 32px; font-size: 14px; }
+  .tools .icon-btn.lang { width: auto; padding: 0 4px; font-size: 11px; gap: 1px; }
   .tools .icon-btn svg { width: 16px; height: 16px; }
   .brand { padding: 8px 10px; }
   .brand b { font-size: 13px; }
@@ -191,7 +195,7 @@ body.cinematic.started .dash, body.cinematic.started .score, body.cinematic.star
 <body class="bars">
 <div id="app"></div>
 <div id="cut"></div>
-<div id="fallback" hidden>当前浏览器不支持 WebGL，无法显示 3D 场景。请换用新版 Chrome / Edge / Safari。</div>
+<div id="fallback" hidden data-i18n="fallback.msg"></div>
 
 <section id="intro">
   <div class="intro-card">
@@ -213,44 +217,42 @@ body.cinematic.started .dash, body.cinematic.started .score, body.cinematic.star
         <path d="M150 50 C 120 40, 96 58, 70 50" stroke="#d7263d" stroke-width="7" fill="none" stroke-linecap="round"/>
       </g>
     </svg>
-    <h1>鹈鹕骑单车</h1>
-    <p class="sub">一只戴头盔、围红围巾的白鹈鹕，骑着复古单车沿海岸线追鱼。<br />黄昏、星空、海浪与路灯 —— 全部实时生成，无一张外部贴图。</p>
+    <h1 data-i18n="intro.title">鹈鹕骑单车</h1>
+    <p class="sub" data-i18n-html="intro.sub">一只戴头盔、围红围巾的白鹈鹕，骑着复古单车沿海岸线追鱼。<br />黄昏、星空、海浪与路灯 —— 全部实时生成，无一张外部贴图。</p>
     <div class="chips">
-      <span class="chip">程序化建模</span><span class="chip">双骨骼 IK 踩踏</span><span class="chip">Verlet 布料围巾</span><span class="chip">Gerstner 海浪</span><span class="chip">昼夜循环</span><span class="chip">合成音效 + 生成式音乐</span><span class="chip">抓鱼小游戏</span>
+      <span class="chip" data-i18n="intro.chip.model">程序化建模</span><span class="chip" data-i18n="intro.chip.ik">双骨骼 IK 踩踏</span><span class="chip" data-i18n="intro.chip.scarf">Verlet 布料围巾</span><span class="chip" data-i18n="intro.chip.wave">Gerstner 海浪</span><span class="chip" data-i18n="intro.chip.daynight">昼夜循环</span><span class="chip" data-i18n="intro.chip.audio">合成音效 + 生成式音乐</span><span class="chip" data-i18n="intro.chip.fishgame">抓鱼小游戏</span>
     </div>
     <div class="cta">
-      <button class="btn-primary" id="startBtn">开始骑行 ▶</button>
-      <button class="btn-ghost" id="startMute">静音进入</button>
+      <button class="btn-primary" id="startBtn" data-i18n="intro.start">开始骑行 ▶</button>
+      <button class="btn-ghost" id="startMute" data-i18n="intro.mute">静音进入</button>
     </div>
-    <div class="keys-hint">
-      <kbd>W</kbd><kbd>S</kbd> 加速 / 刹车　<kbd>A</kbd><kbd>D</kbd> 变道抓鱼　<kbd>空格</kbd> 跳跃　<kbd>T</kbd> 放手特技<br />
-      <kbd>B</kbd> 按铃　<kbd>H</kbd> 鹈鹕大叫　<kbd>C</kbd> 切换镜头　<kbd>N</kbd> 快进 3 小时　点击鹈鹕 / 车铃 / 海面都有惊喜
-    </div>
+    <div class="keys-hint" data-i18n-html="intro.keys"><kbd>W</kbd><kbd>S</kbd> 加速 / 刹车　<kbd>A</kbd><kbd>D</kbd> 变道抓鱼　<kbd>空格</kbd> 跳跃　<kbd>T</kbd> 放手特技<br /><kbd>B</kbd> 按铃　<kbd>H</kbd> 鹈鹕大叫　<kbd>C</kbd> 切换镜头　<kbd>N</kbd> 快进 3 小时　点击鹈鹕 / 车铃 / 海面都有惊喜</div>
     <div class="intro-links">
-      <a href="https://github.com/riba2534/claude-opus-5-5-demo" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub 开源仓库</a>
-      <a href="https://x.com/riba2534" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>关注作者 X</a>
+      <a href="https://github.com/riba2534/claude-opus-5-5-demo" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span data-i18n="intro.repo">GitHub 开源仓库</span></a>
+      <a href="https://x.com/riba2534" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span data-i18n="intro.author">关注作者 X</span></a>
     </div>
   </div>
 </section>
 
 <div class="hud">
-  <div class="brand panel"><span class="logo">🐦</span><div><b>鹈鹕骑单车</b><small>Pelican on a Bike · 实时 3D</small></div></div>
+  <div class="brand panel"><span class="logo">🐦</span><div><b data-i18n="hud.brand">鹈鹕骑单车</b><small data-i18n="hud.brandSub">Pelican on a Bike · 实时 3D</small></div></div>
   <div class="cams panel">
-    <button data-cam="orbit">自由环绕</button>
-    <button data-cam="chase">追随</button>
-    <button data-cam="side">侧面跟拍</button>
-    <button data-cam="cine">电影运镜</button>
-    <button data-cam="pov">鹈鹕视角</button>
+    <button data-cam="orbit" data-i18n="hud.cam.orbit">自由环绕</button>
+    <button data-cam="chase" data-i18n="hud.cam.chase">追随</button>
+    <button data-cam="side" data-i18n="hud.cam.side">侧面跟拍</button>
+    <button data-cam="cine" data-i18n="hud.cam.cine">电影运镜</button>
+    <button data-cam="pov" data-i18n="hud.cam.pov">鹈鹕视角</button>
   </div>
   <div class="tools panel">
-    <button class="icon-btn" data-act="shot" title="截图 (K)">📸</button>
-    <button class="icon-btn" data-act="music" title="音乐 (M)">🎵</button>
-    <button class="icon-btn" data-act="share" title="复制分享链接">🔗</button>
-    <button class="icon-btn" data-act="full" title="全屏 (F)">⛶</button>
-    <button class="icon-btn" data-act="gui" title="参数面板">⚙️</button>
-    <button class="icon-btn" data-act="help" title="帮助">？</button>
-    <a class="icon-btn" href="https://github.com/riba2534/claude-opus-5-5-demo" target="_blank" rel="noopener noreferrer" title="GitHub 源码" aria-label="GitHub 源码"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
-    <a class="icon-btn" href="https://x.com/riba2534" target="_blank" rel="noopener noreferrer" title="X @riba2534" aria-label="X @riba2534"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+    <button class="icon-btn lang" data-act="lang" data-i18n-title="hud.lang" aria-label="Switch language / 语言"><span data-l="zh">中</span><span data-l="en">EN</span></button>
+    <button class="icon-btn" data-act="shot" title="截图 (K)" data-i18n-title="hud.tool.shot">📸</button>
+    <button class="icon-btn" data-act="music" title="音乐 (M)" data-i18n-title="hud.tool.music">🎵</button>
+    <button class="icon-btn" data-act="share" title="复制分享链接" data-i18n-title="hud.tool.share">🔗</button>
+    <button class="icon-btn" data-act="full" title="全屏 (F)" data-i18n-title="hud.tool.full">⛶</button>
+    <button class="icon-btn" data-act="gui" title="参数面板" data-i18n-title="hud.tool.gui">⚙️</button>
+    <button class="icon-btn" data-act="help" title="帮助" data-i18n-title="hud.tool.help">？</button>
+    <a class="icon-btn" href="https://github.com/riba2534/claude-opus-5-5-demo" target="_blank" rel="noopener noreferrer" title="GitHub 源码" aria-label="GitHub 源码" data-i18n-title="hud.tool.src" data-i18n-aria="hud.tool.src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    <a class="icon-btn" href="https://x.com/riba2534" target="_blank" rel="noopener noreferrer" title="X @riba2534" aria-label="X @riba2534" data-i18n-title="hud.tool.author" data-i18n-aria="hud.tool.author"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
   </div>
   <div id="fps" class="panel" hidden></div>
   <div class="dash panel">
@@ -263,25 +265,25 @@ body.cinematic.started .dash, body.cinematic.started .score, body.cinematic.star
       <div class="val"><div><b id="speedVal">0</b><small>KM/H</small></div></div>
     </div>
     <div class="stats">
-      <span>踏频</span><b><span id="cadVal" style="color:inherit">0</span> <small style="color:var(--muted);font-weight:400">rpm</small></b>
-      <span>档位</span><b id="gearVal">3/5</b>
-      <span>里程</span><b><span id="distVal" style="color:inherit">0.00</span> <small style="color:var(--muted);font-weight:400">km</small></b>
-      <span>镜头</span><b id="camLabel" style="font-size:13px">电影运镜</b>
+      <span data-i18n="hud.stat.cad">踏频</span><b><span id="cadVal" style="color:inherit">0</span> <small style="color:var(--muted);font-weight:400">rpm</small></b>
+      <span data-i18n="hud.stat.gear">档位</span><b id="gearVal">3/5</b>
+      <span data-i18n="hud.stat.dist">里程</span><b><span id="distVal" style="color:inherit">0.00</span> <small style="color:var(--muted);font-weight:400">km</small></b>
+      <span data-i18n="hud.stat.cam">镜头</span><b id="camLabel" style="font-size:13px"></b>
     </div>
   </div>
   <div class="hints panel">
-    <span><kbd>W</kbd>/<kbd>S</kbd> 加速刹车</span><span><kbd>A</kbd>/<kbd>D</kbd> 变道</span><span><kbd>空格</kbd> 跳</span><span><kbd>T</kbd> 特技</span><span><kbd>B</kbd> 铃</span><span><kbd>C</kbd> 镜头</span><span><kbd>U</kbd> 隐藏界面</span>
+    <span data-i18n-html="hint.ws"><kbd>W</kbd>/<kbd>S</kbd> 加速刹车</span><span data-i18n-html="hint.ad"><kbd>A</kbd>/<kbd>D</kbd> 变道</span><span data-i18n-html="hint.space"><kbd>空格</kbd> 跳</span><span data-i18n-html="hint.t"><kbd>T</kbd> 特技</span><span data-i18n-html="hint.b"><kbd>B</kbd> 铃</span><span data-i18n-html="hint.c"><kbd>C</kbd> 镜头</span><span data-i18n-html="hint.u"><kbd>U</kbd> 隐藏界面</span>
   </div>
   <div class="score panel">
     <div class="row">
       <div class="fish"><span class="ico">🐟</span><span id="fishCount">0</span></div>
-      <div class="ach">成就<br /><b id="achCount">0/14</b></div>
+      <div class="ach"><span data-i18n="hud.ach">成就</span><br /><b id="achCount">0/14</b></div>
     </div>
     <div class="timebar">
       <span id="sunIcon">🌅</span>
-      <input id="timeSlider" type="range" min="0" max="24" step="0.01" value="17.3" aria-label="时刻" />
+      <input id="timeSlider" type="range" min="0" max="24" step="0.01" value="17.3" aria-label="时刻" data-i18n-aria="hud.time" />
       <span id="clockVal">17:18</span>
-      <button class="icon-btn on" data-act="flow" title="时间流动" style="width:30px;height:30px;font-size:13px">⏯</button>
+      <button class="icon-btn on" data-act="flow" title="时间流动" data-i18n-title="hud.flow" style="width:30px;height:30px;font-size:13px">⏯</button>
     </div>
   </div>
   <div class="touch">
@@ -299,18 +301,18 @@ body.cinematic.started .dash, body.cinematic.started .score, body.cinematic.star
 <div id="guiHost"></div>
 <div id="help">
   <div class="panel">
-    <h3>操作说明</h3>
+    <h3 data-i18n="help.title">操作说明</h3>
     <ul>
-      <li><kbd>W</kbd>/<kbd>↑</kbd> 加速</li><li><kbd>S</kbd>/<kbd>↓</kbd> 刹车（滑行有棘轮声）</li>
-      <li><kbd>A</kbd>/<kbd>D</kbd> 左右变道抓鱼</li><li><kbd>空格</kbd> 跳跃</li>
-      <li><kbd>T</kbd> 放手展翅 + 抬前轮</li><li><kbd>B</kbd> 按车铃</li>
-      <li><kbd>H</kbd> 鹈鹕大叫</li><li><kbd>C</kbd> 切换镜头</li>
-      <li><kbd>Q</kbd>/<kbd>E</kbd> 手动换挡</li><li><kbd>N</kbd> 时间快进 3 小时</li>
-      <li><kbd>M</kbd> 音乐开关</li><li><kbd>K</kbd> 截图 · <kbd>F</kbd> 全屏</li>
-      <li><kbd>U</kbd> 隐藏界面</li><li><kbd>P</kbd> 暂停</li>
+      <li data-i18n-html="help.up"><kbd>W</kbd>/<kbd>↑</kbd> 加速</li><li data-i18n-html="help.down"><kbd>S</kbd>/<kbd>↓</kbd> 刹车（滑行有棘轮声）</li>
+      <li data-i18n-html="help.lane"><kbd>A</kbd>/<kbd>D</kbd> 左右变道抓鱼</li><li data-i18n-html="help.jump"><kbd>空格</kbd> 跳跃</li>
+      <li data-i18n-html="help.trick"><kbd>T</kbd> 放手展翅 + 抬前轮</li><li data-i18n-html="help.bell"><kbd>B</kbd> 按车铃</li>
+      <li data-i18n-html="help.honk"><kbd>H</kbd> 鹈鹕大叫</li><li data-i18n-html="help.cam"><kbd>C</kbd> 切换镜头</li>
+      <li data-i18n-html="help.gear"><kbd>Q</kbd>/<kbd>E</kbd> 手动换挡</li><li data-i18n-html="help.time"><kbd>N</kbd> 时间快进 3 小时</li>
+      <li data-i18n-html="help.music"><kbd>M</kbd> 音乐开关</li><li data-i18n-html="help.shot"><kbd>K</kbd> 截图 · <kbd>F</kbd> 全屏</li>
+      <li data-i18n-html="help.hideui"><kbd>U</kbd> 隐藏界面</li><li data-i18n-html="help.pause"><kbd>P</kbd> 暂停</li>
     </ul>
-    <p>拖拽旋转视角、滚轮缩放。点击鹈鹕它会叫，点击车铃会响，点击远处海面会有鱼跃出。几秒不操作会自动驾驶去追鱼；金色的鱼值 5 分。背景音乐是实时合成的，节奏跟随踏频。</p>
-    <button class="btn-ghost close" data-act="help">知道了</button>
+    <p data-i18n="help.more">拖拽旋转视角、滚轮缩放。点击鹈鹕它会叫，点击车铃会响，点击远处海面会有鱼跃出。几秒不操作会自动驾驶去追鱼；金色的鱼值 5 分。背景音乐是实时合成的，节奏跟随踏频。</p>
+    <button class="btn-ghost close" data-act="help" data-i18n="help.close">知道了</button>
   </div>
 </div>
 <script>

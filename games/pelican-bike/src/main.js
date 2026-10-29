@@ -16,6 +16,8 @@ import { Particles, Confetti, SpeedLines, Scarf } from './effects.js';
 import { AudioEngine } from './audio.js';
 import { clamp, lerp, damp, smoothstep, TAU, mulberry32 } from './util.js';
 import { makeSpriteTexture } from './textures.js';
+import { t, getLocale, setLocale, onLocaleChange } from './i18n/index.js';
+import './i18n/dom.js';
 
 const Q = new URLSearchParams(location.search);
 const qp = (k, d) => (Q.has(k) ? Q.get(k) : d);
@@ -25,10 +27,10 @@ const $ = (s) => document.querySelector(s);
 // ---------------- 画质 ----------------
 const DPR = window.devicePixelRatio || 1;
 const QUALITY = {
-  low: { name: '流畅', pr: Math.min(DPR, 1) * 0.8, shadow: 1024, bloom: false, msaa: 0, density: 0.5 },
-  medium: { name: '均衡', pr: Math.min(DPR, 1.25), shadow: 2048, bloom: true, msaa: 2, density: 0.8 },
-  high: { name: '精美', pr: Math.min(DPR, 1.75), shadow: 2048, bloom: true, msaa: 4, density: 1 },
-  ultra: { name: '极致', pr: Math.min(DPR, 2.25), shadow: 4096, bloom: true, msaa: 4, density: 1.25 },
+  low: { pr: Math.min(DPR, 1) * 0.8, shadow: 1024, bloom: false, msaa: 0, density: 0.5 },
+  medium: { pr: Math.min(DPR, 1.25), shadow: 2048, bloom: true, msaa: 2, density: 0.8 },
+  high: { pr: Math.min(DPR, 1.75), shadow: 2048, bloom: true, msaa: 4, density: 1 },
+  ultra: { pr: Math.min(DPR, 2.25), shadow: 4096, bloom: true, msaa: 4, density: 1.25 },
 };
 let qualityKey = qp('q', isTouch ? 'medium' : 'high');
 if (!QUALITY[qualityKey]) qualityKey = 'high';
@@ -308,11 +310,11 @@ controls.addEventListener('start', () => {
 const focus = new THREE.Vector3();
 const prevFocus = new THREE.Vector3();
 const CAMS = [
-  { id: 'orbit', label: '自由环绕' },
-  { id: 'chase', label: '追随' },
-  { id: 'side', label: '侧面跟拍' },
-  { id: 'cine', label: '电影运镜' },
-  { id: 'pov', label: '鹈鹕视角' },
+  { id: 'orbit' },
+  { id: 'chase' },
+  { id: 'side' },
+  { id: 'cine' },
+  { id: 'pov' },
 ];
 let camMode = qp('cam', 'cine');
 if (!CAMS.find((c) => c.id === camMode)) camMode = 'orbit';
@@ -356,9 +358,8 @@ function setCamMode(id, quick = false) {
   }
   document.body.classList.toggle('cinematic', id === 'cine');
   document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('on', b.dataset.cam === id));
-  const label = CAMS.find((c) => c.id === id)?.label;
   const lbl = $('#camLabel');
-  if (lbl) lbl.textContent = label;
+  if (lbl) lbl.textContent = t(`hud.cam.${id}`);
 }
 
 function povPose(out) {
@@ -731,7 +732,7 @@ function updateFishes(dt) {
         tmpV2.set(rnd() - 0.5, rnd() * 0.9 - 0.2, rnd() - 0.5).normalize().multiplyScalar(0.8 + rnd() * 1.6);
         sparkles.emit(mouthW, tmpV2, rnd() < 0.5 ? (f.golden ? gold : cyan) : white, 0.035 + rnd() * 0.03, 0.6 + rnd() * 0.6, { drag: 3 });
       }
-      popScore(f.golden ? '+5 金鱼!' : '+1', f.golden);
+      popScore(f.golden ? t('pop.gold') : '+1', f.golden);
       unlock('fish1');
       if (f.golden) unlock('golden');
       if (S.fish >= 10) unlock('fish10');
@@ -830,26 +831,26 @@ function computeLook(dt) {
 
 // ---------------- 成就 / 提示 ----------------
 const ACH = {
-  fish1: ['🐟', '第一条鱼', '张嘴就是干饭'],
-  golden: ['🌟', '金色传说', '吞下了一条金鱼 (+5)'],
-  fish10: ['🎣', '十鱼到手', '喉囊开始沉甸甸了'],
-  fish50: ['🏆', '海岸渔王', '累计 50 条鱼'],
-  jump: ['🦘', '起飞！', '第一次跳跃'],
-  trick: ['🪽', '放手特技', '展翅 + 抬前轮'],
-  trick3: ['🎪', '杂技鹈鹕', '完成 3 次特技'],
-  speed30: ['💨', '时速 30', '风在耳边呼啸'],
-  speed45: ['⚡', '疾风鹈鹕', '时速突破 45 km/h'],
-  km1: ['🛣️', '骑行 1 公里', '海岸线才刚开始'],
-  km5: ['🗺️', '骑行 5 公里', '真正的长途鹈鹕'],
-  night: ['🌙', '夜骑', '星光与路灯作伴'],
-  bell10: ['🔔', '铃铃铃', '按铃 10 次，路人已让开'],
-  honk: ['📢', '嘎——！', '鹈鹕的呐喊'],
+  fish1: ['🐟', 'ach.fish1', 'ach.fish1.sub'],
+  golden: ['🌟', 'ach.golden', 'ach.golden.sub'],
+  fish10: ['🎣', 'ach.fish10', 'ach.fish10.sub'],
+  fish50: ['🏆', 'ach.fish50', 'ach.fish50.sub'],
+  jump: ['🦘', 'ach.jump', 'ach.jump.sub'],
+  trick: ['🪽', 'ach.trick', 'ach.trick.sub'],
+  trick3: ['🎪', 'ach.trick3', 'ach.trick3.sub'],
+  speed30: ['💨', 'ach.speed30', 'ach.speed30.sub'],
+  speed45: ['⚡', 'ach.speed45', 'ach.speed45.sub'],
+  km1: ['🛣️', 'ach.km1', 'ach.km1.sub'],
+  km5: ['🗺️', 'ach.km5', 'ach.km5.sub'],
+  night: ['🌙', 'ach.night', 'ach.night.sub'],
+  bell10: ['🔔', 'ach.bell10', 'ach.bell10.sub'],
+  honk: ['📢', 'ach.honk', 'ach.honk.sub'],
 };
 function unlock(id) {
   if (achieved.has(id) || !S.started) return;
   achieved.add(id);
-  const [emo, title, sub] = ACH[id];
-  toast(emo, title, sub);
+  const [emo, titleKey, subKey] = ACH[id];
+  toast(emo, t(titleKey), t(subKey));
   $('#achCount').textContent = `${achieved.size}/${Object.keys(ACH).length}`;
   if (['golden', 'fish10', 'speed45', 'km1', 'trick3', 'fish50', 'km5'].includes(id)) confetti.burst(tmpV.set(0.3, 1.9, S.lane));
 }
@@ -929,7 +930,7 @@ function updateHud(dt, info) {
   hud.fish.textContent = S.fish;
   if (document.activeElement !== hud.timeSlider) hud.timeSlider.value = settings.hour;
   hud.sunIcon.textContent = info.night > 0.5 ? '🌙' : info.elev < 8 ? '🌅' : '☀️';
-  hud.fps.textContent = `${fpsVal.toFixed(0)} FPS · ${quality.name} · ${renderer.getPixelRatio().toFixed(2)}x`;
+  hud.fps.textContent = `${fpsVal.toFixed(0)} FPS · ${t(`fps.q.${qualityKey}`)} · ${renderer.getPixelRatio().toFixed(2)}x`;
   hud.fps.hidden = !settings.showFps;
   if (kmh >= 30) unlock('speed30');
   if (kmh >= 45) unlock('speed45');
@@ -1045,7 +1046,7 @@ addEventListener('keydown', (e) => {
     case 'KeyP':
       S.paused = !S.paused;
       audio.mute(S.paused);
-      toast(S.paused ? '⏸' : '▶️', S.paused ? '已暂停' : '继续骑行', '按 P 切换');
+      toast(S.paused ? '⏸' : '▶️', t(S.paused ? 'toast.paused' : 'toast.resume'), t('toast.keyP'));
       break;
     default:
       break;
@@ -1118,6 +1119,7 @@ const ACTIONS = {
   gui: () => toggleGui(),
   help: () => $('#help').classList.toggle('show'),
   share: () => shareView(),
+  lang: () => setLocale(getLocale() === 'zh' ? 'en' : 'zh'),
   night: () => (settings.hour = (settings.hour + 3) % 24),
   flow: () => {
     settings.timeFlow = !settings.timeFlow;
@@ -1170,8 +1172,8 @@ function shareView() {
   u.searchParams.set('time', settings.hour.toFixed(2));
   u.searchParams.set('cam', camMode);
   navigator.clipboard?.writeText(u.toString()).then(
-    () => toast('🔗', '已复制分享链接', '打开即回到当前时刻与镜头'),
-    () => toast('🔗', '分享链接', u.toString()),
+    () => toast('🔗', t('toast.shareOk'), t('toast.shareSub')),
+    () => toast('🔗', t('toast.shareFallback'), u.toString()),
   );
 }
 
@@ -1185,50 +1187,69 @@ function takeShot() {
     a.download = `pelican-ride-${Date.now()}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast('📸', '截图已保存', '分享你的鹈鹕骑行瞬间');
+    toast('📸', t('toast.shotOk'), t('toast.shotSub'));
   });
 }
 
 // ---------------- GUI ----------------
-const gui = new GUI({ title: '⚙️ 参数面板', container: $('#guiHost') });
-gui.hide();
-const f1 = gui.addFolder('骑行');
-f1.add(settings, 'cruise', 0, 14, 0.5).name('巡航速度 m/s');
-f1.add(settings, 'autopilot').name('自动驾驶（追鱼）');
-f1.add(settings, 'autoGear').name('自动变速');
-const f2 = gui.addFolder('时间与天气');
-f2.add(settings, 'hour', 0, 24, 0.01).name('时刻').listen();
-f2.add(settings, 'timeFlow').name('时间流动').listen();
-f2.add(settings, 'dayRate', 0, 0.5, 0.005).name('流速 (时/秒)');
-f2.add(settings, 'cloud', 0, 0.9, 0.01).name('云量');
-f2.add(settings, 'waveAmp', 0, 2.2, 0.05).name('浪高');
-f2.add(settings, 'fog', 0.6, 3, 0.05).name('雾浓度');
-const f3 = gui.addFolder('画面');
-f3.add(settings, 'quality', { 流畅: 'low', 均衡: 'medium', 精美: 'high', 极致: 'ultra' }).name('画质').onChange(applyQuality);
-f3.add(settings, 'bloom').name('泛光').onChange((v) => (bloom.enabled = v && quality.bloom));
-f3.add(settings, 'bloomBoost', 0, 3, 0.05).name('泛光强度');
-f3.add(settings, 'exposure', 0.4, 2, 0.01).name('曝光');
-f3.add(settings, 'showFps').name('显示帧率');
-const f4 = gui.addFolder('鹈鹕');
-f4.add(settings, 'helmet').name('头盔');
-f4.add(settings, 'glasses', { 自动: 'auto', 戴上: 'on', 摘下: 'off' }).name('墨镜');
-f4.add(settings, 'scarf').name('围巾').onChange((v) => (scarf.mesh.visible = v));
-f4.add(settings, 'lookMouse').name('目光跟随鼠标');
-const f5 = gui.addFolder('声音');
-f5.add(settings, 'volume', 0, 1, 0.01).name('主音量').onChange((v) => {
+// lil-gui 的标签在控制器创建时就写死了，换语言最稳的做法是整个面板重建。
+// settings 对象不变，状态无损；显隐状态在重建后恢复。
+let gui = null;
+function buildGui() {
+  const wasVisible = gui && !gui._hidden;
+  if (gui) gui.destroy();
+  gui = new GUI({ title: t('gui.title'), container: $('#guiHost') });
+  gui.hide();
+const f1 = gui.addFolder(t('gui.f.ride'));
+f1.add(settings, 'cruise', 0, 14, 0.5).name(t('gui.cruise'));
+f1.add(settings, 'autopilot').name(t('gui.autopilot'));
+f1.add(settings, 'autoGear').name(t('gui.autoGear'));
+const f2 = gui.addFolder(t('gui.f.time'));
+f2.add(settings, 'hour', 0, 24, 0.01).name(t('gui.hour')).listen();
+f2.add(settings, 'timeFlow').name(t('gui.timeFlow')).listen();
+f2.add(settings, 'dayRate', 0, 0.5, 0.005).name(t('gui.dayRate'));
+f2.add(settings, 'cloud', 0, 0.9, 0.01).name(t('gui.cloud'));
+f2.add(settings, 'waveAmp', 0, 2.2, 0.05).name(t('gui.waveAmp'));
+f2.add(settings, 'fog', 0.6, 3, 0.05).name(t('gui.fog'));
+const f3 = gui.addFolder(t('gui.f.view'));
+f3.add(settings, 'quality', { [t('fps.q.low')]: 'low', [t('fps.q.medium')]: 'medium', [t('fps.q.high')]: 'high', [t('fps.q.ultra')]: 'ultra' }).name(t('gui.quality')).onChange(applyQuality);
+f3.add(settings, 'bloom').name(t('gui.bloom')).onChange((v) => (bloom.enabled = v && quality.bloom));
+f3.add(settings, 'bloomBoost', 0, 3, 0.05).name(t('gui.bloomBoost'));
+f3.add(settings, 'exposure', 0.4, 2, 0.01).name(t('gui.exposure'));
+f3.add(settings, 'showFps').name(t('gui.showFps'));
+const f4 = gui.addFolder(t('gui.f.pelican'));
+f4.add(settings, 'helmet').name(t('gui.helmet'));
+f4.add(settings, 'glasses', { [t('gui.glasses.auto')]: 'auto', [t('gui.glasses.on')]: 'on', [t('gui.glasses.off')]: 'off' }).name(t('gui.glasses'));
+f4.add(settings, 'scarf').name(t('gui.scarf')).onChange((v) => (scarf.mesh.visible = v));
+f4.add(settings, 'lookMouse').name(t('gui.lookMouse'));
+const f5 = gui.addFolder(t('gui.f.sound'));
+f5.add(settings, 'volume', 0, 1, 0.01).name(t('gui.volume')).onChange((v) => {
   ensureAudio();
   audio.setVolume(v);
 });
-f5.add(settings, 'music').name('生成式音乐').listen().onChange((v) => {
+f5.add(settings, 'music').name(t('gui.music')).listen().onChange((v) => {
   ensureAudio();
   audio.setMusic(v);
   $('[data-act="music"]').classList.toggle('off', !v);
 });
-f5.add(settings, 'musicVolume', 0, 1, 0.01).name('音乐音量').onChange((v) => {
+f5.add(settings, 'musicVolume', 0, 1, 0.01).name(t('gui.musicVolume')).onChange((v) => {
   ensureAudio();
   audio.setMusicVolume(v);
 });
 for (const f of [f2, f3, f4, f5]) f.close();
+if (wasVisible) {
+  gui.show();
+  gui.open();
+}
+}
+buildGui();
+// 换语言：重建 GUI（标签写死在控制器里）+ 刷新 HUD 上的镜头名
+onLocaleChange(() => {
+  buildGui();
+  $('[data-act="gui"]').classList.toggle('on', !gui._hidden);
+  const lbl = $('#camLabel');
+  if (lbl) lbl.textContent = t(`hud.cam.${camMode}`);
+});
 function toggleGui() {
   if (gui._hidden) {
     gui.show();
@@ -1248,7 +1269,7 @@ function start(withSound) {
     audio.setMusicVolume(settings.musicVolume);
   }
   setCamMode(Q.has('cam') ? camMode : 'orbit');
-  setTimeout(() => toast('🐦', '出发！', isTouch ? '点屏幕按钮加速、变道、跳跃' : 'W/S 加减速 · A/D 变道 · 空格跳 · T 特技'), 900);
+  setTimeout(() => toast('🐦', t('toast.go'), t(isTouch ? 'toast.goTouch' : 'toast.goKeys')), 900);
 }
 $('#startBtn').addEventListener('click', () => start(true));
 $('#startMute').addEventListener('click', () => {

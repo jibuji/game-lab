@@ -1,14 +1,25 @@
 // 触屏控制：左侧虚拟摇杆移动，右侧滑动视角，按钮开火/跳/蹲/换弹/切枪/开镜
+import { t, onLocaleChange } from './i18n/index.js';
+
 export class TouchControls {
   constructor(game) {
     this.g = game;
     this.enabled = matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('touch');
     if (!this.enabled) return;
+    // 按钮文字是 t() 出来的：换语言后重画 DOM。窗口级手势监听只绑一次，
+    // 引用摇杆元素走实例字段，重画后自然指向新节点。
+    this._unwireLocale = onLocaleChange(() => this.render());
+    this.render();
+    this._bindWindow();
+  }
+  render() {
     const root = document.getElementById('touch');
+    if (!root) return;
     root.classList.remove('hidden');
+    root.innerHTML = '';
     const W = () => window.innerWidth, H = () => window.innerHeight;
-    const pad = document.createElement('div'); pad.className = 'pad';
-    const knob = document.createElement('div'); knob.className = 'pad';
+    const pad = this.pad = document.createElement('div'); pad.className = 'pad';
+    const knob = this.knob = document.createElement('div'); knob.className = 'pad';
     Object.assign(knob.style, { width: '56px', height: '56px', background: 'rgba(255,255,255,.25)', pointerEvents: 'none' });
     root.append(pad, knob);
     const place = () => {
@@ -24,18 +35,23 @@ export class TouchControls {
       root.appendChild(b); return b;
     };
     const P = () => this.g.player;
-    btn('开火', 40, 150, 84, () => { const p = P(); if (p) { p.touch.fire = true; p.touch.firePressed = true; } }, () => { const p = P(); if (p) p.touch.fire = false; });
-    btn('开火', W() - 250, 250, 64, () => { const p = P(); if (p) { p.touch.fire = true; p.touch.firePressed = true; } }, () => { const p = P(); if (p) p.touch.fire = false; });
-    btn('跳', 140, 60, 60, () => { const p = P(); if (p) p.touch.jump = true; });
-    btn('蹲', 210, 40, 54, () => { const p = P(); if (p) p.touch.crouch = !p.touch.crouch; });
+    btn(t('touch.fire'), 40, 150, 84, () => { const p = P(); if (p) { p.touch.fire = true; p.touch.firePressed = true; } }, () => { const p = P(); if (p) p.touch.fire = false; });
+    btn(t('touch.fire'), W() - 250, 250, 64, () => { const p = P(); if (p) { p.touch.fire = true; p.touch.firePressed = true; } }, () => { const p = P(); if (p) p.touch.fire = false; });
+    btn(t('touch.jump'), 140, 60, 60, () => { const p = P(); if (p) p.touch.jump = true; });
+    btn(t('touch.crouch'), 210, 40, 54, () => { const p = P(); if (p) p.touch.crouch = !p.touch.crouch; });
     btn('R', 40, 250, 50, () => { const p = P(); if (p) p.pressed.add('KeyR'); });
-    btn('切', 100, 250, 50, () => { const p = P(); if (p) p.pressed.add('KeyQ'); });
-    btn('镜', 40, 60, 60, () => { const p = P(); if (p) { p.mouse.rp = true; } });
+    btn(t('touch.swap'), 100, 250, 50, () => { const p = P(); if (p) p.pressed.add('KeyQ'); });
+    btn(t('touch.scope'), 40, 60, 60, () => { const p = P(); if (p) { p.mouse.rp = true; } });
+  }
+  _bindWindow() {
+    const P = () => this.g.player;
+    const pad = () => this.pad, knob = () => this.knob;
+    const W = () => window.innerWidth;
     // 摇杆
     let padId = null, cx = 0, cy = 0, lookId = null, lx = 0, ly = 0;
     window.addEventListener('touchstart', (e) => {
       for (const t of e.changedTouches) {
-        if (t.clientX < W() * 0.4 && padId === null) { padId = t.identifier; const r = pad.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
+        if (t.clientX < W() * 0.4 && padId === null) { padId = t.identifier; const r = pad().getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
         else if (lookId === null) { lookId = t.identifier; lx = t.clientX; ly = t.clientY; }
       }
     }, { passive: true });
@@ -45,7 +61,7 @@ export class TouchControls {
         if (t.identifier === padId && p) {
           let dx = t.clientX - cx, dy = t.clientY - cy; const L = Math.hypot(dx, dy), m = 60;
           if (L > m) { dx *= m / L; dy *= m / L; }
-          knob.style.left = (70 + dx) + 'px'; knob.style.bottom = (82 - dy) + 'px';
+          knob().style.left = (70 + dx) + 'px'; knob().style.bottom = (82 - dy) + 'px';
           p.touch.mx = dx / m; p.touch.mz = -dy / m;
         } else if (t.identifier === lookId && p) {
           p.touchLook = p.touchLook || { x: 0, y: 0 };
@@ -57,7 +73,7 @@ export class TouchControls {
     const end = (e) => {
       const p = P();
       for (const t of e.changedTouches) {
-        if (t.identifier === padId) { padId = null; knob.style.left = '70px'; knob.style.bottom = '82px'; if (p) { p.touch.mx = 0; p.touch.mz = 0; } }
+        if (t.identifier === padId) { padId = null; knob().style.left = '70px'; knob().style.bottom = '82px'; if (p) { p.touch.mx = 0; p.touch.mz = 0; } }
         if (t.identifier === lookId) lookId = null;
       }
     };
