@@ -115,3 +115,10 @@ script's `PAIRS`), then re-run the script.
 6. **R2 had to be enabled in the dashboard first** (requires a payment card
    on file even for the free tier) — `bucket create` fails with
    `[code: 10042]` otherwise.
+7. **tank-rally needs its authored data tree shipped by hand.**
+   `vite build` only bundles the JS entry; the yaml/scene/template/script
+   tree is fetched and `import()`ed at runtime. `site/build.mjs`
+   (`tankRallyData`) copies the tree next to the bundle, precompiles
+   `from "...yml"` imports, and injects an importmap for `builtin/*` and
+   `three` — none of which the dev server needs, which is why the game
+   worked in dev while the built copy silently failed on boot.

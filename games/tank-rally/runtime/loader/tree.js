@@ -4,10 +4,13 @@
 
 import { parseYaml } from "./yaml-parse.js";
 
-// A tree path ("scripts/tank.js") is a URL at the web root, not a filesystem path. This is the single
-// place that turns a tree path into something fetch() and import() accept.
+// A tree path ("scripts/tank.js") is a URL at this game's web root, not a filesystem path. This is
+// the single place that turns a tree path into something fetch() and import() accept. In dev the
+// base is "/"; in the hub build vite rewrites it to "/games/tank-rally/" via BASE_URL, so authored
+// data served next to the bundle resolves no matter where the game is mounted.
 export function treeUrl(path) {
-  return "/" + String(path).replace(/^\/+/, "");
+  const base = (import.meta.env?.BASE_URL ?? "/").replace(/\/*$/, "/");
+  return base + String(path).replace(/^\/+/, "");
 }
 
 export async function fetchText(path) {

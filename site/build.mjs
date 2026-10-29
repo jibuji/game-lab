@@ -18,7 +18,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -69,6 +69,103 @@ const singleFile = (dir, name) => {
   fs.copyFileSync(path.join(dir, "dist", "index.html"), path.join(dest, "index.html"));
 };
 
+/**
+ * tank-rally ships an authored data tree that the runtime fetches and
+ * `import()`s at will over HTTP (world yaml, scene cells, templates,
+ * behaviour scripts). `vite build` only bundles the JS entry — in dev those
+ * files are served transformed straight from the project root, so without
+ * the work below the built game fails on boot:
+ *
+ *   - "world.config.yaml: HTTP 404"        (data tree missing)
+ *   - 'Failed to resolve "builtin/tween"'  (vite alias is build-graph only)
+ *   - bare .yml imports parsed as JS       (vite yaml plugin is graph only)
+ *
+ * The fix is static and dev-safe:
+ *   1. copy the authored tree next to the bundle, rewriting `from "...yml"`
+ *      imports to precompiled `.yml.js` modules sitting beside the data;
+ *   2. copy runtime/builtins/ (the alias target) + the three.js ESM builds
+ *      they re-export, and inject an importmap into index.html mapping
+ *      "builtin/", "three", "three/tsl" and "three/examples/jsm/" onto them.
+ * Sources are never touched; the dev server keeps serving the originals.
+ */
+const tankRallyData = async (dir, name) => {
+  const dest = path.join(OUT, "games", name);
+  fs.mkdirSync(dest, { recursive: true });
+
+  // --- 1. authored tree, with .yml imports precompiled ---------------------
+  const { parseYaml } = await import(
+    pathToFileURL(path.join(dir, "runtime", "loader", "yaml-parse.js"))
+  );
+
+  // Rewrite `from "x/y.yml"` (and .yaml) to the precompiled module, then emit
+  // that module next to the data file: `export default <parsed>` — the same
+  // shape the dev-time vite yaml plugin produces.
+  const YAML_RE = /(from\s*)("|')([^"']+\.ya?ml)\2/g;
+  const ymlDone = new Set();
+  const compileYml = (srcFile, rel) => {
+    if (ymlDone.has(rel)) return;
+    ymlDone.add(rel);
+    const data = parseYaml(fs.readFileSync(srcFile, "utf8"));
+    const out = path.join(dest, rel + ".js");
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, `export default ${JSON.stringify(data ?? null)};\n`);
+  };
+  const copyTree = (srcDir, relDir) => {
+    for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+      const src = path.join(srcDir, entry.name);
+      const rel = path.join(relDir, entry.name);
+      if (entry.isDirectory()) { copyTree(src, rel); continue; }
+      const out = path.join(dest, rel);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      if (/\.(js|mjs)$/.test(entry.name)) {
+        const code = fs.readFileSync(src, "utf8");
+        const rewritten = code.replace(YAML_RE, (m, from, q, p) => {
+          compileYml(path.resolve(path.dirname(src), p), path.join(relDir, path.relative(relDir || ".", path.join(path.dirname(rel), p)).replace(/\\/g, "/")));
+          return `${from}${q}${p}.js${q}`;
+        });
+        fs.writeFileSync(out, rewritten);
+      } else {
+        fs.copyFileSync(src, out);
+      }
+    }
+  };
+  for (const f of ["world.config.yaml", "world.facts.yaml", "world.assets.yaml", "sim.js"]) {
+    fs.copyFileSync(path.join(dir, f), path.join(dest, f));
+  }
+  for (const d of ["places", "templates", "scripts", "ui"]) copyTree(path.join(dir, d), d);
+
+  // --- 2. builtins + three, reachable through an importmap ----------------
+  fs.cpSync(path.join(dir, "runtime", "builtins"), path.join(dest, "runtime", "builtins"), { recursive: true });
+  const threeBuild = path.join(dir, "node_modules", "three", "build");
+  fs.mkdirSync(path.join(dest, "vendor", "three", "build"), { recursive: true });
+  for (const f of ["three.module.js", "three.webgpu.js"]) { // webgpu build = the "three/tsl" export
+    fs.copyFileSync(path.join(threeBuild, f), path.join(dest, "vendor", "three", "build", f));
+  }
+  for (const d of ["postprocessing", "shaders"]) {
+    fs.cpSync(path.join(dir, "node_modules", "three", "examples", "jsm", d),
+      path.join(dest, "vendor", "three", "examples", "jsm", d), { recursive: true });
+  }
+
+  // --- 3. importmap: bare specifiers -> the copied files ------------------
+  // Precise per-file mappings, not a "builtin/" prefix scope: browsers do not
+  // append .js the way the dev-server resolver does, so "builtin/tween" as a
+  // prefix rewrite would fetch an extension-less URL and fail.
+  const builtinMap = {};
+  for (const f of fs.readdirSync(path.join(dir, "runtime", "builtins"))) {
+    if (f.endsWith(".js")) builtinMap[`builtin/${f.slice(0, -3)}`] = `./runtime/builtins/${f}`;
+  }
+  const htmlPath = path.join(dest, "index.html");
+  const importmap = `<script type="importmap">${JSON.stringify({
+    imports: {
+      ...builtinMap,
+      "three": "./vendor/three/build/three.module.js",
+      "three/tsl": "./vendor/three/build/three.webgpu.js",
+      "three/examples/jsm/": "./vendor/three/examples/jsm/",
+    },
+  })}</script>`;
+  fs.writeFileSync(htmlPath, fs.readFileSync(htmlPath, "utf8").replace("</head>", `${importmap}\n</head>`));
+};
+
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -83,6 +180,7 @@ fs.copyFileSync(path.join(HERE, "src", "_headers"), path.join(OUT, "_headers"));
 // only and adds a minute of CI for zero deploy value, so build vite directly.
 vite(path.join(ROOT, "games", "spirehold"), "spirehold");
 vite(path.join(ROOT, "games", "tank-rally"), "tank-rally");
+await tankRallyData(path.join(ROOT, "games", "tank-rally"), "tank-rally");
 // zombie-attack wraps vite in tools/build.mjs (workspace-local TEMP/TMP for
 // esbuild scratch files on this machine). Extra argv is passed through to
 // `vite build`, so the base/outDir flags reach vite untouched.
