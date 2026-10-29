@@ -9,7 +9,7 @@ It is kept short on purpose - every line here is paid on every session.
 - The hub site lives in `site/`: Cloudflare Pages (project `game-lab`, URL `game-lab-4cg.pages.dev`) + R2 bucket `game-lab-assets` for game media, served same-origin by `functions/assets/[[path]].js`. Build with `node site/build.mjs`; deploys fire on push to master. Read `site/DEPLOY.md` before touching deploys or assets — it lists the traps (wrangler v4 `r2 object` is LOCAL-by-default, CI can't create the Pages project, `.wrangler/` must stay uncommitted).
 - `C:/code/projects/{spirehold,tank-rally,zombie-attack}` are frozen legacy copies (`ARCHIVED.md`, excluded via `.git/info/exclude`); their histories live in `archive/*` branches here and as bare clones in `C:/code/projects/backup/`. Don't commit to them.
 - Blob-level equality is the cheap proof when moving code between repos: `git ls-tree -r HEAD games/<n>` vs the source repo's `git ls-tree -r <ref>`, strip the prefix, `sort`, `diff`. Tree hash `182ba55` for `games/zombie-attack` is what showed the submodule→folder switch changed bookkeeping only.
-- Whole site is zh/en bilingual (2026-11-21): locale = `localStorage["gl.locale"]` → first `navigator.languages` tag → en. Each game has its own `i18n/` + `npm run i18n` coverage check; edit UI strings there or the check fails. Canonical pattern: `games/zombie-attack/src/i18n/index.js`; table in `site/DEPLOY.md` § i18n.
+- Whole site is zh/en bilingual (2026-10-29): locale = `localStorage["gl.locale"]` → first `navigator.languages` tag → en. Each game has its own `i18n/` + `npm run i18n` coverage check; edit UI strings there or the check fails. Canonical pattern: `games/zombie-attack/src/i18n/index.js`; table in `site/DEPLOY.md` § i18n.
 
 ## Maintaining this file
 

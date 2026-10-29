@@ -10,7 +10,7 @@ assets reach the browser. Update this file whenever the pipeline changes.
 Fallback: `https://game-lab-4cg.pages.dev` (still serves; pages.dev URLs keep
 working and are not redirected).
 
-- Custom domain set up 2026-11-20: Pages → Custom domains has
+- Custom domain set up 2026-10-29: Pages → Custom domains has
   `game.youme.xin`; Aliyun DNS (domain `youme.xin`, NS `*.hichina.com`) has
   the CNAME record `game` → `game-lab-4cg.pages.dev` (TTL 600,
   RecordId `2115631366330206208`). Subdomains work via CNAME from any DNS
@@ -38,7 +38,7 @@ Static hosting: Cloudflare Pages (free tier: unlimited bandwidth/requests,
 egress always $0). Aliyun OSS (Qingdao, bucket `pub-static1`) keeps a full
 copy as backup; no game code points at it anymore.
 
-## i18n (zh / en, 2026-11-21)
+## i18n (zh / en, 2026-10-29)
 
 Every page and game is bilingual. Canonical implementation and the full
 rationale: `games/zombie-attack/src/i18n/index.js`.
