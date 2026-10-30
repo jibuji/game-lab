@@ -688,7 +688,10 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
     });
   }
   applyChrome();
-  select("zombie", { animate: false });
+  // Featured plate rotates monthly (month index % GAMES). The SEO copy
+  // (#guide, og:image, meta description) stays on zombie year-round.
+  var month = GAMES[new Date().getMonth() % GAMES.length];
+  select(month.id, { animate: month.id !== "zombie" });
 })();
 </script>
 </body>
