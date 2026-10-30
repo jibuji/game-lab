@@ -1,0 +1,710 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-30T10:01:50.056Z",
+  "title": "Design System: game-lab",
+  "extensions": {
+    "colorMeta": {
+      "field": {
+        "role": "neutral",
+        "displayName": "Field",
+        "canonical": "oklch(28.0% 0.055 147.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.026 147.0)",
+          "oklch(26.0% 0.033 147.0)",
+          "oklch(38.0% 0.042 147.0)",
+          "oklch(50.0% 0.050 147.0)",
+          "oklch(62.0% 0.053 147.0)",
+          "oklch(74.0% 0.044 147.0)",
+          "oklch(86.0% 0.036 147.0)",
+          "oklch(95.0% 0.030 147.0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(95.4% 0.043 129.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.020 129.0)",
+          "oklch(26.0% 0.026 129.0)",
+          "oklch(38.0% 0.032 129.0)",
+          "oklch(50.0% 0.038 129.0)",
+          "oklch(62.0% 0.040 129.0)",
+          "oklch(74.0% 0.034 129.0)",
+          "oklch(86.0% 0.028 129.0)",
+          "oklch(95.0% 0.023 129.0)"
+        ]
+      },
+      "btn": {
+        "role": "primary",
+        "displayName": "Button",
+        "canonical": "oklch(83.4% 0.141 85.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.027 85.4)",
+          "oklch(26.0% 0.046 85.4)",
+          "oklch(38.0% 0.067 85.4)",
+          "oklch(50.0% 0.094 85.4)",
+          "oklch(62.0% 0.115 85.4)",
+          "oklch(74.0% 0.113 85.4)",
+          "oklch(86.0% 0.092 85.4)",
+          "oklch(95.0% 0.048 85.4)"
+        ]
+      },
+      "btn-ink": {
+        "role": "on-primary",
+        "displayName": "Button ink",
+        "canonical": "oklch(19.5% 0.024 84.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.011 84.0)",
+          "oklch(26.0% 0.014 84.0)",
+          "oklch(38.0% 0.018 84.0)",
+          "oklch(50.0% 0.022 84.0)",
+          "oklch(62.0% 0.023 84.0)",
+          "oklch(74.0% 0.019 84.0)",
+          "oklch(86.0% 0.016 84.0)",
+          "oklch(95.0% 0.013 84.0)"
+        ]
+      },
+      "gutter": {
+        "role": "neutral",
+        "displayName": "Gutter",
+        "canonical": "color-mix(in srgb, var(--field) 36%, black)",
+        "tonalRamp": [
+          "oklch(15.0% 0.011 150.3)",
+          "oklch(26.0% 0.014 150.3)",
+          "oklch(38.0% 0.017 150.3)",
+          "oklch(50.0% 0.021 150.3)",
+          "oklch(62.0% 0.022 150.3)",
+          "oklch(74.0% 0.018 150.3)",
+          "oklch(86.0% 0.015 150.3)",
+          "oklch(95.0% 0.012 150.3)"
+        ]
+      },
+      "pelican-field": {
+        "role": "neutral",
+        "displayName": "Coast Sand",
+        "canonical": "oklch(89.5% 0.062 73.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.029 73.3)",
+          "oklch(26.0% 0.037 73.3)",
+          "oklch(38.0% 0.046 73.3)",
+          "oklch(50.0% 0.056 73.3)",
+          "oklch(62.0% 0.059 73.3)",
+          "oklch(74.0% 0.049 73.3)",
+          "oklch(86.0% 0.040 73.3)",
+          "oklch(95.0% 0.033 73.3)"
+        ]
+      },
+      "pelican-ink": {
+        "role": "neutral",
+        "displayName": "Umber",
+        "canonical": "oklch(22.6% 0.035 40.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 40.0)",
+          "oklch(26.0% 0.021 40.0)",
+          "oklch(38.0% 0.027 40.0)",
+          "oklch(50.0% 0.032 40.0)",
+          "oklch(62.0% 0.034 40.0)",
+          "oklch(74.0% 0.028 40.0)",
+          "oklch(86.0% 0.023 40.0)",
+          "oklch(95.0% 0.019 40.0)"
+        ]
+      },
+      "pelican-btn": {
+        "role": "primary",
+        "displayName": "Scarf Red",
+        "canonical": "oklch(50.7% 0.187 21.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.055 21.2)",
+          "oklch(26.0% 0.097 21.2)",
+          "oklch(38.0% 0.141 21.2)",
+          "oklch(50.0% 0.169 21.2)",
+          "oklch(62.0% 0.178 21.2)",
+          "oklch(74.0% 0.150 21.2)",
+          "oklch(86.0% 0.067 21.2)",
+          "oklch(95.0% 0.022 21.2)"
+        ]
+      },
+      "pelican-btn-ink": {
+        "role": "on-primary",
+        "displayName": "Foam",
+        "canonical": "oklch(98.0% 0.010 32.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 32.5)",
+          "oklch(26.0% 0.007 32.5)",
+          "oklch(38.0% 0.008 32.5)",
+          "oklch(50.0% 0.009 32.5)",
+          "oklch(62.0% 0.010 32.5)",
+          "oklch(74.0% 0.008 32.5)",
+          "oklch(86.0% 0.007 32.5)",
+          "oklch(95.0% 0.006 32.5)"
+        ]
+      },
+      "spire-field": {
+        "role": "neutral",
+        "displayName": "Spire Black",
+        "canonical": "oklch(17.5% 0.005 67.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 67.5)",
+          "oklch(26.0% 0.004 67.5)",
+          "oklch(38.0% 0.004 67.5)",
+          "oklch(50.0% 0.005 67.5)",
+          "oklch(62.0% 0.005 67.5)",
+          "oklch(74.0% 0.004 67.5)",
+          "oklch(86.0% 0.004 67.5)",
+          "oklch(95.0% 0.003 67.5)"
+        ]
+      },
+      "spire-ink": {
+        "role": "neutral",
+        "displayName": "Card Parchment",
+        "canonical": "oklch(94.6% 0.029 84.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.013 84.6)",
+          "oklch(26.0% 0.017 84.6)",
+          "oklch(38.0% 0.021 84.6)",
+          "oklch(50.0% 0.026 84.6)",
+          "oklch(62.0% 0.027 84.6)",
+          "oklch(74.0% 0.023 84.6)",
+          "oklch(86.0% 0.019 84.6)",
+          "oklch(95.0% 0.015 84.6)"
+        ]
+      },
+      "spire-btn": {
+        "role": "primary",
+        "displayName": "Path Gold",
+        "canonical": "oklch(75.6% 0.138 75.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.030 75.4)",
+          "oklch(26.0% 0.053 75.4)",
+          "oklch(38.0% 0.077 75.4)",
+          "oklch(50.0% 0.092 75.4)",
+          "oklch(62.0% 0.113 75.4)",
+          "oklch(74.0% 0.111 75.4)",
+          "oklch(86.0% 0.090 75.4)",
+          "oklch(95.0% 0.041 75.4)"
+        ]
+      },
+      "spire-btn-ink": {
+        "role": "on-primary",
+        "displayName": "Dark Oak",
+        "canonical": "oklch(18.9% 0.023 72.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.011 72.3)",
+          "oklch(26.0% 0.014 72.3)",
+          "oklch(38.0% 0.017 72.3)",
+          "oklch(50.0% 0.021 72.3)",
+          "oklch(62.0% 0.022 72.3)",
+          "oklch(74.0% 0.018 72.3)",
+          "oklch(86.0% 0.015 72.3)",
+          "oklch(95.0% 0.012 72.3)"
+        ]
+      },
+      "zombie-field": {
+        "role": "neutral",
+        "displayName": "Deep Lawn",
+        "canonical": "oklch(28.0% 0.055 147.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.026 147.0)",
+          "oklch(26.0% 0.033 147.0)",
+          "oklch(38.0% 0.042 147.0)",
+          "oklch(50.0% 0.050 147.0)",
+          "oklch(62.0% 0.053 147.0)",
+          "oklch(74.0% 0.044 147.0)",
+          "oklch(86.0% 0.036 147.0)",
+          "oklch(95.0% 0.030 147.0)"
+        ]
+      },
+      "zombie-ink": {
+        "role": "neutral",
+        "displayName": "Pale Leaf",
+        "canonical": "oklch(95.4% 0.043 129.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.020 129.0)",
+          "oklch(26.0% 0.026 129.0)",
+          "oklch(38.0% 0.032 129.0)",
+          "oklch(50.0% 0.038 129.0)",
+          "oklch(62.0% 0.040 129.0)",
+          "oklch(74.0% 0.034 129.0)",
+          "oklch(86.0% 0.028 129.0)",
+          "oklch(95.0% 0.023 129.0)"
+        ]
+      },
+      "zombie-btn": {
+        "role": "primary",
+        "displayName": "Sunflower",
+        "canonical": "oklch(83.4% 0.141 85.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.027 85.4)",
+          "oklch(26.0% 0.046 85.4)",
+          "oklch(38.0% 0.067 85.4)",
+          "oklch(50.0% 0.094 85.4)",
+          "oklch(62.0% 0.115 85.4)",
+          "oklch(74.0% 0.113 85.4)",
+          "oklch(86.0% 0.092 85.4)",
+          "oklch(95.0% 0.048 85.4)"
+        ]
+      },
+      "zombie-btn-ink": {
+        "role": "on-primary",
+        "displayName": "Seed Brown",
+        "canonical": "oklch(19.5% 0.024 84.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.011 84.0)",
+          "oklch(26.0% 0.014 84.0)",
+          "oklch(38.0% 0.018 84.0)",
+          "oklch(50.0% 0.022 84.0)",
+          "oklch(62.0% 0.023 84.0)",
+          "oklch(74.0% 0.019 84.0)",
+          "oklch(86.0% 0.016 84.0)",
+          "oklch(95.0% 0.013 84.0)"
+        ]
+      },
+      "tank-field": {
+        "role": "neutral",
+        "displayName": "Rally Sky",
+        "canonical": "oklch(93.1% 0.028 232.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.013 232.7)",
+          "oklch(26.0% 0.017 232.7)",
+          "oklch(38.0% 0.021 232.7)",
+          "oklch(50.0% 0.025 232.7)",
+          "oklch(62.0% 0.026 232.7)",
+          "oklch(74.0% 0.022 232.7)",
+          "oklch(86.0% 0.018 232.7)",
+          "oklch(95.0% 0.015 232.7)"
+        ]
+      },
+      "tank-ink": {
+        "role": "neutral",
+        "displayName": "Night Water",
+        "canonical": "oklch(24.0% 0.043 253.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.020 253.7)",
+          "oklch(26.0% 0.026 253.7)",
+          "oklch(38.0% 0.032 253.7)",
+          "oklch(50.0% 0.038 253.7)",
+          "oklch(62.0% 0.041 253.7)",
+          "oklch(74.0% 0.034 253.7)",
+          "oklch(86.0% 0.028 253.7)",
+          "oklch(95.0% 0.023 253.7)"
+        ]
+      },
+      "tank-btn": {
+        "role": "primary",
+        "displayName": "Signal Orange",
+        "canonical": "oklch(63.7% 0.185 37.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.047 37.4)",
+          "oklch(26.0% 0.082 37.4)",
+          "oklch(38.0% 0.119 37.4)",
+          "oklch(50.0% 0.143 37.4)",
+          "oklch(62.0% 0.176 37.4)",
+          "oklch(74.0% 0.148 37.4)",
+          "oklch(86.0% 0.077 37.4)",
+          "oklch(95.0% 0.026 37.4)"
+        ]
+      },
+      "tank-btn-ink": {
+        "role": "on-primary",
+        "displayName": "Scorched Brown",
+        "canonical": "oklch(19.8% 0.056 29.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.026 29.2)",
+          "oklch(26.0% 0.034 29.2)",
+          "oklch(38.0% 0.042 29.2)",
+          "oklch(50.0% 0.050 29.2)",
+          "oklch(62.0% 0.053 29.2)",
+          "oklch(74.0% 0.045 29.2)",
+          "oklch(86.0% 0.037 29.2)",
+          "oklch(95.0% 0.022 29.2)"
+        ]
+      },
+      "bounce-field": {
+        "role": "neutral",
+        "displayName": "Ice Lane",
+        "canonical": "oklch(95.7% 0.014 224.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 224.5)",
+          "oklch(26.0% 0.010 224.5)",
+          "oklch(38.0% 0.011 224.5)",
+          "oklch(50.0% 0.013 224.5)",
+          "oklch(62.0% 0.014 224.5)",
+          "oklch(74.0% 0.012 224.5)",
+          "oklch(86.0% 0.010 224.5)",
+          "oklch(95.0% 0.009 224.5)"
+        ]
+      },
+      "bounce-ink": {
+        "role": "neutral",
+        "displayName": "Lane Slate",
+        "canonical": "oklch(27.8% 0.033 247.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 247.4)",
+          "oklch(26.0% 0.020 247.4)",
+          "oklch(38.0% 0.025 247.4)",
+          "oklch(50.0% 0.030 247.4)",
+          "oklch(62.0% 0.031 247.4)",
+          "oklch(74.0% 0.026 247.4)",
+          "oklch(86.0% 0.022 247.4)",
+          "oklch(95.0% 0.018 247.4)"
+        ]
+      },
+      "bounce-btn": {
+        "role": "primary",
+        "displayName": "Deep Teal",
+        "canonical": "oklch(43.5% 0.073 185.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.025 185.8)",
+          "oklch(26.0% 0.044 185.8)",
+          "oklch(38.0% 0.055 185.8)",
+          "oklch(50.0% 0.066 185.8)",
+          "oklch(62.0% 0.070 185.8)",
+          "oklch(74.0% 0.059 185.8)",
+          "oklch(86.0% 0.048 185.8)",
+          "oklch(95.0% 0.040 185.8)"
+        ]
+      },
+      "bounce-btn-ink": {
+        "role": "on-primary",
+        "displayName": "Mint White",
+        "canonical": "oklch(99.1% 0.012 184.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 184.1)",
+          "oklch(26.0% 0.008 184.1)",
+          "oklch(38.0% 0.009 184.1)",
+          "oklch(50.0% 0.011 184.1)",
+          "oklch(62.0% 0.011 184.1)",
+          "oklch(74.0% 0.010 184.1)",
+          "oklch(86.0% 0.008 184.1)",
+          "oklch(95.0% 0.007 184.1)"
+        ]
+      },
+      "cargo-field": {
+        "role": "neutral",
+        "displayName": "Hull Night",
+        "canonical": "oklch(17.2% 0.014 258.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 258.4)",
+          "oklch(26.0% 0.009 258.4)",
+          "oklch(38.0% 0.011 258.4)",
+          "oklch(50.0% 0.013 258.4)",
+          "oklch(62.0% 0.014 258.4)",
+          "oklch(74.0% 0.012 258.4)",
+          "oklch(86.0% 0.010 258.4)",
+          "oklch(95.0% 0.009 258.4)"
+        ]
+      },
+      "cargo-ink": {
+        "role": "neutral",
+        "displayName": "Deck Ivory",
+        "canonical": "oklch(95.3% 0.013 86.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 86.8)",
+          "oklch(26.0% 0.009 86.8)",
+          "oklch(38.0% 0.010 86.8)",
+          "oklch(50.0% 0.012 86.8)",
+          "oklch(62.0% 0.012 86.8)",
+          "oklch(74.0% 0.011 86.8)",
+          "oklch(86.0% 0.009 86.8)",
+          "oklch(95.0% 0.008 86.8)"
+        ]
+      },
+      "cargo-btn": {
+        "role": "primary",
+        "displayName": "Cargo Gold",
+        "canonical": "oklch(80.8% 0.160 80.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.030 80.5)",
+          "oklch(26.0% 0.053 80.5)",
+          "oklch(38.0% 0.077 80.5)",
+          "oklch(50.0% 0.092 80.5)",
+          "oklch(62.0% 0.113 80.5)",
+          "oklch(74.0% 0.128 80.5)",
+          "oklch(86.0% 0.105 80.5)",
+          "oklch(95.0% 0.041 80.5)"
+        ]
+      },
+      "cargo-btn-ink": {
+        "role": "on-primary",
+        "displayName": "Pitch",
+        "canonical": "oklch(18.8% 0.030 81.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.014 81.9)",
+          "oklch(26.0% 0.018 81.9)",
+          "oklch(38.0% 0.022 81.9)",
+          "oklch(50.0% 0.027 81.9)",
+          "oklch(62.0% 0.028 81.9)",
+          "oklch(74.0% 0.024 81.9)",
+          "oklch(86.0% 0.019 81.9)",
+          "oklch(95.0% 0.016 81.9)"
+        ]
+      },
+      "drift-field": {
+        "role": "neutral",
+        "displayName": "Circuit Blue",
+        "canonical": "oklch(35.5% 0.106 257.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.050 257.8)",
+          "oklch(26.0% 0.064 257.8)",
+          "oklch(38.0% 0.080 257.8)",
+          "oklch(50.0% 0.096 257.8)",
+          "oklch(62.0% 0.101 257.8)",
+          "oklch(74.0% 0.085 257.8)",
+          "oklch(86.0% 0.069 257.8)",
+          "oklch(95.0% 0.023 257.8)"
+        ]
+      },
+      "drift-ink": {
+        "role": "neutral",
+        "displayName": "Headlight",
+        "canonical": "oklch(97.8% 0.010 261.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 261.8)",
+          "oklch(26.0% 0.007 261.8)",
+          "oklch(38.0% 0.008 261.8)",
+          "oklch(50.0% 0.009 261.8)",
+          "oklch(62.0% 0.010 261.8)",
+          "oklch(74.0% 0.009 261.8)",
+          "oklch(86.0% 0.007 261.8)",
+          "oklch(95.0% 0.006 261.8)"
+        ]
+      },
+      "drift-btn": {
+        "role": "primary",
+        "displayName": "Flare Orange",
+        "canonical": "oklch(68.2% 0.211 37.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.046 37.7)",
+          "oklch(26.0% 0.081 37.7)",
+          "oklch(38.0% 0.117 37.7)",
+          "oklch(50.0% 0.163 37.7)",
+          "oklch(62.0% 0.200 37.7)",
+          "oklch(74.0% 0.145 37.7)",
+          "oklch(86.0% 0.075 37.7)",
+          "oklch(95.0% 0.025 37.7)"
+        ]
+      },
+      "drift-btn-ink": {
+        "role": "on-primary",
+        "displayName": "Asphalt",
+        "canonical": "oklch(16.7% 0.032 45.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 45.4)",
+          "oklch(26.0% 0.019 45.4)",
+          "oklch(38.0% 0.024 45.4)",
+          "oklch(50.0% 0.029 45.4)",
+          "oklch(62.0% 0.030 45.4)",
+          "oklch(74.0% 0.025 45.4)",
+          "oklch(86.0% 0.021 45.4)",
+          "oklch(95.0% 0.017 45.4)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The game name, and the only display line. Weight 700, clamp(2.5rem, 5vw, 4.75rem), line-height 1.02, letter-spacing -0.03em."
+      },
+      "display-zh": {
+        "displayName": "Display, Chinese",
+        "purpose": "The game name when the page language is Chinese. Same size and weight as Display, with letter-spacing 0."
+      },
+      "headline": {
+        "displayName": "Wordmark",
+        "purpose": "The game-lab wordmark. 1.35rem, weight 700, letter-spacing -0.03em. Inherits the body line-height."
+      },
+      "title": {
+        "displayName": "Picture name",
+        "purpose": "The name under a picture-label. 0.95rem, weight 700, line-height 1.2."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The page default and the one sentence under the game name. 1.125rem, weight 500, line-height 1.45, at most 28em."
+      },
+      "play": {
+        "displayName": "Play label",
+        "purpose": "The Play control. 1.125rem, weight 700, letter-spacing -0.02em, in both languages."
+      },
+      "skip": {
+        "displayName": "Skip label",
+        "purpose": "The skip link. Inherits the body size at weight 700. No Play letter-spacing."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "An idle language control, and the legal line. 1rem, weight 500, line-height 1.45."
+      },
+      "label-current": {
+        "displayName": "Current language",
+        "purpose": "The pressed language control. 1rem, weight 700, with a 2px underline offset 0.28em."
+      }
+    },
+    "shadows": [
+      {
+        "name": "play-hover",
+        "value": "0 10px 22px rgb(0 0 0 / 28%)",
+        "purpose": "Hover lift under Play, with translateY(-2px). The lift snaps. Cleared on press."
+      },
+      {
+        "name": "picture-hover",
+        "value": "0 8px 18px rgb(0 0 0 / 32%)",
+        "purpose": "Hover or focus-visible lift under a picture-label image, with translateY(-3px), eased over 180ms."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-book",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only easing: field color, the reveal, and the picture-label hover."
+      },
+      {
+        "name": "duration-field",
+        "value": "400ms",
+        "purpose": "Background and text color when the active game changes."
+      },
+      {
+        "name": "duration-reveal",
+        "value": "700ms",
+        "purpose": "Clip-path reveal of the new capture, from inset(7%) at saturate(0.55) to the full frame at saturate(1)."
+      },
+      {
+        "name": "duration-picture-hover",
+        "value": "180ms",
+        "purpose": "Picture-label hover lift. Play's lift is not on this duration; Play does not transition transform or shadow."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "spread",
+        "value": "960px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Play",
+      "kind": "button",
+      "refersTo": "button-play",
+      "description": "Filled Play control in the button color and button ink. Minimum height 48px, radius 12px. Full width below 960px; from 960px it hugs the label and is at least 9.5rem wide. Hover lifts 2px under a neutral black shadow; press clears it. The lift snaps.",
+      "html": "<a class=\"ds-play\" href=\"#play\">Play</a>",
+      "css": ".ds-play { display: inline-flex; align-items: center; justify-content: center; min-width: 9.5rem; min-height: 48px; padding: 0.7rem 1.35rem; border-radius: 12px; background: var(--btn, #f2c14e); color: var(--btn-ink, #1a1408); font-family: Fredoka, \"Noto Sans SC\", sans-serif; font-weight: 700; font-size: 1.125rem; letter-spacing: -0.02em; text-decoration: none; transition: background-color 400ms cubic-bezier(0.16, 1, 0.3, 1), color 400ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-play:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgb(0 0 0 / 28%); } .ds-play:active { transform: translateY(0); box-shadow: none; } .ds-play:focus-visible { outline: 3px solid var(--btn, #f2c14e); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-play { transition: none; } .ds-play:hover { transform: none; } }"
+    },
+    {
+      "name": "Skip link",
+      "kind": "button",
+      "refersTo": "button-skip",
+      "description": "Same fill and 12px radius as Play. Inherits the body size at weight 700, padding 0.6rem 1rem. Parked above the page until focused, then shown at the page inset. The snippet shows the control itself.",
+      "html": "<a class=\"ds-skip\" href=\"#play\">Play</a>",
+      "css": ".ds-skip { display: inline-block; padding: 0.6rem 1rem; border-radius: 12px; background: var(--btn, #f2c14e); color: var(--btn-ink, #1a1408); font-family: Fredoka, \"Noto Sans SC\", sans-serif; font-weight: 700; font-size: 1.125rem; line-height: 1.45; text-decoration: none; } .ds-skip:focus-visible { outline: 3px solid var(--btn, #f2c14e); outline-offset: 3px; }"
+    },
+    {
+      "name": "Language",
+      "kind": "button",
+      "refersTo": "button-lang",
+      "description": "The language pair on the field. Idle is weight 500. The pressed control is weight 700 with a 2px underline offset 0.28em. Minimum height 44px.",
+      "html": "<div class=\"ds-lang\" role=\"group\" aria-label=\"Language\"><button type=\"button\" aria-pressed=\"true\">中文</button><button type=\"button\" aria-pressed=\"false\">English</button></div>",
+      "css": ".ds-lang { display: flex; gap: 0.9rem; align-items: center; } .ds-lang button { background: none; border: 0; padding: 0.35rem 0; min-height: 44px; color: var(--ink, #e7f6d8); font-family: Fredoka, \"Noto Sans SC\", sans-serif; font-weight: 500; font-size: 1rem; line-height: 1.45; cursor: pointer; } .ds-lang button[aria-pressed=\"true\"] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.28em; text-decoration-thickness: 2px; } .ds-lang button:focus-visible { outline: 3px solid var(--btn, #f2c14e); outline-offset: 3px; }"
+    },
+    {
+      "name": "Picture label",
+      "kind": "card",
+      "refersTo": "card-picture",
+      "description": "A capture plus its name, on the active field. The image is 16/10, radius 12px, object-fit cover. The well stands in for the JPEG. Hover lifts the image 3px over 180ms. The selected label outlines the image in the button color.",
+      "html": "<a class=\"ds-pic\" href=\"#zombie\" aria-current=\"true\"><span class=\"ds-pic-frame\" role=\"img\" aria-label=\"Capture of the active game\"></span><span class=\"ds-pic-name\">Zombie Attack</span></a>",
+      "css": ".ds-pic { display: inline-flex; flex-direction: column; gap: 0.4rem; width: 100%; color: var(--ink, #e7f6d8); text-decoration: none; font-family: Fredoka, \"Noto Sans SC\", sans-serif; font-weight: 700; font-size: 0.95rem; line-height: 1.2; } .ds-pic-frame { display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; background: color-mix(in srgb, var(--ink, #e7f6d8) 14%, var(--field, #143018)); transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-pic:hover .ds-pic-frame, .ds-pic:focus-visible .ds-pic-frame { transform: translateY(-3px); box-shadow: 0 8px 18px rgb(0 0 0 / 32%); } .ds-pic[aria-current=\"true\"] .ds-pic-frame { outline: 3px solid var(--btn, #f2c14e); outline-offset: 3px; } .ds-pic:focus-visible { outline: 3px solid var(--btn, #f2c14e); outline-offset: 3px; } @media (prefers-reduced-motion: reduce) { .ds-pic-frame { transition: none; } .ds-pic:hover .ds-pic-frame, .ds-pic:focus-visible .ds-pic-frame { transform: none; } }"
+    },
+    {
+      "name": "Mast",
+      "kind": "nav",
+      "refersTo": "nav-mast",
+      "description": "Wordmark and the language pair on the field, with no separate bar. Phone padding is 0.85rem 1.25rem 0.15rem. From 960px the padding is 1.15rem 1.7rem 0.2rem.",
+      "html": "<header class=\"ds-mast\"><p class=\"ds-mark\">game-lab</p><div class=\"ds-mast-lang\" role=\"group\" aria-label=\"Language\"><button type=\"button\" aria-pressed=\"true\">中文</button><button type=\"button\" aria-pressed=\"false\">English</button></div></header>",
+      "css": ".ds-mast { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 1.25rem 0.15rem; background: var(--field, #143018); color: var(--ink, #e7f6d8); } .ds-mark { margin: 0; font-family: Fredoka, \"Noto Sans SC\", sans-serif; font-weight: 700; font-size: 1.35rem; letter-spacing: -0.03em; } .ds-mast-lang { display: flex; gap: 0.9rem; align-items: center; } .ds-mast-lang button { background: none; border: 0; padding: 0.35rem 0; min-height: 44px; color: inherit; font-family: Fredoka, \"Noto Sans SC\", sans-serif; font-weight: 500; font-size: 1rem; cursor: pointer; } .ds-mast-lang button[aria-pressed=\"true\"] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.28em; text-decoration-thickness: 2px; } .ds-mast-lang button:focus-visible { outline: 3px solid var(--btn, #f2c14e); outline-offset: 3px; } @media (min-width: 960px) { .ds-mast { padding: 1.15rem 1.7rem 0.2rem; } }"
+    },
+    {
+      "name": "Picture page",
+      "kind": "custom",
+      "description": "The full-bleed capture page, object-fit cover, square to the edge. The well stands in for that game's JPEG in site/media. Phone minimum is 42dvh; from 960px the page is the sticky left column at 100dvh. The turning state plays the 700ms clip-path reveal. The resting picture has no filter.",
+      "html": "<a class=\"ds-plate ds-plate-turning\" href=\"#play\"><span class=\"ds-plate-shot\" role=\"img\" aria-label=\"Capture of the active game\"></span></a>",
+      "css": ".ds-plate { position: relative; display: block; min-height: 42vh; min-height: 42dvh; overflow: hidden; background: var(--field, #143018); } .ds-plate-shot { position: absolute; inset: 0; background: color-mix(in srgb, var(--ink, #e7f6d8) 14%, var(--field, #143018)); } .ds-plate-turning .ds-plate-shot { animation: ds-book-reveal 700ms cubic-bezier(0.16, 1, 0.3, 1); } @keyframes ds-book-reveal { 0% { clip-path: inset(7% 7% 7% 7%); filter: saturate(0.55); } 100% { clip-path: inset(0); filter: saturate(1); } } @media (min-width: 960px) { .ds-plate { height: 100vh; height: 100dvh; min-height: 0; } } @media (prefers-reduced-motion: reduce) { .ds-plate-turning .ds-plate-shot { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Open Picture Book",
+    "overview": "game-lab's hub is a picture book of the seven games, open to one page. The left page is a capture of that game. The right page is its name, one sentence, and a filled Play control, then the other six as picture-labels. The active game's field, ink, and button dye the whole spread: the ground, the type, text selection, the focus ring, and the scrollbar. This system is the hub page. The seven games keep their own interfaces.\n\nLatin is Fredoka and Chinese is Noto Sans SC, both self-hosted. Turning the page is one motion: the new capture opens from a still-visible inset over 700ms, and the field color eases over 400ms. Reduced motion swaps in place. At rest every surface is flat. Hover lifts Play and the picture-labels under a neutral black shadow.\n\nZombie Attack's four colors are the stylesheet's resting paint, and the no-JS first paint. With script, the book opens on the game for that calendar date, and choosing a picture-label turns to that game. Confirmed rejections, kept out of the palette: oxblood (#7d0c14) on grey paper (#e2e2e2), greyscale museum or stock photographs, and a TikTok Sans monument wordmark.",
+    "keyCharacteristics": [
+      "The active game dyes the spread through field, ink, button, and button ink.",
+      "The capture is full-bleed and full color; the other games are picture-labels.",
+      "One radius, 12px, on Play, the skip link, and the picture-labels.",
+      "Fredoka for Latin, Noto Sans SC for Chinese, at weights 500 and 700.",
+      "One 700ms clip-path reveal and a 400ms field ease; reduced motion is instant.",
+      "Flat at rest; a neutral black shadow appears only on hover."
+    ],
+    "rules": [
+      {
+        "name": "The Drenched Field Rule",
+        "body": "The active game's field, ink, button, and button ink own the ground, the type, text selection, the focus ring, and the scrollbar. No shared paper sits behind them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Whole Set Rule",
+        "body": "A game change replaces field, ink, button, and button ink together. A button from one game never sits on a field from another.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Faces Rule",
+        "body": "Latin is self-hosted Fredoka, weights 500–700. Chinese is self-hosted Noto Sans SC, weights 500 and 700. The stack is Fredoka, then Noto Sans SC, then sans-serif. Fredoka's unicode-range is Latin, so a Chinese run falls through.",
+        "section": "typography"
+      },
+      {
+        "name": "The Display Ceiling Rule",
+        "body": "The game name is the only display line: weight 700, `clamp(2.5rem, 5vw, 4.75rem)`, line-height 1.02. Chinese sets its letter-spacing to 0. Latin keeps -0.03em.",
+        "section": "typography"
+      },
+      {
+        "name": "The Spread Rule",
+        "body": "From 960px the capture is a sticky left page, full viewport height, in a 1.55fr column, with a 16px gutter before the text page. Below 960px the order is wordmark and language, then the capture (at least 42dvh), then the name, the sentence, a full-width Play control, then two columns of picture-labels.",
+        "section": "layout"
+      },
+      {
+        "name": "The Picture-Label Rule",
+        "body": "The other games are a picture plus its name. Two columns below 960px, four from 960px. They sit on the active game's field.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-at-Rest Rule",
+        "body": "Surfaces are flat at rest. Hover may lift Play by 2px under `0 10px 22px rgb(0 0 0 / 28%)`, and a picture-label by 3px under `0 8px 18px rgb(0 0 0 / 32%)`. Pressing Play clears both. Reduced motion removes the lift. Focus is a 3px button-colored outline, offset 3px, not a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Radius Rule",
+        "body": "Play, the skip link, and the picture-labels use a 12px radius. The capture is square to the page edge.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Filled Play Rule",
+        "body": "Play is filled with the button color and the button ink, radius 12px, minimum height 48px, weight 700. It is a solid control.",
+        "section": "components"
+      },
+      {
+        "name": "The Darkroom Reveal Rule",
+        "body": "The new capture opens once, over 700ms, from `clip-path: inset(7% 7% 7% 7%)` at `saturate(0.55)` to the full frame at `saturate(1)`, with `cubic-bezier(0.16, 1, 0.3, 1)`. Field, ink, and button colors ease over 400ms on that curve. Reduced motion cancels the animation and the color transition. The resting picture has no filter.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do dye the ground, the type, text selection, the focus ring, the scrollbar, and the theme-color from the active game's field, ink, button, and button ink.",
+      "Do mix the gutter as `color-mix(in srgb, var(--field) 36%, black)`, and show it as the desktop book ground and the 16px spine.",
+      "Do set Latin in self-hosted Fredoka and Chinese in self-hosted Noto Sans SC, at weight 500 or 700.",
+      "Do keep Play filled, with a 12px radius and a minimum height of 48px.",
+      "Do show each game as its own full-color capture from `site/media`, `object-fit: cover`, with provenance in the JPEG comment.",
+      "Do open a new capture with the 700ms clip-path reveal and ease the field over 400ms, and swap instantly when reduced motion is requested."
+    ],
+    "donts": [
+      "Don't use oxblood (#7d0c14), grey paper (#e2e2e2), greyscale photographs, or museum and stock pictures.",
+      "Don't set the wordmark in TikTok Sans or a system display face. It is Fredoka, 1.35rem, weight 700, letter-spacing -0.03em.",
+      "Don't lay the seven games out as equal cards on a shared neutral paper.",
+      "Don't pair one game's button with another game's field.",
+      "Don't leave a saturate filter on the resting capture. `saturate(0.55)` belongs only to the first frame of the reveal."
+    ]
+  }
+}
