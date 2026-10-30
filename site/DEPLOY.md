@@ -39,7 +39,7 @@ working and are not redirected).
 
 ```
 visitor → game.youme.xin (CNAME → game-lab-4cg.pages.dev, Cloudflare edge)
-  ├── /                    hub landing page        site/index.html (hand-written, no JS)
+  ├── /                    hub landing page        site/index.html (hand-written)
   ├── /games/<name>/       seven games             build output per game
   └── /assets/<key>        game media              functions/assets/[[path]].js → R2 bucket
 ```
@@ -91,8 +91,9 @@ Special cases handled in the script:
 Adding a new game: add its build step to `site/build.mjs`, then a link to
 `site/index.html`. Nothing else.
 
-The landing page’s photographs and clip live in `site/media/` and are copied
-to `site/dist/media/` (`credits.json` is the credit record and is not deployed).
+The landing page’s game captures live in `site/media/` and are copied to
+`site/dist/media/` (any `.json` beside them is a local record and is not
+deployed). Self-hosted faces in `site/fonts/` are copied to `site/dist/fonts/`.
 
 ## Deploy
 

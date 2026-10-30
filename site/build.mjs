@@ -176,15 +176,21 @@ for (const f of ["index.html", "404.html"]) {
 for (const f of ["_headers", "_redirects"]) {
   fs.copyFileSync(path.join(HERE, "src", f), path.join(OUT, f));
 }
-// Landing-page photographs and the one clip. credits.json is the source
-// record for the footer line; it is not part of the deploy.
+// Hub captures of the seven games, plus self-hosted faces. JSON beside
+// the pictures is a local record and is not deployed.
 {
   const mediaSrc = path.join(HERE, "media");
   if (fs.existsSync(mediaSrc)) {
     fs.cpSync(mediaSrc, path.join(OUT, "media"), {
       recursive: true,
-      filter: (src) => path.basename(src) !== "credits.json",
+      filter: (src) => !src.endsWith(".json"),
     });
+  }
+}
+{
+  const fontSrc = path.join(HERE, "fonts");
+  if (fs.existsSync(fontSrc)) {
+    fs.cpSync(fontSrc, path.join(OUT, "fonts"), { recursive: true });
   }
 }
 
