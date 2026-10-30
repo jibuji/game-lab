@@ -191,7 +191,7 @@ for (const f of srcFiles) {
     const s = line.trim();
     if (s.startsWith('//') || s.startsWith('*') || s.startsWith('/*') || s.startsWith('<!--')) return;
     if (rawLines[i].includes('i18n-skip')) return; // 标记写在注释里，去注释后要用原行判断
-    if (/<title>|name="description"/.test(s)) return;
+    if (/<title>|name="description"|property="og:|name="twitter:|rel="canonical"|https:\/\/tot\.hk\//.test(s)) return;
     if (/console\.(log|warn|error|info)/.test(s)) return;
     for (const q of line.matchAll(QUOTED)) {
       if (CN.test(q[2])) {

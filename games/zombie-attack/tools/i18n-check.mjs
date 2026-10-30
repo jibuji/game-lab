@@ -62,6 +62,13 @@ const ZH_LATIN_ALLOW = [
   "help.controls.shovel",
   "help.controls.menu",
   "help.controls.cancel",
+  // The crawlable shell keeps the English product name and the real keycaps.
+  "meta.title",
+  "meta.desc",
+  "seo.pitch",
+  "seo.hub",
+  "seo.help4",
+  "seo.faq3a",
 ];
 
 /* ------------------------------------------------------------------ */
@@ -112,7 +119,7 @@ const addUse = (key, file) => {
  * quiet. Matching the KEY SHAPE finds them however they are written, and the
  * namespace list keeps it away from ordinary prose.
  */
-const NAMESPACES = "meta|hud|plant|zombie|armor|refuse|word|chooser|menu|end|title|tip|lang|help";
+const NAMESPACES = "meta|hud|plant|zombie|armor|refuse|word|chooser|menu|end|title|tip|lang|help|seo";
 // The namespace alternation MUST be wrapped: `a|b\\.x` binds as `a|(b\\.x)`,
 // which silently reduces the pattern to "anything named lang" and makes the
 // whole check agree with a nonsense subset of itself. Cost one afternoon.

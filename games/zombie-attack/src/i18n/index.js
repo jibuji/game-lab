@@ -241,6 +241,11 @@ export function applyDocumentLang() {
   }
   const title = dict["meta.title"];
   if (title) document.title = title;
+  const desc = dict["meta.desc"];
+  if (desc) {
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", desc);
+  }
 }
 
 /**

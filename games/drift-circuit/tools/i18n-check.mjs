@@ -52,7 +52,9 @@ const DYNAMIC_PREFIXES = ['map.', 'mode.', 'skin.', 'item.', 'song.', 'diff.', '
 // index.html 里允许出现中文的行：静态 zh 默认值都必须带 data-i18n* 接线属性；
 // #lang 按钮的 中/EN 是语言标签本身，两种语言都要显示。
 const HTML_LINE_ALLOW = (line) =>
-  line.includes('data-i18n') || line.includes('<title') || line.includes('name="description"') || line.includes('id="lang"');
+  line.includes('data-i18n') || line.includes('<title') || line.includes('name="description"') || line.includes('id="lang"')
+  || line.includes('property="og:') || line.includes('name="twitter:') || line.includes('rel="canonical"')
+  || line.includes('https://tot.hk/');
 
 const CJK = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/; // 平假名/片假名/汉字
 

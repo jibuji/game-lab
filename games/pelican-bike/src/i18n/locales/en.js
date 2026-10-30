@@ -19,6 +19,7 @@ export default {
   'intro.chip.audio': 'Synth SFX + generative music',
   'intro.chip.fishgame': 'Fish-catching mini game',
   'intro.start': 'Start Riding ▶',
+  'intro.hub': 'Back to game-lab',
   'intro.mute': 'Enter Muted',
   'intro.keys': '<kbd>W</kbd><kbd>S</kbd> speed up / brake　<kbd>A</kbd><kbd>D</kbd> change lanes for fish　<kbd>Space</kbd> jump　<kbd>T</kbd> no-hands trick<br /><kbd>B</kbd> ring the bell　<kbd>H</kbd> honk　<kbd>C</kbd> switch camera　<kbd>N</kbd> skip 3 hours　Click the pelican, the bell or the sea - little surprises everywhere',
   'intro.repo': 'GitHub repo',

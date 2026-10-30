@@ -173,7 +173,7 @@ fs.mkdirSync(OUT, { recursive: true });
 for (const f of ["index.html", "404.html"]) {
   fs.copyFileSync(path.join(HERE, f), path.join(OUT, f));
 }
-for (const f of ["_headers", "_redirects"]) {
+for (const f of ["_headers", "_redirects", "robots.txt", "sitemap.xml"]) {
   fs.copyFileSync(path.join(HERE, "src", f), path.join(OUT, f));
 }
 // Hub captures of the seven games, plus self-hosted faces. JSON beside

@@ -69,6 +69,7 @@ const RESIDUAL_ALLOW = [
   { file: "scripts/lib/i18n.js", text: "中文" },
   // index.html keeps Chinese defaults for no-JS/SEO; applyDocumentLang swaps them at boot
   { file: "local/index.html", text: "弹射小英雄" },
+  { file: "local/index.html", text: "返回 game-lab" },
   { file: "local/index.html", text: "游戏界面信息" },
   // the polish board's DATA (isEditor-only dev panel): piece names, notes, verdicts
   { file: "scripts/lib/progress.js", text: null },

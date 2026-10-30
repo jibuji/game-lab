@@ -28,8 +28,7 @@ node build.mjs --dev   # 不压缩
 
 实测产物 818,345 字节。构建只需要 `esbuild` 和 node 内置 `fs`；`playwright-core` 是上游自测用的，不参与构建。
 
-`build.mjs` 支持一个环境变量：设置 `OG_IMAGE` 时会把 `<meta property="og:image">` 注入页面，用于生成分享卡片。
-不设置就不注入——产物里没有任何 baked 进去的外链图片。
+分享卡的 `og:image` 写在 `index.template.html` 里，指向 `https://tot.hk/media/pelican.jpg`。构建不再读取 `OG_IMAGE`。
 
 ## 操作
 

@@ -1,9 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>Tank Rally</title>
+  <title>坦克拉力 · Tank Rally</title>
+  <meta name="description" content="六辆坦克，三圈。先冲线的赢，开炮只让别人慢下来。免费浏览器小游戏。" />
+  <link rel="canonical" href="https://tot.hk/games/tank-rally/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tot.hk/games/tank-rally/" />
+  <meta property="og:title" content="坦克拉力 · Tank Rally" />
+  <meta property="og:description" content="六辆坦克，三圈。先冲线的赢，开炮只让别人慢下来。免费浏览器小游戏。" />
+  <meta property="og:image" content="https://tot.hk/media/tank.jpg" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="720" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content="game-lab" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="坦克拉力 · Tank Rally" />
+  <meta name="twitter:description" content="六辆坦克，三圈。先冲线的赢，开炮只让别人慢下来。免费浏览器小游戏。" />
+  <meta name="twitter:image" content="https://tot.hk/media/tank.jpg" />
   <!-- The icon is INLINE. The page declared none, so the browser asked for /favicon.ico on every single
        boot and got a 404 — one console error on every load, for the life of the game. A data URI keeps the
        tree text-first (AGENTS.md: no binary under the repo) and is the whole fix: one request, never a 404.
@@ -25,6 +40,7 @@
 </head>
 <body>
   <canvas id="view"></canvas>
+  <a href="https://tot.hk/" style="position:fixed;z-index:40;top:8px;left:8px;font:600 13px/1.3 sans-serif;color:#f4ecd8;background:rgba(0,0,0,.55);padding:6px 8px;border-radius:8px;text-decoration:none">返回 game-lab</a>
   <div id="hud"></div>
   <div id="boot">starting Tank Rally…</div>
   <script type="module" src="/runtime/main.js"></script>
