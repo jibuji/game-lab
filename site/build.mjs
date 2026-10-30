@@ -233,9 +233,16 @@ vite(path.join(ROOT, "games", "bounce-hero", "local"), "bounce-hero");
 
 // --- Google AdSense (see DEPLOY.md § AdSense) ---
 // site/src/ads.config.json is the single source of truth. When enabled with a
-// format-valid publisher ID, the loader script is injected into every page
+// format-valid client ID, the loader script is injected into every page
 // (hub, 404, all seven games) and ads.txt is written to the deploy root.
 // Anything else ships zero ad code, so a placeholder can never half-deploy.
+//
+// The script `client=` param keeps the product prefix (`ca-pub-…`). ads.txt
+// must list the same account with that prefix removed (`pub-…`). Google's
+// Sites checker reports Unauthorized when the file exists but does not
+// contain the account's pub- ID.
+// https://support.google.com/adsense/answer/12171612
+// https://support.google.com/adsense/answer/9785052
 const injectAdSense = () => {
   let cfg = {};
   try {
@@ -265,11 +272,14 @@ const injectAdSense = () => {
     fs.writeFileSync(file, html.replace("</head>", `  ${snippet}\n</head>`));
     injected++;
   }
+  // Drop the product prefix (`ca-`, or `ca-video-` if a future client uses it).
+  // `ca-pub-4340…` → `pub-4340…`. The 16-digit account id is unchanged.
+  const publisherId = client.replace(/^(?:ca-video-|ca-)/, "");
   fs.writeFileSync(
     path.join(OUT, "ads.txt"),
-    `google.com, ${client}, DIRECT, f08c47fec0942fa0\n`,
+    `google.com, ${publisherId}, DIRECT, f08c47fec0942fa0\n`,
   );
-  console.log(`adsense: ${client} injected into ${injected} page(s), ads.txt written`);
+  console.log(`adsense: ${client} injected into ${injected} page(s), ads.txt written (${publisherId})`);
 };
 injectAdSense();
 
