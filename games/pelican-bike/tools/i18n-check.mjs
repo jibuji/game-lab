@@ -48,6 +48,7 @@ const LATIN_ALLOW = new Set([
   'fallback.msg', // "WebGL", "Chrome / Edge / Safari" are product names
   'hud.brandSub', // "Pelican on a Bike · 实时 3D" keeps the English brand
   'intro.repo', // "GitHub" is a product name
+  'intro.hub', // "game-lab" is the site brand in the hub back-link
   'intro.chip.scarf', // "Verlet" is the algorithm's name
   'intro.chip.wave', // "Gerstner" is the model's name
   'hud.tool.src', // "GitHub"
@@ -121,8 +122,9 @@ function walk(dir, out = []) {
 const ALLOW = [
   { file: 'index.template.html', has: '<title>' },
   { file: 'index.template.html', has: 'name="description"' },
-  { file: 'index.template.html', has: 'og:title' },
-  { file: 'index.template.html', has: 'og:description' },
+  { file: 'index.template.html', has: 'og:' },
+  { file: 'index.template.html', has: 'twitter:' },
+  { file: 'index.template.html', has: 'rel="canonical"' },
 ];
 
 function checkResidual(file, source, { isTemplate = false } = {}) {

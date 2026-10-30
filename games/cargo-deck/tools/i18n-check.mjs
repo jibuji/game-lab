@@ -186,12 +186,14 @@ for (const f of srcFiles) {
   const rawLines = readFileSync(f, 'utf8').split('\n');
   const lines = stripComments(readFileSync(f, 'utf8')).split('\n');
   const rel = f.slice(SRC.length + 1);
+  const isHtml = rel === 'index.html';
   lines.forEach((line, i) => {
     if (!CN.test(line)) return;
     const s = line.trim();
     if (s.startsWith('//') || s.startsWith('*') || s.startsWith('/*') || s.startsWith('<!--')) return;
     if (rawLines[i].includes('i18n-skip')) return; // 标记写在注释里，去注释后要用原行判断
-    if (/<title>|name="description"/.test(s)) return;
+    if (/<title>|name="description"|property="og:|name="twitter:|rel="canonical"/.test(s)) return;
+    if (isHtml && /https:\/\/tot\.hk\//.test(s)) return; // og:url 和「返回 game-lab」链接只在 HTML 壳里；JS 行带域名不能免检
     if (/console\.(log|warn|error|info)/.test(s)) return;
     for (const q of line.matchAll(QUOTED)) {
       if (CN.test(q[2])) {

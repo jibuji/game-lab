@@ -24,6 +24,7 @@ import { installDebugApi } from "./debug.js";
 // shell is written with innerHTML, so if the locale were resolved after it ran
 // the first paint would be English and then visibly jump.
 import { detectLocale, getLocale, initLocale, setLocale } from "./i18n/index.js";
+import { mountCrawlShell } from "./ui/crawl.js";
 
 const canvas = document.getElementById("stage");
 const hudRoot = document.getElementById("hud");
@@ -32,6 +33,7 @@ const hudRoot = document.getElementById("hud");
 // language without touching the stored preference.
 const forced = new URLSearchParams(location.search).get("lang");
 initLocale(forced || undefined);
+mountCrawlShell();
 
 // Exposed so the harness can assert the ACTIVE locale, exercise the detection
 // RULE over synthetic tag lists (a headless Chrome always reports en-US, so the

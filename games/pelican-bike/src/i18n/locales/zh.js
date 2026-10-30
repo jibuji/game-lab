@@ -20,6 +20,7 @@ export default {
   'intro.chip.fishgame': '抓鱼小游戏',
   'intro.start': '开始骑行 ▶',
   'intro.mute': '静音进入',
+  'intro.hub': '返回 game-lab 首页',
   'intro.keys': '<kbd>W</kbd><kbd>S</kbd> 加速 / 刹车　<kbd>A</kbd><kbd>D</kbd> 变道抓鱼　<kbd>空格</kbd> 跳跃　<kbd>T</kbd> 放手特技<br /><kbd>B</kbd> 按铃　<kbd>H</kbd> 鹈鹕大叫　<kbd>C</kbd> 切换镜头　<kbd>N</kbd> 快进 3 小时　点击鹈鹕 / 车铃 / 海面都有惊喜',
   'intro.repo': 'GitHub 开源仓库',
   'intro.author': '关注作者 X',
