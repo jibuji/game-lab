@@ -1,761 +1,521 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-game="zombie">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>game-lab · 七个网页游戏</title>
-  <meta name="description" content="七个浏览器游戏，点开就玩：塔防、草坪、坦克、弹射、骑行、甲板、漂移。" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=TikTok+Sans:wdth,wght@75..150,300..900&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #e2e2e2;
-      --surface: #d6d6d6;
-      --ink: #7d0c14;
-      --muted: #7a4a4e;
-      --field: #7d0c14;
-      --field-ink: #e2e2e2;
-      --margin: 24px;
-      --gutter: 16px;
-      --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-      --step-body: clamp(1.0625rem, 1rem + 0.28vw, 1.1875rem);
-      --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-      --step-head: clamp(1.75rem, 1.15rem + 1.5vw, 2.5rem);
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-      --plate: grayscale(1) contrast(1.12);
-    }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: auto; }
-    body {
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "TikTok Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-      font-weight: 400;
-      font-size: var(--step-body);
-      line-height: 1.5;
-      text-wrap: pretty;
-    }
-    img, video { display: block; }
-    a { color: inherit; text-decoration: none; }
-    a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
-    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-    ::selection { background: var(--ink); color: var(--bg); }
-    h1, h2 { text-wrap: balance; font-weight: 500; }
-
-    .hero {
-      min-height: 100svh;
-      padding: var(--margin);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: auto 1fr auto;
-      align-items: start;
-    }
-    .lead { grid-column: 1; grid-row: 1; max-width: 36ch; }
-    .lead p { font-size: max(1.125rem, var(--step-body)); line-height: 1.45; max-width: 34ch; }
-    .nav {
-      grid-column: 2;
-      grid-row: 1;
-      justify-self: end;
-      display: flex;
-      gap: 22px;
-      align-items: baseline;
-      font-size: var(--step-small);
-    }
-    .lang-toggle, .lang-set {
-      background: none;
-      border: 0;
-      padding: 0;
-      font: inherit;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .lang-toggle .on { color: var(--ink); font-weight: 700; }
-    .lang-toggle .sep { margin: 0 0.35em; color: var(--muted); }
-    .monument {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      align-self: center;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      font-family: "TikTok Sans", "Noto Sans SC", sans-serif;
-      font-weight: 800;
-      font-stretch: 150%;
-      font-size: clamp(3.5rem, 12.2vw, 15rem);
-      letter-spacing: -0.045em;
-      line-height: 0.82;
-      text-transform: uppercase;
-    }
-    .slot {
-      flex: 0 0 auto;
-      width: 0.72em;
-      height: 0.72em;
-      overflow: hidden;
-    }
-    .slot img, .phone-plate, .shot img, .hit img, .hit video, .still {
-      filter: var(--plate);
-    }
-    .slot img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 40%;
-    }
-    .hero-foot {
-      grid-column: 1 / -1;
-      grid-row: 3;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 24px;
-      font-size: var(--step-small);
-    }
-    .hero-foot p { display: flex; gap: 18px; }
-    .phone-plate { display: none; }
-    .btn {
-      display: inline-block;
-      margin-top: 16px;
-      min-width: 88px;
-      min-height: 48px;
-      padding: 13px 18px;
-      background: var(--ink);
-      color: var(--bg);
-      font-size: var(--step-body);
-      font-weight: 500;
-      line-height: 1.2;
-      text-align: center;
-      border-radius: 0;
-    }
-    .btn:hover { text-decoration: none; background: color-mix(in srgb, var(--ink) 78%, black); }
-
-    .machines { padding: 140px var(--margin) 72px; }
-    .machines-grid {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--gutter);
-      align-items: end;
-    }
-    .machines-copy {
-      grid-column: 1 / 4;
-      min-height: 62vh;
-      display: flex;
-      flex-direction: column;
-      align-self: stretch;
-    }
-    .machines-copy h2 { font-size: var(--step-lead); font-weight: 500; }
-    .more { margin-top: 14px; }
-    .note { margin-top: auto; padding-top: 32px; max-width: 32ch; }
-    .bench {
-      grid-column: 4 / 13;
-      display: grid;
-      grid-template-columns: 1.35fr 1fr 1fr;
-      gap: 16px 12px;
-      align-items: end;
-      min-width: 0;
-    }
-    .strip { display: contents; }
-    .frame { min-width: 0; }
-    .frame.is-lifted { grid-row: span 3; }
-    .hit {
-      display: block;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-      color: inherit;
-      width: 100%;
-    }
-    .hit img, .hit video, .still {
-      width: 100%;
-      height: 16vh;
-      object-fit: cover;
-    }
-    .still { display: none; }
-    .frame.is-lifted .hit img,
-    .frame.is-lifted .hit video,
-    .frame.is-lifted .still {
-      height: min(56vh, 620px);
-      max-width: none;
-    }
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-top: 8px;
-      font-size: var(--step-small);
-      max-width: 100%;
-    }
-    .meta a { font-weight: 500; }
-    .g-name, .g-fact { min-width: 0; }
-    .g-fact { color: var(--muted); text-align: right; flex: 0 1 48%; }
-    .frame:not(.is-lifted) .meta {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1px;
-    }
-    .frame:not(.is-lifted) .g-fact { text-align: left; flex-basis: auto; }
-    @media (min-width: 761px) {
-      .frame.is-lifted .meta { justify-content: flex-start; gap: 16px; }
-      .frame.is-lifted .g-fact { text-align: left; flex: 0 1 auto; }
-    }
-
-    .how { padding: 120px var(--margin) 150px; }
-    .stage {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--gutter);
-      align-items: start;
-      padding-bottom: 24px;
-    }
-    .stage + .stage { margin-top: 48px; }
-    .stage-1 .shot { grid-column: 1 / 5; aspect-ratio: 3 / 4; }
-    .stage-1 .stage-copy { grid-column: 7 / 13; }
-    .stage-1 h2 {
-      font-size: var(--step-head);
-      font-weight: 300;
-      letter-spacing: -0.03em;
-      line-height: 0.95;
-      margin-bottom: 28px;
-    }
-    .stage-2 { margin-top: 48px; }
-    .stage-2 .shot { grid-column: 5 / 10; aspect-ratio: 5 / 3; }
-    .stage-2 p { grid-column: 10 / 13; }
-    .stage-3 { margin-top: 48px; }
-    .stage-3 p { grid-column: 1 / 6; justify-self: end; max-width: 36ch; }
-    .stage-3 .shot { grid-column: 6 / 13; aspect-ratio: 16 / 10; }
-    .shot { overflow: hidden; }
-    .shot img { width: 100%; height: 100%; object-fit: cover; }
-    .how p { max-width: 36ch; }
-    .how p strong { font-weight: 700; }
-
-    .site-foot {
-      background: var(--field);
-      color: var(--field-ink);
-      min-height: 90svh;
-      padding: 0 var(--margin) 40px;
-      display: flex;
-      flex-direction: column;
-    }
-    .site-foot :focus-visible { outline-color: var(--field-ink); }
-    .foot-mark {
-      overflow: hidden;
-      margin: 0 calc(-1 * var(--margin));
-      padding: 0 var(--margin);
-    }
-    .foot-name {
-      font-family: "TikTok Sans", "Noto Sans SC", sans-serif;
-      font-weight: 800;
-      font-stretch: 150%;
-      font-size: clamp(4rem, 16.4vw, 18rem);
-      letter-spacing: -0.045em;
-      line-height: 0.78;
-      text-transform: uppercase;
-      white-space: nowrap;
-      margin: 0 0 -0.16em;
-    }
-    .foot-grid {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--gutter);
-      margin-top: 72px;
-      align-items: start;
-    }
-    .places { grid-column: 1 / 6; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-    .places a {
-      font-size: var(--step-head);
-      font-weight: 500;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-    }
-    .foot-links {
-      grid-column: 7 / 13;
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 16px;
-      font-size: var(--step-small);
-    }
-    .foot-links div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-    .site-foot .lang-set { color: var(--field-ink); font-size: var(--step-small); }
-    .site-foot .lang-set[aria-pressed="true"] { font-weight: 700; }
-    .legal {
-      margin-top: auto;
-      padding-top: 72px;
-      display: flex;
-      justify-content: space-between;
-      gap: 24px;
-      align-items: baseline;
-      font-size: var(--step-small);
-    }
-    .credits {
-      margin-top: 18px;
-      max-width: 58ch;
-      font-size: var(--step-body);
-      line-height: 1.5;
-    }
-    .credits a { text-decoration: underline; text-underline-offset: 0.15em; }
-
-    @media (max-width: 760px) {
-      :root { --margin: 16px; }
-      .hero {
-        display: flex;
-        flex-direction: column;
-        min-height: 100svh;
-        padding: 16px 16px 0;
-        gap: 14px;
-      }
-      .nav { order: 1; align-self: flex-end; }
-      .monument { order: 2; font-size: clamp(2.15rem, 10.6vw, 3.4rem); margin-top: 2vh; }
-      .lead { order: 3; max-width: none; }
-      .btn { display: block; width: 100%; }
-      .hero-foot { order: 4; }
-      .phone-plate {
-        display: block;
-        order: 5;
-        width: calc(100% + 32px);
-        margin: auto -16px 0;
-        height: 46svh;
-        object-fit: cover;
-        object-position: center 42%;
-      }
-      .machines { padding: 72px var(--margin) 56px; }
-      .machines-grid { display: block; }
-      .machines-copy { min-height: 0; margin-bottom: 22px; }
-      .note { margin-top: 18px; padding-top: 0; }
-      .bench { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
-      .strip {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-        margin: 0;
-        overflow: visible;
-      }
-      .frame.is-lifted { width: 100%; grid-row: auto; }
-      .frame.is-lifted .hit img,
-      .frame.is-lifted .hit video,
-      .frame.is-lifted .still {
-        width: 100%;
-        height: auto;
-        max-width: none;
-        aspect-ratio: 4 / 5;
-      }
-      .strip .hit img, .strip .hit video, .strip .still { height: 28vw; }
-      .how { padding: 72px var(--margin) 80px; }
-      .stage { display: block; }
-      .stage-2, .stage-3 { margin-top: 56px; }
-      .stage-1 h2 { font-size: 1.875rem; margin-bottom: 0; }
-      .shot { margin: 0 0 14px; }
-      .stage-1 .shot { width: 100%; }
-      .stage-2 .shot { width: 62%; margin-left: auto; }
-      .stage-3 .shot { width: 78%; }
-      .how p { max-width: 40ch; }
-      .stage-3 p { max-width: none; }
-      .foot-name { font-size: clamp(2.6rem, 15vw, 4.5rem); }
-      .foot-grid { display: block; margin-top: 36px; }
-      .places a { font-size: 1.625rem; }
-      .foot-links { margin-top: 28px; grid-template-columns: 1fr 1fr; }
-      .legal { padding-top: 48px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      video { display: none; }
-      .still { display: block; }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .slot img { animation: drift 16s cubic-bezier(0.33, 1, 0.68, 1) infinite alternate; }
-      .btn, .hit, .places a { transition: background-color 180ms ease, transform 160ms var(--ease-out); }
-      .btn:active { transform: scale(0.98); }
-      .hit:hover { transform: translateY(-6px); }
-      .places a:hover { transform: translateX(6px); }
-      @supports (animation-timeline: view()) {
-        .monument {
-          animation: weigh linear both;
-          animation-timeline: view();
-          animation-range: exit 0% exit 80%;
-        }
-        .foot-name {
-          animation: arrive linear both;
-          animation-timeline: view();
-          animation-range: entry 0% cover 45%;
-          transform-origin: left center;
-        }
-        .rise {
-          animation: rise 0.9s var(--ease-expo) both;
-          animation-timeline: view();
-          animation-range: entry 0% cover 32%;
-        }
-        .rise.d2 { animation-range: entry 8% cover 40%; }
-        .rise.d3 { animation-range: entry 14% cover 46%; }
-      }
-    }
-    @keyframes drift { from { transform: scale(1); } to { transform: scale(1.08); } }
-    @keyframes weigh { from { transform: scale(1); } to { transform: scale(0.94); } }
-    @keyframes arrive { from { transform: scale(0.94); } to { transform: scale(1); } }
-    @keyframes rise {
-      from { transform: translateY(22px); }
-      to { transform: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zombie Attack · game-lab</title>
+<meta name="description" content="七个浏览器游戏，点开就在这个标签页里开始。">
+<meta name="theme-color" content="#143018">
+<style>
+@font-face {
+  font-family: Fredoka;
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("fonts/fredoka-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Noto Sans SC";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/noto-sans-sc-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Noto Sans SC";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/noto-sans-sc-700.woff2") format("woff2");
+}
+:root {
+  --field: #143018;
+  --ink: #e7f6d8;
+  --btn: #f2c14e;
+  --btn-ink: #1a1408;
+  --gutter: color-mix(in srgb, var(--field) 36%, black);
+  color-scheme: dark;
+  scrollbar-color: var(--btn) var(--field);
+}
+:root[data-game="pelican"] {
+  --field: #f6d7b0;
+  --ink: #2a160f;
+  --btn: #b81d32;
+  --btn-ink: #fff6f4;
+  color-scheme: light;
+}
+:root[data-game="spire"] {
+  --field: #12100e;
+  --ink: #f6ecd8;
+  --btn: #e2a23a;
+  --btn-ink: #1a1208;
+  color-scheme: dark;
+}
+:root[data-game="zombie"] {
+  --field: #143018;
+  --ink: #e7f6d8;
+  --btn: #f2c14e;
+  --btn-ink: #1a1408;
+  color-scheme: dark;
+}
+:root[data-game="tank"] {
+  --field: #d7ecf8;
+  --ink: #102033;
+  --btn: #e4572a;
+  --btn-ink: #2a0906;
+  color-scheme: light;
+}
+:root[data-game="bounce"] {
+  --field: #e7f3f8;
+  --ink: #1b2a38;
+  --btn: #0a5e57;
+  --btn-ink: #f4fffd;
+  color-scheme: light;
+}
+:root[data-game="cargo"] {
+  --field: #0c1016;
+  --ink: #f3efe6;
+  --btn: #f5b321;
+  --btn-ink: #1a1204;
+  color-scheme: dark;
+}
+:root[data-game="drift"] {
+  --field: #123a72;
+  --ink: #f4f8ff;
+  --btn: #ff5a1f;
+  --btn-ink: #1a0a04;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+::selection { background: var(--btn); color: var(--btn-ink); }
+:focus-visible { outline: 3px solid var(--btn); outline-offset: 3px; }
+html { scrollbar-color: var(--btn) var(--field); }
+body {
+  margin: 0;
+  background: var(--field);
+  color: var(--ink);
+  font-family: Fredoka, "Noto Sans SC", sans-serif;
+  font-weight: 500;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  overflow-x: clip;
+}
+body, .plate, .mast, .leaf, .spine, .play {
+  transition: background-color 400ms cubic-bezier(0.16, 1, 0.3, 1), color 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 5;
+  background: var(--btn);
+  color: var(--btn-ink);
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip:focus { top: 1rem; }
+.book { background: var(--field); }
+.spine { display: none; }
+.plate {
+  position: relative;
+  display: block;
+  min-height: 42vh;
+  min-height: 42dvh;
+  overflow: hidden;
+  background: var(--field);
+}
+.plate img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.plate.is-turning img {
+  animation: book-reveal 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes book-reveal {
+  0% { clip-path: inset(7% 7% 7% 7%); filter: saturate(0.55); }
+  100% { clip-path: inset(0); filter: saturate(1); }
+}
+.mast, .leaf { padding-left: 1.25rem; padding-right: 1.25rem; }
+.mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.85rem;
+  padding-bottom: 0.15rem;
+}
+.mark {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+.lang { display: flex; gap: 0.9rem; align-items: center; }
+.lang button {
+  background: none;
+  border: 0;
+  padding: 0.35rem 0;
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+.lang button[aria-pressed="true"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+  text-decoration-thickness: 2px;
+}
+h1 {
+  margin: 1.15rem 0 0;
+  font-size: clamp(2.5rem, 5vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+html[lang="zh-CN"] h1 { letter-spacing: 0; }
+.line {
+  margin: 0.55rem 0 0;
+  max-width: 28em;
+}
+.play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 1.25rem;
+  min-height: 48px;
+  padding: 0.7rem 1.35rem;
+  border-radius: 12px;
+  background: var(--btn);
+  color: var(--btn-ink);
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.play:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgb(0 0 0 / 28%);
+}
+.play:active { transform: translateY(0); box-shadow: none; }
+.rail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.95rem 0.75rem;
+  margin: 1.85rem 0 0;
+  padding: 4px;
+}
+.rail a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+.rail span { min-width: 0; overflow-wrap: anywhere; }
+.rail img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 14%, var(--field));
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rail a:hover img,
+.rail a:focus-visible img {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 32%);
+}
+.rail a[aria-current="true"] img {
+  outline: 3px solid var(--btn);
+  outline-offset: 3px;
+}
+.legal {
+  margin: 1.75rem 0 0;
+  padding-bottom: 1.35rem;
+  max-width: 36em;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+@media (min-width: 960px) {
+  .book {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) 16px minmax(17rem, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--gutter);
+  }
+  .plate {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+  .spine {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    background: var(--gutter);
+  }
+  .mast {
+    grid-column: 3;
+    grid-row: 1;
+    background: var(--field);
+    padding: 1.15rem 1.7rem 0.2rem;
+  }
+  .leaf {
+    grid-column: 3;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    background: var(--field);
+    padding: 0 1.7rem 1.35rem;
+  }
+  .play { width: auto; align-self: flex-start; min-width: 9.5rem; }
+  .rail { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .legal { margin-top: auto; padding-top: 1.6rem; padding-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate.is-turning img { animation: none; }
+  .play:hover, .rail a:hover img, .rail a:focus-visible img { transform: none; }
+  body, .plate, .mast, .leaf, .spine, .play, .rail img { transition: none; }
+}
+</style>
 </head>
 <body>
-  <header class="hero" id="top">
-    <div class="lead">
-      <p data-i18n="header.sub">这里有七个浏览器游戏。点开其中一个，它就在这个标签页里开始，什么都不用安装。</p>
-      <a class="btn" id="play" href="/games/pelican-bike/"><span data-i18n="play">开玩</span></a>
+<a class="skip" href="#play" data-i18n="play">开玩</a>
+<div class="book">
+  <header class="mast">
+    <p class="mark">game-lab</p>
+    <div class="lang" role="group" aria-label="语言">
+      <button type="button" id="set-zh" aria-pressed="true">中文</button>
+      <button type="button" id="set-en" aria-pressed="false">English</button>
     </div>
-    <nav class="nav" aria-label="页内">
-      <a href="#machines" data-i18n="nav.games">游戏</a>
-      <a href="#how" data-i18n="nav.how">玩法</a>
-      <button id="lang-toggle" class="lang-toggle" type="button" aria-label="切换语言 / switch language"><span class="l-zh">中</span><span class="sep">/</span><span class="l-en">EN</span></button>
-    </nav>
-    <h1 class="monument">
-      <span>Game</span>
-      <span class="slot"><img id="slot-img" src="media/pelican.jpg" alt="一只大白鹈鹕在海上展翅" width="1600" height="1067" /></span>
-      <span>Lab</span>
-    </h1>
-    <div class="hero-foot">
-      <p data-i18n="hero.tree">一棵 Git 树</p>
-      <p>
-        <a id="hero-game" href="/games/pelican-bike/">鹈鹕骑自行车</a>
-        <a href="#machines" data-i18n="hero.all">全部七个</a>
-      </p>
-    </div>
-    <img class="phone-plate" id="phone-plate" src="media/pelican.jpg" alt="" width="1600" height="1067" />
   </header>
-
-  <main>
-    <section class="machines" id="machines" aria-labelledby="machines-title">
-      <div class="machines-grid">
-        <div class="machines-copy">
-          <h2 id="machines-title" class="rise" data-i18n="machines.title">七台机器</h2>
-          <a class="more rise d2" id="play-this" href="/games/pelican-bike/" data-i18n="machines.play">开玩这一台</a>
-          <p class="note rise d3" id="machine-note">一只系着红围巾的鹈鹕沿海岸骑车。围巾是布，天从黄昏走到月夜。</p>
-        </div>
-        <div class="bench" id="bench">
-          <article class="frame is-lifted" data-id="pelican">
-            <button type="button" class="hit" aria-pressed="true">
-              <video muted loop playsinline preload="none" poster="media/pelican-flight-poster.jpg" width="854" height="480">
-                <source src="media/pelican-flight.webm" type="video/webm" />
-              </video>
-              <img class="still" src="media/pelican-flight-poster.jpg" alt="" loading="lazy" decoding="async" width="854" height="480" />
-            </button>
-            <p class="meta"><a class="g-name" href="/games/pelican-bike/">鹈鹕骑自行车</a><span class="g-fact">围巾是布</span></p>
-          </article>
-          <div class="strip" id="strip">
-            <article class="frame" data-id="spire">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/tower.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1287" /></button>
-              <p class="meta"><a class="g-name" href="/games/spirehold/">Spirehold</a><span class="g-fact">塔防牌组</span></p>
-            </article>
-            <article class="frame" data-id="zombie">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/lawn.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1067" /></button>
-              <p class="meta"><a class="g-name" href="/games/zombie-attack/">Zombie Attack</a><span class="g-fact">九乘五草坪</span></p>
-            </article>
-            <article class="frame" data-id="tank">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/tank.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1200" /></button>
-              <p class="meta"><a class="g-name" href="/games/tank-rally/">坦克拉力</a><span class="g-fact">六车三圈</span></p>
-            </article>
-            <article class="frame" data-id="bounce">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/pinball.jpg" alt="" loading="lazy" decoding="async" width="1218" height="1600" /></button>
-              <p class="meta"><a class="g-name" href="/games/bounce-hero/">弹射小英雄</a><span class="g-fact">松手反弹</span></p>
-            </article>
-            <article class="frame" data-id="cargo">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/ship.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1199" /></button>
-              <p class="meta"><a class="g-name" href="/games/cargo-deck/">货舱甲板</a><span class="g-fact">甲板对枪</span></p>
-            </article>
-            <article class="frame" data-id="drift">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/circuit.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1060" /></button>
-              <p class="meta"><a class="g-name" href="/games/drift-circuit/">漂移环道</a><span class="g-fact">四条赛道</span></p>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="how" id="how" aria-labelledby="how-title">
-      <div class="stage stage-1">
-        <figure class="shot rise">
-          <img src="media/pinball.jpg" alt="一台透明外壳的弹球机，弹珠在台面上反弹" loading="lazy" decoding="async" width="1218" height="1600" />
-        </figure>
-        <div class="stage-copy">
-          <h2 id="how-title" class="rise" data-i18n="how.title">怎么开玩</h2>
-          <p class="rise d2"><strong data-i18n="how.1.lead">打开就在。</strong> <span data-i18n="how.1.body">点任何一个名字，游戏就在当前标签页里开始，不用安装。</span></p>
-        </div>
-      </div>
-      <div class="stage stage-2">
-        <figure class="shot rise">
-          <img src="media/letterpress-type.jpg" alt="一页活字印刷的书页，字已经排好" loading="lazy" decoding="async" width="510" height="306" />
-        </figure>
-        <p class="rise d2"><strong data-i18n="how.2.lead">语言跟着走。</strong> <span data-i18n="how.2.body">在这里点一次中文或英文，七个游戏读的是同一次选择。</span></p>
-      </div>
-      <div class="stage stage-3">
-        <p class="rise"><strong data-i18n="how.3.lead">一棵树上。</strong> <span data-i18n="how.3.body">七个游戏都在同一棵 Git 树里做成，没有第二份仓库要再克隆。</span></p>
-        <figure class="shot rise d2">
-          <img src="media/circuit.jpg" alt="从空中看一座赛车场，整条赛道在同一块地上" loading="lazy" decoding="async" width="1600" height="1060" />
-        </figure>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-foot">
-    <div class="foot-mark" aria-hidden="true">
-      <p class="foot-name">game-lab</p>
-    </div>
-    <div class="foot-grid">
-      <nav class="places" id="places" aria-label="七个游戏">
-        <a data-place="pelican" href="/games/pelican-bike/">鹈鹕骑自行车</a>
-        <a data-place="spire" href="/games/spirehold/">Spirehold</a>
-        <a data-place="zombie" href="/games/zombie-attack/">Zombie Attack</a>
-        <a data-place="tank" href="/games/tank-rally/">坦克拉力</a>
-        <a data-place="bounce" href="/games/bounce-hero/">弹射小英雄</a>
-        <a data-place="cargo" href="/games/cargo-deck/">货舱甲板</a>
-        <a data-place="drift" href="/games/drift-circuit/">漂移环道</a>
-      </nav>
-      <div class="foot-links">
-        <div>
-          <a href="#machines" data-i18n="nav.games">游戏</a>
-          <a href="#how" data-i18n="nav.how">玩法</a>
-        </div>
-        <div>
-          <button type="button" class="lang-set" data-set-lang="zh" aria-pressed="true">中文</button>
-          <button type="button" class="lang-set" data-set-lang="en" aria-pressed="false">English</button>
-        </div>
-        <div>
-          <a href="#top" data-i18n="back">回到上面</a>
-        </div>
-      </div>
-    </div>
-    <div class="legal">
-      <p data-i18n="footer">免费开玩。页面含 Google 广告。静态页由 Cloudflare Pages 托管。</p>
-      <a href="#top" data-i18n="back">回到上面</a>
-    </div>
-    <p class="credits">
-      <span data-i18n="credits.label">图片与影像：</span>
-      <a href="https://www.metmuseum.org/art/collection/search/265815">Talbot’s Tower, Falaise Castle</a> by Alfred Capel Cure, 1856, <a href="https://creativecommons.org/publicdomain/zero/1.0/">public domain (CC0)</a>, via The Metropolitan Museum of Art;
-      <a href="https://commons.wikimedia.org/wiki/File:Kumpula_Allotment_Garden.jpg">Kumpula Allotment Garden</a> by kallu, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>, via Wikimedia Commons;
-      <a href="https://commons.wikimedia.org/wiki/File:Tank_at_Blount_County_Veterans_Memorial_Park.jpg">Tank at Blount County Veterans Memorial Park</a> by Broiledcorn, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>, via Wikimedia Commons;
-      <a href="https://commons.wikimedia.org/wiki/File:Visible_Pinball_III_-_Pacific_Pinball_Museum_cropped.jpg">Visible Pinball III</a> by Kevin Tiell for the Pacific Pinball Museum, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, via Wikimedia Commons;
-      <a href="https://commons.wikimedia.org/wiki/File:128_Great_white_pelican_in_flight_at_Pelican_point_Photo_by_Giles_Laurent.jpg">Great white pelican in flight at Pelican Point</a> by Giles Laurent, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons;
-      <a href="https://commons.wikimedia.org/wiki/File:Pelican_flying_video_01.webm">Pelican flying video</a> by Gannu03, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons;
-      <a href="https://commons.wikimedia.org/wiki/File:MAERSK_HANOI_Container_Ship_(Port_Koper_SIKOP,_2023).jpg">MAERSK HANOI</a> by Petar Milošević, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons;
-      <a href="https://commons.wikimedia.org/wiki/File:Rockingham_Motor_Speedway_aerial.jpg">Rockingham Motor Speedway</a> by John Fielding, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, via Wikimedia Commons;
-      <a href="https://www.artic.edu/artworks/210828">Colophon, from the Large Passion</a> by Albrecht Dürer, 1511, <a href="https://creativecommons.org/publicdomain/zero/1.0/">public domain (CC0)</a>, via the Art Institute of Chicago.
-    </p>
-  </footer>
-
-  <script>
-  (function () {
-    var DICT = {
-      zh: {
-        "meta.title": "game-lab · 七个网页游戏",
-        "meta.desc": "七个浏览器游戏，点开就玩：塔防、草坪、坦克、弹射、骑行、甲板、漂移。",
-        "header.sub": "这里有七个浏览器游戏。点开其中一个，它就在这个标签页里开始，什么都不用安装。",
-        "play": "开玩",
-        "nav.games": "游戏",
-        "nav.how": "玩法",
-        "hero.tree": "一棵 Git 树",
-        "hero.all": "全部七个",
-        "machines.title": "七台机器",
-        "machines.play": "开玩这一台",
-        "how.title": "怎么开玩",
-        "how.1.lead": "打开就在。",
-        "how.1.body": "点任何一个名字，游戏就在当前标签页里开始，不用安装。",
-        "how.2.lead": "语言跟着走。",
-        "how.2.body": "在这里点一次中文或英文，七个游戏读的是同一次选择。",
-        "how.3.lead": "一棵树上。",
-        "how.3.body": "七个游戏都在同一棵 Git 树里做成，没有第二份仓库要再克隆。",
-        "footer": "免费开玩。页面含 Google 广告。静态页由 Cloudflare Pages 托管。",
-        "back": "回到上面",
-        "credits.label": "图片与影像：",
-        "play.aria": "开玩"
-      },
-      en: {
-        "meta.title": "game-lab · Seven web games",
-        "meta.desc": "Seven browser games. Click one and it plays: defense, a lawn, tanks, a ricochet, a ride, a deck, a circuit.",
-        "header.sub": "Seven browser games. Click one and it plays here, with nothing to install.",
-        "play": "Play",
-        "nav.games": "Games",
-        "nav.how": "Playing",
-        "hero.tree": "One Git tree",
-        "hero.all": "All seven",
-        "machines.title": "Seven machines",
-        "machines.play": "Play this one",
-        "how.title": "How you play",
-        "how.1.lead": "Already open.",
-        "how.1.body": "Choose a name and the game starts in this tab. Nothing installs.",
-        "how.2.lead": "The language stays.",
-        "how.2.body": "Choose Chinese or English once. All seven games read that same choice.",
-        "how.3.lead": "One tree.",
-        "how.3.body": "All seven are built in the same Git tree. There is no second repository to clone.",
-        "footer": "Free to play. Pages include Google ads. Static hosting is Cloudflare Pages.",
-        "back": "Back to top",
-        "credits.label": "Pictures and footage:",
-        "play.aria": "Play"
-      }
-    };
-    var GAMES = [
-      { id: "pelican", href: "/games/pelican-bike/", img: "media/pelican.jpg",
-        zh: { name: "鹈鹕骑自行车", fact: "围巾是布", blurb: "一只系着红围巾的鹈鹕沿海岸骑车。围巾是布，天从黄昏走到月夜。", alt: "一只大白鹈鹕在海上展翅", pick: "把鹈鹕骑自行车放进名字里" },
-        en: { name: "Pelican Bike", fact: "Scarf in cloth", blurb: "A pelican in a red scarf rides the coast. The scarf is cloth. The sky goes from dusk to moonlight.", alt: "A great white pelican in flight over the sea", pick: "Put Pelican Bike in the name" } },
-      { id: "spire", href: "/games/spirehold/", img: "media/tower.jpg",
-        zh: { name: "Spirehold", fact: "塔防牌组", blurb: "塔防牌组。做成的标准是，盲读时它得像这一类里最好的那一档。", alt: "法莱斯城堡的塔楼，1856 年的蛋白照片", pick: "把 Spirehold 放进名字里" },
-        en: { name: "Spirehold", fact: "Deck defense", blurb: "Tower defense with a deck. The test is a blind read: it has to stand with the best of that genre.", alt: "Talbot’s Tower at Falaise Castle, an 1856 photograph", pick: "Put Spirehold in the name" } },
-      { id: "zombie", href: "/games/zombie-attack/", img: "media/lawn.jpg",
-        zh: { name: "Zombie Attack", fact: "九乘五草坪", blurb: "九列五行的草坪，十三种植物。画面和声音都是程序算出来的。", alt: "从空中看一块分成格子的菜园", pick: "把 Zombie Attack 放进名字里" },
-        en: { name: "Zombie Attack", fact: "9×5 lawn", blurb: "A lawn of nine columns and five rows, and thirteen plants. The picture and the sound are computed.", alt: "An allotment garden from above, plots in a grid", pick: "Put Zombie Attack in the name" } },
-      { id: "tank", href: "/games/tank-rally/", img: "media/tank.jpg",
-        zh: { name: "坦克拉力", fact: "六车三圈", blurb: "六辆坦克跑三圈。先冲线的赢，开炮只让别人慢下来。", alt: "一辆停在草地上的坦克", pick: "把坦克拉力放进名字里" },
-        en: { name: "Tank Rally", fact: "Six tanks, three laps", blurb: "Six tanks, three laps. First across the line wins. The cannon only slows the others down.", alt: "A tank parked on the grass", pick: "Put Tank Rally in the name" } },
-      { id: "bounce", href: "/games/bounce-hero/", img: "media/pinball.jpg",
-        zh: { name: "弹射小英雄", fact: "松手反弹", blurb: "按住瞄准，松手才射出。弹丸撞上墙就反弹。手机上能玩。", alt: "一台透明外壳的弹球机", pick: "把弹射小英雄放进名字里" },
-        en: { name: "Bounce Hero", fact: "Release, it ricochets", blurb: "Hold to aim and release to fire. The shot bounces off the walls. It plays on a phone.", alt: "A pinball machine in a clear case", pick: "Put Bounce Hero in the name" } },
-      { id: "cargo", href: "/games/cargo-deck/", img: "media/ship.jpg",
-        zh: { name: "货舱甲板", fact: "甲板对枪", blurb: "货轮甲板上的对枪。甲板中部，集装箱摆成一个 V 字。", alt: "一艘停在码头的集装箱船", pick: "把货舱甲板放进名字里" },
-        en: { name: "Cargo Deck", fact: "Deck gunfight", blurb: "A gunfight on a cargo ship’s deck. Mid-deck, the containers sit in a V.", alt: "A container ship alongside the cranes", pick: "Put Cargo Deck in the name" } },
-      { id: "drift", href: "/games/drift-circuit/", img: "media/circuit.jpg",
-        zh: { name: "漂移环道", fact: "四条赛道", blurb: "四条赛道：夜城、海岸爬坡、沙漠跳台、雪原立交。Shift 漂移，Ctrl 氮气。", alt: "从空中看一座赛车场", pick: "把漂移环道放进名字里" },
-        en: { name: "Drift Circuit", fact: "Four tracks", blurb: "Four tracks: a night city, a climbing coast, a desert jump, a snow crossing. Shift drifts. Ctrl is nitro.", alt: "A motor circuit seen from the air", pick: "Put Drift Circuit in the name" } }
-    ];
-    var KEY = "gl.locale";
-    function stored() {
-      try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
+  <a class="plate" id="plate" href="/games/zombie-attack/" aria-label="开玩 Zombie Attack">
+    <img id="plate-img" src="media/zombie.jpg" width="1280" height="720" alt="绿色草坪、白色栅栏、种子卡片和红色割草机" style="object-position: 50% 42%" fetchpriority="high">
+  </a>
+  <div class="spine" aria-hidden="true"></div>
+  <section class="leaf">
+    <h1 id="game-title" tabindex="-1">Zombie Attack</h1>
+    <p class="line" id="game-line">九列五行的草坪，十三种植物。先种向日葵。</p>
+    <a class="play" id="play" href="/games/zombie-attack/">开玩</a>
+    <nav class="rail" id="rail" aria-label="七个游戏">
+      <a href="/games/pelican-bike/" data-id="pelican">
+        <img src="media/pelican.jpg" width="1280" height="720" alt="" style="object-position: 36% 46%">
+        <span>鹈鹕骑自行车</span>
+      </a>
+      <a href="/games/spirehold/" data-id="spire">
+        <img src="media/spirehold.jpg" width="1280" height="720" alt="" style="object-position: 50% 46%">
+        <span>Spirehold</span>
+      </a>
+      <a href="/games/zombie-attack/" data-id="zombie" aria-current="true">
+        <img src="media/zombie.jpg" width="1280" height="720" alt="" style="object-position: 50% 42%">
+        <span>Zombie Attack</span>
+      </a>
+      <a href="/games/tank-rally/" data-id="tank">
+        <img src="media/tank.jpg" width="1280" height="720" alt="" style="object-position: 50% 62%">
+        <span>坦克拉力</span>
+      </a>
+      <a href="/games/bounce-hero/" data-id="bounce">
+        <img src="media/bounce.jpg" width="1280" height="720" alt="" style="object-position: 50% 36%">
+        <span>弹射小英雄</span>
+      </a>
+      <a href="/games/cargo-deck/" data-id="cargo">
+        <img src="media/cargo.jpg" width="1280" height="720" alt="" style="object-position: 28% 46%">
+        <span>货舱甲板</span>
+      </a>
+      <a href="/games/drift-circuit/" data-id="drift">
+        <img src="media/drift.jpg" width="1280" height="720" alt="" style="object-position: 78% 48%">
+        <span>漂移环道</span>
+      </a>
+    </nav>
+    <p class="legal" data-i18n="footer">免费开玩。页面含 Google 广告。静态页由 Cloudflare Pages 托管。</p>
+  </section>
+</div>
+<p class="sr" id="live" aria-live="polite"></p>
+<script>
+(function () {
+  var KEY = "gl.locale";
+  var GAMES = [
+    { id: "pelican", href: "/games/pelican-bike/", img: "media/pelican.jpg", focus: "36% 46%",
+      zh: { name: "鹈鹕骑自行车", line: "一只系着红围巾的白鹈鹕，沿海岸骑车。", alt: "白鹈鹕系着红围巾，骑青色自行车，沿黄昏的海岸公路" },
+      en: { name: "Pelican Bike", line: "A white pelican in a red scarf rides the coast.", alt: "A white pelican in a red scarf rides a teal bike along a sunset coast road" } },
+    { id: "spire", href: "/games/spirehold/", img: "media/spirehold.jpg", focus: "50% 46%",
+      zh: { name: "Spirehold", line: "塔防牌组。牌在手里，路在地上。", alt: "黑暗地面上的金色路径，底部是一手牌" },
+      en: { name: "Spirehold", line: "A deck in your hand and a path on the ground.", alt: "A gold path on dark ground, with a hand of cards along the bottom" } },
+    { id: "zombie", href: "/games/zombie-attack/", img: "media/zombie.jpg", focus: "50% 42%",
+      zh: { name: "Zombie Attack", line: "九列五行的草坪，十三种植物。先种向日葵。", alt: "绿色草坪、白色栅栏、种子卡片和红色割草机" },
+      en: { name: "Zombie Attack", line: "Nine columns, five lanes, thirteen plants. Sunflowers first.", alt: "A green lawn, a white fence, seed cards, and red lawnmowers" } },
+    { id: "tank", href: "/games/tank-rally/", img: "media/tank.jpg", focus: "50% 62%",
+      zh: { name: "坦克拉力", line: "六辆坦克，三圈。先冲线的赢，开炮只让别人慢下来。", alt: "晴天赛道上几辆彩色坦克，看台和彩旗" },
+      en: { name: "Tank Rally", line: "Six tanks, three laps. First across the line wins. A shot only slows the others.", alt: "Colored tanks on a sunny track, with grandstands and bunting" } },
+    { id: "bounce", href: "/games/bounce-hero/", img: "media/bounce.jpg", focus: "50% 36%",
+      zh: { name: "弹射小英雄", line: "按住瞄准，松手才射出。弹丸撞上墙就反弹。", alt: "蓝白格子的巷道，两侧是彩色方块和绿色敌人" },
+      en: { name: "Bounce Hero", line: "Hold to aim. Release to fire. The shot bounces off the walls.", alt: "A pale checker lane lined with colored blocks and green enemies" } },
+    { id: "cargo", href: "/games/cargo-deck/", img: "media/cargo.jpg", focus: "28% 46%",
+      zh: { name: "货舱甲板", line: "货轮甲板上的对枪。集装箱在中部摆成一个 V 字。", alt: "货舱甲板的对战大厅，金色的开玩按钮，船体外板在两侧" },
+      en: { name: "Cargo Deck", line: "A team gunfight on a cargo ship. Mid-deck, the containers sit in a V.", alt: "The cargo-deck match lobby, a gold play button, ship plating at the edges" } },
+    { id: "drift", href: "/games/drift-circuit/", img: "media/drift.jpg", focus: "78% 48%",
+      zh: { name: "漂移环道", line: "四条赛道：夜城、海岸爬坡、沙漠跳台、雪原立交。", alt: "夜城赛道，红色跑车在前，蓝色跑车在旁" },
+      en: { name: "Drift Circuit", line: "Four tracks: a night city, a climbing coast, a desert jump, a snow crossing.", alt: "A night-city circuit, a red car ahead and blue cars beside it" } }
+  ];
+  function stored() {
+    try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
+  }
+  function detect() {
+    var s = stored();
+    if (s === "zh" || s === "en") return s;
+    var tags = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
+    for (var i = 0; i < tags.length; i++) {
+      if (!tags[i]) continue;
+      return /^zh([-_]|$)/i.test(String(tags[i]).toLowerCase()) ? "zh" : "en";
     }
-    function detect() {
-      var s = stored();
-      if (s === "zh" || s === "en") return s;
-      var tags = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
-      for (var i = 0; i < tags.length; i++) {
-        if (tags[i] && /^zh([-_]|$)/i.test(tags[i].toLowerCase())) return "zh";
-      }
-      return "en";
+    return "en";
+  }
+  var lang = detect();
+  var html = document.documentElement;
+  var plate = document.getElementById("plate");
+  var img = document.getElementById("plate-img");
+  var title = document.getElementById("game-title");
+  var line = document.getElementById("game-line");
+  var play = document.getElementById("play");
+  var live = document.getElementById("live");
+  var metaDesc = document.querySelector('meta[name="description"]');
+  var theme = document.querySelector('meta[name="theme-color"]');
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function byId(id) {
+    for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) return GAMES[i];
+    return GAMES[2];
+  }
+  function pack() {
+    return lang === "zh"
+      ? { play: "开玩", footer: "免费开玩。页面含 Google 广告。静态页由 Cloudflare Pages 托管。", desc: "七个浏览器游戏，点开就在这个标签页里开始。", nav: "七个游戏", lang: "语言" }
+      : { play: "Play", footer: "Free to play. Pages include Google ads. Static hosting is Cloudflare Pages.", desc: "Seven browser games. Click one and it plays in this tab.", nav: "Seven games", lang: "Language" };
+  }
+  function paint(g, animate) {
+    var copy = g[lang];
+    var ui = pack();
+    var label = ui.play + " " + copy.name;
+    plate.href = g.href;
+    plate.setAttribute("aria-label", label);
+    play.href = g.href;
+    play.textContent = ui.play;
+    play.setAttribute("aria-label", label);
+    title.textContent = copy.name;
+    line.textContent = copy.line;
+    document.title = copy.name + " · game-lab";
+    var links = document.querySelectorAll(".rail a");
+    for (var i = 0; i < links.length; i++) {
+      var id = links[i].getAttribute("data-id");
+      var on = id === g.id;
+      if (on) links[i].setAttribute("aria-current", "true");
+      else links[i].removeAttribute("aria-current");
+      links[i].querySelector("span").textContent = byId(id)[lang].name;
     }
-    var lang = detect();
-    var current = "pelican";
-    var bench = document.getElementById("bench");
-    var strip = document.getElementById("strip");
-
-    function game(id) {
-      for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) return GAMES[i];
-      return GAMES[0];
-    }
-    function apply() {
-      var d = DICT[lang];
-      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-      document.title = d["meta.title"];
-      var m = document.querySelector('meta[name="description"]');
-      if (m) m.setAttribute("content", d["meta.desc"]);
-      var els = document.querySelectorAll("[data-i18n]");
-      for (var i = 0; i < els.length; i++) {
-        var k = els[i].getAttribute("data-i18n");
-        if (d[k] !== undefined) els[i].textContent = d[k];
-      }
-      var t = document.getElementById("lang-toggle");
-      if (t) {
-        t.querySelector(".l-zh").classList.toggle("on", lang === "zh");
-        t.querySelector(".l-en").classList.toggle("on", lang === "en");
-      }
-      var sets = document.querySelectorAll("[data-set-lang]");
-      for (var j = 0; j < sets.length; j++) {
-        sets[j].setAttribute("aria-pressed", sets[j].getAttribute("data-set-lang") === lang ? "true" : "false");
-      }
-      paint();
-    }
-    function paint() {
-      var g = game(current);
-      var copy = g[lang];
-      var d = DICT[lang];
-      var play = document.getElementById("play");
-      if (play) {
-        play.href = g.href;
-        play.setAttribute("aria-label", d["play.aria"] + " " + copy.name);
-      }
-      var again = document.getElementById("play-this");
-      if (again) again.href = g.href;
-      var heroGame = document.getElementById("hero-game");
-      if (heroGame) { heroGame.href = g.href; heroGame.textContent = copy.name; }
-      var note = document.getElementById("machine-note");
-      if (note) note.textContent = copy.blurb;
-      var slot = document.getElementById("slot-img");
-      var phone = document.getElementById("phone-plate");
-      if (slot) { slot.src = g.img; slot.alt = copy.alt; }
-      if (phone) { phone.src = g.img; phone.alt = copy.alt; }
-      for (var i = 0; i < GAMES.length; i++) {
-        var item = GAMES[i];
-        var art = document.querySelector('.frame[data-id="' + item.id + '"]');
-        if (!art) continue;
-        var c = item[lang];
-        var name = art.querySelector(".g-name");
-        var fact = art.querySelector(".g-fact");
-        var hit = art.querySelector(".hit");
-        if (name) name.textContent = c.name;
-        if (fact) fact.textContent = c.fact;
-        if (hit) hit.setAttribute("aria-label", c.pick);
-        var imgs = art.querySelectorAll("img");
-        for (var k = 0; k < imgs.length; k++) imgs[k].alt = c.alt;
-        var place = document.querySelector('[data-place="' + item.id + '"]');
-        if (place) place.textContent = c.name;
+    function show() {
+      html.dataset.game = g.id;
+      img.src = g.img;
+      img.alt = copy.alt;
+      img.style.objectPosition = g.focus;
+      if (theme) theme.setAttribute("content", getComputedStyle(html).getPropertyValue("--field").trim());
+      if (animate && !reduce) {
+        plate.classList.remove("is-turning");
+        void plate.offsetWidth;
+        plate.classList.add("is-turning");
       }
     }
-    function select(id) {
-      var art = document.querySelector('.frame[data-id="' + id + '"]');
-      if (!art || !bench || !strip) { current = id; paint(); return; }
-      var cur = document.querySelector(".frame.is-lifted");
-      if (cur && cur !== art) {
-        cur.classList.remove("is-lifted");
-        var oldHit = cur.querySelector(".hit");
-        if (oldHit) oldHit.setAttribute("aria-pressed", "false");
-        strip.appendChild(cur);
-      }
-      art.classList.add("is-lifted");
-      var hit = art.querySelector(".hit");
-      if (hit) hit.setAttribute("aria-pressed", "true");
-      bench.insertBefore(art, strip);
-      current = id;
-      paint();
-      syncVideo();
+    if (!animate || img.getAttribute("src") === g.img) show();
+    else {
+      var done = false;
+      var pre = new Image();
+      function once() { if (done) return; done = true; show(); }
+      pre.onload = once;
+      pre.onerror = once;
+      pre.src = g.img;
+      if (pre.complete) once();
     }
-    var calm = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-    function syncVideo() {
-      var vids = document.querySelectorAll(".frame video");
-      for (var i = 0; i < vids.length; i++) engage(vids[i]);
+  }
+  function applyChrome() {
+    var ui = pack();
+    html.lang = lang === "zh" ? "zh-CN" : "en";
+    document.getElementById("set-zh").setAttribute("aria-pressed", lang === "zh" ? "true" : "false");
+    document.getElementById("set-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+    document.querySelector(".lang").setAttribute("aria-label", ui.lang);
+    document.getElementById("rail").setAttribute("aria-label", ui.nav);
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute("data-i18n");
+      if (ui[k] != null) nodes[i].textContent = ui[k];
     }
-    function engage(v) {
-      var frame = v.closest(".frame");
-      if (!(frame && frame.classList.contains("is-lifted") && !(calm && calm.matches))) { v.pause(); return; }
-      var started = v.play();
-      if (started && started.catch) started.catch(function () {
-        v.addEventListener("canplay", function retry() {
-          v.removeEventListener("canplay", retry);
-          if (!v.closest(".frame").classList.contains("is-lifted")) return;
-          var again = v.play();
-          if (again && again.catch) again.catch(function () {});
-        });
-      });
+    if (metaDesc) metaDesc.setAttribute("content", ui.desc);
+  }
+  function select(id, opts) {
+    opts = opts || {};
+    var g = byId(id);
+    paint(g, !!opts.animate);
+    if (opts.live) live.textContent = g[lang].name + ". " + g[lang].line;
+    if (opts.focus) title.focus();
+    if (opts.scroll && window.matchMedia("(max-width: 959px)").matches) {
+      plate.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
     }
-    function setLang(next) {
-      if (next !== "zh" && next !== "en") return;
-      lang = next;
-      try { window.localStorage.setItem(KEY, lang); } catch (e) {}
-      apply();
-    }
-    var btn = document.getElementById("lang-toggle");
-    if (btn) btn.addEventListener("click", function () { setLang(lang === "zh" ? "en" : "zh"); });
-    var setters = document.querySelectorAll("[data-set-lang]");
-    for (var s = 0; s < setters.length; s++) {
-      setters[s].addEventListener("click", function () { setLang(this.getAttribute("data-set-lang")); });
-    }
-    var hits = document.querySelectorAll(".frame .hit");
-    for (var h = 0; h < hits.length; h++) {
-      hits[h].addEventListener("click", function () {
-        var art = this.closest(".frame");
-        if (art) select(art.getAttribute("data-id"));
-      });
-    }
-    apply();
-    select(GAMES[new Date().getDate() % GAMES.length].id);
-  })();
-  </script>
+  }
+  function setLang(next) {
+    if (next !== "zh" && next !== "en") return;
+    lang = next;
+    try { window.localStorage.setItem(KEY, next); } catch (e) {}
+    applyChrome();
+    paint(byId(html.dataset.game || "zombie"), false);
+  }
+  document.getElementById("set-zh").addEventListener("click", function () { setLang("zh"); });
+  document.getElementById("set-en").addEventListener("click", function () { setLang("en"); });
+  var rails = document.querySelectorAll(".rail a");
+  for (var r = 0; r < rails.length; r++) {
+    rails[r].addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      select(this.getAttribute("data-id"), { animate: true, live: true, focus: e.detail === 0, scroll: true });
+    });
+  }
+  applyChrome();
+  var day = GAMES[new Date().getDate() % GAMES.length];
+  select(day.id, { animate: day.id !== (html.dataset.game || "zombie") });
+})();
+</script>
 </body>
 </html>
