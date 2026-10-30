@@ -88,8 +88,11 @@ Special cases handled in the script:
   workspace-local TEMP on Windows; extra argv passes through to vite).
 - **bounce-hero**: font fallback paths rewritten to be subpath-relative.
 
-Adding a new game: add its build step to `site/build.mjs`, then a card to
+Adding a new game: add its build step to `site/build.mjs`, then a link to
 `site/index.html`. Nothing else.
+
+The landing page’s photographs and clip live in `site/media/` and are copied
+to `site/dist/media/` (`credits.json` is the credit record and is not deployed).
 
 ## Deploy
 
