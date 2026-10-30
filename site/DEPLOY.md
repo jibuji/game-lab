@@ -22,9 +22,12 @@ working and are not redirected).
   CNAME → OSS token domain (live static site, must stay DNS-only/grey),
   `test-btb` CNAME → netlify. Do not migrate this zone without re-checking
   those three records first.
-- AdSense publisher `ca-pub-4340233415362951`: tot.hk's root serves the hub,
-  so `ads.txt` sits at the root domain where Google's checker looks
-  (`site/build.mjs` writes it); `game.youme.xin/ads.txt` also resolves.
+- AdSense client `ca-pub-4340233415362951`: tot.hk's root serves the hub,
+  so `ads.txt` sits at the root domain where Google's checker looks.
+  `site/build.mjs` writes
+  `google.com, pub-4340233415362951, DIRECT, f08c47fec0942fa0`
+  (account `pub-` id, product prefix removed). `game.youme.xin/ads.txt`
+  also resolves.
 - TLS is fully managed by Cloudflare: the ~90-day edge cert (Google Trust
   Services) is re-issued and renewed automatically, at no cost. On the
   `youme.xin` side the only maintenance duty is keeping the Aliyun CNAME
@@ -116,7 +119,8 @@ binding for every deploy path.
 Monetization is build-time injected; game sources never change.
 
 - Config: `site/src/ads.config.json` — `enabled` + `adsenseClient` (`ca-pub-XXXXXXXXXXXXXXXX`). This is the single source of truth.
-- `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` in every deployed page: hub `index.html`, `404.html`, and all seven `games/*/index.html`, and writes `ads.txt` to the deploy root.
+- `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` in every deployed page: hub `index.html`, `404.html`, and all seven `games/*/index.html`. The script query stays `client=ca-pub-XXXXXXXXXXXXXXXX`.
+- The same step writes `ads.txt` at the deploy root. That file lists the account publisher ID **without** the product prefix: `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`. Google's checker treats a present file that only contains `ca-pub-…` (or `ca-video-pub-…`) as not listing the account, which shows up as Ads.txt status **Unauthorized**. The generator strips a leading `ca-` or `ca-video-` from `adsenseClient` and does not hardcode a second id. See [Ads.txt guide](https://support.google.com/adsense/answer/12171612) and [Ads.txt FAQs](https://support.google.com/adsense/answer/9785052) ("Only include the `pub-` prefix… Delete the product-specific prefix").
 - Safety: the client ID must match `ca-pub-\d{16}` or nothing is injected at all — a placeholder can never half-ship. Injection is idempotent (skips pages already containing `adsbygoogle.js`).
 - Console side (one-time, in the AdSense account): add the site **tot.hk**
   (its root serves the hub, so code + ads.txt are already live for the
