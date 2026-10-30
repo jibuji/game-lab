@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=TikTok+Sans:wdth,wght@75..150,300..900&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="media/pelican.jpg" />
   <style>
     :root {
       --bg: #e2e2e2;
@@ -438,36 +437,36 @@
         <div class="bench" id="bench">
           <article class="frame is-lifted" data-id="pelican">
             <button type="button" class="hit" aria-pressed="true">
-              <video autoplay muted loop playsinline poster="media/pelican-flight-poster.jpg" width="854" height="480">
+              <video muted loop playsinline preload="none" poster="media/pelican-flight-poster.jpg" width="854" height="480">
                 <source src="media/pelican-flight.webm" type="video/webm" />
               </video>
-              <img class="still" src="media/pelican.jpg" alt="" width="1600" height="1067" />
+              <img class="still" src="media/pelican-flight-poster.jpg" alt="" loading="lazy" decoding="async" width="854" height="480" />
             </button>
             <p class="meta"><a class="g-name" href="/games/pelican-bike/">鹈鹕骑自行车</a><span class="g-fact">围巾是布</span></p>
           </article>
           <div class="strip" id="strip">
             <article class="frame" data-id="spire">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/tower.jpg" alt="" width="1600" height="1287" /></button>
+              <button type="button" class="hit" aria-pressed="false"><img src="media/tower.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1287" /></button>
               <p class="meta"><a class="g-name" href="/games/spirehold/">Spirehold</a><span class="g-fact">塔防牌组</span></p>
             </article>
             <article class="frame" data-id="zombie">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/lawn.jpg" alt="" width="1600" height="1067" /></button>
+              <button type="button" class="hit" aria-pressed="false"><img src="media/lawn.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1067" /></button>
               <p class="meta"><a class="g-name" href="/games/zombie-attack/">Zombie Attack</a><span class="g-fact">九乘五草坪</span></p>
             </article>
             <article class="frame" data-id="tank">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/tank.jpg" alt="" width="1600" height="1200" /></button>
+              <button type="button" class="hit" aria-pressed="false"><img src="media/tank.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1200" /></button>
               <p class="meta"><a class="g-name" href="/games/tank-rally/">坦克拉力</a><span class="g-fact">六车三圈</span></p>
             </article>
             <article class="frame" data-id="bounce">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/pinball.jpg" alt="" width="1218" height="1600" /></button>
+              <button type="button" class="hit" aria-pressed="false"><img src="media/pinball.jpg" alt="" loading="lazy" decoding="async" width="1218" height="1600" /></button>
               <p class="meta"><a class="g-name" href="/games/bounce-hero/">弹射小英雄</a><span class="g-fact">松手反弹</span></p>
             </article>
             <article class="frame" data-id="cargo">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/ship.jpg" alt="" width="1600" height="1199" /></button>
+              <button type="button" class="hit" aria-pressed="false"><img src="media/ship.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1199" /></button>
               <p class="meta"><a class="g-name" href="/games/cargo-deck/">货舱甲板</a><span class="g-fact">甲板对枪</span></p>
             </article>
             <article class="frame" data-id="drift">
-              <button type="button" class="hit" aria-pressed="false"><img src="media/circuit.jpg" alt="" width="1600" height="1060" /></button>
+              <button type="button" class="hit" aria-pressed="false"><img src="media/circuit.jpg" alt="" loading="lazy" decoding="async" width="1600" height="1060" /></button>
               <p class="meta"><a class="g-name" href="/games/drift-circuit/">漂移环道</a><span class="g-fact">四条赛道</span></p>
             </article>
           </div>
@@ -478,7 +477,7 @@
     <section class="how" id="how" aria-labelledby="how-title">
       <div class="stage stage-1">
         <figure class="shot rise">
-          <img src="media/pinball.jpg" alt="一台透明外壳的弹球机，弹珠在台面上反弹" width="1218" height="1600" />
+          <img src="media/pinball.jpg" alt="一台透明外壳的弹球机，弹珠在台面上反弹" loading="lazy" decoding="async" width="1218" height="1600" />
         </figure>
         <div class="stage-copy">
           <h2 id="how-title" class="rise" data-i18n="how.title">怎么开玩</h2>
@@ -487,14 +486,14 @@
       </div>
       <div class="stage stage-2">
         <figure class="shot rise">
-          <img src="media/letterpress-type.jpg" alt="一页活字印刷的书页，字已经排好" width="510" height="306" />
+          <img src="media/letterpress-type.jpg" alt="一页活字印刷的书页，字已经排好" loading="lazy" decoding="async" width="510" height="306" />
         </figure>
         <p class="rise d2"><strong data-i18n="how.2.lead">语言跟着走。</strong> <span data-i18n="how.2.body">在这里点一次中文或英文，七个游戏读的是同一次选择。</span></p>
       </div>
       <div class="stage stage-3">
         <p class="rise"><strong data-i18n="how.3.lead">一棵树上。</strong> <span data-i18n="how.3.body">七个游戏都在同一棵 Git 树里做成，没有第二份仓库要再克隆。</span></p>
         <figure class="shot rise d2">
-          <img src="media/circuit.jpg" alt="从空中看一座赛车场，整条赛道在同一块地上" width="1600" height="1060" />
+          <img src="media/circuit.jpg" alt="从空中看一座赛车场，整条赛道在同一块地上" loading="lazy" decoding="async" width="1600" height="1060" />
         </figure>
       </div>
     </section>
@@ -628,8 +627,7 @@
       if (s === "zh" || s === "en") return s;
       var tags = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
       for (var i = 0; i < tags.length; i++) {
-        if (!tags[i]) continue;
-        return /^zh([-_]|$)/i.test(tags[i].toLowerCase()) ? "zh" : "en";
+        if (tags[i] && /^zh([-_]|$)/i.test(tags[i].toLowerCase())) return "zh";
       }
       return "en";
     }
@@ -695,10 +693,7 @@
         if (fact) fact.textContent = c.fact;
         if (hit) hit.setAttribute("aria-label", c.pick);
         var imgs = art.querySelectorAll("img");
-        for (var k = 0; k < imgs.length; k++) {
-          if (!imgs[k].classList.contains("still") && item.id !== "pelican") imgs[k].alt = c.alt;
-          if (imgs[k].classList.contains("still")) imgs[k].alt = c.alt;
-        }
+        for (var k = 0; k < imgs.length; k++) imgs[k].alt = c.alt;
         var place = document.querySelector('[data-place="' + item.id + '"]');
         if (place) place.textContent = c.name;
       }
@@ -719,6 +714,25 @@
       bench.insertBefore(art, strip);
       current = id;
       paint();
+      syncVideo();
+    }
+    var calm = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    function syncVideo() {
+      var vids = document.querySelectorAll(".frame video");
+      for (var i = 0; i < vids.length; i++) engage(vids[i]);
+    }
+    function engage(v) {
+      var frame = v.closest(".frame");
+      if (!(frame && frame.classList.contains("is-lifted") && !(calm && calm.matches))) { v.pause(); return; }
+      var started = v.play();
+      if (started && started.catch) started.catch(function () {
+        v.addEventListener("canplay", function retry() {
+          v.removeEventListener("canplay", retry);
+          if (!v.closest(".frame").classList.contains("is-lifted")) return;
+          var again = v.play();
+          if (again && again.catch) again.catch(function () {});
+        });
+      });
     }
     function setLang(next) {
       if (next !== "zh" && next !== "en") return;
