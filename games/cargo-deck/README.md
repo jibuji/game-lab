@@ -76,7 +76,7 @@ build.mjs        esbuild 构建脚本
 
 运行时**不依赖任何外部服务**：esbuild 以 `bundle: true, format: 'iife'` 把 `three` 与 9 个 `three/addons/*`
 全部内联进产物；源码里没有 `fetch` / XHR / WebSocket / importmap，没有 CDN `<script src>`。
-产物里唯一的外部 URL 是两个 `<a href>` 署名链接（上游作者的 GitHub 与 X），另有一个内联的
+产物里唯一的外部 URL 是两个 `<a href>` 署名链接（GitHub 源码仓库与作者 X），另有一个内联的
 `data:image/svg+xml` favicon。
 
 ## 来源

@@ -39,7 +39,7 @@ export default {
   'hud.tool.gui': '参数面板',
   'hud.tool.help': '帮助',
   'hud.tool.src': 'GitHub 源码',
-  'hud.tool.author': 'X @riba2534',
+  'hud.tool.author': 'X @buji886',
   'hud.stat.cad': '踏频',
   'hud.stat.gear': '档位',
   'hud.stat.dist': '里程',
