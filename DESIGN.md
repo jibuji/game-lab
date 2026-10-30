@@ -273,6 +273,32 @@ When the active game changes, the new capture reveals over 700ms with `cubic-bez
 
 **The Darkroom Reveal Rule.** The new capture opens once, over 700ms, from `clip-path: inset(7% 7% 7% 7%)` at `saturate(0.55)` to the full frame at `saturate(1)`, with `cubic-bezier(0.16, 1, 0.3, 1)`. Field, ink, and button colors ease over 400ms on that curve. Reduced motion cancels the animation and the color transition. The resting picture has no filter.
 
+### Feedback panel
+
+Site-level chrome inside the seven games (`site/src/feedback/feedback.js`,
+injected by the build, styled in a shadow root). A 44px corner badge,
+bottom-right, subdued at rest (55% opacity, 80% on touch, full on hover)
+and a 348px panel anchored above it that becomes a bottom sheet at 480px.
+Each game also gets one extra entry beside its own back-to-hub surface: a
+text link, an icon, or a sibling pill in that surface's own dress.
+
+The panel dyes itself with the active game's four role colors under the
+Whole Set Rule: field ground, ink type, button color as the only accent
+(selected segment fill, caret, selection, scrollbar thumb, focus ring),
+button ink on that fill. Input wells mix as
+`color-mix(in srgb, var(--ink) 14%, var(--field))`. The panel, badge, and
+submit use the 12px radius; nested controls step down to 10px and 8px.
+Type is Fredoka and Noto Sans SC at 500/700 on a 12–16px component scale.
+Elevation is one neutral black offset+blur shadow (panel `0 14px 36px
+rgb(0 0 0 / 32%)` over `0 3px 10px rgb(0 0 0 / 22%)`, badge `0 4px 14px
+rgb(0 0 0 / 22%)`); the panel and badge carry no border. Focus is the 3px
+button-colored outline, offset 3px. One authored motion: the panel rises
+240ms on the world's `cubic-bezier(0.16, 1, 0.3, 1)`; reduced motion
+cancels it and every transition. The only icon is one authored
+speech-bubble SVG path (fill-rule evenodd), never a Unicode glyph.
+States: hover, disabled submit, loading, error (copy text + GitHub
+fallback), success (real issue number and link).
+
 ## Do's and Don'ts
 
 ### Do:
