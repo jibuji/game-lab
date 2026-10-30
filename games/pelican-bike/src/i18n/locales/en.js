@@ -39,7 +39,7 @@ export default {
   'hud.tool.gui': 'Settings panel',
   'hud.tool.help': 'Help',
   'hud.tool.src': 'GitHub source',
-  'hud.tool.author': 'Author on X @riba2534',
+  'hud.tool.author': 'Author on X @buji886',
   'hud.stat.cad': 'Cadence',
   'hud.stat.gear': 'Gear',
   'hud.stat.dist': 'Distance',
