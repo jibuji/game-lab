@@ -231,6 +231,34 @@ vite(path.join(ROOT, "games", "bounce-hero", "local"), "bounce-hero");
   fs.writeFileSync(bh, html);
 }
 
+{
+  const fbOut = path.join(OUT, "feedback");
+  fs.mkdirSync(fbOut, { recursive: true });
+  fs.copyFileSync(
+    path.join(HERE, "src", "feedback", "feedback.js"),
+    path.join(fbOut, "feedback.js"),
+  );
+  const tag = `<script type="module" src="/feedback/feedback.js"></script>`;
+  let injected = 0;
+  const gamesDir = path.join(OUT, "games");
+  if (fs.existsSync(gamesDir)) {
+    for (const name of fs.readdirSync(gamesDir)) {
+      const file = path.join(gamesDir, name, "index.html");
+      if (!fs.existsSync(file)) continue;
+      let html = fs.readFileSync(file, "utf8");
+      if (html.includes("/feedback/feedback.js")) continue;
+      const at = html.lastIndexOf("</body>");
+      if (at === -1) {
+        console.warn(`feedback: no </body> in ${file}, skipped`);
+        continue;
+      }
+      fs.writeFileSync(file, html.slice(0, at) + `  ${tag}\n` + html.slice(at));
+      injected++;
+    }
+  }
+  console.log(`feedback: widget copied, injected into ${injected} game page(s)`);
+}
+
 // --- Google AdSense (see DEPLOY.md § AdSense) ---
 // site/src/ads.config.json is the single source of truth. When enabled with a
 // format-valid client ID, the loader script is injected into every page

@@ -130,6 +130,87 @@ Monetization is build-time injected; game sources never change.
   ignore it — tot.hk is the review target.
 - Ad units are created in-console under auto ads; if a fixed manual unit (e.g. a leaderboard on the hub) is ever wanted, add its slot ID to the config and render an `<ins>` — not needed today.
 
+## Feedback → GitHub issues (2026-10-31)
+
+Players send feedback from inside any game; it lands as an issue in
+`jibuji/game-lab`. Two pieces, both shipped:
+
+- **Widget** `site/src/feedback/feedback.js`: one script for all seven games,
+  copied to `/feedback/feedback.js` and injected before `</body>` of every
+  built game page by `site/build.mjs` (same pattern as AdSense, idempotent).
+  Shadow DOM, so game CSS cannot reach it. Dyes itself per game with the
+  four role colors from DESIGN.md. Locale reads `gl.locale` with the shared
+  resolution order. Per-game dev servers never load it (absolute URL 404s
+  there) — that is the intended degradation, not a bug.
+- **Function** `functions/api/feedback.js`: `POST /api/feedback`. Validates
+  (game whitelist, type `bug|idea`, message 2–2000 chars, `honeypot` field
+  empty, widget timestamp within a staleness window — older than 1 h or
+  more than 5 min in the future is rejected; client clocks are never
+  trusted beyond that), rate-limits per IP (6/hour, isolate-memory, best
+  effort), and creates the
+  issue with labels `feedback`, `game/<slug>`, `bug`/`enhancement`. Returns
+  the issue URL; the widget shows it, or falls back to a prefilled
+  `github.com/.../issues/new` link on any failure.
+
+Required one-time setup (until done, the function answers 500 and every
+submission falls back to the GitHub link):
+
+1. Create a fine-grained PAT: Repository access → only `jibuji/game-lab`;
+   Permissions → Issues: Read and write. Short expiry, note the rotation
+   date.
+2. Set it as a Pages secret for BOTH environments:
+   `npx wrangler pages secret put GITHUB_TOKEN --project-name game-lab`
+   (answer the prompt; repeat with `--environment preview`). Optional:
+   `GH_REPO` overrides the target repo, default `jibuji/game-lab`.
+3. Create the labels it uses (`gh label create feedback --repo jibuji/game-lab`
+   and `game/<slug>` for the seven slugs; `bug`/`enhancement` exist by
+   default). A missing label makes GitHub answer 422; the function retries
+   without labels, so this degrades gracefully.
+4. Verify: `curl -X POST https://tot.hk/api/feedback -H 'content-type: application/json' -H "origin: https://tot.hk" -d '{"game":"zombie-attack","type":"bug","message":"test","ctx":{},"ts":<now-5000>}'`
+   → expect `{"ok":true,...}` (or 500 while the secret is unset).
+
+### Rate limiting / anti-abuse layers
+
+Three layers, cheapest-first. Layer 1 ships with the code; layer 2 is a
+one-time dashboard step (do it before announcing the feature); layer 3 is
+only for real distributed abuse.
+
+1. **In-function (shipped).** Same-origin Origin check, honeypot field,
+   staleness window on the widget timestamp, 2–2000 char caps, per-IP
+   limiter at 6/hour. The limiter lives in isolate memory: it resets on
+   deploy and is per-colo — a brake against single-IP floods, not a wall
+   against distributed scripts.
+2. **Edge WAF rate limiting rule (free plan includes exactly ONE).** Runs
+   before the Function, so blocked floods never invoke it and never burn
+   the Workers free quota (100k invocations/day). One-time setup:
+   zone tot.hk → Security → WAF → Rate limiting rules → Create rule:
+   - Expression: `(http.request.uri.path eq "/api/feedback")`
+   - With the same characteristics: IP address
+   - Rate: higher than 3 requests over 10 seconds → Block for 10 minutes
+   Use Block, not Managed Challenge: this path is fetch-only, and fetch
+   cannot solve a challenge — a challenged human still sees the widget's
+   error card with the GitHub fallback. **Verified live 2026-10-31**:
+   an immediate 8-request burst drew 429 at the 6th request (edge counting
+   is eventually consistent, so a few requests near the threshold slip
+   through — fine against flooding), and the block lifted after its
+   window. Slow 1-per-second pacing never triggered it, which is the
+   intended shape: humans pass, floods do not.
+   The rule covers the zone only. The `pages.dev` fallback domain sits
+   outside the zone, and so does `game.youme.xin` (its zone lives on
+   hichina, no Cloudflare WAF), so the FUNCTION refuses non-production
+   hosts itself (`hostAllowed` in `functions/api/feedback.js`:
+   tot.hk / www + localhost → everything else 404). On a pages.dev- or
+   youme.xin-served page the widget always gets 404 and shows the GitHub
+   fallback; scripts lose the zone bypass. The free plan's one rule is spent here because
+   this is the site's only public write endpoint; if another endpoint ever
+   needs one, that is the signal to move both behind Turnstile instead.
+3. **Escalation for distributed bombing (rotating IPs): Turnstile.** Free:
+   render the widget when the panel opens, attach the token to the POST,
+   verify via `challenges.cloudflare.com/turnstile/v0/siteverify` in the
+   function (`TURNSTILE_SECRET`), site key committed in
+   `site/src/feedback.config.json`. Wire it only when layer 1+2 prove
+   insufficient — it is the first thing a script cannot bypass.
+
 ## Game assets (R2)
 
 Bucket `game-lab-assets`, bound as `GAME_ASSETS` via `wrangler.toml`.
