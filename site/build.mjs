@@ -231,10 +231,6 @@ vite(path.join(ROOT, "games", "bounce-hero", "local"), "bounce-hero");
   fs.writeFileSync(bh, html);
 }
 
-// --- feedback widget (see DEPLOY.md § Feedback) ---
-// One script serves all seven games: copy it to /feedback/ and reference it
-// from every game page before </body>. Per-game dev servers don't load it
-// (absolute URL 404s there), which is the intended degradation.
 {
   const fbOut = path.join(OUT, "feedback");
   fs.mkdirSync(fbOut, { recursive: true });
@@ -250,12 +246,13 @@ vite(path.join(ROOT, "games", "bounce-hero", "local"), "bounce-hero");
       const file = path.join(gamesDir, name, "index.html");
       if (!fs.existsSync(file)) continue;
       let html = fs.readFileSync(file, "utf8");
-      if (html.includes("/feedback/feedback.js")) continue; // idempotent
-      if (!html.includes("</body>")) {
+      if (html.includes("/feedback/feedback.js")) continue;
+      const at = html.lastIndexOf("</body>");
+      if (at === -1) {
         console.warn(`feedback: no </body> in ${file}, skipped`);
         continue;
       }
-      fs.writeFileSync(file, html.replace("</body>", `  ${tag}\n</body>`));
+      fs.writeFileSync(file, html.slice(0, at) + `  ${tag}\n` + html.slice(at));
       injected++;
     }
   }

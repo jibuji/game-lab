@@ -1,20 +1,11 @@
 /**
- * Feedback → GitHub issues: POST /api/feedback.
+ * Feedback → GitHub issues: POST /api/feedback. The games' feedback widget
+ * posts JSON here; this function validates it, rate-limits it, and opens an
+ * issue in jibuji/game-lab using the GITHUB_TOKEN Pages secret (setup in
+ * site/DEPLOY.md § Feedback).
  *
- * The games' feedback widget (site/src/feedback/feedback.js) posts JSON
- * here; this function validates it, rate-limits it, and opens an issue in
- * the repo via the GitHub API using a Pages secret.
- *
- * Secret setup (see site/DEPLOY.md § Feedback):
- *   GITHUB_TOKEN — a fine-grained PAT scoped to jibuji/game-lab with
- *                  Issues: Read and write. Production AND preview.
- *   GH_REPO      — optional override, default "jibuji/game-lab".
- *
- * Abuse posture (a public endpoint that creates issues, so): same-origin
- * check on Origin, a honeypot field, a staleness window on the widget's
- * open-time timestamp, hard length caps, and a best-effort per-IP
- * limiter. The limiter lives in isolate memory, so it resets on deploy and
- * is approximate across colos — it is a brake, not a wall.
+ * The limiter lives in isolate memory, so it resets on deploy and is
+ * approximate across colos — it is a brake, not a wall.
  */
 
 const DEFAULT_REPO = "jibuji/game-lab";
@@ -32,7 +23,6 @@ const TS_MAX_SKEW_MS = 5 * 60 * 1000;
 const RATE_LIMIT = 6;
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 
-/** Best-effort per-IP limiter, per isolate. */
 const hits = new Map();
 let lastSweep = 0;
 
@@ -62,7 +52,7 @@ function originAllowed(origin, env) {
   if (!origin) return false;
   let host;
   try { host = new URL(origin).hostname; } catch { return false; }
-  if (host === "tot.hk" || host === "www.tot.hk" || host === "game.youme.xin") return true;
+  if (host === "tot.hk" || host === "www.tot.hk") return true;
   if (host.endsWith(".pages.dev")) return true;
   const extra = String(env.FEEDBACK_ALLOWED_ORIGINS || "").split(",");
   return extra.map((s) => s.trim()).filter(Boolean).includes(host);
@@ -77,7 +67,6 @@ function hostAllowed(url) {
   let host;
   try { host = new URL(url).hostname; } catch { return false; }
   return host === "tot.hk" || host === "www.tot.hk" ||
-    host === "game.youme.xin" ||
     host === "127.0.0.1" || host === "localhost";
 }
 
@@ -100,12 +89,12 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: "bad_request" }, 400); }
 
-  const { game, type, message, ctx, hp, ts } = body || {};
-  if (hp) return json({ ok: false, error: "bad_request" }, 400); // honeypot
+  const { game, type, message, ctx, honeypot, ts } = body || {};
+  if (honeypot) return json({ ok: false, error: "bad_request" }, 400);
   if (!GAMES.has(game) || !TYPES.has(type)) return json({ ok: false, error: "bad_request" }, 400);
   const msg = clean(message, MSG_MAX);
   if (msg.length < MSG_MIN) return json({ ok: false, error: "bad_request" }, 400);
-  if (typeof ts !== "number" ||
+  if (!Number.isFinite(ts) ||
       now - ts > TS_MAX_AGE_MS || ts - now > TS_MAX_SKEW_MS) {
     return json({ ok: false, error: "bad_request" }, 400);
   }

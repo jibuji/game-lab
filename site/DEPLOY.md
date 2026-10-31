@@ -143,7 +143,7 @@ Players send feedback from inside any game; it lands as an issue in
   resolution order. Per-game dev servers never load it (absolute URL 404s
   there) — that is the intended degradation, not a bug.
 - **Function** `functions/api/feedback.js`: `POST /api/feedback`. Validates
-  (game whitelist, type `bug|idea`, message 2–2000 chars, honeypot `hp`
+  (game whitelist, type `bug|idea`, message 2–2000 chars, `honeypot` field
   empty, widget timestamp within a staleness window — older than 1 h or
   more than 5 min in the future is rejected; client clocks are never
   trusted beyond that), rate-limits per IP (6/hour, isolate-memory, best
@@ -160,7 +160,8 @@ submission falls back to the GitHub link):
    date.
 2. Set it as a Pages secret for BOTH environments:
    `npx wrangler pages secret put GITHUB_TOKEN --project-name game-lab`
-   (answer the prompt; repeat with `--environment preview`).
+   (answer the prompt; repeat with `--environment preview`). Optional:
+   `GH_REPO` overrides the target repo, default `jibuji/game-lab`.
 3. Create the labels it uses (`gh label create feedback --repo jibuji/game-lab`
    and `game/<slug>` for the seven slugs; `bug`/`enhancement` exist by
    default). A missing label makes GitHub answer 422; the function retries
@@ -195,11 +196,12 @@ only for real distributed abuse.
    window. Slow 1-per-second pacing never triggered it, which is the
    intended shape: humans pass, floods do not.
    The rule covers the zone only. The `pages.dev` fallback domain sits
-   outside the zone, so the FUNCTION refuses non-production hosts itself
-   (`hostAllowed` in `functions/api/feedback.js`: tot.hk / www /
-   game.youme.xin + localhost → everything else 404). On a pages.dev-served
-   page the widget always gets 404 and shows the GitHub fallback; scripts
-   lose the zone bypass. The free plan's one rule is spent here because
+   outside the zone, and so does `game.youme.xin` (its zone lives on
+   hichina, no Cloudflare WAF), so the FUNCTION refuses non-production
+   hosts itself (`hostAllowed` in `functions/api/feedback.js`:
+   tot.hk / www + localhost → everything else 404). On a pages.dev- or
+   youme.xin-served page the widget always gets 404 and shows the GitHub
+   fallback; scripts lose the zone bypass. The free plan's one rule is spent here because
    this is the site's only public write endpoint; if another endpoint ever
    needs one, that is the signal to move both behind Turnstile instead.
 3. **Escalation for distributed bombing (rotating IPs): Turnstile.** Free:

@@ -1,32 +1,3 @@
-/**
- * game-lab feedback widget — site-level chrome inside the seven games.
- *
- * Injected by site/build.mjs as `/feedback/feedback.js` into every built
- * game page (the same pattern as the AdSense injection). Nothing in the
- * games' own toolchains changes; per-game dev servers simply never load
- * this file, which is the intended degradation.
- *
- * What it mounts:
- *   1. A 44px corner badge, subdued at rest, always available.
- *   2. One extra entry beside whatever "back to game-lab" surface the game
- *      already has: a text link in an intro link row, an icon in an icon
- *      row, or a sibling pill next to the fixed hub pill.
- *
- * The panel is a shadow root, so game CSS and this widget cannot touch
- * each other. It dyes itself with the active game's four role colors from
- * DESIGN.md (field / ink / btn / btn-ink, swapped together — the Whole Set
- * Rule) and reads the shared locale key `gl.locale` with the same
- * resolution order the games use.
- *
- * Submission posts to `/api/feedback` (functions/api/feedback.js), which
- * opens an issue in jibuji/game-lab. When that path fails, the panel falls
- * back to a prefilled github.com issue link.
- */
-
-/* ------------------------------------------------------------------ */
-/* Data: the seven games, their dyes, and where their extra entry goes */
-/* ------------------------------------------------------------------ */
-
 const GAMES = {
   spirehold: {
     zh: "尖塔要塞", en: "Spirehold", scheme: "dark",
@@ -69,19 +40,11 @@ const REPO = "jibuji/game-lab";
 const API = "/api/feedback";
 const MAX_LEN = 2000;
 
-/* One glyph everywhere: a speech bubble with three dots punched out by
- * fill-rule: evenodd, so the dots read on any ground with currentColor. */
 const BUBBLE_PATH =
   "M12 3.2c-5.4 0-9.4 3.35-9.4 7.5 0 2.3 1.2 4.35 3.1 5.7-.08 1.1-.5 2.15-1.35 3.1-.32.36-.05.92.42.87 1.7-.15 3.2-.75 4.3-1.5.92.22 1.9.33 2.93.33 5.4 0 9.4-3.35 9.4-7.5S17.4 3.2 12 3.2z" +
   "M8.1 9.55a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z" +
   "M12 9.55a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z" +
   "M15.9 9.55a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z";
-
-/* ------------------------------------------------------------------ */
-/* Locale: same resolution order as the games' i18n modules —          */
-/* gl.locale, navigator.languages, navigator.language, "en".           */
-/* Any zh* tag is zh.                                                  */
-/* ------------------------------------------------------------------ */
 
 function currentLocale() {
   let saved = null;
@@ -143,10 +106,6 @@ const STRINGS = {
     gameLabel: "Game",
   },
 };
-
-/* ------------------------------------------------------------------ */
-/* Styles — inside the shadow root, dyed by per-game custom properties */
-/* ------------------------------------------------------------------ */
 
 const CSS = `
 :host { all: initial; }
@@ -239,7 +198,6 @@ textarea:focus { outline: 3px solid var(--b); outline-offset: 3px;
 .send:hover:not(:disabled) { transform: translateY(-1px); }
 .send:disabled { opacity: 0.55; cursor: default; }
 
-/* Error and success replace the body under the ever-present head. */
 .alt { display: grid; gap: 10px; }
 .alt p { font-size: 13.5px; line-height: 1.5; }
 .alt .row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -275,10 +233,6 @@ textarea:focus { outline: 3px solid var(--b); outline-offset: 3px;
 }
 `;
 
-/* ------------------------------------------------------------------ */
-/* Build                                                               */
-/* ------------------------------------------------------------------ */
-
 const slug = (location.pathname.match(/\/games\/([^/]+)\/?/) || [])[1];
 const game = GAMES[slug];
 if (game) mount(game);
@@ -296,11 +250,9 @@ function mount(game) {
   const t = () => STRINGS[currentLocale()];
   const gameName = () => game[currentLocale()] || game.en;
 
-  /* Dye: the four role colors as custom properties, swapped together. */
   style.textContent = CSS +
     `:host { --f:${game.field}; --i:${game.ink}; --b:${game.btn}; --bi:${game.btnInk}; }`;
 
-  /* --- corner badge -------------------------------------------------- */
   const badge = document.createElement("button");
   badge.className = "badge";
   badge.type = "button";
@@ -310,10 +262,8 @@ function mount(game) {
   root.appendChild(badge);
   document.body.appendChild(host);
 
-  /* --- extra entry beside the game's own back-to-hub surface --------- */
   addIntroEntry(game);
 
-  /* --- panel state ---------------------------------------------------- */
   let panel = null;
   let body = null;
   let ta = null;
@@ -345,8 +295,6 @@ function mount(game) {
     row.appendChild(a);
   }
 
-  /* Sibling pill beside the fixed hub pill, painted with the pill's own
-   * inline style so it belongs to that game at a glance. */
   function addPillEntry(g) {
     const hub = document.querySelector(g.entry.pill);
     if (!hub || !hub.style) return;
@@ -357,11 +305,14 @@ function mount(game) {
     a.style.cssText = hub.style.cssText;
     a.style.cursor = "pointer";
     hub.after(a);
-    /* Fixed-position pills would stack on the same spot; step ours aside. */
-    const r = hub.getBoundingClientRect();
-    if (hub.style.left) a.style.left = `${r.right + 6}px`;
-    if (hub.style.right) a.style.right = `${Math.max(8, innerWidth - r.left + 6)}px`;
+    nudgeAsideClonedFixedPill(hub, a);
     a.addEventListener("click", (e) => { e.preventDefault(); open(a); });
+  }
+
+  function nudgeAsideClonedFixedPill(hub, clone) {
+    const r = hub.getBoundingClientRect();
+    if (hub.style.left) clone.style.left = `${r.right + 6}px`;
+    if (hub.style.right) clone.style.right = `${Math.max(8, innerWidth - r.left + 6)}px`;
   }
 
   function open(invoker) {
@@ -414,8 +365,6 @@ function mount(game) {
     if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
     else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
   }
-
-  /* --- views ----------------------------------------------------------- */
 
   function renderForm() {
     const s = t();
@@ -481,8 +430,6 @@ function mount(game) {
     body.querySelector(".back").addEventListener("click", () => renderForm());
   }
 
-  /* --- submit ----------------------------------------------------------- */
-
   function context() {
     return {
       locale: currentLocale(),
@@ -526,7 +473,7 @@ function mount(game) {
       res = await fetch(API, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ game: slug, type, message: ta.value.trim(), ctx, hp: "", ts: openedAt }),
+        body: JSON.stringify({ game: slug, type, message: ta.value.trim(), ctx, honeypot: "", ts: openedAt }),
       });
     } catch {
       showError("errNet", ctx);
@@ -534,7 +481,7 @@ function mount(game) {
     }
 
     let data = null;
-    try { data = await res.json(); } catch { /* non-JSON error body */ }
+    try { data = await res.json(); } catch { }
 
     if (res.ok && data && data.ok && data.url) {
       showDone(data);
@@ -551,8 +498,6 @@ function mount(game) {
     return line.length > 80 ? `${line.slice(0, 77)}…` : line || t().badge;
   }
 
-  /* --- helpers ----------------------------------------------------------- */
-
   function bubbleSvg(size) {
     return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">
       <path fill="currentColor" fill-rule="evenodd" d="${BUBBLE_PATH}"/></svg>`;
@@ -564,10 +509,8 @@ function mount(game) {
         stroke-linecap="round" fill="none"/></svg>`;
   }
 
-  /* Self-hosted faces live at the site root and are shared with the hub.
-   * @font-face cannot be declared inside a shadow root, so it goes on the
-   * document head; if the files are missing (per-game dev), the system
-   * stack renders instead. */
+  /* @font-face cannot be declared inside a shadow root, so it goes on the
+   * document head. */
   function injectFonts() {
     if (document.querySelector("style[data-gl-feedback-fonts]")) return;
     const el = document.createElement("style");
