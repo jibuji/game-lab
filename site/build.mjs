@@ -208,12 +208,13 @@ for (const f of ["_headers", "_redirects", "robots.txt"]) {
 // sitemap.xml: site/src/sitemap.xml stays the source of truth for URLs,
 // changefreq and priority, with <lastmod>auto</lastmod> placeholders. Each
 // entry resolves to the newest commit that touched the page's sources: the
-// hub page is site/index.html plus its media, a game page is the game tree
-// plus the build-time injections (this script and the feedback widget,
-// site/src/feedback/feedback.js, both part of every built game page). No git
-// answer (shallow clone, untracked files) drops the tag for that entry —
-// lastmod is optional in the sitemap protocol, and a wrong date is worse
-// than none.
+// hub page is site/index.html, its media and the AdSense injection glue
+// (this script + ads.config.json rewrite the hub head), a game page is the
+// game tree plus the build-time injections (this script and the feedback
+// widget, site/src/feedback/feedback.js, both part of every built game
+// page). No git answer (shallow clone, untracked files) drops the tag for
+// that entry — lastmod is optional in the sitemap protocol, and a wrong
+// date is worse than none.
 {
   const lastmodOf = (paths) => {
     const r = spawnSync("git", ["log", "-1", "--format=%cs", "--", ...paths],
@@ -232,7 +233,7 @@ for (const f of ["_headers", "_redirects", "robots.txt"]) {
         paths = [`games/${game[1]}`, "site/build.mjs", "site/src/feedback/feedback.js"];
       } else {
         if (loc !== "https://tot.hk/") console.warn(`sitemap: unrecognized loc ${loc}, using hub sources`);
-        paths = ["site/index.html", "site/media"];
+        paths = ["site/index.html", "site/media", "site/build.mjs", "site/src/ads.config.json"];
       }
       const date = lastmodOf(paths);
       if (!date) {

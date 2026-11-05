@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Full history: site/build.mjs resolves sitemap lastmod per page from
-      # git log, which comes back empty on a depth-1 checkout.
+      # git log, which comes back empty or wrong on a shallow checkout.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0

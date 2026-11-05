@@ -101,9 +101,9 @@ Special cases handled in the script:
 - **sitemap.xml**: `site/src/sitemap.xml` holds the URLs with
   `<lastmod>auto</lastmod>`; the build resolves each to the newest commit
   touching the page's sources (game tree, `site/build.mjs`, and the injected
-  feedback widget source; hub = `index.html` + `media/`) and drops the tag
-  where git has no answer. CI checks out full history (`fetch-depth: 0`)
-  for this.
+  feedback widget source; hub = `index.html` + `media/` + the AdSense
+  injection glue) and drops the tag where git has no answer. CI checks out
+  full history (`fetch-depth: 0`) for this.
 
 Adding a new game: add its build step to `site/build.mjs`, then a link to
 `site/index.html`. Nothing else.
