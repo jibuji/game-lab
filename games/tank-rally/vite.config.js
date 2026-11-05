@@ -39,7 +39,17 @@ export default defineConfig({
       { find: /^@\/(.*)$/, replacement: resolve(root, "$1") },
     ],
   },
-  build: { target: "es2022", outDir: "dist", emptyOutDir: true },
+  build: {
+    target: "es2022", outDir: "dist", emptyOutDir: true,
+    // The hub build (site/build.mjs) ships the authored tree beside the bundle and injects an
+    // importmap that points "three", "three/tsl" and "three/examples/jsm/" at one vendored copy.
+    // Bundling three there would plant a SECOND copy next to that one — the "Multiple instances of
+    // Three.js" warning, with objects from one copy silently meeting the other across the
+    // bundle/tree boundary. With HUB_EXTERNALS=1 the bundle keeps the bare specifiers and the
+    // page's importmap resolves them: one copy, shared by engine bundle and authored tree alike.
+    // The game's own `npm run build` keeps bundling three — a standalone dist has no importmap.
+    rollupOptions: process.env.HUB_EXTERNALS === "1" ? { external: [/^three(?:\/.*)?$/] } : {},
+  },
   // tests/ is the suite; .spawn/tests/ is the platform's own copy (bun:test) and is not ours to run.
   test: { include: ["tests/**/*.test.js"], exclude: [".spawn/**", "node_modules/**", "dist/**"] },
 });
