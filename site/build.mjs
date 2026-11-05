@@ -166,13 +166,13 @@ const tankRallyData = async (dir, name) => {
   fs.cpSync(path.join(dir, "runtime", "builtins"), path.join(dest, "runtime", "builtins"), { recursive: true });
   const threeBuild = path.join(dir, "node_modules", "three", "build");
   fs.mkdirSync(path.join(dest, "vendor", "three", "build"), { recursive: true });
-  for (const f of ["three.module.js", "three.webgpu.js"]) { // webgpu build = the "three/tsl" export; fetched only if a node material asks (builtin/lighting's sunNodes is lazy), never on a plain boot
-    fs.copyFileSync(path.join(threeBuild, f), path.join(dest, "vendor", "three", "build", f));
-  }
-  for (const d of ["postprocessing", "shaders"]) {
-    fs.cpSync(path.join(dir, "node_modules", "three", "examples", "jsm", d),
-      path.join(dest, "vendor", "three", "examples", "jsm", d), { recursive: true });
-  }
+  // One three, the WebGPU build: the game renders through WebGPURenderer
+  // (node materials, WebGL2 backend fallback), so "three" and "three/tsl"
+  // both map to this one file — one URL, one instance (invariant 8).
+  fs.copyFileSync(
+    path.join(threeBuild, "three.webgpu.js"),
+    path.join(dest, "vendor", "three", "build", "three.webgpu.js"),
+  );
 
   // --- 3. importmap: bare specifiers -> the copied files ------------------
   // Precise per-file mappings, not a "builtin/" prefix scope: browsers do not
@@ -186,9 +186,8 @@ const tankRallyData = async (dir, name) => {
   const importmap = `<script type="importmap">${JSON.stringify({
     imports: {
       ...builtinMap,
-      "three": "./vendor/three/build/three.module.js",
+      "three": "./vendor/three/build/three.webgpu.js",
       "three/tsl": "./vendor/three/build/three.webgpu.js",
-      "three/examples/jsm/": "./vendor/three/examples/jsm/",
     },
   })}</script>`;
   fs.writeFileSync(htmlPath, fs.readFileSync(htmlPath, "utf8").replace("</head>", `${importmap}\n</head>`));

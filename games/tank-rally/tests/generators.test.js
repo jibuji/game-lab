@@ -13,9 +13,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseScene } from "../runtime/loader/tree.js";
 
-// renderer.js reaches three's WebGPU build through builtin/lighting, and that build reads `self` at module
-// scope. Node has no `self`; a browser does. Define it before the import rather than after, which is why
-// these two are dynamic.
+// renderer.js reaches three's WebGPU build directly ("three" is aliased to it in vite.config.js, and
+// "three/tsl" resolves to the same file), and that build reads `self` at module scope. Node has no
+// `self`; a browser does. Define it before the import rather than after, which is why these two are
+// dynamic.
 if (typeof globalThis.self === "undefined") globalThis.self = globalThis;
 const { BuildCtx } = await import("../runtime/engine/renderer.js");
 const { makeNoiseKit } = await import("../runtime/engine/world.js");

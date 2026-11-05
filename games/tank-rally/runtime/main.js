@@ -82,6 +82,9 @@ async function boot() {
   addEventListener("resize", () => renderer.resize());
   renderer.resize();
   await renderer.applyLook();
+  // The WebGPURenderer brings its backend up asynchronously; render() before that lands only warns
+  // and defers to renderAsync. One await here and the loop below never races it.
+  await renderer.ready;
 
   // A single handle on the running game, for the browser console and for the screenshot harness the
   // critics drive: window.__tankRally.runtime.place.state.race is the referee's table.

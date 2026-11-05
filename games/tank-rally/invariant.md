@@ -48,12 +48,13 @@ the tree format, the `ctx` API reference and the directory map live in
    turns a tree path into a URL.
 
 8. **One copy of three.js.** The hub build serves one vendored three through an
-   importmap (`HUB_EXTERNALS=1` externalizes `three`, `three/tsl`,
-   `three/examples/jsm/`). Bundling three into the game bundle plants a second
+   importmap (`HUB_EXTERNALS=1` externalizes `three`, `three/tsl`). The one
+   build is the WebGPU one: the game renders through `WebGPURenderer`
+   (issue #10 slice 1, 2026-11-06), and "three" and "three/tsl" map to the
+   same file. Bundling three into the game bundle plants a second
    instance — the "Multiple instances of three.js" bug, fixed in PR #11
    (761 KB → 127 KB). Also: `three.webgpu.js` has no classic `WebGLRenderer`;
-   it is not a superset. Moving the renderer to WebGPU is issue #10, a project
-   decision, not a bug fix.
+   it is not a superset.
 
 9. **Gates before commit.** `npm test` (track math, referee, HUD, YAML) and
    `npm run i18n` (en/zh completeness, storage key `gl.locale`) must pass. UI

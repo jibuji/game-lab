@@ -37,12 +37,18 @@ export default defineConfig({
       // `import ... from "builtin/vec3"` and friends resolve to this project's runtime modules.
       { find: /^builtin\/(.*)$/, replacement: resolve(root, "runtime/builtins/$1.js") },
       { find: /^@\/(.*)$/, replacement: resolve(root, "$1") },
+      // ONE copy of three, everywhere: "three" is the WebGPU build — WebGPURenderer with node
+      // materials, which falls back to its own WebGL2 backend where WebGPU is missing. Exact-match
+      // regex, so "three/tsl" and "three/examples/jsm/..." keep resolving through the package
+      // exports; "three/tsl" lands on the same absolute file, so only one three.js instance loads.
+      // The hub serves the same idea through its importmap (see site/build.mjs).
+      { find: /^three$/, replacement: "three/webgpu" },
     ],
   },
   build: {
     target: "es2022", outDir: "dist", emptyOutDir: true,
     // The hub build (site/build.mjs) ships the authored tree beside the bundle and injects an
-    // importmap that points "three", "three/tsl" and "three/examples/jsm/" at one vendored copy.
+    // importmap that points "three" and "three/tsl" at one vendored copy.
     // Bundling three there would plant a SECOND copy next to that one — the "Multiple instances of
     // Three.js" warning, with objects from one copy silently meeting the other across the
     // bundle/tree boundary. With HUB_EXTERNALS=1 the bundle keeps the bare specifiers and the

@@ -95,7 +95,7 @@ const GPU_PROBE = `(async () => {
   const draw = () => { const c = r.composer; if (c) c.render(); else r.renderer.render(r.scene, r.camera); };
   draw(); draw();                                   // warm: shaders compile, caches fill
   await new Promise((res) => requestAnimationFrame(res));
-  // Draw calls for the SCENE alone: after a composer render, info holds only the final fullscreen quad.
+  // Draw calls for the SCENE alone: after a look-chain render, info holds only the final fullscreen quad.
   r.renderer.render(r.scene, r.camera);
   const sceneCalls = r.renderer.info.render.calls;
   const sceneTris = r.renderer.info.render.triangles;
@@ -110,7 +110,8 @@ const GPU_PROBE = `(async () => {
     drawCalls: sceneCalls,
     triangles: sceneTris,
     geometries: r.renderer.info.memory.geometries,
-    programs: r.renderer.info.programs.length,
+    textures: r.renderer.info.memory.textures,
+    backend: r.renderer.backend?.constructor?.name ?? null,
     viewport: [r.canvas.clientWidth, r.canvas.clientHeight],
   };
 })()`;

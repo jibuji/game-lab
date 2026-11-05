@@ -278,5 +278,6 @@ Until then nothing needs uploading.
    tree is fetched and `import()`ed at runtime. `site/build.mjs`
    (`tankRallyData`) copies the tree next to the bundle, precompiles
    `from "...yml"` imports, and injects an importmap for `builtin/*` and
-   `three` — none of which the dev server needs, which is why the game
-   worked in dev while the built copy silently failed on boot.
+   `three` — one vendored WebGPU build serves both `three` and `three/tsl`,
+   one URL, one instance — none of which the dev server needs, which is why
+   the game worked in dev while the built copy silently failed on boot.

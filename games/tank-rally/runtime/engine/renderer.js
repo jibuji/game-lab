@@ -3,6 +3,10 @@
 // objects the game writes and never writes back except through the handles it is handed.
 
 import * as THREE from "three";
+import {
+  uniform, mix, clamp, smoothstep, pow, max, dot, normalize, select, atan2, oneMinus,
+  vec2, vec3, vec4, fract, sin, texture, positionWorldDirection, screenCoordinate,
+} from "three/tsl";
 import { parseColor } from "../loader/color.js";
 import { assetUrl } from "../loader/asset.js";
 import { loadModule } from "../loader/tree.js";
@@ -300,7 +304,14 @@ export class Renderer {
     this.canvas = canvas;
     this.noiseKit = makeNoiseKit(1);
 
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    // WebGPURenderer is the renderer node materials need (the treads, the grass), and it runs on its
+    // WebGL2 backend where WebGPU is missing, so one build covers both machines. Its backend comes up
+    // asynchronously: `ready` is awaited in main.js so the loop's first render() cannot race it.
+    this.renderer = new THREE.WebGPURenderer({ canvas, antialias: true });
+    this.ready = this.renderer.init().catch((e) => {
+      console.error("[renderer] WebGPU renderer init failed:", e?.message ?? e);
+      throw e; // boot() must surface the failure, not race a dead renderer
+    });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -324,7 +335,10 @@ export class Renderer {
     this.cullTick = 0;
     this.drawGroups = 0;         // the frame-budget number: what the merged geometries ended up costing
 
-    setAnisotropy(Math.min(8, this.renderer.capabilities.getMaxAnisotropy()));
+    // WebGPURenderer has no `capabilities` bag; the maximum sits on the renderer itself (16 on the
+    // WebGPU backend, the context's limit on WebGL2). Guarded so a build without it still boots.
+    const maxAniso = typeof this.renderer.getMaxAnisotropy === "function" ? this.renderer.getMaxAnisotropy() : 8;
+    setAnisotropy(Math.min(8, maxAniso));
     this.setupLights();
     this.setupAtmosphere();
     this.setupSky();
@@ -398,77 +412,66 @@ export class Renderer {
     // from the place's own `density` and the flag is deliberately ignored. The one-line change that makes
     // the config and the renderer agree is `enabled: true` in places/main/config.yaml, which is the
     // place's file, not this one's.
+    //
+    // The dome is a node material now: raw GLSL ShaderMaterials do not run under WebGPURenderer. The
+    // graph below is the old fragment shader moved op for op; the uniforms are plain vec3/float nodes
+    // carrying the same raw (linear) numbers the GLSL took.
+    const mid = parseHex("#7fb2e8"), zenith = parseHex("#3d7ad2");
     this.skyUniforms = {
-      uHorizon: { value: new THREE.Color(this.fogColor) },
-      uMid: { value: parseHex("#7fb2e8") },
-      uZenith: { value: parseHex("#3d7ad2") },
-      uSun: { value: new THREE.Vector3(0, 1, 0) },
-      uSunColor: { value: new THREE.Color(1.0, 0.96, 0.86) },
-      uCloud: { value: cloudTexture() },
-      uCloudAmount: { value: clouds.density ?? 0.6 },
-      uTime: { value: 0 },
-      uExposure: { value: 1 },
+      uHorizon: uniform(vec3(...this.fogColor)),
+      uMid: uniform(vec3(mid.r, mid.g, mid.b)),
+      uZenith: uniform(vec3(zenith.r, zenith.g, zenith.b)),
+      uSun: uniform(vec3(0, 1, 0)),
+      uSunColor: uniform(vec3(1.0, 0.96, 0.86)),
+      uCloud: cloudTexture(),
+      uCloudAmount: uniform(clouds.density ?? 0.6),
+      uTime: uniform(0),
     };
-    const mat = new THREE.ShaderMaterial({
-      uniforms: this.skyUniforms,
+    const { uHorizon, uMid, uZenith, uSun, uSunColor, uCloud, uCloudAmount, uTime } = this.skyUniforms;
+    // The view direction: the dome rides with the camera and carries no rotation, so the vertex's own
+    // direction in world space is the same vector the GLSL interpolated as vDir = position.
+    const d = positionWorldDirection;
+    const h = clamp(d.y, -1.0, 1.0);
+
+    // the grade: horizon -> mid -> zenith, curved so the band you actually look at is the wide one
+    const t = pow(clamp(h, 0.0, 1.0), 0.55);
+    let col = select(t.lessThan(0.5), mix(uHorizon, uMid, t.mul(2.0)), mix(uMid, uZenith, t.sub(0.5).mul(2.0)));
+    col = mix(col, uHorizon, clamp(h.negate().mul(4.0), 0.0, 1.0));   // under the horizon it is all fog
+
+    // the sun, out of the very same vector the DirectionalLight was placed with
+    const sd = max(dot(d, normalize(uSun)), 0.0);
+    col = col.add(uSunColor.mul(pow(sd, 1400.0).mul(2.2)));
+    col = col.add(uSunColor.mul(pow(sd, 24.0).mul(0.26)));
+    col = col.add(uSunColor.mul(pow(sd, 4.0).mul(0.08)));
+
+    // two sheets of cloud, scrolled against each other: cheap, and it reads as drift
+    const u = atan2(d.z, d.x).mul(0.15915494).add(0.5);
+    const v = oneMinus(clamp(h, 0.0, 1.0));
+    const a1 = texture(uCloud, vec2(u.mul(2.0).add(uTime.mul(0.0040)), v.mul(0.92))).w;
+    const a2 = texture(uCloud, vec2(u.mul(3.7).sub(uTime.mul(0.0021)), v.mul(0.74))).w;
+    const m = clamp(a1.mul(0.90).add(a2.mul(0.62)), 0.0, 1.0);
+    const mask = uCloudAmount.mul(smoothstep(0.015, 0.20, h));
+    // the sun lights the underside of the cloud it is behind
+    const lit = mix(vec3(0.74, 0.76, 0.81), vec3(1.02, 1.01, 0.99), m).add(uSunColor.mul(pow(sd, 8.0).mul(0.30)).mul(m));
+    col = mix(col, lit, clamp(m.mul(mask), 0.0, 1.0));
+
+    // A smooth vertical grade across a whole screen is the classic 8-bit banding case, and the sky is
+    // exactly that: most of the frame, almost no detail. Half a least-significant-bit of hash noise
+    // costs nothing and removes it. It rides the colour out of this material — into a HalfFloat pass
+    // target through the look chain, quantised only when the frame reaches the canvas, which is the
+    // quantisation it has always hidden. Tone mapping needs nothing here: three.js applies none of it
+    // when a scene renders into a pass target, exactly as the old #include <tonemapping_fragment> was
+    // a no-op in the composer chain.
+    const dth = fract(sin(dot(screenCoordinate, vec2(12.9898, 78.233))).mul(43758.5453));
+    col = col.add(dth.sub(0.5).mul(1.0 / 255.0));
+
+    const mat = new THREE.MeshBasicNodeMaterial({
       side: THREE.BackSide,
       depthWrite: false,
       depthTest: true,
       fog: false,
-      vertexShader: /* glsl */ `
-        varying vec3 vDir;
-        void main() {
-          vDir = position;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        // three.js already put tone mapping and the output transfer functions in this shader's prefix, the
-        // same place it puts them for a MeshBasicMaterial — which is the point: the sky is graded by exactly
-        // the same code as the ground, so the two can never meet with a step between them.
-        uniform vec3 uHorizon, uMid, uZenith, uSun, uSunColor;
-        uniform sampler2D uCloud;
-        uniform float uCloudAmount, uTime;
-        varying vec3 vDir;
-
-        void main() {
-          vec3 d = normalize(vDir);
-          float h = clamp(d.y, -1.0, 1.0);
-
-          // the grade: horizon -> mid -> zenith, curved so the band you actually look at is the wide one
-          float t = pow(clamp(h, 0.0, 1.0), 0.55);
-          vec3 col = t < 0.5 ? mix(uHorizon, uMid, t * 2.0) : mix(uMid, uZenith, (t - 0.5) * 2.0);
-          col = mix(col, uHorizon, clamp(-h * 4.0, 0.0, 1.0));   // under the horizon it is all fog
-
-          // the sun, out of the very same vector the DirectionalLight was placed with
-          float sd = max(dot(d, normalize(uSun)), 0.0);
-          col += uSunColor * pow(sd, 1400.0) * 2.2;
-          col += uSunColor * pow(sd, 24.0) * 0.26;
-          col += uSunColor * pow(sd, 4.0) * 0.08;
-
-          // two sheets of cloud, scrolled against each other: cheap, and it reads as drift
-          float u = atan(d.z, d.x) * 0.15915494 + 0.5;
-          float v = 1.0 - clamp(h, 0.0, 1.0);
-          float a1 = texture2D(uCloud, vec2(u * 2.0 + uTime * 0.0040, v * 0.92)).a;
-          float a2 = texture2D(uCloud, vec2(u * 3.7 - uTime * 0.0021, v * 0.74)).a;
-          float m = clamp(a1 * 0.90 + a2 * 0.62, 0.0, 1.0);
-          float mask = uCloudAmount * smoothstep(0.015, 0.20, h);
-          // the sun lights the underside of the cloud it is behind
-          vec3 lit = mix(vec3(0.74, 0.76, 0.81), vec3(1.02, 1.01, 0.99), m) + uSunColor * pow(sd, 8.0) * 0.30 * m;
-          col = mix(col, lit, clamp(m * mask, 0.0, 1.0));
-
-          gl_FragColor = vec4(col, 1.0);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-          // A smooth vertical grade across a whole screen is the classic 8-bit banding case, and the sky is
-          // exactly that: most of the frame, almost no detail. Half a least-significant-bit of hash noise
-          // costs nothing and removes it. It has to go in AFTER the transfer function, because that is the
-          // quantisation it is hiding.
-          float dth = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-          gl_FragColor.rgb += (dth - 0.5) * (1.0 / 255.0);
-        }
-      `,
     });
+    mat.colorNode = vec4(col, 1);
     const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), mat);
     dome.scale.setScalar(1);              // positioned and scaled per frame from the camera
     dome.frustumCulled = false;
@@ -938,8 +941,8 @@ export class Renderer {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    const c = composerOf(this.scene);
-    if (c) c.setSize(w, h);
+    // The look chain needs no resize call: its pass node re-reads the renderer's size and pixel ratio
+    // every frame, so it follows this setSize on its own.
   }
 
   // The place's look script (places/<p>/config.yaml atmosphere.look.script) gets the scene and returns
