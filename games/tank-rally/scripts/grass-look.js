@@ -11,10 +11,13 @@
 // the sun lets light through its tip (builtin/lighting's sunDirection points toward the sun, and
 // sunRadiance is zero at night, so the glow dies with the sun). Every number here is yours to move.
 import { mix, hash, vec2, vec3, cameraPosition, positionWorld } from 'builtin/tsl';
-import { sunDirection, sunRadiance } from 'builtin/lighting';
+import { sunNodes } from 'builtin/lighting';
 import { MeshStandardNodeMaterial } from 'builtin/three';
 
-export function material(ctx) {
+export async function material(ctx) {
+  // sunNodes() builds the sun's TSL nodes on first ask, so a page that never renders a node
+  // material never downloads the WebGPU build of three at all.
+  const { direction: sunDirection, radiance: sunRadiance } = await sunNodes();
   const m = new MeshStandardNodeMaterial();
   const ground = ctx.scatter.groundTint;
   const feet = ctx.scatter.position;

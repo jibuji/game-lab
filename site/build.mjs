@@ -25,7 +25,7 @@ const ROOT = path.resolve(HERE, "..");
 const OUT = path.join(HERE, "dist");
 
 /** Run a command, inheriting stdio; exit the whole build on failure. */
-const run = (cmd, args, cwd) => {
+const run = (cmd, args, cwd, envExtra = {}) => {
   console.log(`==> ${cmd} ${args.join(" ")}  (cwd=${path.relative(ROOT, cwd) || "."})`);
   const r = spawnSync(cmd, args, {
     cwd,
@@ -34,7 +34,7 @@ const run = (cmd, args, cwd) => {
     shell: process.platform === "win32",
     // `playwright` (zombie-attack devDep) downloads ~450MB of browsers on
     // postinstall. The games never run playwright; only test harnesses do.
-    env: { ...process.env, PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" },
+    env: { ...process.env, PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1", ...envExtra },
   });
   if (r.status !== 0) {
     console.error(`FAILED: ${cmd} ${args.join(" ")} (exit ${r.status})`);
@@ -49,7 +49,7 @@ const npmCi = (dir) => {
 };
 
 /** Vite game: build straight into the hub output tree with the right base. */
-const vite = (dir, name) => {
+const vite = (dir, name, envExtra = {}) => {
   npmCi(dir);
   const outDir = path.join(OUT, "games", name);
   run("npx", [
@@ -57,7 +57,7 @@ const vite = (dir, name) => {
     `--base=/games/${name}/`,
     `--outDir=${outDir}`,
     "--emptyOutDir",
-  ], dir);
+  ], dir, envExtra);
 };
 
 /** esbuild single-file game: npm build, then copy dist/index.html over. */
@@ -134,11 +134,39 @@ const tankRallyData = async (dir, name) => {
   }
   for (const d of ["places", "templates", "scripts", "ui"]) copyTree(path.join(dir, d), d);
 
+  // --- 1b. the optional manifests, made real --------------------------------
+  // The loader probes tree.json and places/<p>/cells/index.json and falls back
+  // to authored defaults when they answer 404. On the hub those probes were
+  // two red console lines on every boot. Generate both from what was actually
+  // copied: cells entries are bare scene file names (fetched as cells/<name>),
+  // tree.json entries are game-root paths (ctx.world.files, the referee's
+  // includes() reads them).
+  for (const place of fs.readdirSync(path.join(dest, "places"))) {
+    const cellsDir = path.join(dest, "places", place, "cells");
+    if (!fs.existsSync(cellsDir)) continue;
+    const scenes = fs.readdirSync(cellsDir).filter((f) => f.endsWith(".scene")).sort();
+    fs.writeFileSync(path.join(cellsDir, "index.json"),
+      JSON.stringify({ files: scenes }, null, 1) + "\n");
+  }
+  const treeFiles = [];
+  const walk = (relDir) => {
+    const abs = path.join(dest, relDir);
+    for (const e of fs.readdirSync(abs, { withFileTypes: true })) {
+      const rel = `${relDir}/${e.name}`;
+      if (e.isDirectory()) walk(rel);
+      else if (!rel.endsWith(".js.map")) treeFiles.push(rel);
+    }
+  };
+  for (const top of ["places", "templates", "scripts", "ui"]) walk(top);
+  for (const f of ["world.config.yaml", "world.facts.yaml", "world.assets.yaml", "sim.js"]) treeFiles.push(f);
+  fs.writeFileSync(path.join(dest, "tree.json"),
+    JSON.stringify({ files: treeFiles.sort() }, null, 1) + "\n");
+
   // --- 2. builtins + three, reachable through an importmap ----------------
   fs.cpSync(path.join(dir, "runtime", "builtins"), path.join(dest, "runtime", "builtins"), { recursive: true });
   const threeBuild = path.join(dir, "node_modules", "three", "build");
   fs.mkdirSync(path.join(dest, "vendor", "three", "build"), { recursive: true });
-  for (const f of ["three.module.js", "three.webgpu.js"]) { // webgpu build = the "three/tsl" export
+  for (const f of ["three.module.js", "three.webgpu.js"]) { // webgpu build = the "three/tsl" export; fetched only if a node material asks (builtin/lighting's sunNodes is lazy), never on a plain boot
     fs.copyFileSync(path.join(threeBuild, f), path.join(dest, "vendor", "three", "build", f));
   }
   for (const d of ["postprocessing", "shaders"]) {
@@ -198,7 +226,9 @@ for (const f of ["_headers", "_redirects", "robots.txt", "sitemap.xml"]) {
 // spirehold's own script runs `tsc && vite build`; the typecheck is for dev
 // only and adds a minute of CI for zero deploy value, so build vite directly.
 vite(path.join(ROOT, "games", "spirehold"), "spirehold");
-vite(path.join(ROOT, "games", "tank-rally"), "tank-rally");
+// HUB_EXTERNALS=1: keep "three*" bare in the bundle — the importmap tankRallyData injects
+// resolves them onto the one vendored copy (see games/tank-rally/vite.config.js).
+vite(path.join(ROOT, "games", "tank-rally"), "tank-rally", { HUB_EXTERNALS: "1" });
 await tankRallyData(path.join(ROOT, "games", "tank-rally"), "tank-rally");
 // zombie-attack wraps vite in tools/build.mjs (workspace-local TEMP/TMP for
 // esbuild scratch files on this machine). Extra argv is passed through to
