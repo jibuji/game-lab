@@ -44,6 +44,8 @@ right half carries FIRE / TURBO / ITEM / RESET.
   you touch user-visible copy.
 - `design.md` — the game's one page: what it is, how a player wins and loses, the loop, who decided
   what. Read it whole before changing the game, and keep it current when you do.
+- `invariant.md` — the design facts that must not change. Read it before a review or a bug fix; a
+  change that breaks one of them is wrong, not the invariant.
 - `runtime/` — the local engine (NOT game data; see below).
 - `tests/` — the pure logic suite.
 
