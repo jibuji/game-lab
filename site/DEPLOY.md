@@ -68,6 +68,14 @@ rationale: `games/zombie-attack/src/i18n/index.js`.
   `src/render/fx.js`).
 - Hub `index.html`/`404.html` are plain HTML: inline script + `data-i18n`
   attributes, same rules, no build step.
+- The fixed back-to-hub chip on game pages is authored zh in each game's own
+  HTML. `site/build.mjs` injects a tiny swap script into every **deployed**
+  game page (issue #7): same resolution order, English players see
+  "Back to game-lab". pelican-bike's anchor text differs, so the exact-text
+  match skips it and its own `data-i18n` translation stands. zombie-attack's
+  anchor does match; its own i18n re-writes the same string, so the injected
+  label must stay equal to zombie-attack's `seo.hub` en string. Per-game dev
+  servers keep the zh chip.
 
 ## Build
 
@@ -90,6 +98,12 @@ Special cases handled in the script:
 - **zombie-attack**: built through `tools/build.mjs` (wraps vite for a
   workspace-local TEMP on Windows; extra argv passes through to vite).
 - **bounce-hero**: font fallback paths rewritten to be subpath-relative.
+- **sitemap.xml**: `site/src/sitemap.xml` holds the URLs with
+  `<lastmod>auto</lastmod>`; the build resolves each to the newest commit
+  touching the page's sources (game tree, `site/build.mjs`, and the injected
+  feedback widget source; hub = `index.html` + `media/`) and drops the tag
+  where git has no answer. CI checks out full history (`fetch-depth: 0`)
+  for this.
 
 Adding a new game: add its build step to `site/build.mjs`, then a link to
 `site/index.html`. Nothing else.

@@ -27,7 +27,11 @@ jobs:
   build-deploy:
     runs-on: ubuntu-latest
     steps:
+      # Full history: site/build.mjs resolves sitemap lastmod per page from
+      # git log, which comes back empty on a depth-1 checkout.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:

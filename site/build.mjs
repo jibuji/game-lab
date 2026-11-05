@@ -201,8 +201,49 @@ fs.mkdirSync(OUT, { recursive: true });
 for (const f of ["index.html", "404.html"]) {
   fs.copyFileSync(path.join(HERE, f), path.join(OUT, f));
 }
-for (const f of ["_headers", "_redirects", "robots.txt", "sitemap.xml"]) {
+for (const f of ["_headers", "_redirects", "robots.txt"]) {
   fs.copyFileSync(path.join(HERE, "src", f), path.join(OUT, f));
+}
+
+// sitemap.xml: site/src/sitemap.xml stays the source of truth for URLs,
+// changefreq and priority, with <lastmod>auto</lastmod> placeholders. Each
+// entry resolves to the newest commit that touched the page's sources: the
+// hub page is site/index.html plus its media, a game page is the game tree
+// plus the build-time injections (this script and the feedback widget,
+// site/src/feedback/feedback.js, both part of every built game page). No git
+// answer (shallow clone, untracked files) drops the tag for that entry —
+// lastmod is optional in the sitemap protocol, and a wrong date is worse
+// than none.
+{
+  const lastmodOf = (paths) => {
+    const r = spawnSync("git", ["log", "-1", "--format=%cs", "--", ...paths],
+      { cwd: ROOT, encoding: "utf8" });
+    return r.status === 0 ? (r.stdout || "").trim() : "";
+  };
+  let resolved = 0;
+  let undated = 0;
+  const out = fs.readFileSync(path.join(HERE, "src", "sitemap.xml"), "utf8")
+    .replace(/<url>[\s\S]*?<\/url>/g, (block) => {
+      if (!block.includes("<lastmod>")) return block;
+      const loc = (block.match(/<loc>([^<]+)<\/loc>/) || [])[1] || "";
+      const game = loc.match(/^https:\/\/tot\.hk\/games\/([^/]+)\/$/);
+      let paths;
+      if (game) {
+        paths = [`games/${game[1]}`, "site/build.mjs", "site/src/feedback/feedback.js"];
+      } else {
+        if (loc !== "https://tot.hk/") console.warn(`sitemap: unrecognized loc ${loc}, using hub sources`);
+        paths = ["site/index.html", "site/media"];
+      }
+      const date = lastmodOf(paths);
+      if (!date) {
+        undated++;
+        return block.replace(/\n?\s*<lastmod>[^<]*<\/lastmod>/, "");
+      }
+      resolved++;
+      return block.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${date}</lastmod>`);
+    });
+  fs.writeFileSync(path.join(OUT, "sitemap.xml"), out);
+  console.log(`sitemap: ${resolved} lastmod from git, ${undated} without a date`);
 }
 // Hub captures of the seven games, plus self-hosted faces. JSON beside
 // the pictures is a local record and is not deployed.
@@ -269,24 +310,36 @@ vite(path.join(ROOT, "games", "bounce-hero", "local"), "bounce-hero");
     path.join(fbOut, "feedback.js"),
   );
   const tag = `<script type="module" src="/feedback/feedback.js"></script>`;
+  // The back-to-hub chip is authored zh in the game sources; this swap makes
+  // it English for English players on deployed pages. Same locale resolution
+  // as the hub (gl.locale -> first navigator.languages tag, zh* -> zh -> en);
+  // zh is the authored default, so only "en" rewrites. pelican-bike's anchor
+  // text differs (返回 game-lab 首页), so the match skips it and its own
+  // data-i18n translation stands. zombie-attack's anchor does match; its own
+  // i18n re-writes the same string later, so the label here must stay equal
+  // to zombie-attack's `seo.hub` en string or players see a visible swap.
+  const hubLink = `<script data-gl="hub-link">(function(){try{var s=localStorage.getItem("gl.locale");if(s!=="zh"&&s!=="en"){var t=(navigator.languages&&navigator.languages[0])||navigator.language||"";s=/^zh/i.test(t)?"zh":"en"}if(s!=="en")return;var a=document.querySelectorAll('a[href="https://tot.hk/"]');for(var i=0;i<a.length;i++)if(a[i].textContent.trim()==="返回 game-lab")a[i].textContent="Back to game-lab"}catch(e){}})();</script>`;
   let injected = 0;
   const gamesDir = path.join(OUT, "games");
   if (fs.existsSync(gamesDir)) {
     for (const name of fs.readdirSync(gamesDir)) {
       const file = path.join(gamesDir, name, "index.html");
       if (!fs.existsSync(file)) continue;
-      let html = fs.readFileSync(file, "utf8");
-      if (html.includes("/feedback/feedback.js")) continue;
+      const html = fs.readFileSync(file, "utf8");
+      let snippets = "";
+      if (!html.includes("/feedback/feedback.js")) snippets += `  ${tag}\n`;
+      if (!html.includes('data-gl="hub-link"')) snippets += `  ${hubLink}\n`;
+      if (!snippets) continue;
       const at = html.lastIndexOf("</body>");
       if (at === -1) {
-        console.warn(`feedback: no </body> in ${file}, skipped`);
+        console.warn(`inject: no </body> in ${file}, skipped`);
         continue;
       }
-      fs.writeFileSync(file, html.slice(0, at) + `  ${tag}\n` + html.slice(at));
+      fs.writeFileSync(file, html.slice(0, at) + snippets + html.slice(at));
       injected++;
     }
   }
-  console.log(`feedback: widget copied, injected into ${injected} game page(s)`);
+  console.log(`feedback + hub-link: injected into ${injected} game page(s)`);
 }
 
 // --- Google AdSense (see DEPLOY.md § AdSense) ---
