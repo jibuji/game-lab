@@ -315,7 +315,11 @@ function bore(ctx) {
   const rot = ctx.self.rotation, br = child(ctx, "barrel");
   const r = br?.rotation ?? { ...rot, yaw: (rot.yaw ?? 0) + (M(ctx).turretYaw ?? 0) };
   const dir = rotate(r, { x: 0, y: 0, z: -1 });
-  const at = br?.feetPosition ?? add(ctx.self.feetPosition, rotate(rot, TRUNNION));
+  // barrel.feetPosition is hull-local (gun() writes TRUNNION rotated by turret yaw). Compose to world
+  // the same way aimPoint/autoTarget do for the mantlet — never read the local point as world.
+  const at = br
+    ? add(ctx.self.feetPosition, rotate(rot, br.feetPosition))
+    : add(ctx.self.feetPosition, rotate(rot, TRUNNION));
   return { dir, tip: add(at, { x: dir.x * BARREL_LEN, y: dir.y * BARREL_LEN, z: dir.z * BARREL_LEN }) };
 }
 
