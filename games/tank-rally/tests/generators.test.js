@@ -11,6 +11,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseScene } from "../runtime/loader/tree.js";
 
 // renderer.js reaches three's WebGPU build directly ("three" is aliased to it in vite.config.js, and
@@ -22,7 +23,7 @@ const { BuildCtx } = await import("../runtime/engine/renderer.js");
 const { makeNoiseKit } = await import("../runtime/engine/world.js");
 const { scatterNodes } = await import("../runtime/engine/scatter.js");
 
-const CELL_DIR = new URL("../places/main/cells/", import.meta.url).pathname.replace(/^\//, "");
+const CELL_DIR = fileURLToPath(new URL("../places/main/cells/", import.meta.url));
 
 // The renderer surface a BuildCtx reaches for: the terrain's own answer for "how high is the ground here",
 // and the noise kit. Everything else the generators need they get from the BuildCtx itself.
