@@ -315,6 +315,9 @@ function bore(ctx) {
   const rot = ctx.self.rotation, br = child(ctx, "barrel");
   const r = br?.rotation ?? { ...rot, yaw: (rot.yaw ?? 0) + (M(ctx).turretYaw ?? 0) };
   const dir = rotate(r, { x: 0, y: 0, z: -1 });
+  // child() is ctx.getObject: a handle whose feetPosition getter is worldFeet (runtime/engine/world.js).
+  // gun() writes the mantlet in the hull frame onto the raw child; the getter already composes parent yaw.
+  // Do not add(self.feetPosition, rotate(rot, br.feetPosition)) — that double-composes (PR #21).
   const at = br?.feetPosition ?? add(ctx.self.feetPosition, rotate(rot, TRUNNION));
   return { dir, tip: add(at, { x: dir.x * BARREL_LEN, y: dir.y * BARREL_LEN, z: dir.z * BARREL_LEN }) };
 }
