@@ -315,6 +315,8 @@ function bore(ctx) {
   const rot = ctx.self.rotation, br = child(ctx, "barrel");
   const r = br?.rotation ?? { ...rot, yaw: (rot.yaw ?? 0) + (M(ctx).turretYaw ?? 0) };
   const dir = rotate(r, { x: 0, y: 0, z: -1 });
+  // br is a handle: feetPosition reads worldFeet (runtime/engine/world.js). gun() writes LOCAL mantlet
+  // into the raw object; do not add(self.feetPosition, rotate(self.rotation, br.feetPosition)) here.
   const at = br?.feetPosition ?? add(ctx.self.feetPosition, rotate(rot, TRUNNION));
   return { dir, tip: add(at, { x: dir.x * BARREL_LEN, y: dir.y * BARREL_LEN, z: dir.z * BARREL_LEN }) };
 }
