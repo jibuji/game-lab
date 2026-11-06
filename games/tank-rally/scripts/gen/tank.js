@@ -98,14 +98,15 @@ const BLACK = "#1c1e21";
 const LAMP = "#f7e3a6";      // the warm cream lamp glass
 const LAMP_GLOW = "#ffcf80";
 
-// The gun. The tube is deliberately PALE: it is the one long, light, straight shape on a dark hull, and the
-// chase camera looks at the tank from directly behind, so the bore has to be the thing that separates the
-// turret from the road beyond it. Grey steel, a darker collar, a near-black muzzle brake.
+// The gun. The tube alone rides this child; the gun's root is the mantlet jacket, which turret() draws on
+// the drum so it stays coaxial with the bore through the whole traverse and the tube can retract into it
+// on recoil. The tube is deliberately PALE: it is the one long, light, straight shape on a dark hull, and
+// the chase camera looks at the tank from directly behind, so the bore has to be the thing that separates
+// the turret from the road beyond it. Grey steel, a fume-extractor bulge, a near-black muzzle brake.
 const BY = 0.33; // barrel geometry lift over the child's feet (child y 1.47 -> bore axis 1.80)
 function barrel(ctx, lod) {
   const seg = lod >= 4 ? 6 : lod >= 3 ? 8 : 14, y = BY;
   ctx.metalness(0.55); ctx.roughness(0.45);
-  ctx.color("#3b3f45"); cyl(ctx, "z", 0, y, 0, 0.44, 0.02, -0.75, seg);    // collar out of the mantlet
   ctx.color("#7d838c"); cyl(ctx, "z", 0, y, 0, 0.28, -0.75, -3.1, seg);     // tube: thick enough to read at pack distance
   ctx.color("#6a7078"); cyl(ctx, "z", 0, y, 0, 0.37, -1.7, -2.25, seg);     // fume extractor bulge
   if (lod <= 3) {
@@ -193,6 +194,16 @@ function turret(ctx, lod, C, L, D) {
   ctx.color(C); loftY(ctx, oct(1.46, -1.42, 1.68, 0.42), 1.78, oct(1.30, -1.26, 1.52, 0.38), 1.90);
   ctx.color(L); loftY(ctx, oct(1.30, -1.26, 1.52, 0.38), 1.90, oct(1.02, -0.98, 1.22, 0.30), 1.98);
   ctx.color(D); box(ctx, -0.66, 1.34, -1.82, 0.66, 2.02, -1.3);
+  // THE MANTLET JACKET: squared, proud of the drum's front face (hull z -2.10..-1.78, rear buried 0.04 so
+  // no coplanar face z-fights the drum's front), as tall as the drum itself (1.36..2.04 vs 1.34..2.02) so
+  // the roof line runs on into it — the old root collar rode its crown 0.22 m over the roof, and from the
+  // chase camera (3.6 m up, 9 m back) the gun read as a cylinder lying on the drum, a floating stick under
+  // traverse (issue #28). It is drawn on the drum, not on the barrel — both yaw about the hull origin as
+  // one rigid body — so it stays coaxial with the bore through the whole traverse while the tube alone
+  // pitches and recoils into it: the camera sees the gun enter a face, not lie on a roof.
+  ctx.metalness(0.55); ctx.roughness(0.45);
+  ctx.color("#3b3f45"); box(ctx, -0.44, 1.36, -2.10, 0.44, 2.04, -1.78);
+  ctx.metalness(0); ctx.roughness(0.55);   // back to the geometry ctx's own baseline (metalness 0)
   // THE HATCH. A ring sixteen sides round with a domed disc inside it and a handle bar across: the one round
   // shape on the tank, and the reference puts it right on the turret's shoulder where the chase camera sees
   // it. Round matters — the old one was drawn at the facet count of the surrounding prisms and read as a

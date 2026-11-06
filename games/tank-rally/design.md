@@ -51,6 +51,14 @@ Decisions
 - 2026-09-30: road widened 13 m → 20 m (buji: too narrow for two tanks abreast, no room to overtake). Lane walls, kerbs, barriers, town rows, grid (±5.5) and item boxes (±7, ±2.4) moved out with it.
 - 2026-10-02: the gully widened 8 m → 14 m and given its own surface row, because at 8 m it cost more in
   speed than it saved in distance and nobody took it. It was 42 m shorter and worth 0.00–0.34 s.
+- 2026-11-06 (#28): the gun seats into the turret again. The barrel's root collar was a cylinder whose
+  crown stood 0.22 m above the drum's roof, so from the chase camera the gun read as riding ON the drum —
+  a floating stick once the traverse carried it off the drum's silhouette, and a full unseat on every shot,
+  because recoil drove the barrel 0.55 m FORWARD (out the drum's front; its comment said back). The collar
+  is gone; the drum now carries a squared mantlet jacket (hull y 1.36..2.04 vs the drum's 1.34..2.02,
+  proud 0.28 m) that stays coaxial with the bore through the whole traverse — drum and barrel yaw about
+  the hull origin as one rigid body — and the barrel slams 0.35 m back INTO it on fire. Probe:
+  `tools/sessions/tc11-unseat.mjs` (yaws 0..±65°, chase stills, recoil stroke numbers).
 - 2026-09-30 buji: a HOW TO PLAY card (scripts/ui.js): controls, the rule, the six items. Opens on a first visit until closed; H or the ? tag toggles it (player.state.helpOpen, written by tank.js / player.js onInput).
 - 2026-09-30 buji: phones. A designed touch surface (world.config.yaml inputs.touch): left stick drives; FIRE (big, red) taps down the nose or hold-drag-release aims the turret (tank.js reads actionData.fire, up = ahead); TURBO, ITEM, RESET chips; paper-plate style. HUD zooms to 0.66 under 520 px tall / 600 px wide, standings list hides, the HOW TO PLAY button joins the left column there.
 - 2026-09-30 buji: phone driving felt laggy. Touch stick now maps thumb direction: throttle full at ~40% throw, stick angle = steer (±55° full), no pivot-in-place from a sideways push; reverse past 120°.
