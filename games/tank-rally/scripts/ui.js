@@ -10,6 +10,7 @@ import RACE from "./lib/data/race.yml";
 import ITEMCFG from "./lib/data/items.yml";
 import TANK from "./lib/data/tank.yml";
 import { t, locale, setLocale, tRacer } from "./i18n/index.js";
+import { raceNow } from "../places/main/sim.js";
 
 // The HUD's live language switch. This script re-renders every frame, so the
 // frame after the click is already in the new locale; the memo caches below
@@ -334,6 +335,7 @@ const THEME = `<style>
 </style>`;
 
 function tankState(ctx, player, id) {
+  if (ctx.self?.id === id && ctx.self?.state) return ctx.self.state;
   if (player.controlling?.id === id && player.controlling.state) return player.controlling.state;
   try { return ctx.place.objects?.[id]?.state ?? {}; } catch { return {}; }
 }
@@ -504,7 +506,8 @@ const order = race.standings.slice(0, 8);
     // frozen, which it already did.
     const done = me.finishedAt != null;
     const over = phase === "finished" && !done;
-    const cur = done ? me.time : (over ? (race.finishAt ?? now) : now) - (me.lapStartAt ?? race.startAt);
+    const clk = raceNow(race, now);
+    const cur = done ? me.time : (over ? (race.finishAt ?? clk) : clk) - (me.lapStartAt ?? race.startAt);
     tc = `<div class="plate timer"><div class="lbl">${done ? t("time.race") : over ? t("time.over") : t("time.lap")}</div>`
       + `<div class="mid${over ? " over" : ""}">${fmt(cur)}</div><div class="lbl best">${t("time.best", { t: fmtLap(me.bestLap) })}</div></div>`;
   }
@@ -538,7 +541,7 @@ const order = race.standings.slice(0, 8);
     const boxBg = rolling ? (Math.floor(now / 90) % 2 ? "var(--gold)" : "var(--paper)") : item ? "var(--gold)" : "var(--paper)";
     const boxRing = refused ? "inset 0 0 0 3px var(--red)" : item || rolling ? "inset 0 0 0 3px var(--ink)" : "inset 0 0 0 3px rgba(20,26,38,.4)";
     bot = `<div class="plate speed"><div class="lbl">${t("speed.kmh")}</div><div id="kmh${Math.round(kmh / 5)}" class="spd">${kmh}</div>
-        <div class="lbl" style="margin-top:5px;opacity:1">${t("speed.turbo")}</div><div class="segs">${segs}</div></div>
+        <div class="lbl" style="margin-top:5px;opacity:1">${t("speed.turbo")}</div><div id="tb${on}" class="segs">${segs}</div></div>
       <div class="plate item"><div class="lbl${full || refused ? " warn" : ""}">${full ? t("item.full") : refused ? t("item.tooSoon") : `${t("item.slot")}${touch || small ? "" : " [E]"}`}</div>
         <div id="ib${rolling ? "roll" : (item ?? "none") + (ts.itemAt ?? "")}" class="box" style="background:${boxBg};box-shadow:${boxRing};animation:${rolling || !item ? "none" : "rhkick .3s"}">
           ${icon || `<span class="mid" style="opacity:.28">?</span>`}${act ? `<span class="act"><i style="width:${Math.round(Math.min(1, act[0]) * 100)}%;background:${act[1]}"></i></span>` : ""}</div>
@@ -618,19 +621,20 @@ const order = race.standings.slice(0, 8);
   // the finish, and then the results screen
   let veil = "";
   if (race && phase === "finished") {
-    const showResults = now >= (race.resultsAt ?? Infinity) || (me?.finishedAt != null && now - me.finishedAt > 4000);
+    const clk = raceNow(race, now); // resultsAt/nextAt/finishedAt are race-clock deadlines: pauses do not eat them
+    const showResults = clk >= (race.resultsAt ?? Infinity) || (me?.finishedAt != null && clk - me.finishedAt > 4000);
     if (me?.finishedAt != null && !showResults) {
       const win = me.pos === 1;
       out.push(`<div id="fin${race.raceNo}" class="big" style="color:var(--gold);font-size:${win ? "calc(var(--fz-big)*.8)" : "var(--fz-big)"};animation:rhin .35s">${win ? t("fin.win") : ord(me.pos)}</div>`);
       out.push(`<div class="banner paper mid">${fmt(me.time)}</div>`);
     } else if (me && me.finishedAt == null && !showResults) {
       const w = race.standings.find((s) => s.id === race.winner);
-      const left = Math.max(0, Math.ceil((race.resultsAt - now) / 1000));
+      const left = Math.max(0, Math.ceil((race.resultsAt - clk) / 1000));
       out.push(`<div class="banner paper mid" style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="lbl" style="opacity:1">${t("fin.winsIn", { name: nm(w?.name ?? "") })}</span><span class="pos" style="color:var(--red)">${left}</span></div>`);
     }
     if (showResults) veil = `<div class="veil screen">${cached(resMemo,
-      `${locale()}|${race.raceNo}|${myId}|${race.laps}|${race.winner}|${race.nextAt}|${Math.max(0, Math.ceil(((race.nextAt ?? 0) - now) / 1000))}|${(race.standings ?? []).map((s) => `${s.pos}${s.id}${s.name}${s.color}${s.lap}${s.finishedAt}${s.time}${s.bestLap}${s.prog}`).join("|")}`,
-      () => results(race, myId, now))}</div>`;
+      `${locale()}|${race.raceNo}|${myId}|${race.laps}|${race.winner}|${race.nextAt}|${Math.max(0, Math.ceil(((race.nextAt ?? 0) - clk) / 1000))}|${(race.standings ?? []).map((s) => `${s.pos}${s.id}${s.name}${s.color}${s.lap}${s.finishedAt}${s.time}${s.bestLap}${s.prog}`).join("|")}`,
+      () => results(race, myId, clk))}</div>`;
   }
 
   // a warm-up lap for late arrivals
