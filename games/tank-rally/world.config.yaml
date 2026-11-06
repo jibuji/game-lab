@@ -36,9 +36,9 @@ inputs:
         - h
   axes:
     moveX:
-      keys: a/d
+      keys: a/d/arrowleft/arrowright   # entries alternate -/+ in pairs: the arrows alias a/d
     moveZ:
-      keys: s/w
+      keys: s/w/arrowdown/arrowup
     aimX: {}
     aimY: {}
   touch:

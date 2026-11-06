@@ -18,18 +18,19 @@ export class Input {
 
   _bind() {
     const keyActions = {}, keyAxes = {};
-    // An action's `keys` is a list ("- space"); an axis's `keys` is a scalar pair written "a/d", where
-    // the left key is negative and the right one positive. Normalise both into arrays.
+    // An action's `keys` is a list ("- space"); an axis's `keys` is a slash list written "a/d", where
+    // the entries alternate negative/positive in pairs — "a/d" steers, "a/d/arrowleft/arrowright" lets
+    // the arrows steer the same way. Normalise both into arrays.
     const keyList = (v) => (v == null ? [] : Array.isArray(v) ? v.map(String) : String(v).split(/[/\s]+/).filter(Boolean));
     for (const [action, def] of Object.entries(this.cfg.actions ?? {})) {
       for (const k of keyList(def.keys)) (keyActions[k] ??= new Set()).add(action);
     }
     for (const [axis, def] of Object.entries(this.cfg.axes ?? {})) {
-      const [a, b] = keyList(def.keys);
-      if (a) (keyAxes[a] ??= []).push([axis, -1]);
-      if (b) (keyAxes[b] ??= []).push([axis, 1]);
+      keyList(def.keys).forEach((k, i) => { if (k) (keyAxes[k] ??= []).push([axis, i % 2 ? 1 : -1]); });
     }
     this.keyActions = keyActions; this.keyAxes = keyAxes;
+    // the axes that keyboard keys drive; frame() relaxes exactly these to 0 when nothing holds them
+    this.axisDirs = Object.keys(keyAxes).flatMap((k) => keyAxes[k].map(([axis]) => axis)).filter((v, i, a) => a.indexOf(v) === i);
 
     addEventListener("keydown", (e) => {
       const k = e.key.toLowerCase();
@@ -98,15 +99,17 @@ export class Input {
 
   // Build the frame. `consumePressed` returns the pressed set once, then clears it.
   frame() {
-    // keyboard axes
+    // keyboard axes: every held key contributes its direction, summed and clamped — aliases (w and
+    // arrowup both drive moveZ) then share a direction cleanly, opposing keys cancel, and an axis
+    // with nothing held relaxes to 0. The per-key value memo this used before ("if the axis still
+    // holds my value, zero it") was fine while each direction had one key, and with aliases it let
+    // a RELEASED alias silence the held one every frame.
+    const dirs = {};
     for (const [key, list] of Object.entries(this.keyAxes)) {
       if (!this.keys.has(key)) continue;
-      for (const [axis, dir] of list) this.axes[axis] = dir;
+      for (const [axis, dir] of list) dirs[axis] = (dirs[axis] ?? 0) + dir;
     }
-    for (const [key, list] of Object.entries(this.keyAxes)) {
-      if (this.keys.has(key)) continue;
-      for (const [axis, dir] of list) if (this.axes[axis] === dir) this.axes[axis] = 0;
-    }
+    for (const axis of this.axisDirs) this.axes[axis] = Math.max(-1, Math.min(1, dirs[axis] ?? 0));
     // touch stick overrides the keyboard axes
     if (this.touch.active) {
       const dx = this.touch.x - this.touch.ox, dy = this.touch.y - this.touch.oy;

@@ -65,7 +65,7 @@ export default {
   "warm.sub": "你将在下一场加入",
 
   /* the desktop control hint under the countdown */
-  "hint.keys": "W/S 行驶 · A/D 转向 · 点击瞄准开炮 · E 道具 · SHIFT 涡轮 · R 重置",
+  "hint.keys": "W/S 或 ↑↓ 行驶 · A/D 或 ←→ 转向 · 点击瞄准开炮 · E 道具 · SHIFT 涡轮 · R 重置",
 
   /* the results sheet */
   "res.title": "第 {no} 场 · 结算",
