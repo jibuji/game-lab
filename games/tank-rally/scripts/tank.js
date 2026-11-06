@@ -315,6 +315,9 @@ function bore(ctx) {
   const rot = ctx.self.rotation, br = child(ctx, "barrel");
   const r = br?.rotation ?? { ...rot, yaw: (rot.yaw ?? 0) + (M(ctx).turretYaw ?? 0) };
   const dir = rotate(r, { x: 0, y: 0, z: -1 });
+  // child() is ctx.getObject, so br.feetPosition is already worldFeet() — the hull's yaw is in it.
+  // The raw child (runtime.objects) is still the hull-local mantlet gun() writes. Composing that
+  // world point through the hull a second time throws the shot about one hull-position off the muzzle.
   const at = br?.feetPosition ?? add(ctx.self.feetPosition, rotate(rot, TRUNNION));
   return { dir, tip: add(at, { x: dir.x * BARREL_LEN, y: dir.y * BARREL_LEN, z: dir.z * BARREL_LEN }) };
 }
