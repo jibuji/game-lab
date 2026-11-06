@@ -315,6 +315,11 @@ function bore(ctx) {
   const rot = ctx.self.rotation, br = child(ctx, "barrel");
   const r = br?.rotation ?? { ...rot, yaw: (rot.yaw ?? 0) + (M(ctx).turretYaw ?? 0) };
   const dir = rotate(r, { x: 0, y: 0, z: -1 });
+  // child() is ctx.getObject, and a handle's feetPosition is already worldFeet: the hull's yaw is
+  // folded in. gun() writes the hull-local mantlet onto the raw object; this read is the world point,
+  // so it is not composed a second time. Doing that (add the hull, then rotate the handle point by the
+  // hull's yaw) adds the hull's own position again and parks the muzzle about as far from the gun as
+  // the gun is from the origin.
   const at = br?.feetPosition ?? add(ctx.self.feetPosition, rotate(rot, TRUNNION));
   return { dir, tip: add(at, { x: dir.x * BARREL_LEN, y: dir.y * BARREL_LEN, z: dir.z * BARREL_LEN }) };
 }
