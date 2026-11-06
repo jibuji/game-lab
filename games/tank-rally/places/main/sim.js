@@ -228,6 +228,30 @@ export function cardOpen(players) {
   return (players ?? []).some((p) => (p.state?.helpOpen ?? true) === true);
 }
 
+// Mid-race help is a modal: the lap clock, bots and physics must stand still while it is open, then resume
+// cleanly. pauseAccum holds finished pauses; pauseOpenAt is the wall clock when the current pause began.
+export function syncHelpPause(race, players, now) {
+  const open = cardOpen(players);
+  const active = race.phase === "racing" || race.phase === "finished";
+  if (active && open && !race.helpPaused) {
+    race.helpPaused = true;
+    race.pauseOpenAt = now;
+  } else if (race.helpPaused && !open) {
+    race.pauseAccum = (race.pauseAccum ?? 0) + Math.max(0, now - (race.pauseOpenAt ?? now));
+    race.helpPaused = false;
+    race.pauseOpenAt = null;
+  }
+  return active && !!race.helpPaused;
+}
+
+// Effective race time: wall clock minus every help pause (open and closed).
+export function raceNow(race, now) {
+  if (!race) return now;
+  let t = now - (race.pauseAccum ?? 0);
+  if (race.helpPaused && race.pauseOpenAt != null) t -= now - race.pauseOpenAt;
+  return t;
+}
+
 // park everyone, trim spare bots, build fresh standings and start 3-2-1
 function startCountdown(ctx, race, roster, now) {
   for (const id of spareBots(roster, RACE.racers)) { const i = roster.findIndex((r) => r.id === id); if (i >= 0) { ctx.destroy(id); roster.splice(i, 1); } }
@@ -238,6 +262,7 @@ function startCountdown(ctx, race, roster, now) {
   race.startAt = null; race.winner = null; race.finishAt = null; race.resultsAt = null; race.nextAt = null;
   race.laps = LAPS;
   race.standings = roster.slice().sort((a, b) => a.slot - b.slot).map((r, i) => ({ ...entry(r), pos: i + 1 }));
+  race.pauseAccum = 0; race.helpPaused = false; race.pauseOpenAt = null;
   mem.last = ""; mem.beep = null;
 }
 
@@ -484,6 +509,8 @@ export function tick(ctx) {
   const pids = new Set(players.map((p) => p.id));
   const hasTemplate = ctx.world.files.includes(TEMPLATE) && ctx.world.files.includes("scripts/tank.js");
   const live = race.phase === "racing" || race.phase === "finished";
+  const helpPaused = syncHelpPause(race, players, now);
+  const rNow = raceNow(race, now);
 
   // who left: a tank waits for a reconnect, then goes
   for (const r of roster) {
@@ -565,22 +592,23 @@ export function tick(ctx) {
       sfx(ctx, RACE.sounds.go, null, 0.9);
     }
   } else {
+    if (helpPaused) setFrozen(ctx, roster, true);
     // racing / finished: judge every racer still out there. The rows are judged in place, so a reader that
     // compares them by reference (bot-drive, the HUD) sees nothing move unless a row really moved, and the
     // array itself is republished only when the order or the membership changes — not ten times a second.
     mem.ids = roster.map((r) => r.id);
-    const live = judgeGrid(race.standings, roster, (s, r) => {
+    const live = helpPaused ? race.standings.filter((s) => roster.some((r) => r.id === s.id)) : judgeGrid(race.standings, roster, (s, r) => {
       const t = ctx.getObject(s.id);
       if (!t) return false;
-      if (race.phase === "racing" && t.state.frozen && !r.joinNext) t.state.frozen = false; // a racer never sits parked mid-race
-      judge(ctx, race, s, t, now, dt);
+      if (race.phase === "racing" && t.state.frozen && !r.joinNext && !helpPaused) t.state.frozen = false; // a racer never sits parked mid-race
+      judge(ctx, race, s, t, rNow, helpPaused ? 0 : dt);
       return s.finishedAt != null;
     });
     // the crossings of this tick, settled together and ordered by the line: the first of them is the winner
-    const crossing = firstAcross(live.filter((s) => s.crossing != null && s.finishedAt == null));
+    const crossing = helpPaused ? [] : firstAcross(live.filter((s) => s.crossing != null && s.finishedAt == null));
     if (crossing.length) {
-      const before = live.filter((s) => s.finishedAt != null && s.finishedAt !== now).length;
-      for (let i = 0; i < crossing.length; i++) { const s = crossing[i]; s.crossing = null; finishRacer(ctx, race, s, now, before + i + 1); }
+      const before = live.filter((s) => s.finishedAt != null && s.finishedAt !== rNow).length;
+      for (let i = 0; i < crossing.length; i++) { const s = crossing[i]; s.crossing = null; finishRacer(ctx, race, s, rNow, before + i + 1); }
     }
     live.sort((a, b) => orderStandings(a, b, mem.tanks));
     let reordered = live.length !== race.standings.length;

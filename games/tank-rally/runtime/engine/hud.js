@@ -105,6 +105,8 @@ export class Hud {
     const p = rt.place.players[0] ?? { id: "p0", displayName: "Driver", state: {} };
     const flag = this.helpFlag();
     if (flag !== undefined && p.state.helpOpen !== flag) p.state.helpOpen = flag;
+    const hull = this.runtime.controlledObject();
+    if (hull) p.controlling = { id: hull.id, state: hull.state };
     return p;
   }
 
