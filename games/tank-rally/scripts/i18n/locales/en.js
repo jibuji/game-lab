@@ -65,7 +65,7 @@ export default {
   "warm.sub": "you join the next race",
 
   /* the desktop control hint under the countdown */
-  "hint.keys": "W/S DRIVE · A/D STEER · CLICK TO FIRE WHERE YOU POINT · E ITEM · SHIFT TURBO · R RESET",
+  "hint.keys": "W/S OR ↑↓ DRIVE · A/D OR ←→ STEER · CLICK TO FIRE WHERE YOU POINT · E ITEM · SHIFT TURBO · R RESET",
 
   /* the results sheet */
   "res.title": "RACE {no} RESULTS",

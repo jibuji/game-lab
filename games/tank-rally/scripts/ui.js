@@ -650,7 +650,7 @@ const order = race.standings.slice(0, 8);
       const kk = (k) => `<span class="kk">${k.split(" ").map((x) => `<kbd>${x}</kbd>`).join("")}</span>`;
       const rows = (touch || small)
         ? [[`<span>${t("help.k.stick")}</span>`, t("help.t.stick")], [t("help.k.fire"), t("help.t.fire")], [t("help.k.item"), t("help.t.item")], [t("help.k.turbo"), t("help.t.turbo")], [t("help.k.reset"), t("help.t.reset")], [kk("?"), t("help.t.card")], [kk("✕"), t("help.t.quit")]]
-        : [[kk("W S"), t("help.c.drive")], [kk("A D"), t("help.c.steer")], [kk("CLICK"), t("help.c.fire")], [kk("E"), t("help.c.item")],
+        : [[kk("W S ↑ ↓"), t("help.c.drive")], [kk("A D ← →"), t("help.c.steer")], [kk("CLICK"), t("help.c.fire")], [kk("E"), t("help.c.item")],
            [kk("SHIFT"), t("help.c.turbo")], [kk("R"), t("help.c.reset")],
            [kk("H"), t("help.c.help")], [kk("ESC"), t("help.c.quit")]];
       // Every one of these was a rule the game applied and the card did not say. Each line says what the thing
