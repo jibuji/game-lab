@@ -20,6 +20,7 @@ import { parseScene } from "../runtime/loader/tree.js";
 if (typeof globalThis.self === "undefined") globalThis.self = globalThis;
 const { BuildCtx } = await import("../runtime/engine/renderer.js");
 const { makeNoiseKit } = await import("../runtime/engine/world.js");
+const { scatterNodes } = await import("../runtime/engine/scatter.js");
 
 const CELL_DIR = new URL("../places/main/cells/", import.meta.url).pathname.replace(/^\//, "");
 
@@ -73,4 +74,14 @@ describe("every scripted geometry in the scene builds", () => {
       }
     });
   }
+});
+
+// The per-plant attribute names are the engine surface a material script reads through ctx.scatter
+// (grass-look.js names groundTint, position, heightFraction; random is spare). Rename one here without
+// renaming the geometry attributes in scatter.js and the meadow quietly falls back to flat colour.
+describe("scatterNodes", () => {
+  it("exposes the per-plant facts by the names the material scripts read", () => {
+    const nodes = scatterNodes();
+    expect(Object.keys(nodes).sort()).toEqual(["groundTint", "heightFraction", "position", "random"]);
+  });
 });

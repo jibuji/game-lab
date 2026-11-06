@@ -47,7 +47,12 @@ gravity:
 mode: 3d
 terrain:
   decorations:
-    settings: {maxDistance: 32, fadeDistance: 12, budget: 3000}
+    # The placement half runs since issue #10 slice 2 (runtime/engine/scatter.js): a plant ring around
+    # the camera, dense through fadeDistance and thin at maxDistance. budget is plants in the ring,
+    # spent by that falloff: 12000 gives ~13 plants/m² at the ring's centre (~90 k vertices); the 3000
+    # the meadow was authored with thinned it to ~3/m². BUDGET_CAP in scatter.js is 16000 — more
+    # density needs a wider ring or a shorter fade, not just a bigger budget.
+    settings: {maxDistance: 32, fadeDistance: 12, budget: 12000}
     bindings:
       grass:
         - clover

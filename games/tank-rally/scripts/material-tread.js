@@ -1,23 +1,16 @@
-// The tank belts' cleats. The palette lives here and is imported by scripts/gen/tank.js, which draws the
-// tracks in these colours: Renderer.buildScripted builds a scripted primitive's materials from the
-// geometry's draw groups and never reads obj.material, so a `kind: "scripted"` material is not applied to a
-// scripted primitive and this shader has never run in the running game. The tracks used to be drawn
-// #ffffff on the assumption that something would tint them, and every tank wore two white slabs down its
-// flanks in every frame of the game.
-//
-// The shader is kept because it is the right way to animate the links, and the runtime grows a node
-// material path: if that happens, give the treads child `material: { kind: "scripted", script: <this> }`
-// again and the cleats will run at each belt's own speed instead of standing still. params rateL/rateR =
-// belt speed m/s (+ forward), offL/offR = phase kept continuous by scripts/tank.js on a rate change
-// (off += now*(old-new)). Local frame = the hull's (x < 0 left belt).
+// The tank belts' cleats, live since issue #10: the treads child carries
+// `material: { kind: "scripted", script: <this file> }` (scripts/tank.js wires it) and
+// Renderer.buildScripted applies that material to the whole belt mesh, so the cleats run at each
+// belt's own speed. params rateL/rateR = belt speed m/s (+ forward), offL/offR = phase kept
+// continuous by scripts/tank.js on a rate change (off += now*(old-new), wrapped at TREAD.pitch).
+// Local frame = the hull's (x < 0 left belt). scripts/gen/tank.js draws the belts in these same
+// colours and lays its links at this same pitch (its TPITCH); keep the two in step or the shader
+// and the geometry disagree.
 import { positionLocal, time, select, float, color, mix, smoothstep, fract, sign } from "builtin/tsl";
 import { MeshStandardNodeMaterial } from "builtin/three";
 
-// Rubber, steel cleat — the two colours scripts/gen/tank.js draws the belts in, and the link pitch it lays
-// them at. Kept in step with it: the reference's track samples at luma 25 and is a COOL near-black, so
-// neither value here is a neutral #1a1a1a any more. If the belts are repainted, repaint this with them or
-// the shader and the geometry disagree; the same goes for `pitch`, which is now the TPITCH the geometry
-// walks round its closed band with. (Still not wired up — see the note above.)
+// Rubber, steel cleat. The reference's track samples at luma 25 and is a COOL near-black, so neither
+// value is a neutral #1a1a1a. If the belts are repainted, repaint this with them.
 export const TREAD = { rubber: "#31353c", cleat: "#5c636c", pitch: 0.40 };
 
 export function material(ctx) {

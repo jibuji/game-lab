@@ -11,6 +11,7 @@ import { parseColor } from "../loader/color.js";
 import { assetUrl } from "../loader/asset.js";
 import { loadModule } from "../loader/tree.js";
 import { makeNoiseKit } from "./world.js";
+import { ScatterLayer } from "./scatter.js";
 import { setSun } from "../builtins/lighting.js";
 import { composerOf } from "../builtins/postfx.js";
 import { recipeOf, texture as recipeTexture, textureForName, cloudTexture, setAnisotropy } from "../builtins/texture.js";
@@ -35,7 +36,7 @@ function matKeyOf(m) {
   if (!m) return "";
   const c = Array.isArray(m.color) ? m.color : [1, 1, 1];
   return `${m.kind ?? ""}|${tintKey(c)}|${m.roughness ?? 0.8}|${m.metalness ?? 0}|${m.emissive ?? ""}`
-    + `|${m.emissiveIntensity ?? 0}|${m.map ?? ""}|${m.transparent ? 1 : 0}|${m.opacity ?? 1}`;
+    + `|${m.emissiveIntensity ?? 0}|${m.map ?? ""}|${m.transparent ? 1 : 0}|${m.opacity ?? 1}|${m.script ?? ""}`;
 }
 const isTransparent = (m) => !!(m && (m.transparent || (m.opacity != null && m.opacity < 1)));
 
@@ -298,6 +299,28 @@ export class BuildCtx {
   }
 }
 
+// The ctx a material script is handed. The scripts are the spec and the runtime adapts:
+//   ctx.params         the material's authored params, copied once at build time.
+//   ctx.param(name, d) a float uniform node for a LIVE param. The renderer rewrites .value from the
+//                      owning object's material.params every frame (tank.js treadRates writes there), so
+//                      the shader follows the game without rebuilding anything.
+//   ctx.scatter        per-plant attribute nodes when the material rides a scatter layer mesh
+//                      ({ groundTint, position, heightFraction, random }); null on object materials.
+// Returns the ctx and the uniform nodes it took, for the per-frame refresh.
+export function makeMaterialCtx(mat, scatter = null) {
+  const uniforms = {};
+  return {
+    ctx: {
+      params: { ...(mat?.params ?? {}) },
+      param(name, fallback = 0) {
+        return (uniforms[name] ??= uniform(typeof fallback === "number" ? fallback : 0));
+      },
+      scatter,
+    },
+    uniforms,
+  };
+}
+
 export class Renderer {
   constructor(runtime, canvas) {
     this.runtime = runtime;
@@ -331,6 +354,9 @@ export class Renderer {
     this.building = new Map();   // objectId -> Promise, so one object is never built by two frames
     this.textureCache = new Map();
     this.materialCache = new Map();
+    this.scriptedMats = new Map(); // matKey|@objectId -> Promise<Material>, one instance per object
+    this.liveParams = new Map();   // objectId -> { uniforms } taken via ctx.param, refreshed each frame
+    this.scriptedFailed = new Set(); // script paths already logged, so a failure is said once
     this.casters = [];           // shadow casters, culled by size and distance every few frames
     this.cullTick = 0;
     this.drawGroups = 0;         // the frame-budget number: what the merged geometries ended up costing
@@ -342,6 +368,11 @@ export class Renderer {
     this.setupLights();
     this.setupAtmosphere();
     this.setupSky();
+    // The meadow: plant layers the place scatters under its ground materials (terrain.decorations),
+    // grown around the camera. Null when the place authors none, so a place without decorations boots
+    // exactly as before.
+    this.scatter = this.runtime.world.place?.terrain?.decorations
+      ? new ScatterLayer(this) : null;
   }
 
   setupLights() {
@@ -643,7 +674,7 @@ export class Renderer {
     if (prim?.kind === "scripted") {
       await this.buildScripted(three, obj, prim);
     } else if (prim) {
-      this.buildPrimitive(three, obj, prim);
+      await this.buildPrimitive(three, obj, prim);
     }
     if (obj.tags.includes("scenery") || !obj.physics) three.matrixAutoUpdate = true;
     if (obj.dead) return null;
@@ -682,7 +713,7 @@ export class Renderer {
     }
   }
 
-  buildPrimitive(group, obj, prim) {
+  async buildPrimitive(group, obj, prim) {
     let geo;
     if (prim.kind === "box") {
       // `size` (a number, or {x,y,z}) is the documented form, but a box authored as
@@ -710,7 +741,7 @@ export class Renderer {
       geo = new THREE.BoxGeometry(1, 1, 1);
       geo.translate(0, 0.5, 0);
     }
-    const mesh = new THREE.Mesh(geo, this.materialFor(obj.material, obj));
+    const mesh = new THREE.Mesh(geo, await this.materialFor(obj.material, obj));
     mesh.castShadow = obj.castShadow;
     mesh.receiveShadow = true;
     group.add(mesh);
@@ -726,20 +757,31 @@ export class Renderer {
     try { fn(ctx); } catch (e) { this.runtime.log("geometry error", prim.script, String(e)); return; }
     if (!ctx.indices.length) return;
     const geo = ctx.toGeometry();
+    // The object's own scripted material replaces the group recipes when there is one: the tread
+    // shader paints the whole belt from position (its cleat graph covers every group's surface), and
+    // one material is one draw where the recipes were three. three.js only addresses a material array
+    // by group index; a single material draws the whole mesh whatever the groups say.
+    if (obj.material?.kind === "scripted") {
+      const mesh = new THREE.Mesh(geo, await this.materialFor(obj.material, obj));
+      mesh.castShadow = obj.castShadow;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      return;
+    }
     // One mesh, multi-material via groups: the material array is in the geometry's own group order.
     const mats = [];
     for (let i = 0; i < geo.groups.length; i++) {
       const gm = ctx.groupMaterial(i);
       // the colour goes across as the ARRAY BuildCtx already quantised it to, not as a css string: the
       // material cache keys on the exact rgb, and a round trip through 8-bit css threw that away
-      mats.push(this.materialFor({
+      mats.push(await this.materialFor({
         color: gm.color, roughness: gm.roughness,
         metalness: gm.metalness, emissive: gm.emissive,
         map: gm.albedo, transparent: gm.opacity < 1,
         opacity: gm.opacity,
       }, obj));
     }
-    this.drawGroups += ctx.drawGroups;
+    this.drawGroups += ctx.drawGroups; // group recipes are one draw each; the scripted path above is one draw total
     const mesh = new THREE.Mesh(geo, mats.length === 1 ? mats[0] : mats);
     mesh.castShadow = obj.castShadow;
     mesh.receiveShadow = true;
@@ -750,7 +792,10 @@ export class Renderer {
   // that from becoming seventy-odd GPU programs per hull, which the phone budget could not carry. The key
   // is the same recipe identity BuildCtx uses when it merges draw groups, so one recipe is one material is
   // one draw, and a colour nobody can tell apart from its neighbour does not get a program of its own.
-  materialFor(mat, obj) {
+  // Scripted materials are excluded from that sharing: they are ASYNC to build (grass-look awaits the
+  // sun nodes) and their params are live per-object state, so they get one instance per object.
+  async materialFor(mat, obj, opts = {}) {
+    if (mat?.kind === "scripted") return this.scriptedMaterialFor(mat, obj, opts);
     const key = mat ? matKeyOf(mat) : "";
     const hit = this.materialCache.get(key);
     if (hit) return hit;
@@ -759,12 +804,53 @@ export class Renderer {
     return m;
   }
 
+  // A scripted material (kind "scripted"): run the script named by mat.script and use the material it
+  // returns. One instance per OWNING OBJECT, cached per (script, object) — the script module itself is
+  // cached by loadModule like every tree module, but two objects cannot share one instance: ctx.param's
+  // uniforms are per-object live state and each tank's belts run at their own rate.
+  scriptedMaterialFor(mat, obj, opts = {}) {
+    const key = `${matKeyOf(mat)}|@${obj?.id ?? ""}`;
+    const hit = this.scriptedMats.get(key);
+    if (hit) return hit;
+    const p = this._buildScriptedMaterial(mat, obj, opts)
+      .catch((e) => this._scriptFallback(mat, "unexpected", e)); // a cached promise must never reject forever
+    this.scriptedMats.set(key, p);
+    return p;
+  }
+
+  // The dark rubber stays as the FAILURE FALLBACK only: the belts still read as belts when a script
+  // is missing, the same way a missing texture falls back to flat colour (invariant 7). One log line
+  // per script path, never one per frame.
+  _scriptFallback(mat, what, e) {
+    if (!this.scriptedFailed.has(mat.script)) {
+      this.scriptedFailed.add(mat.script);
+      this.runtime.log("material script failed", what, mat.script, String(e?.message ?? e));
+    }
+    return new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.9, metalness: 0.1 });
+  }
+
+  async _buildScriptedMaterial(mat, obj, opts) {
+    const fallback = (what, e) => this._scriptFallback(mat, what, e);
+    if (!mat.script) return fallback("no script path", new Error("the material names no script"));
+    let mod;
+    try { mod = await loadModule(mat.script); } catch (e) { return fallback("load", e); }
+    const fn = mod.material ?? mod.default;
+    if (typeof fn !== "function") return fallback("export", new Error("no material() export"));
+    const { ctx, uniforms } = makeMaterialCtx(mat, opts.scatter ?? null);
+    let m;
+    try { m = await fn(ctx); } catch (e) { return fallback("run", e); }
+    if (!m || m.isMaterial !== true) return fallback("result", new Error("returned a non-material"));
+    // Only a live object's uniforms get refreshed — if it was removed mid-build, the entry would
+    // never be cleaned. Scatter's synthetic ids never enter: its layer materials take authored
+    // constants, not live params.
+    if (obj && Object.keys(uniforms).length && this.runtime.objects.has(obj.id)) {
+      this.liveParams.set(obj.id, { uniforms });
+    }
+    return m;
+  }
+
   _materialFor(mat, obj) {
     if (!mat) return new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.8 });
-    if (mat.kind === "scripted") {
-      // A scripted material (the tread shader): approximate with a dark rubber for now.
-      return new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.9, metalness: 0.1 });
-    }
     const color = quantColor(parseColor(mat.color ?? "#cccccc"));
     const m = new THREE.MeshStandardMaterial({
       color: new THREE.Color(color[0], color[1], color[2]),
@@ -813,6 +899,12 @@ export class Renderer {
       if (i >= 0) this.casters.splice(i, 1);
       this.invalidateProxy(obj);
     }
+    // A scripted material is one instance per object (its uniforms are that object's live params), so
+    // the instance dies with the object — a race that mints new tanks must not pile instances up.
+    this.liveParams.delete(obj.id);
+    for (const k of this.scriptedMats.keys()) {
+      if (k.endsWith(`|@${obj.id}`)) this.scriptedMats.delete(k);
+    }
   }
 
   // Push an object's transform onto its three.js group each frame.
@@ -842,6 +934,22 @@ export class Renderer {
     for (const obj of this.runtime.objects.values()) {
       if (!this.meshes.has(obj.id)) continue;
       this.syncTransform(obj);
+      this.refreshLiveParams(obj);
+    }
+  }
+
+  // Live params: the behaviour side writes obj.material.params each frame (tank.js treadRates), and the
+  // material script took uniform nodes through ctx.param. Push the values across here — params are live
+  // state, never part of the material's identity, so nothing rebuilds when they change. A param nobody
+  // writes keeps its last value (the ctx.param fallback at first).
+  refreshLiveParams(obj) {
+    const live = this.liveParams.get(obj.id);
+    if (!live) return;
+    const src = obj.material?.params;
+    if (!src) return;
+    for (const [k, u] of Object.entries(live.uniforms)) {
+      const v = src[k];
+      if (typeof v === "number" && Number.isFinite(v) && v !== u.value) u.value = v;
     }
   }
 
@@ -1099,6 +1207,7 @@ export class Renderer {
 
   render() {
     this.updateSky();
+    this.scatter?.update(this.camera.position);
     this.cullFrame();
     const c = this.composer ?? composerOf(this.scene);
     if (c) { c.render(); return; }

@@ -3,6 +3,7 @@
 // a side-grip tyre law, turbo, the cannon, the hit spin-out, R reset. Human: controller = player.id (onInput).
 // Bot: state.bot + state.ai written by scripts/bot-drive.js. Every number lives in scripts/lib/data/tank.yml.
 import { rotate, cross, add, sub, dot, normalize } from "builtin/vec3";
+import { TREAD } from "./material-tread.js";
 import T from "./lib/data/tank.yml";
 import TRACK from "./lib/data/track.yml";
 import { FX, SFX } from "./lib/tank-fx.js";
@@ -72,7 +73,9 @@ function treadRates(ctx, m, vf, wy) {
   const q = (v) => Math.round(v * 4) / 4, rL = q(vf - wy * T.beltHalf), rR = q(vf + wy * T.beltHalf);
   if (rL === m.rL && rR === m.rR) return;
   const tr = child(ctx, "treads"), p = tr?.material?.params; if (!p) return;
-  const t = (ctx.now() / 1000) % 3600, P = 0.28, wrapP = (x) => ((x % P) + P) % P;
+  // wrap at the cleat pitch (TREAD.pitch), not at an arbitrary period: continuity across a rate
+  // change holds only modulo the pattern the shader repeats — any other wrap snaps the belt pattern.
+  const t = (ctx.now() / 1000) % 3600, P = TREAD.pitch, wrapP = (x) => ((x % P) + P) % P;
   m.oL = wrapP((m.oL ?? 0) + t * ((m.rL ?? 0) - rL)); m.oR = wrapP((m.oR ?? 0) + t * ((m.rR ?? 0) - rR));
   m.rL = rL; m.rR = rR;
   p.rateL = rL; p.rateR = rR; p.offL = m.oL; p.offR = m.oR;
