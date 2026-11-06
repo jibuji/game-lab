@@ -296,13 +296,13 @@ function gun(ctx, m, dt) {
   m.gunPitch += clamp(wantPitch - m.gunPitch, -60 * dt, 60 * dt);
   // recoil: the barrel slams back along its own bore and eases home (m.recoil 1 -> 0)
   m.recoil = Math.max(0, m.recoil - dt * 3.2);
-  const back = 0.55 * m.recoil * m.recoil;
+  const back = 0.35 * m.recoil * m.recoil;
   const y = (m.turretYaw * Math.PI) / 180, c = Math.cos(y), sn = Math.sin(y);
   const tr = child(ctx, "turret"), br = child(ctx, "barrel");
   if (tr) tr.rotation = { pitch: rot.pitch ?? 0, yaw: (rot.yaw ?? 0) + m.turretYaw, roll: rot.roll ?? 0 };
   if (br) {
     // the mantlet carried round by the drum, then the recoil back down the bore
-    const lz = TRUNNION.z - back;
+    const lz = TRUNNION.z + back;
     br.feetPosition = { x: TRUNNION.x * c + lz * sn, y: TRUNNION.y, z: -TRUNNION.x * sn + lz * c };
     br.rotation = { pitch: (rot.pitch ?? 0) + m.gunPitch, yaw: (rot.yaw ?? 0) + m.turretYaw, roll: rot.roll ?? 0 };
   }
