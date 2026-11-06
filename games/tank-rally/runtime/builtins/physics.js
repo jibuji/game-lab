@@ -215,6 +215,12 @@ export function integrate(rt, dt) {
   shove(rt, dt);
   for (const obj of rt.objects.values()) {
     if (obj.dead || !obj.physics?.body) continue;
+    // A frozen hull (the help-pause) is pinned on the ground plane. Its suspension forces must keep running
+    // or it would fall through the terrain, but on camber their lateral component outruns the side-grip cap
+    // and rolls it. Pinned after the shove so that path is covered too; y stays so gravity still settles it.
+    if (obj.physics.body === "dynamic" && obj.state?.frozen) {
+      obj.velocity = { ...obj.velocity, x: 0, z: 0 };
+    }
     applyPose(rt, obj, dt);
   }
 }
