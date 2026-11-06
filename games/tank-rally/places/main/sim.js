@@ -138,11 +138,14 @@ function parkOnGrid(ctx, r) {
   t.rotation = { yaw: TRACK.startLine.yaw ?? 0 };
   t.velocity = { x: 0, y: 0, z: 0 };
   const s = t.state;
-  s.frozen = true; s.stunUntil = 0; s.boostUntil = 0; s.shieldUntil = 0; s.item = null; s.turbo = 1;
+  s.frozen = true; s.stunUntil = 0; s.boostUntil = 0; s.shieldUntil = 0; s.item = null; s.turbo = 1; s.gridPark = true;
   delete mem.tanks[r.id];
 }
 function setFrozen(ctx, roster, v) {
-  for (const r of roster) { const t = ctx.getObject(r.id); if (t && !!t.state.frozen !== v) t.state.frozen = v; }
+  for (const r of roster) {
+    const t = ctx.getObject(r.id);
+    if (t && !!t.state.frozen !== v) { t.state.frozen = v; if (v) { t.velocity = { x: 0, y: 0, z: 0 }; t.state.gridPark = false; } }
+  }
 }
 function entry(r) {
   return { id: r.id, name: r.name, color: r.color, bot: !!r.bot, pid: r.pid ?? null, lap: 1, next: 0, pos: 0,
@@ -228,8 +231,6 @@ export function cardOpen(players) {
   return (players ?? []).some((p) => (p.state?.helpOpen ?? true) === true);
 }
 
-// Mid-race help is a modal: the lap clock, bots and physics must stand still while it is open, then resume
-// cleanly. pauseAccum holds finished pauses; pauseOpenAt is the wall clock when the current pause began.
 export function syncHelpPause(race, players, now) {
   const open = cardOpen(players);
   const active = race.phase === "racing" || race.phase === "finished";
@@ -244,7 +245,6 @@ export function syncHelpPause(race, players, now) {
   return active && !!race.helpPaused;
 }
 
-// Effective race time: wall clock minus every help pause (open and closed).
 export function raceNow(race, now) {
   if (!race) return now;
   let t = now - (race.pauseAccum ?? 0);
@@ -557,7 +557,7 @@ export function tick(ctx) {
       const b = RACE.bots.find((x) => !used.has(x.name)) ?? RACE.bots[0];
       const id = spawnTank(ctx, slot, { ...b, bot: true });
       roster.push({ id, slot, pid: null, name: b.name, color: b.color, bot: true });
-      if (live) { const t = ctx.getObject(id); if (t) t.state.frozen = false; race.standings = [...race.standings, { ...entry(roster.at(-1)), lapStartAt: now, pos: race.standings.length + 1 }]; break; }
+      if (live) { const t = ctx.getObject(id); if (t) t.state.frozen = false; race.standings = [...race.standings, { ...entry(roster.at(-1)), lapStartAt: rNow, pos: race.standings.length + 1 }]; break; }
       if (race.phase === "countdown") race.standings = [...race.standings, { ...entry(roster.at(-1)), pos: race.standings.length + 1 }];
     }
   }
@@ -600,7 +600,7 @@ export function tick(ctx) {
     const live = helpPaused ? race.standings.filter((s) => roster.some((r) => r.id === s.id)) : judgeGrid(race.standings, roster, (s, r) => {
       const t = ctx.getObject(s.id);
       if (!t) return false;
-      if (race.phase === "racing" && t.state.frozen && !r.joinNext && !helpPaused) t.state.frozen = false; // a racer never sits parked mid-race
+      if ((race.phase === "racing" || race.phase === "finished") && t.state.frozen && !r.joinNext && !helpPaused) t.state.frozen = false;
       judge(ctx, race, s, t, rNow, helpPaused ? 0 : dt);
       return s.finishedAt != null;
     });
@@ -616,9 +616,9 @@ export function tick(ctx) {
     for (let i = 0; i < live.length; i++) live[i].pos = i + 1;
     if (reordered) race.standings = live;
     if (race.phase === "finished") {
-      if (live.every((s) => s.finishedAt != null) && race.resultsAt > now) race.resultsAt = now;
-      if (!race.nextAt && now >= race.resultsAt) race.nextAt = now + RACE.resultsMs;
-      if (race.nextAt && now >= race.nextAt) startCountdown(ctx, race, roster, now);
+      if (live.every((s) => s.finishedAt != null) && race.resultsAt > rNow) race.resultsAt = rNow;
+      if (!race.nextAt && rNow >= race.resultsAt) race.nextAt = rNow + RACE.resultsMs;
+      if (race.nextAt && rNow >= race.nextAt) startCountdown(ctx, race, roster, now);
     }
   }
 

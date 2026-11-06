@@ -407,6 +407,9 @@ function unstick(ctx, m, fwd) {
 // wall or bank face (normal near level) ahead or beside; the into-face speed turns into speed ALONG the face,
 // toward the road's driving direction, at least keep x the speed it came in with (minSpeed when throttle is held,
 // so a pinned tank never sits under unstick.speed); the belts skid a moment and the nose swings off the face.
+// Depenetration from a REAL wall face (never the verge's virtual one): the embed shove grows with how far
+// the hull is inside, and the one-frame lift is capped — a deep clip recovers over a few frames, not one teleport.
+const DEPEN = { minM: 0.04, clearM: 0.06, shoveK: 2.5, liftMaxM: 1.0 };
 function glance(ctx, m, vel, w, fwd, stunned, parked, frozen, dt, now) {
   const GL = T.glance, self = ctx.self, f = self.feetPosition;
   if (!GL || frozen) return;
@@ -428,7 +431,7 @@ function glance(ctx, m, vel, w, fwd, stunned, parked, frozen, dt, now) {
         const stat = o2.physics === "static" || o2.physics?.body === "static";
         if (!stat && o2.physics?.body && o2.physics.body !== "static") continue;
       }
-    } else if (h.id && h.id !== self.id) continue;
+    } else if (h.id) continue;
     const nl = Math.hypot(h.normal.x, h.normal.z) || 1, gap = h.distance - len;
     if (!wall || gap < wall.gap) wall = { n: { x: h.normal.x / nl, z: h.normal.z / nl }, gap, ov };
   }
@@ -446,11 +449,8 @@ function glance(ctx, m, vel, w, fwd, stunned, parked, frozen, dt, now) {
   const n = wall.n, ov = wall.ov, vin = (vel.x - (ov?.x ?? 0)) * n.x + (vel.z - (ov?.z ?? 0)) * n.z, touching = wall.gap < GL.touch;
   if (vin >= -0.05 && !touching) return;
   let vx = vel.x - n.x * Math.min(0, vin) * (1 + GL.bounce), vz = vel.z - n.z * Math.min(0, vin) * (1 + GL.bounce);
-  if (touching) { const embed = Math.max(0, -wall.gap); const out = Math.max(0, GL.push + embed * 2.5 + (wall.verge ? -wall.gap : 0) - (vx * n.x + vz * n.z)); vx += n.x * out; vz += n.z * out; }
-  if (wall.gap < -0.04 && !frozen) { // clipped inside a hedge/wall: lift the hull onto the face before belts fight it
-    const lift = -wall.gap + 0.06;
-    self.feetPosition = { x: f.x + n.x * lift, y: f.y, z: f.z + n.z * lift };
-  }
+  if (touching) { const embed = Math.max(0, -wall.gap); const out = Math.max(0, GL.push + (wall.verge ? -wall.gap : embed * DEPEN.shoveK) - (vx * n.x + vz * n.z)); vx += n.x * out; vz += n.z * out; }
+  if (!wall.verge && wall.gap < -DEPEN.minM) { const lift = Math.min(-wall.gap + DEPEN.clearM, DEPEN.liftMaxM); self.feetPosition = { x: f.x + n.x * lift, y: f.y, z: f.z + n.z * lift }; }
   let tx = -n.z, tz = n.x;
   const sAl = vel.x * tx + vel.z * tz, c = nearestCenter(f);
   const sign = spH > 1.5 && Math.abs(sAl) > 0.3 * spH ? Math.sign(sAl) : Math.sign(c.dx * tx + c.dz * tz || 1) * (m.thr < -0.05 ? -1 : 1);
@@ -602,13 +602,14 @@ export function update(ctx, dt) {
   // coarse 1/50 value the HUD reads: the drain is dt/2 (0.0086 a frame) and the quantum is 0.02, so the
   // rounded value snapped back to a full tank sixty times a second and `state.turbo` read exactly 1.0 at
   // every sample of a four-second boost. Turbo was a free speed button. state.turbo is now only the report.
-  if (frozen && !m.wasFrozen) m.turbo = 1;          // a tank put back on the grid starts with a full meter
-  if (!frozen && m.wasFrozen) { m.turbo = 1; s.turbo = 1; } // GO: HUD reads state.turbo, not mem.turbo
+  // the meter fills at a grid park (state.gridPark, set by the referee and cleared here at GO) and nowhere else
+  if (frozen && !m.wasFrozen && s.gridPark) { m.turbo = 1; s.turbo = 1; }
+  if (!frozen && m.wasFrozen && s.gridPark) { m.turbo = 1; s.turbo = 1; s.gridPark = false; }
   m.wasFrozen = frozen;
   const wantTurbo = m.boost && !frozen && !stunned && m.thr > 0.1 && m.turbo > 0.01;
   const itemBoost = (s.boostUntil ?? 0) > now;
   const turbo = wantTurbo || itemBoost;
-  const tb = wantTurbo && !itemBoost ? Math.max(0, m.turbo - dt / T.turboSeconds) : Math.min(1, m.turbo + dt / T.turboRefill);
+  const tb = frozen ? m.turbo : wantTurbo && !itemBoost ? Math.max(0, m.turbo - dt / T.turboSeconds) : Math.min(1, m.turbo + dt / T.turboRefill);
   m.turbo = tb; m.turboLive = tb;
   const tq = Math.round(tb * 50) / 50;
   if (s.turbo !== tq) s.turbo = tq;
@@ -754,7 +755,6 @@ export function update(ctx, dt) {
     m.sentAt = now;
     const spd = Math.round(Math.abs(vf) * 10) / 10;
     if (Math.abs((s.speed ?? 0) - spd) >= 0.3) s.speed = spd;
-    if (!!s.turboOn !== turbo) s.turboOn = turbo;
     const A = T.audio, pitch = Math.round((A.idle + (A.top - A.idle) * clamp(Math.abs(vf) / T.topSpeed, 0, 1.3) + (turbo ? A.turbo : 0) + (active ? 0.05 : 0)) * 50) / 50;
     if (self.audio && Math.abs(m.pitch - pitch) >= 0.02) { m.pitch = pitch; self.audio.pitch = pitch; self.audio.gain = A.gain * (active ? 1.15 : 0.85); }
     treadRates(ctx, m, grounded ? vf : (vL + vR) / 2 * (active ? 1 : 0), grounded ? w.y : 0);

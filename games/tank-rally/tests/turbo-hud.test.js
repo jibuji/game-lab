@@ -31,7 +31,14 @@ function ctx(turbo, speed = 12) {
 
 test("turbo meter shows filled segments when state.turbo is 1", () => {
   const out = render(ctx(1), me);
-  expect((out.match(/class="on"/g) ?? []).length).toBeGreaterThanOrEqual(10);
+  expect((out.match(/class="on"/g) ?? []).length).toBe(10);
+});
+
+test("the HUD reads the controlled hull's own state over the object table", () => {
+  const c = ctx(1);                                   // the object table says a full meter
+  c.self = { id: "i0", state: { speed: 12, turbo: 0.5 } };
+  const out = render(c, me);
+  expect((out.match(/class="on"/g) ?? []).length).toBe(5);   // ctx.self wins
 });
 
 test("turbo meter shows fewer segments when state.turbo is 0.5", () => {

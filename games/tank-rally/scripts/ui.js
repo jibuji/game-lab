@@ -621,19 +621,20 @@ const order = race.standings.slice(0, 8);
   // the finish, and then the results screen
   let veil = "";
   if (race && phase === "finished") {
-    const showResults = now >= (race.resultsAt ?? Infinity) || (me?.finishedAt != null && now - me.finishedAt > 4000);
+    const clk = raceNow(race, now); // resultsAt/nextAt/finishedAt are race-clock deadlines: pauses do not eat them
+    const showResults = clk >= (race.resultsAt ?? Infinity) || (me?.finishedAt != null && clk - me.finishedAt > 4000);
     if (me?.finishedAt != null && !showResults) {
       const win = me.pos === 1;
       out.push(`<div id="fin${race.raceNo}" class="big" style="color:var(--gold);font-size:${win ? "calc(var(--fz-big)*.8)" : "var(--fz-big)"};animation:rhin .35s">${win ? t("fin.win") : ord(me.pos)}</div>`);
       out.push(`<div class="banner paper mid">${fmt(me.time)}</div>`);
     } else if (me && me.finishedAt == null && !showResults) {
       const w = race.standings.find((s) => s.id === race.winner);
-      const left = Math.max(0, Math.ceil((race.resultsAt - now) / 1000));
+      const left = Math.max(0, Math.ceil((race.resultsAt - clk) / 1000));
       out.push(`<div class="banner paper mid" style="display:flex;flex-direction:column;align-items:center;gap:6px"><span class="lbl" style="opacity:1">${t("fin.winsIn", { name: nm(w?.name ?? "") })}</span><span class="pos" style="color:var(--red)">${left}</span></div>`);
     }
     if (showResults) veil = `<div class="veil screen">${cached(resMemo,
-      `${locale()}|${race.raceNo}|${myId}|${race.laps}|${race.winner}|${race.nextAt}|${Math.max(0, Math.ceil(((race.nextAt ?? 0) - now) / 1000))}|${(race.standings ?? []).map((s) => `${s.pos}${s.id}${s.name}${s.color}${s.lap}${s.finishedAt}${s.time}${s.bestLap}${s.prog}`).join("|")}`,
-      () => results(race, myId, now))}</div>`;
+      `${locale()}|${race.raceNo}|${myId}|${race.laps}|${race.winner}|${race.nextAt}|${Math.max(0, Math.ceil(((race.nextAt ?? 0) - clk) / 1000))}|${(race.standings ?? []).map((s) => `${s.pos}${s.id}${s.name}${s.color}${s.lap}${s.finishedAt}${s.time}${s.bestLap}${s.prog}`).join("|")}`,
+      () => results(race, myId, clk))}</div>`;
   }
 
   // a warm-up lap for late arrivals
