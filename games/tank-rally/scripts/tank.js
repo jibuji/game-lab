@@ -610,7 +610,7 @@ export function update(ctx, dt) {
   const itemBoost = (s.boostUntil ?? 0) > now;
   const turbo = wantTurbo || itemBoost;
   const tb = frozen ? m.turbo : wantTurbo && !itemBoost ? Math.max(0, m.turbo - dt / T.turboSeconds) : Math.min(1, m.turbo + dt / T.turboRefill);
-  m.turbo = tb; m.turboLive = tb;
+  m.turbo = tb;
   const tq = Math.round(tb * 50) / 50;
   if (s.turbo !== tq) s.turbo = tq;
   if (!!s.turboOn !== turbo) s.turboOn = turbo;
