@@ -315,6 +315,10 @@ function bore(ctx) {
   const rot = ctx.self.rotation, br = child(ctx, "barrel");
   const r = br?.rotation ?? { ...rot, yaw: (rot.yaw ?? 0) + (M(ctx).turretYaw ?? 0) };
   const dir = rotate(r, { x: 0, y: 0, z: -1 });
+  // br is a getObject handle, so feetPosition is already the mantlet in world space.
+  // gun() stored that point in the child's local frame; worldFeet composed it. Adding the
+  // hull again parks the shell about as far from the muzzle as the tank is from the origin.
+  // Only the missing-child fallback still has a local offset to compose.
   const at = br?.feetPosition ?? add(ctx.self.feetPosition, rotate(rot, TRUNNION));
   return { dir, tip: add(at, { x: dir.x * BARREL_LEN, y: dir.y * BARREL_LEN, z: dir.z * BARREL_LEN }) };
 }
