@@ -140,23 +140,52 @@ export const RECIPES = {
     for (let i = 0; i < (S * S) / 42; i++) {
       chips.push({ x: R() * S, y: R() * S, r: 2 + R() * (S / 46), t: R() < 0.5 ? -1 : 1, sq: 0.6 + R() * 0.7, rot: R() * 3.14 });
     }
+    // The chips are rasterized ONCE into a per-pixel contribution list, in chip order. The first
+    // version tested all ~1500 chips against all ~65k texels — O(pixels x chips) with a cos/sin
+    // per chip per pixel, one 256^2 tile took ~6 s of the boot. Same wrap, same d, same mix order
+    // as the direct loop, so the bytes out are identical; only the work to get there changed.
+    const hits = new Map();   // pixel index -> [targetValue, targetTint] pairs, chips in order
+    for (let ci = 0; ci < chips.length; ci++) {
+      const c = chips[ci];
+      const cr = Math.cos(c.rot), sr = Math.sin(c.rot);
+      // Loose axis-aligned bound of the rotated ellipse d <= 1.25 (+1 px of slack); the exact d
+      // is re-checked per pixel below, so the loose bound cannot change the picture. A bound this
+      // small never spans the tile, so no pixel is visited twice through the wrap.
+      const a = 1.25 * c.r, b = a * c.sq;
+      const hw = a * Math.abs(cr) + b * Math.abs(sr) + 1;
+      const hh = a * Math.abs(sr) + b * Math.abs(cr) + 1;
+      const x0 = Math.floor(c.x - hw), x1 = Math.ceil(c.x + hw);
+      const y0 = Math.floor(c.y - hh), y1 = Math.ceil(c.y + hh);
+      for (let py = y0; py <= y1; py++) {
+        let dy = py - c.y;
+        if (dy > S / 2) dy -= S; else if (dy < -S / 2) dy += S;
+        const lit = dy < 0 ? 0.10 : -0.04;   // a lit top edge on each chip, the thing that makes gravel read as gravel
+        const body = (c.t > 0 ? 1.30 : 0.70) + lit;
+        const tintTo = c.t > 0 ? 1.02 : 0.98;
+        for (let px = x0; px <= x1; px++) {
+          let dx = px - c.x;
+          if (dx > S / 2) dx -= S; else if (dx < -S / 2) dx += S;
+          const ex = (dx * cr + dy * sr) / c.r, ey = (-dx * sr + dy * cr) / (c.r * c.sq);
+          const d = Math.hypot(ex, ey);
+          if (d > 1.25) continue;
+          const wx = ((px % S) + S) % S, wy = ((py % S) + S) % S;
+          const idx = wy * S + wx;
+          let list = hits.get(idx);
+          if (!list) hits.set(idx, (list = []));
+          list.push([body, tintTo, sstep(1.18, 0.94, d)]);
+        }
+      }
+    }
     return gainCanvas(S, (x, y) => {
       const bed = 0.80 + (fbm(x / S * 6, y / S * 6, 6, 6, 2, 17) - 0.5) * 0.22;
       let k = bed, tint = 1;
-      // chips are drawn into a scratch value buffer by cell lookup, not by canvas, so the tile stays seamless
-      for (const c of chips) {
-        let dx = x - c.x, dy = y - c.y;
-        if (dx > S / 2) dx -= S; if (dx < -S / 2) dx += S;
-        if (dy > S / 2) dy -= S; if (dy < -S / 2) dy += S;
-        const cr = Math.cos(c.rot), sr = Math.sin(c.rot);
-        const ex = (dx * cr + dy * sr) / c.r, ey = (-dx * sr + dy * cr) / (c.r * c.sq);
-        const d = Math.hypot(ex, ey);
-        if (d > 1.25) continue;
-        const edge = sstep(1.18, 0.94, d);
-        const body = c.t > 0 ? 1.30 : 0.70;
-        // a lit top edge on each chip, the thing that makes gravel read as gravel
-        k = mix(k, body + (dy < 0 ? 0.10 : -0.04), edge);
-        tint = mix(tint, c.t > 0 ? 1.02 : 0.98, edge);
+      const list = hits.get(y * S + x);
+      if (list) {
+        for (let i = 0; i < list.length; i++) {
+          const h = list[i];
+          k = mix(k, h[0], h[2]);
+          tint = mix(tint, h[1], h[2]);
+        }
       }
       return [k * tint, k, k * 0.97];
     });

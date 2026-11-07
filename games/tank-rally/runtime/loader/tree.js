@@ -101,24 +101,36 @@ function scalarOrFlow(v) {
 // --- the tree ----------------------------------------------------------------------------------
 
 export async function loadWorld() {
-  const config = await fetchYaml("world.config.yaml");
+  // Everything that does not depend on the place name starts at once: the config, the asset index
+  // and the tree manifest ride the same first flight instead of queueing behind each other. On a
+  // high-latency link a serial chain here cost one round trip per file before the first scene
+  // was even asked for.
+  const configP = fetchYaml("world.config.yaml");
+  const assetsP = loadAssetIndex();
+  const filesP = listTreeFiles();
+
+  const config = await configP;
   const placeName = config.defaultPlace || "main";
   const placeDir = `places/${placeName}`;
   const place = await fetchYaml(`${placeDir}/config.yaml`);
 
-  // Every scene cell in the place, keyed by cell. The header carries the cell key; the file name carries it too.
+  // Every scene cell in the place, keyed by cell. All cells are fetched in one parallel flight —
+  // serially this was one round trip per cell, which on a ~1.3 s link put ~25 s on the boot
+  // alone. Assembly below walks cellFiles in the authored order, so `cells` keys and the
+  // `placements` list come out in exactly the order the serial loader produced: spawn order is
+  // unchanged.
   const cellFiles = await listCells(placeDir);
+  const texts = await Promise.all(cellFiles.map((f) => fetchText(`${placeDir}/cells/${f}`)));
   const cells = {};
   const placements = [];
-  for (const f of cellFiles) {
-    const text = await fetchText(`${placeDir}/cells/${f}`);
-    const cell = parseScene(text, `${placeDir}/cells/${f}`);
+  for (let i = 0; i < cellFiles.length; i++) {
+    const f = cellFiles[i];
+    const cell = parseScene(texts[i], `${placeDir}/cells/${f}`);
     cells[cell.cellKey || f.replace(/\.scene$/, "")] = cell;
     for (const o of Object.values(cell.objects)) placements.push({ ...o, id: o.id, cell: cell.cellKey });
   }
 
-  const assets = await loadAssetIndex();
-  const files = await listTreeFiles();
+  const [assets, files] = await Promise.all([assetsP, filesP]);
 
   return { config, place, placeName, placeDir, cells, placements, assets, files };
 }
@@ -163,9 +175,12 @@ async function listTreeFiles() {
 
 async function loadAssetIndex() {
   const out = { audio: new Map(), textures: new Map(), ui: new Map() };
-  for (const f of ["world.facts.yaml", "world.assets.yaml"]) {
-    let doc = null;
-    try { doc = await fetchYaml(f); } catch { continue; }
+  const docs = await Promise.all(
+    ["world.facts.yaml", "world.assets.yaml"].map(async (f) => {
+      try { return await fetchYaml(f); } catch { return null; }
+    }),
+  );
+  for (const doc of docs) {
     const groups = doc?.assets;
     if (!groups) continue;
     for (const [group, list] of Object.entries(groups)) {

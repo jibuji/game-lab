@@ -16,6 +16,7 @@
  * need nothing but a copy.
  */
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -169,10 +170,15 @@ const tankRallyData = async (dir, name) => {
   // One three, the WebGPU build: the game renders through WebGPURenderer
   // (node materials, WebGL2 backend fallback), so "three" and "three/tsl"
   // both map to this one file — one URL, one instance (invariant 8).
-  fs.copyFileSync(
-    path.join(threeBuild, "three.webgpu.js"),
-    path.join(dest, "vendor", "three", "build", "three.webgpu.js"),
-  );
+  // The MIN build: same flat export list (TSL included), half the bytes on
+  // the wire and half the parse on the main thread. The file name carries a
+  // content hash so _headers can cache /vendor/* as immutable without ever
+  // pinning a stale copy after a three upgrade — the importmap below is
+  // generated from the same name, so they can never drift apart.
+  const threeCode = fs.readFileSync(path.join(threeBuild, "three.webgpu.min.js"));
+  const threeHash = crypto.createHash("sha256").update(threeCode).digest("hex").slice(0, 10);
+  const threeName = `three.webgpu.${threeHash}.min.js`;
+  fs.writeFileSync(path.join(dest, "vendor", "three", "build", threeName), threeCode);
 
   // --- 3. importmap: bare specifiers -> the copied files ------------------
   // Precise per-file mappings, not a "builtin/" prefix scope: browsers do not
@@ -182,14 +188,30 @@ const tankRallyData = async (dir, name) => {
   for (const f of fs.readdirSync(path.join(dir, "runtime", "builtins"))) {
     if (f.endsWith(".js")) builtinMap[`builtin/${f.slice(0, -3)}`] = `./runtime/builtins/${f}`;
   }
+  const threeUrl = `./vendor/three/build/${threeName}`;
+  // Preload EVERY authored module the tree ships. The runtime reaches them
+  // through chained dynamic import()s — tank.js is only discovered after the
+  // referee's first frame, its data modules one round trip later still — and
+  // on a high-latency link that cascade alone cost ~20 s of boot. A
+  // modulepreload only fetches and compiles, it never evaluates, so module
+  // order and behaviour are untouched: the later import()s resolve against the
+  // cache instead of the network, and the cascade's round trips go away.
+  // The .scene cells and the yaml manifests are data fetched by the loader
+  // (already in parallel), not modules — they stay out of this list.
+  const modulePreloads = treeFiles
+    .filter((f) => f.endsWith(".js"))
+    .map((f) => `<link rel="modulepreload" crossorigin href="./${f}">`)
+    .join("\n  ");
   const htmlPath = path.join(dest, "index.html");
   const importmap = `<script type="importmap">${JSON.stringify({
     imports: {
       ...builtinMap,
-      "three": "./vendor/three/build/three.webgpu.js",
-      "three/tsl": "./vendor/three/build/three.webgpu.js",
+      "three": threeUrl,
+      "three/tsl": threeUrl,
     },
-  })}</script>`;
+  })}</script>
+  <link rel="modulepreload" crossorigin href="${threeUrl}">
+  ${modulePreloads}`;
   fs.writeFileSync(htmlPath, fs.readFileSync(htmlPath, "utf8").replace("</head>", `${importmap}\n</head>`));
 };
 
@@ -364,7 +386,10 @@ const injectAdSense = () => {
     console.log("adsense: disabled or client not set (site/src/ads.config.json) — no ad code injected");
     return;
   }
-  const snippet = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}" crossorigin="anonymous"></script>`;
+  // fetchpriority=low: the ad fetch yields its bandwidth to the game's bytes during
+  // the boot window (three.js alone was 3.5 s of a 76 s cold boot on a slow link).
+  // The request still fires and the slot still fills — only its priority changes.
+  const snippet = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}" crossorigin="anonymous" fetchpriority="low"></script>`;
   const targets = [
     path.join(OUT, "index.html"),
     path.join(OUT, "404.html"),

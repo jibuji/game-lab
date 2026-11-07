@@ -2,3 +2,33 @@
 # Vite emits content-hashed filenames under assets/, so they cache forever.
 /games/*/assets/*
   Cache-Control: public, max-age=31536000, immutable
+# tank-rally's vendored three carries its content hash in the file name
+# (site/build.mjs mints it, the importmap points at the same name), so it is
+# immutable too — a three upgrade lands under a new URL and nothing stale is
+# ever pinned.
+/games/tank-rally/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
+# The authored data tree keeps unhashed names and changes on every deploy:
+# one hour covers a play session without revalidating ~110 files, an hour is
+# short enough that a deploy propagates quickly. The manifests sit at five
+# minutes so a stale manifest cannot keep pointing at pruned files for long.
+/games/tank-rally/scripts/*
+  Cache-Control: public, max-age=3600
+/games/tank-rally/places/*
+  Cache-Control: public, max-age=3600
+/games/tank-rally/templates/*
+  Cache-Control: public, max-age=3600
+/games/tank-rally/ui/*
+  Cache-Control: public, max-age=3600
+/games/tank-rally/runtime/*
+  Cache-Control: public, max-age=3600
+/games/tank-rally/tree.json
+  Cache-Control: public, max-age=300
+/games/tank-rally/sim.js
+  Cache-Control: public, max-age=300
+/games/tank-rally/world.config.yaml
+  Cache-Control: public, max-age=300
+/games/tank-rally/world.facts.yaml
+  Cache-Control: public, max-age=300
+/games/tank-rally/world.assets.yaml
+  Cache-Control: public, max-age=300
