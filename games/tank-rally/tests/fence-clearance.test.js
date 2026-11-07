@@ -81,9 +81,11 @@ function fences() {
 }
 
 describe("fence clearance to the racing line", () => {
-  it("the track data carries a closed loop wide enough to gate against", () => {
+  it("the track data carries every lane this gate measures", () => {
     expect(track.points.length).toBeGreaterThan(8);
     expect(half).toBeGreaterThan(5);
+    expect(track.shortcuts?.length ?? 0).toBeGreaterThan(0);
+    expect(LANES.length).toBeGreaterThan(1);
   });
 
   it("the drawn carriageway edge agrees with the track contract this gate measures", () => {
@@ -93,8 +95,11 @@ describe("fence clearance to the racing line", () => {
   });
 
   it("every fence sits clear of the asphalt", () => {
+    const fs = fences();
+    // an empty offenders list proves nothing when no fence was measured
+    expect(fs.length).toBeGreaterThan(0);
     const offenders = [];
-    for (const f of fences()) {
+    for (const f of fs) {
       for (const lane of LANES) {
         const last = lane.closed ? lane.pts.length : lane.pts.length - 1;
         const clear = lane.half + 0.5;
