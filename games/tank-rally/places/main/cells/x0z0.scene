@@ -392,15 +392,9 @@ fence-sf-w-5:
   rotation: {yaw: 90}
   tags: [scenery, fence]
 fence-sf-w-6:
-  feetPosition: {x: -14.2, y: 0, z: 34}
+  feetPosition: {x: -14.2, y: 0, z: 33}
   id: fence-sf-w-6
-  primitive: {kind: scripted, params: {len: 16}, script: scripts/gen/fence.js}
-  rotation: {yaw: 90}
-  tags: [scenery, fence]
-fence-sf-w-7:
-  feetPosition: {x: -14.2, y: 0, z: 50}
-  id: fence-sf-w-7
-  primitive: {kind: scripted, params: {len: 16}, script: scripts/gen/fence.js}
+  primitive: {kind: scripted, params: {len: 14}, script: scripts/gen/fence.js}
   rotation: {yaw: 90}
   tags: [scenery, fence]
 bales-sf-0:

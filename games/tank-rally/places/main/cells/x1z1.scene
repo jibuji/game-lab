@@ -35,6 +35,12 @@ crowd-verge-3:
   primitive: {kind: scripted, params: {fill: 0.86, gap: 0.82, go: [138.14,158.15], lines: [{n:[0.96,0.29],pts:[[8.24,-26.76],[5.88,-19.12],[3.53,-11.47],[1.18,-3.82],[-1.18,3.82],[-3.53,11.47],[-5.88,19.11],[-8.23,26.76]]}], pitch: 0.62, rows: 2, scale: 0.94, seed: 26}, script: scripts/gen/crowd.js}
   id: crowd-verge-3
   tags: [scenery, crowd]
+fence-se-w-3:
+  feetPosition: {x: 109.58, y: {terrain: 0}, z: 70.46}
+  primitive: {kind: scripted, params: {len: 15, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  rotation: {yaw: -51.34}
+  id: fence-se-w-3
+  tags: [scenery, fence]
 fence-se-w-4:
   feetPosition: {x: 124.26, y: {terrain: 0}, z: 88.82}
   primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}

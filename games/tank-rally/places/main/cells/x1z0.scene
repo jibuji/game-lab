@@ -73,8 +73,8 @@ fence-se-w-0:
   id: fence-se-w-0
   tags: [scenery, fence]
 fence-se-w-1:
-  feetPosition: {x: 126.15, y: {terrain: 0}, z: 30.8}
-  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
+  feetPosition: {x: 130.01, y: {terrain: 0}, z: 28.48}
+  primitive: {kind: scripted, params: {len: 23, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
   rotation: {yaw: -149.04}
   id: fence-se-w-1
   tags: [scenery, fence]
@@ -83,12 +83,6 @@ fence-se-w-2:
   primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
   rotation: {yaw: -116.57}
   id: fence-se-w-2
-  tags: [scenery, fence]
-fence-se-w-3:
-  feetPosition: {x: 104.27, y: {terrain: 0}, z: 63.83}
-  primitive: {kind: scripted, params: {len: 32, paint: "oklch(0.42 0.07 55)"}, script: scripts/gen/fence.js}
-  rotation: {yaw: -51.34}
-  id: fence-se-w-3
   tags: [scenery, fence]
 trees-se-w:
   feetPosition: {x: 106, y: {terrain: 0}, z: 26}
