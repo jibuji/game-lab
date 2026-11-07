@@ -4,8 +4,10 @@
 // len, rails centred on that line). When the road widened to 20 m (2026-09-30) the west start/finish
 // line and the southeast elbow line were left standing inside the asphalt: the tank drove through
 // fence rails lying across the racing line (issue #30). This gate keeps every scripted fence half a
-// metre clear of the road edge — the fence's own half-thickness (0.15 m) and the graded verge live in
-// that margin, and the tightest surviving fences sit 0.9–1.9 m off the edge by intent.
+// metre clear of every drivable lane's edge — the fence's own half-thickness (0.15 m) and the graded
+// verge live in that margin, and the tightest surviving fences sit 0.9–1.9 m off the edge by intent.
+// The gully shortcut is a lane too: its own half-width gates it, and fence-se-w-0's rail once crossed
+// its centreline right under the SHORTCUT gate.
 
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -20,7 +22,13 @@ const CELL_DIR = join(ROOT, "places/main/cells");
 const track = parseYaml(readFileSync(join(ROOT, "scripts/lib/data/track.yml"), "utf8"));
 const circuit = parseYaml(readFileSync(join(ROOT, "scripts/lib/data/circuit.yml"), "utf8"));
 const half = track.width / 2;
-const CLEAR = half + 0.5;
+
+// Every lane a tank can drive gates the fences beside it: the closed loop at track.width, each
+// shortcut at its own width (same per-lane contract road-lines.js and bot-drive.js read).
+const LANES = [
+  { name: "loop", pts: track.points, half, closed: true },
+  ...(track.shortcuts ?? []).map((sc) => ({ name: sc.name, pts: sc.points, half: (sc.width ?? 8) / 2, closed: false })),
+];
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
@@ -87,11 +95,16 @@ describe("fence clearance to the racing line", () => {
   it("every fence sits clear of the asphalt", () => {
     const offenders = [];
     for (const f of fences()) {
-      let min = Infinity;
-      for (let i = 0; i < track.points.length; i++) {
-        min = Math.min(min, segmentDistance(f.a, f.b, track.points[i], track.points[(i + 1) % track.points.length]));
+      for (const lane of LANES) {
+        const last = lane.closed ? lane.pts.length : lane.pts.length - 1;
+        const clear = lane.half + 0.5;
+        let min = Infinity;
+        for (let i = 0; i < last; i++) {
+          const b = lane.pts[lane.closed ? (i + 1) % lane.pts.length : i + 1];
+          min = Math.min(min, segmentDistance(f.a, f.b, lane.pts[i], b));
+        }
+        if (min <= clear) offenders.push(`${f.id} (${f.cell}): ${min.toFixed(2)} m from the ${lane.name} centreline, needs > ${clear} m`);
       }
-      if (min <= CLEAR) offenders.push(`${f.id} (${f.cell}): ${min.toFixed(2)} m from the centreline, needs > ${CLEAR} m`);
     }
     expect(offenders).toEqual([]);
   });
