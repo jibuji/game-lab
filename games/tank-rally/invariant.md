@@ -59,3 +59,10 @@ the tree format, the `ctx` API reference and the directory map live in
 9. **Gates before commit.** `npm test` (track math, referee, HUD, YAML) and
    `npm run i18n` (en/zh completeness, storage key `gl.locale`) must pass. UI
    copy lives only in the `scripts/i18n/` dictionaries.
+
+10. **Wall-like scenery is solid, by whitelist.** `runtime/builtins/colliders.js`
+    stamps a tri-soup collider on exactly five gen scripts (fence, hedge,
+    barrier, gantry, shortcut-gate) and on box/sphere/cylinder primitives
+    authored `physics: static`. Every other object stays pass-through, collider
+    export or not (issue #31 A2, PR #37). Tank-vs-tank contact — shove, and the
+    moving-body ray answers — is unchanged by this.
