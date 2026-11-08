@@ -11,6 +11,7 @@ It is kept short on purpose - every line here is paid on every session.
 - Blob-level equality is the cheap proof when moving code between repos: `git ls-tree -r HEAD games/<n>` vs the source repo's `git ls-tree -r <ref>`, strip the prefix, `sort`, `diff`. Tree hash `182ba55` for `games/zombie-attack` is what showed the submodule→folder switch changed bookkeeping only.
 - Whole site is zh/en bilingual (2026-10-29): locale = `localStorage["gl.locale"]` → first `navigator.languages` tag → en. Each game has its own `i18n/` + `npm run i18n` coverage check; edit UI strings there or the check fails. Canonical pattern: `games/zombie-attack/src/i18n/index.js`; table in `site/DEPLOY.md` § i18n.
 - In-game feedback → GitHub issues (2026-10-31): widget `site/src/feedback/feedback.js` is build-injected into every game page (AdSense pattern — game toolchains untouched), function `functions/api/feedback.js` creates the issue (secret `GITHUB_TOKEN`, labels `feedback` + `game/<slug>`). Setup, spam posture, and verify curl: `site/DEPLOY.md` § Feedback.
+- Fix→PR workflow (user rule, 2026-11-10): do the fix in a dedicated worktree (treehouse pool), commit and push the branch from there, open the PR, then remove the worktree. PR-bound changes stay out of the primary checkout.
 
 ## Maintaining this file
 
