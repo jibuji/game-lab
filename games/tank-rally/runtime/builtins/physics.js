@@ -74,16 +74,134 @@ function rayBody(obj, origin, dir, maxDist, pad = 0) {
     const ld = { x: dir.x * cosY - dir.z * sinY, y: dir.y, z: dir.x * sinY + dir.z * cosY };
     // Slab test against the box centred at (0, half.y, 0) in local space (feet at the bottom).
     const c = { x: 0, y: half.y, z: 0 };
-    const t = slabHit(lo, ld, c, half, maxDist);
-    if (t == null) return null;
+    const hit = slabHit(lo, ld, c, half, maxDist);
+    if (hit == null) return null;
     return {
       id: obj.id,
-      distance: t,
-      position: { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t },
+      distance: hit.t,
+      position: { x: origin.x + dir.x * hit.t, y: origin.y + dir.y * hit.t, z: origin.z + dir.z * hit.t },
       normal: { x: 0, y: 1, z: 0 },
     };
   }
+  if (phys.body === "static") return rayStatic(obj, origin, dir, maxDist, pad);
   return null;
+}
+
+// A static scenery body (builtins/colliders.js stamps the whitelist scripts; a primitive box/sphere/
+// cylinder may also carry physics static). A moving body's contact rays only ask "is something under
+// me" and answer with a fixed up normal. A wall needs its real face normal, or the tank would slide
+// along a fence as if the fence were the floor.
+function rayStatic(obj, origin, dir, maxDist, pad) {
+  const feet = worldFeet(obj);
+  const rot = obj.rotation;
+  const cosY = Math.cos((rot.yaw ?? 0) * Math.PI / 180), sinY = Math.sin((rot.yaw ?? 0) * Math.PI / 180);
+  // The same toLocal convention the moving path uses: yaw about the feet, feet at the bottom.
+  const lo = {
+    x: (origin.x - feet.x) * cosY - (origin.z - feet.z) * sinY,
+    y: origin.y - feet.y,
+    z: (origin.x - feet.x) * sinY + (origin.z - feet.z) * cosY,
+  };
+  const ld = { x: dir.x * cosY - dir.z * sinY, y: dir.y, z: dir.x * sinY + dir.z * cosY };
+  // A hit's local face normal back to world (the inverse of the yaw rotation above).
+  const worldNormal = (nx, ny, nz) => ({ x: nx * cosY + nz * sinY, y: ny, z: -nx * sinY + nz * cosY });
+  const hitOf = (t, n) => ({
+    id: obj.id,
+    distance: t,
+    position: { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t },
+    normal: n,
+  });
+
+  const sc = obj.staticCollider;
+  if (sc) {
+    // Cull the whole soup with its bounds sphere first, in local space (the soup is authored in the
+    // object's own frame). A ray entering the sphere starts at t0; one starting inside starts at 0.
+    const b = sc.bounds;
+    const ox = lo.x - b.cx, oy = lo.y - b.cy, oz = lo.z - b.cz;
+    const bq = ox * ld.x + oy * ld.y + oz * ld.z;
+    const cc = ox * ox + oy * oy + oz * oz - b.r * b.r;
+    const disc = bq * bq - cc;
+    if (disc < 0) return null;
+    const t0 = -bq - Math.sqrt(disc);
+    if (t0 > maxDist) return null;
+    const hit = triSoupHit(sc, lo, ld, t0 > 0 ? t0 : 0, maxDist);
+    if (hit == null) return null;
+    // A hit whose outward normal points along the ray can only come from inside a closed convex soup
+    // (or a backface): that triangle is the far face seen from within, and the wall that matters is
+    // behind the origin. Flip it, so the response normal points back out the way the ray came in.
+    let { nx, ny, nz } = hit;
+    if (nx * ld.x + ny * ld.y + nz * ld.z > 0) { nx = -nx; ny = -ny; nz = -nz; }
+    return hitOf(hit.t, worldNormal(nx, ny, nz));
+  }
+
+  // Plain primitive statics: the same shapes the renderer builds (feet at the bottom, centred above).
+  const p = obj.primitive ?? {};
+  if (p.kind === "box" || p.kind === "cylinder") {
+    // A cylinder meets rays as the square box around it; a box mirrors buildPrimitive's size spellings.
+    const h0 = p.kind === "box" ? boxHalf(p) : { x: p.radius ?? 0.5, y: (p.height ?? 1) / 2, z: p.radius ?? 0.5 };
+    const half = { x: h0.x + pad, y: h0.y + pad, z: h0.z + pad };
+    const hit = slabHit(lo, ld, { x: 0, y: half.y, z: 0 }, half, maxDist);
+    if (hit == null || hit.axis < 0) return null;
+    const a = ["x", "y", "z"][hit.axis];
+    const n = { x: 0, y: 0, z: 0 };
+    // The response normal on the hit axis is always -sign(ld[a]): on an entry face that is the
+    // outward face normal; when the origin started inside (slabHit answered the exit face) it is the
+    // inward direction that shoves the hull back out the way it came in.
+    n[a] = -Math.sign(ld[a]);
+    return hitOf(hit.t, worldNormal(n.x, n.y, n.z));
+  }
+  if (p.kind === "sphere") {
+    const r = p.radius ?? 0.5;
+    // The renderer's sphere hangs on the feet (buildPrimitive never lifts SphereGeometry), so the
+    // collider centres at the feet too: (0, 0, 0) local.
+    const ox = lo.x, oy = lo.y, oz = lo.z;
+    const bq = ox * ld.x + oy * ld.y + oz * ld.z;
+    const cc = ox * ox + oy * oy + oz * oz - r * r;
+    const disc = bq * bq - cc;
+    if (disc < 0) return null;
+    const sq = Math.sqrt(disc);
+    const near = -bq - sq;
+    // Origin inside the sphere: the near root is behind the ray, so answer the far root and point the
+    // radial normal back at the origin — the wall that matters is the one the ray would leave through.
+    const t = near >= 0 ? near : -bq + sq;
+    const s = near >= 0 ? 1 : -1;
+    if (t < 0 || t > maxDist) return null;
+    const hx = ox + ld.x * t, hy = oy + ld.y * t, hz = oz + ld.z * t;
+    const l = Math.hypot(hx, hy, hz) || 1;
+    return hitOf(t, worldNormal((s * hx) / l, (s * hy) / l, (s * hz) / l));
+  }
+  return null;
+}
+
+// Ray vs the tri soup (Möller–Trumbore). Triangles are wound outward by scripts/lib/mesh.js face(), so
+// a hit from outside carries the front face's outward normal; a ray that starts inside the closed soup
+// first meets the far face, whose outward normal points along the ray, and rayStatic flips it back at
+// the origin. Skips everything before the bounds entry point and never looks past tMax; returns the
+// nearest {t, nx, ny, nz} or null.
+function triSoupHit(sc, o, d, tMin, tMax) {
+  const pos = sc.positions, idx = sc.indices;
+  let best = null;
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3;
+    const e1x = pos[b] - pos[a], e1y = pos[b + 1] - pos[a + 1], e1z = pos[b + 2] - pos[a + 2];
+    const e2x = pos[c] - pos[a], e2y = pos[c + 1] - pos[a + 1], e2z = pos[c + 2] - pos[a + 2];
+    const hx = d.y * e2z - d.z * e2y, hy = d.z * e2x - d.x * e2z, hz = d.x * e2y - d.y * e2x;
+    const det = e1x * hx + e1y * hy + e1z * hz;
+    if (det > -1e-9 && det < 1e-9) continue;
+    const f = 1 / det;
+    const sx = o.x - pos[a], sy = o.y - pos[a + 1], sz = o.z - pos[a + 2];
+    const u = f * (sx * hx + sy * hy + sz * hz);
+    if (u < 0 || u > 1) continue;
+    const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+    const v = f * (d.x * qx + d.y * qy + d.z * qz);
+    if (v < 0 || u + v > 1) continue;
+    const t = f * (e2x * qx + e2y * qy + e2z * qz);
+    if (t < tMin || t > tMax) continue;
+    if (best == null || t < best.t) {
+      const l = Math.hypot(e1y * e2z - e1z * e2y, e1z * e2x - e1x * e2z, e1x * e2y - e1y * e2x) || 1;
+      best = { t, nx: (e1y * e2z - e1z * e2y) / l, ny: (e1z * e2x - e1x * e2z) / l, nz: (e1x * e2y - e1y * e2x) / l };
+    }
+  }
+  return best;
 }
 
 function bodyHalf(obj) {
@@ -94,19 +212,38 @@ function bodyHalf(obj) {
   return { x: 1.6, y: 1.1, z: 3.0 };
 }
 
+// Half extents of a STATIC box primitive, spelled the way buildPrimitive resolves them: `size` (number
+// or {x,y,z}) or `{width, height, depth}`. The progress board is authored in the latter, and bodyHalf
+// would read it as a 1 m cube. Kept off bodyHalf so no moving-body surface changes with it.
+function boxHalf(p) {
+  const s = p.size ?? { x: p.width, y: p.height, z: p.depth };
+  const dims = typeof s === "number" ? { x: s, y: s, z: s } : s;
+  return { x: (dims?.x ?? 1) / 2, y: (dims?.y ?? 1) / 2, z: (dims?.z ?? 1) / 2 };
+}
+
+// Ray vs an axis-aligned box. Returns {t, axis, exit}: an origin outside gets the entry crossing; an
+// origin that starts inside (the entry tmin never rose above 0, so axis stays -1) gets the exit
+// crossing instead. axis names the slab of whichever face was returned, so a caller can name the face
+// it hit. The moving path reads only t: an outside probe answers exactly what it always did, and an
+// inside probe now carries the far wall where it used to read 0.
 function slabHit(o, d, c, half, maxDist) {
-  let tmin = 0, tmax = maxDist;
+  let tmin = 0, tmax = maxDist, axis = -1, exitAxis = -1;
   const axes = ["x", "y", "z"];
-  for (const a of axes) {
+  for (let ai = 0; ai < 3; ai++) {
+    const a = axes[ai];
     const oa = o[a] - c[a], da = d[a];
     if (Math.abs(da) < 1e-8) { if (Math.abs(oa) > half[a]) return null; continue; }
     const inv = 1 / da;
     let t1 = (-half[a] - oa) * inv, t2 = (half[a] - oa) * inv;
     if (t1 > t2) { const s = t1; t1 = t2; t2 = s; }
-    tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+    if (t1 > tmin) { tmin = t1; axis = ai; }
+    if (t2 < tmax) { tmax = t2; exitAxis = ai; }
     if (tmin > tmax) return null;
   }
-  return tmin >= 0 ? tmin : (tmax >= 0 ? tmax : null);
+  if (tmin >= 0 && axis >= 0) return { t: tmin, axis, exit: false };
+  // Origin inside: tmin never rose, so the first face the ray can still meet is the far wall.
+  if (tmax >= 0) return { t: tmax, axis: exitAxis, exit: true };
+  return null;
 }
 
 // The public raycast: terrain always, bodies when asked. Honours ignoreEntities / excludeTags /
@@ -180,7 +317,7 @@ export function integrate(rt, dt) {
   for (const obj of rt.objects.values()) {
     if (obj.dead) continue;
     const body = obj.physics?.body;
-    if (!body) continue;
+    if (!body || body === "static") continue; // scenery never integrates: gravity would jitter it against the clamp
 
     if (body === "kinematic") {
       // Driven by script: clear any forces and just apply gravity + keep the pose.
@@ -214,7 +351,7 @@ export function integrate(rt, dt) {
   }
   shove(rt, dt);
   for (const obj of rt.objects.values()) {
-    if (obj.dead || !obj.physics?.body) continue;
+    if (obj.dead || !obj.physics?.body || obj.physics.body === "static") continue;
     // A frozen hull (the help-pause) is pinned on the ground plane. Its suspension forces must keep running
     // or it would fall through the terrain, but on camber their lateral component outruns the side-grip cap
     // and rolls it. Pinned after the shove so that path is covered too; y stays so gravity still settles it.

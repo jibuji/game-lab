@@ -103,5 +103,18 @@ export function geometry(ctx) {
 
 export function collider(ctx) {
   const { len = 8, h = 1.7, w = 1.5 } = ctx.params;
-  box(ctx, 0, -0.6, 0, len, h + 0.6, w);
+  const items = ctx.params.items;
+  if (!items?.length) {
+    box(ctx, 0, -0.6, 0, len, h * 0.75 + 0.6, w);
+    return;
+  }
+  // One body box per scattered item, the same anchor, lift and size the body layer in geometry()
+  // draws (ground sampled through the run's go point, sunk 0.6 into it). Crowns are leaves. A tank
+  // meets the trunk wall.
+  const [gx, gz] = ctx.params.go ?? [0, 0];
+  const gy0 = ctx.groundY(gx, gz);
+  for (const it of items) {
+    const y = ctx.groundY(it[0] + gx, it[1] + gz) - gy0;
+    box(ctx, it[0], y - 0.6, it[1], it[3], it[4] * 0.75 + 0.6, w, (it[2] * Math.PI) / 180);
+  }
 }

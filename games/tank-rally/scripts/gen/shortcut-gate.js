@@ -44,6 +44,8 @@ export function geometry(ctx) {
   if (chev.length) { ctx.color("oklch(0.95 0.02 90)"); ctx.roughness(0.7); for (const c of chev) up(ctx, c); }
 }
 export function collider(ctx) {
-  const { span = 6.2 } = ctx.params;
-  for (const sx of [-1, 1]) box(ctx, sx * span, ctx.groundY(sx * span, 0) - 0.6, 0, 0.9, 9, 0.9, 0, false);
+  const { span = 6.2, clear = 5.4 } = ctx.params;
+  // the box tops out where geometry() tops the pylon stripes: top = clear + 1.6 above the ground
+  const top = clear + 1.6;
+  for (const sx of [-1, 1]) box(ctx, sx * span, ctx.groundY(sx * span, 0) - 0.6, 0, 0.9, top + 0.6, 0.9, 0, false);
 }

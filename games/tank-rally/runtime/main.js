@@ -7,6 +7,7 @@ import { Input } from "./engine/input.js";
 import { Audio } from "./engine/audio.js";
 import { Hud } from "./engine/hud.js";
 import { integrate } from "./builtins/physics.js";
+import { wireStaticColliders } from "./builtins/colliders.js";
 import { stepTweens } from "./builtins/tween.js";
 import { loadWorld, loadModule } from "./loader/tree.js";
 import { t } from "../scripts/i18n/index.js";
@@ -184,6 +185,10 @@ async function placeStatics(runtime, renderer) {
   // definitions arrive hands the renderer a queue of empty groups, which ensureMesh then refuses to
   // revisit — the whole world ends up invisible.
   await runtime.settle();
+  // Wall-like scenery (issue #31) takes its solid colliders here. Objects are whole and their feet
+  // resolved, and the mesh builds below need nothing from this. A collider that fails to build logs
+  // and leaves that object pass-through, the same way a mesh build failure leaves it invisible.
+  await wireStaticColliders(runtime);
   for (const obj of runtime.objects.values()) await renderer.ensureMesh(obj);
 }
 
