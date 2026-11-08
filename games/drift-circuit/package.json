@@ -7,6 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "node build.mjs",
     "i18n": "node tools/i18n-check.mjs",
+    "meta": "node tools/meta-check.mjs",
     "deploy": "wrangler deploy",
     "preview": "wrangler dev"
   },
