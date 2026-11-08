@@ -228,6 +228,8 @@ function applyStaticCard() {
     const key = el.getAttribute("data-i18n");
     if (key) el.textContent = t(key);
   });
+  // the section's aria-label is part of the copy too — swap it with the rest
+  document.querySelector(".crawl-card")?.setAttribute("aria-label", t("seo.about"));
 }
 
 /**

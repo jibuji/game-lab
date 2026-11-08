@@ -38,6 +38,8 @@ export function applySeoCard() {
   set('seo-faq2a', t('seo.faq2a'));
   set('seo-faq3q', t('seo.faq3q'));
   set('seo-faq3a', t('seo.faq3a'));
+  // the section's aria-label is part of the copy too — swap it with the rest
+  document.querySelector('.crawl-card')?.setAttribute('aria-label', t('seo.about'));
 }
 
 applySeoCard();

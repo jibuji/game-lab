@@ -46,6 +46,8 @@ export function applySeoCard(): void {
     const el = document.getElementById(id);
     if (el) el.textContent = t(key);
   }
+  // the section's aria-label is part of the copy too — swap it with the rest
+  document.querySelector('.crawl-card')?.setAttribute('aria-label', t('seo.about'));
 }
 
 export function mountSeoCard(): void {
