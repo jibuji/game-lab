@@ -97,7 +97,10 @@ chevron-se-0:
   tags: [scenery, marker]
 hedge-se-w:
   feetPosition: {x: 108, y: {terrain: 0}, z: 40}
-  primitive: {kind: scripted, params: {go: [108,40], items: [[75.19,-17.43,-149.04,10,1.8,9331],[66.62,-12.28,-149.04,10,1.8,9006],[59.76,-8.17,-149.04,10,1.8,1457],[31.18,-3.02,-149.04,10,1.8,7188],[24.32,1.09,-149.04,10,1.8,9196],[28.47,-2.56,-116.57,10,1.8,5776],[24.89,4.6,-116.57,10,1.8,1855],[20.42,13.54,-116.57,10,1.8,5328],[16.84,20.7,-116.57,10,1.8,3807],[12.37,29.64,-116.57,10,1.8,5517],[10.64,22.58,-51.34,10,1.8,2409],[16.89,30.39,-51.34,10,1.8,4145],[21.89,36.64,-51.34,10,1.8,4569],[28.13,44.45,-51.34,10,1.8,5055],[23.13,50.69,-51.34,10,1.8,9961]]}, script: scripts/gen/hedge.js}
+  # 2026-11-08 (#34): three runs stood in the lanes — the one across the gravel at the gully entry is
+  # gone (the field edge breaks where the cut passes, as the paddock fence does at the shortcut gate)
+  # and the two at the rejoin are gone (the row now ends one run short of the lane, at item 13).
+  primitive: {kind: scripted, params: {go: [108,40], items: [[75.19,-17.43,-149.04,10,1.8,9331],[66.62,-12.28,-149.04,10,1.8,9006],[31.18,-3.02,-149.04,10,1.8,7188],[24.32,1.09,-149.04,10,1.8,9196],[28.47,-2.56,-116.57,10,1.8,5776],[24.89,4.6,-116.57,10,1.8,1855],[20.42,13.54,-116.57,10,1.8,5328],[16.84,20.7,-116.57,10,1.8,3807],[12.37,29.64,-116.57,10,1.8,5517],[10.64,22.58,-51.34,10,1.8,2409],[16.89,30.39,-51.34,10,1.8,4145],[21.89,36.64,-51.34,10,1.8,4569]]}, script: scripts/gen/hedge.js}
   id: hedge-se-w
   tags: [scenery, planting]
 crowd-gully:
@@ -123,7 +126,10 @@ rocks-gully:
   tags: [scenery, planting]
 hedge-gully:
   feetPosition: {x: 146, y: {terrain: 0}, z: 50}
-  primitive: {kind: scripted, params: {go: [146,50], items: [[30.07,-50.76,-96.15,14,2.3,41],[4.29,-35.43,-96.15,14,2.3,42],[26.22,-14.97,-96.15,14,2.3,43],[0.43,0.36,-96.15,14,2.3,44],[17.24,23.18,-113.3,14,2.3,45],[-11.93,30.21,-113.3,14,2.3,46],[2.99,56.24,-113.3,14,2.3,47],[-24.59,59.6,-113.3,14,2.3,48]]}, script: scripts/gen/hedge.js}
+  # 2026-11-08 (#34): two runs stood in the lanes. Item 42 crossed the loop's west line where the road
+  # cuts the belt — it now sits midway between items 41/43 on the east line. Item 48 poked across the
+  # elbow centreline — moved 23 m along its own line, past the outside of the corner.
+  primitive: {kind: scripted, params: {go: [146,50], items: [[30.07,-50.76,-96.15,14,2.3,41],[28.13,-32.87,-96.15,14,2.3,42],[26.22,-14.97,-96.15,14,2.3,43],[0.43,0.36,-96.15,14,2.3,44],[17.24,23.18,-113.3,14,2.3,45],[-11.93,30.21,-113.3,14,2.3,46],[2.99,56.24,-113.3,14,2.3,47],[-33.73,80.19,-113.3,14,2.3,48]]}, script: scripts/gen/hedge.js}
   id: hedge-gully
   tags: [scenery, planting]
 grandstand-gully:

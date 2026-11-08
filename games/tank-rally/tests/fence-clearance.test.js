@@ -1,13 +1,17 @@
-// No fence stands on the racing surface.
+// No fence or hedgerow stands on the racing surface.
 //
 // The paddock fences are authored in the scene cells as world-space segments (feetPosition + yaw +
 // len, rails centred on that line). When the road widened to 20 m (2026-09-30) the west start/finish
 // line and the southeast elbow line were left standing inside the asphalt: the tank drove through
-// fence rails lying across the racing line (issue #30). This gate keeps every scripted fence half a
-// metre clear of every drivable lane's edge — the fence's own half-thickness (0.15 m) and the graded
-// verge live in that margin, and the tightest surviving fences sit 0.9–1.9 m off the edge by intent.
-// The gully shortcut is a lane too: its own half-width gates it, and fence-se-w-0's rail once crossed
-// its centreline right under the SHORTCUT gate.
+// fence rails lying across the racing line (issue #30). The gully shortcut is a lane too: its own
+// half-width gates it, and fence-se-w-0's rail once crossed its centreline right under the SHORTCUT
+// gate.
+//
+// hedge.js scatter runs carry the same defect class (issue #34): five stood in the lanes, unseen by
+// the fence-only gate. Both scenery kinds now hold one contract — the run's BODY keeps 0.35 m of
+// verge off every lane's edge (crown lumps may overhang that verge by ~0.3 m; they never reach the
+// asphalt). Where a road cuts a hedgerow line, the line breaks — same treatment the paddock fences
+// got at the shortcut gate.
 
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
@@ -80,7 +84,38 @@ function fences() {
   return out;
 }
 
-describe("fence clearance to the racing line", () => {
+// Scatter hedge runs: params.items = [[x, z, yaw, len, h, seed], …] placed in the params.go frame —
+// hedge.js itself builds each run's world centreline as go + local (feetPosition plays no part, so
+// neither does this gate).
+function hedges() {
+  const out = [];
+  for (const file of readdirSync(CELL_DIR).filter((f) => f.endsWith(".scene"))) {
+    const cell = parseScene(readFileSync(join(CELL_DIR, file), "utf8"), file);
+    for (const obj of Object.values(cell.objects)) {
+      if (obj?.primitive?.script !== "scripts/gen/hedge.js") continue;
+      const p = obj.primitive.params ?? {};
+      const [gx, gz] = p.go ?? [0, 0];
+      for (const it of p.items ?? []) {
+        const yaw = (it[2] * Math.PI) / 180;
+        const dx = (Math.cos(yaw) * it[3]) / 2, dz = (-Math.sin(yaw) * it[3]) / 2;
+        const cx = gx + it[0], cz = gz + it[1];
+        out.push({ id: obj.id, cell: file, a: [cx - dx, cz - dz], b: [cx + dx, cz + dz] });
+      }
+    }
+  }
+  return out;
+}
+
+// Every scenery kind's body keeps VERGE metres of graded ground off the lane edge. The fence rail
+// (0.15 m half-thickness) yields the gate's original half + 0.5; the hedge body (hedge.js w = 1.5)
+// its half + 1.1.
+const VERGE = 0.35;
+const SCENERY = [
+  { bodyHalf: 0.15, runs: fences },
+  { bodyHalf: 0.75, runs: hedges },
+];
+
+describe("scenery clearance to the racing line", () => {
   it("the track data carries every lane this gate measures", () => {
     expect(track.points.length).toBeGreaterThan(8);
     expect(half).toBeGreaterThan(5);
@@ -94,21 +129,23 @@ describe("fence clearance to the racing line", () => {
     expect(circuit.road.half).toBe(half);
   });
 
-  it("every fence sits clear of the asphalt", () => {
-    const fs = fences();
-    // an empty offenders list proves nothing when no fence was measured
-    expect(fs.length).toBeGreaterThan(0);
+  it("every fence and hedgerow sits clear of the asphalt", () => {
     const offenders = [];
-    for (const f of fs) {
-      for (const lane of LANES) {
-        const last = lane.closed ? lane.pts.length : lane.pts.length - 1;
-        const clear = lane.half + 0.5;
-        let min = Infinity;
-        for (let i = 0; i < last; i++) {
-          const b = lane.pts[lane.closed ? (i + 1) % lane.pts.length : i + 1];
-          min = Math.min(min, segmentDistance(f.a, f.b, lane.pts[i], b));
+    for (const kind of SCENERY) {
+      const runs = kind.runs();
+      // an empty offenders list proves nothing when no run of this kind was measured
+      expect(runs.length).toBeGreaterThan(0);
+      for (const f of runs) {
+        for (const lane of LANES) {
+          const last = lane.closed ? lane.pts.length : lane.pts.length - 1;
+          const clear = lane.half + kind.bodyHalf + VERGE;
+          let min = Infinity;
+          for (let i = 0; i < last; i++) {
+            const b = lane.pts[lane.closed ? (i + 1) % lane.pts.length : i + 1];
+            min = Math.min(min, segmentDistance(f.a, f.b, lane.pts[i], b));
+          }
+          if (min <= clear) offenders.push(`${f.id} (${f.cell}): ${min.toFixed(2)} m from the ${lane.name} centreline, needs > ${clear} m`);
         }
-        if (min <= clear) offenders.push(`${f.id} (${f.cell}): ${min.toFixed(2)} m from the ${lane.name} centreline, needs > ${clear} m`);
       }
     }
     expect(offenders).toEqual([]);
