@@ -232,7 +232,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
 // --- hub shell (plain files, no build step) ---
-for (const f of ["index.html", "404.html"]) {
+for (const f of ["index.html", "404.html", "privacy.html"]) {
   fs.copyFileSync(path.join(HERE, f), path.join(OUT, f));
 }
 for (const f of ["_headers", "_redirects", "robots.txt"]) {
@@ -265,6 +265,8 @@ for (const f of ["_headers", "_redirects", "robots.txt"]) {
       let paths;
       if (game) {
         paths = [`games/${game[1]}`, "site/build.mjs", "site/src/feedback/feedback.js"];
+      } else if (loc === "https://tot.hk/privacy.html") {
+        paths = ["site/privacy.html", "site/build.mjs"];
       } else {
         if (loc !== "https://tot.hk/") console.warn(`sitemap: unrecognized loc ${loc}, using hub sources`);
         paths = ["site/index.html", "site/media", "site/build.mjs", "site/src/ads.config.json"];
