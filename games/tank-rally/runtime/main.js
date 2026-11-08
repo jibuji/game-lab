@@ -9,11 +9,79 @@ import { Hud } from "./engine/hud.js";
 import { integrate } from "./builtins/physics.js";
 import { stepTweens } from "./builtins/tween.js";
 import { loadWorld, loadModule } from "./loader/tree.js";
-import { t } from "../scripts/i18n/index.js";
+import { t, onLocaleChange } from "../scripts/i18n/index.js";
 
 const canvas = document.getElementById("view");
 const overlay = document.getElementById("hud");
 const bootMsg = document.getElementById("boot");
+
+// The content card at the end of index.html: zh copy ships in the HTML so a crawler
+// that never runs script still reads it; this rewrites the nodes to the live locale
+// and follows switches. Key literals live HERE, quoted, because tools/i18n-check.mjs
+// counts references only in scripts/ui.js and runtime/main.js.
+const SEO_TEXT = [
+  ["seo-about", "seo.about"],
+  ["seo-h1", "seo.h1"],
+  ["seo-lead", "seo.lead"],
+  ["seo-pitch", "seo.pitch"],
+  ["seo-chip1", "seo.chip1"],
+  ["seo-chip2", "seo.chip2"],
+  ["seo-chip3", "seo.chip3"],
+  ["seo-chip4", "seo.chip4"],
+  ["seo-chip5", "seo.chip5"],
+  ["seo-hub", "seo.hub"],
+  ["seo-sib1", "seo.sib1"],
+  ["seo-sib2", "seo.sib2"],
+  ["seo-helph", "seo.helph"],
+  ["seo-help1", "seo.help1"],
+  ["seo-help2", "seo.help2"],
+  ["seo-help3", "seo.help3"],
+  ["seo-help4", "seo.help4"],
+  ["seo-help5", "seo.help5"],
+  ["seo-help6", "seo.help6"],
+  ["seo-playh", "seo.playh"],
+  ["seo-playb", "seo.playb"],
+  ["seo-playb2", "seo.playb2"],
+  ["seo-faqh", "seo.faqh"],
+  ["seo-faq1q", "seo.faq1q"],
+  ["seo-faq1a", "seo.faq1a"],
+  ["seo-faq2q", "seo.faq2q"],
+  ["seo-faq2a", "seo.faq2a"],
+  ["seo-faq3q", "seo.faq3q"],
+  ["seo-faq3a", "seo.faq3a"],
+];
+
+function applySeoCard() {
+  for (const [id, key] of SEO_TEXT) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t(key);
+  }
+}
+
+applySeoCard();
+onLocaleChange(applySeoCard);
+
+// The About button (next to the game-lab chip) opens the card as a fullscreen
+// scroll layer; Escape closes it. The Escape listener runs in capture and stops
+// propagation while the overlay is open, so the HUD's own Escape handler (quit)
+// never fires behind it; closed, it intercepts nothing.
+const aboutButton = document.getElementById("seo-about");
+const seoCard = document.querySelector(".crawl-card");
+if (aboutButton && seoCard) {
+  const closeSeoCard = () => { seoCard.classList.remove("open"); aboutButton.focus(); };
+  aboutButton.addEventListener("click", () => {
+    if (seoCard.classList.contains("open")) { closeSeoCard(); return; }
+    seoCard.classList.add("open");
+    if (!seoCard.hasAttribute("tabindex")) seoCard.tabIndex = -1;
+    seoCard.focus();
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && seoCard.classList.contains("open")) {
+      e.stopPropagation();
+      closeSeoCard();
+    }
+  }, true);
+}
 
 async function boot() {
   bootMsg.textContent = t("boot.loading");
