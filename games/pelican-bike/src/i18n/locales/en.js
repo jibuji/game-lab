@@ -142,7 +142,7 @@ export default {
   'ach.fish1': 'First fish',
   'ach.fish1.sub': 'Mouth open, lunch served',
   'ach.golden': 'Golden legend',
-  'ach.golden.sub': 'Swallowed a golden fish (+5)',
+  'ach.golden.sub': 'Swallowed a golden fish',
   'ach.fish10': 'Ten fish in',
   'ach.fish10.sub': 'The pouch is getting heavy',
   'ach.fish50': 'Coast fish king',

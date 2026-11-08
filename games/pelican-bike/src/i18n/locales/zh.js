@@ -142,7 +142,7 @@ export default {
   'ach.fish1': '第一条鱼',
   'ach.fish1.sub': '张嘴就是干饭',
   'ach.golden': '金色传说',
-  'ach.golden.sub': '吞下了一条金鱼 (+5)',
+  'ach.golden.sub': '吞下了一条金鱼',
   'ach.fish10': '十鱼到手',
   'ach.fish10.sub': '喉囊开始沉甸甸了',
   'ach.fish50': '海岸渔王',

@@ -550,6 +550,8 @@ function updateLighting(dt) {
 const tmpV = new THREE.Vector3();
 const tmpV2 = new THREE.Vector3();
 const mouthW = new THREE.Vector3();
+// 空闲多少秒没转向，自动驾驶接管车道；断链提示同样以它区分人和自动驾驶
+const STEER_IDLE = 4;
 const gripL = new THREE.Vector3();
 const gripR = new THREE.Vector3();
 const lookTarget = new THREE.Vector3();
@@ -601,7 +603,7 @@ function updateRide(dt) {
   if (steerIn) {
     S.lastSteer = S.time;
     S.laneTarget = clamp(S.laneTarget + steerIn * 2.4 * dt, -2.15, 2.15);
-  } else if (settings.autopilot && S.time - S.lastSteer > 4) {
+  } else if (settings.autopilot && S.time - S.lastSteer > STEER_IDLE) {
     const next = nextFish(40);
     const want = next ? next.z : 0.9 + Math.sin(S.time * 0.23) * 0.7;
     S.laneTarget = damp(S.laneTarget, want, next ? 2.2 : 0.8, dt);
@@ -729,6 +731,8 @@ function honk() {
 const COMBO_CAP = 8;
 const COMBO_GAP = 100;
 const MISS_BEHIND = -2;
+// 嘴的横向咬鱼容差；断链判定对嘴的位置用同一容差，咬不到的鱼不断链
+const BEAK_TOL = 0.52;
 const LANES = [-1.8, -0.6, 0.6, 1.8];
 function nextFish(range) {
   let best = null;
@@ -785,7 +789,7 @@ function updateFishes(dt) {
     const dx = f.mesh.position.x - mouthW.x;
     const dz = f.mesh.position.z - mouthW.z;
     const dy = f.mesh.position.y - mouthW.y;
-    if (Math.abs(dx) < 0.45 + S.speed * dt && Math.abs(dz) < 0.52 && Math.abs(dy) < 0.6) {
+    if (Math.abs(dx) < 0.45 + S.speed * dt && Math.abs(dz) < BEAK_TOL && Math.abs(dy) < 0.6) {
       f.caught = 0;
       const steps = f.golden ? 2 : 1;
       S.streak = Math.min(COMBO_CAP, S.streak + steps);
@@ -816,8 +820,7 @@ function updateFishes(dt) {
     }
     if (rel < MISS_BEHIND && !f.missed) {
       f.missed = true;
-      // 嘴的左右容差大约 0.52；贴着这条鱼开过去又没咬到，才算断链
-      if (Math.abs(f.z - S.lane) < 0.58) breakCombo();
+      if (Math.abs(f.z - mouthW.z) < BEAK_TOL) breakCombo();
     }
     if (rel < -12) {
       f.active = false;
@@ -947,7 +950,7 @@ function breakCombo() {
   S.streak = 0;
   refreshScoreHud(true);
   // 自己在开的时候轻轻说一声；自动驾驶漏鱼不弹，免得闲置骑行被提示打断
-  if (was >= 2 && S.started && S.time - S.lastSteer < 6) {
+  if (was >= 2 && S.started && S.time - S.lastSteer <= STEER_IDLE) {
     toast('🫧', t('toast.comboRest'), t('toast.comboRestSub'));
   }
 }
