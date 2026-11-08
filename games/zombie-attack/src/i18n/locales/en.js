@@ -44,6 +44,14 @@ export default {
   "seo.faq2a": "No. This is an original lawn tower-defense homage, not an official game and not a port.",
   "seo.faq3q": "How do I get back to the hub?",
   "seo.faq3a": "Use Back to game-lab to return to tot.hk and pick another game. A phone browser works too, with no account; landscape is more comfortable.",
+  "seo.chip5": "One mower per lane",
+  "seo.playb2": "Every lane starts with one mower, and it runs once: clear the lane and it is gone for good — a lane that spent its mower gets no second chance. Familiar troublemakers: a newspaper zombie sprints once its paper is gone, a football zombie sprints in behind its helmet, and a screen-door zombie hides behind its door. Cherry bombs clear a 3×3 circle and jalapenos burn a whole lane — save the bursts for the most crowded wave.",
+  "seo.featureh": "Highlights",
+  "seo.feature": "Thirteen plants, thirteen jobs: sunflowers run the economy, peashooters deal the damage, wall-nuts hold the line, snow peas slow everything down. Seed slots are locked in at the start and cannot be changed — how a round goes is decided the moment you pick.",
+  "seo.faq4q": "How many zombies are there?",
+  "seo.faq4a": "Seven: basic, conehead, buckethead, flag, newspaper, football and screen-door — each with its own health and pace.",
+  "seo.faq5q": "What happens when I lose?",
+  "seo.faq5a": "The round ends when a zombie reaches the house. Restart it, or change the seed loadout and try again — and be extra careful with a lane whose mower is already spent.",
 
   /* ---- HUD chrome ---- */
   "hud.sunTitle": "Sun",
