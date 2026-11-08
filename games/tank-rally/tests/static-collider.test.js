@@ -15,6 +15,8 @@ const { wireStaticColliders, buildStaticCollider } = await import("../runtime/bu
 const fenceMod = await import("../scripts/gen/fence.js");
 const hedgeMod = await import("../scripts/gen/hedge.js");
 const barrierMod = await import("../scripts/gen/barrier.js");
+const gantryMod = await import("../scripts/gen/gantry.js");
+const { update: shellUpdate } = await import("../scripts/tank-shell.js");
 
 // A closed axis-aligned box as a tri soup, the exact shape a staticCollider carries: positions
 // (Float32Array of local xyz triplets), indices (Uint32Array triangles), bounds (bounding sphere).
@@ -315,6 +317,52 @@ test("a whitelisted script carrying an authored moving body keeps it and gets no
   expect(log.some((l) => l.includes("static collider skips moving body"))).toBe(true);
   expect(moving.physics).toEqual({ body: "dynamic", mass: 900 }); // untouched, not flipped to static
   expect(moving.staticCollider).toBeUndefined();
+});
+
+test("the gantry leg is the 1.8 m plinth below and the 1.0 m lattice above, not one solid box", async () => {
+  mods.set("scripts/gen/gantry.js", gantryMod);
+  const gantry = scripted("gantry-0", "scripts/gen/gantry.js", {});
+  const { rt } = runtimeWith(gantry);
+  await wireStaticColliders(rt);
+  // The towers stand at x = +/-13.2 (SPAN). A ray 0.7 m off a leg's axis at shaft height meets only
+  // drawn lattice beams, which are mostly air: it must pass. Below the plinth top the 1.8 m block
+  // the plinth draws is still solid, and inside the 1.0 m shaft the ray still connects.
+  expect(probe(rt, { x: 13.9, y: 5, z: -3 }, { x: 0, y: 0, z: 1 })).toBeNull();
+  const plinth = probe(rt, { x: 13.9, y: -0.2, z: -3 }, { x: 0, y: 0, z: 1 });
+  expect(plinth.id).toBe("gantry-0");
+  expect(plinth.distance).toBeCloseTo(2.1, 6); // the plinth -z face keeps its 0.9 m half-depth
+  const shaft = probe(rt, { x: 13.5, y: 5, z: -3 }, { x: 0, y: 0, z: 1 });
+  expect(shaft.id).toBe("gantry-0");
+  expect(shaft.distance).toBeCloseTo(2.5, 6); // the lattice -z face now sits 0.5 m off centre
+});
+
+test("a shell that meets a hedge dies on its face, the way tank-shell.js drives the cast", async () => {
+  mods.set("scripts/gen/hedge.js", hedgeMod);
+  const hedge = scripted("hedge-0", "scripts/gen/hedge.js", { go: [0, 0], items: [[0, 0, 0, 8, 2.3, 1]] });
+  const { rt } = runtimeWith(hedge);
+  await wireStaticColliders(rt);
+  // The real update(): a near-level shot along the run must die on the hedge face, and the scorch
+  // decal lands on that face with its normal — what makes the stop read as a hedge hit in play.
+  const events = [];
+  const ctx = {
+    __runtime: rt,
+    self: {
+      id: "shell-1", tags: ["shell"],
+      feetPosition: { x: 0, y: 1.6, z: -4 },
+      state: { vel: { x: 0, y: -0.4, z: 20 }, left: 60, ownerId: "owner-1" },
+    },
+    now: () => 1e6,
+    log: () => {},
+    getObject: (id) => rt.objects.get(id) ?? null,
+    emit: (topic, payload) => events.push([topic, payload]),
+    destroy: vi.fn(),
+  };
+  shellUpdate(ctx, 0.15); // a ~3.0 m step plus the bore's reach crosses the -z face at z = -0.75
+  expect(ctx.destroy).toHaveBeenCalledWith("shell-1");
+  const decal = events.find(([t]) => t === "decal");
+  expect(decal[1].position.z).toBeCloseTo(-0.75, 6);
+  expect(decal[1].normal.z).toBeCloseTo(-1, 6);
+  expect(events.some(([t]) => t === "fx")).toBe(true);
 });
 
 test("a missing or empty collider is logged and the object still turns static", async () => {

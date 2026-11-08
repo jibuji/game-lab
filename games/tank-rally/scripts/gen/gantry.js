@@ -60,5 +60,10 @@ export function geometry(ctx) {
   b.flush();
 }
 export function collider(ctx) {
-  for (const sx of [-1, 1]) box(ctx, sx * SPAN, ctx.groundY(sx * SPAN, 0) - 0.8, 0, 1.8, H + 2, 1.8, 0, false);
+  for (const sx of [-1, 1]) {
+    const g = ctx.groundY(sx * SPAN, 0);
+    // the plinth is the solid 1.8 m block it draws; above it the tower is a 1.0 m lattice, mostly air
+    box(ctx, sx * SPAN, g - 0.8, 0, 1.8, 1.1, 1.8, 0, false);
+    box(ctx, sx * SPAN, g + 0.3, 0, 1.0, H + 0.6 - g, 1.0);
+  }
 }
