@@ -184,7 +184,10 @@ function walk(dir, out = []) {
     it is written — the next helper spells it differently and the check must
     not go quiet. Dynamic keys (`card.${id}.name`) are covered by the catalog
     pass above. */
-const NAMESPACES = 'meta|hud|cardtype|card|tower|enemy|relic|lang';
+// `seo` is the crawlable content card in index.html (src/ui/seo-card.ts rewrites
+// those nodes); its keys are quoted as literals there, so the namespace must be
+// listed for the references to resolve and the keys not to read as dead.
+const NAMESPACES = 'meta|hud|cardtype|card|tower|enemy|relic|lang|seo';
 // Wrapped: `a|b\.x` binds as `a|(b\.x)`, which silently reduces the pattern
 // to "anything named lang". Cost one afternoon somewhere, once.
 const SHAPED = new RegExp(`["']((?:${NAMESPACES})\\.[A-Za-z0-9_.+-]+)["']`, 'g');
