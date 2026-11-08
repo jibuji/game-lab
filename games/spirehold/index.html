@@ -33,7 +33,8 @@
   <body>
     <div id="app"></div>
     <a href="https://tot.hk/" style="position:fixed;z-index:40;top:8px;left:8px;font:600 13px/1.3 sans-serif;color:#f6ecd8;background:rgba(0,0,0,.55);padding:6px 8px;border-radius:8px;text-decoration:none">返回 game-lab</a>
-    <button type="button" id="seo-about" class="crawl-about" style="position:fixed;z-index:40;top:8px;left:11rem;font:600 13px/1.3 sans-serif;color:#f6ecd8;background:rgba(0,0,0,.55);padding:6px 8px;border-radius:8px;border:0;cursor:pointer">游戏介绍</button>
+    <!-- z 90: above the open card (z 80) so the button stays tappable as the close control; there is no Escape key on a phone -->
+    <button type="button" id="seo-about" class="crawl-about" style="position:fixed;z-index:90;top:8px;left:11rem;font:600 13px/1.3 sans-serif;color:#f6ecd8;background:rgba(0,0,0,.55);padding:6px 8px;border-radius:8px;border:0;cursor:pointer">游戏介绍</button>
     <section class="crawl-card" aria-label="尖塔要塞游戏介绍">
       <h1 id="seo-h1">尖塔要塞</h1>
       <p id="seo-lead">尖塔要塞把塔防和牌组构筑装进同一局：怪物沿路一波波推进，你在地上建塔拦截，手里再用能量打出攻击、技能和能力牌。每张牌都有取舍，每座塔都要挑位置，牌和塔要互相接应才守得住；守不住的，多半是牌和塔各打各的。</p>

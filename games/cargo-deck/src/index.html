@@ -26,7 +26,8 @@
 <canvas id="c"></canvas>
 <div id="ui"></div>
 <a href="https://tot.hk/" style="position:fixed;z-index:40;top:8px;right:8px;font:600 13px/1.3 sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:6px 8px;border-radius:8px;text-decoration:none">返回 game-lab</a>
-<button type="button" id="seo-about" class="crawl-about" style="position:fixed;z-index:40;top:8px;right:11rem;font:600 13px/1.3 sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:6px 8px;border-radius:8px;border:0;cursor:pointer">游戏介绍</button> <!-- i18n-skip -->
+<!-- z 90: above the open card (z 80) so the button stays tappable as the close control; there is no Escape key on a phone -->
+<button type="button" id="seo-about" class="crawl-about" style="position:fixed;z-index:90;top:8px;right:11rem;font:600 13px/1.3 sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:6px 8px;border-radius:8px;border:0;cursor:pointer">游戏介绍</button> <!-- i18n-skip -->
 <!-- 内容卡：zh 默认文案直接进 HTML 给爬虫读；seo-card.js 按当前语言重写这些节点。 i18n-skip -->
 <section class="crawl-card" aria-label="货舱甲板游戏介绍"> <!-- i18n-skip -->
   <h1 id="seo-h1">货舱甲板</h1> <!-- i18n-skip -->

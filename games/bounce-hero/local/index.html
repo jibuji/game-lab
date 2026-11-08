@@ -117,7 +117,8 @@
        正确的做法是把 aria-label 加到 canvas 元素上，那是运行时的事，见 bug-inventory D3。 -->
   <div id="app"></div>
   <a href="https://tot.hk/" style="position:fixed;z-index:40;top:8px;left:8px;font:600 13px/1.3 sans-serif;color:#143018;background:rgba(255,255,255,.82);padding:6px 8px;border-radius:8px;text-decoration:none">返回 game-lab</a>
-  <button type="button" id="seo-about" class="crawl-about" data-i18n="seo.about" style="position:fixed;z-index:40;top:8px;left:11rem;font:600 13px/1.3 sans-serif;color:#143018;background:rgba(255,255,255,.82);padding:6px 8px;border-radius:8px;border:0;cursor:pointer">游戏介绍</button>
+  <!-- z 90: above the open card (z 80) so the button stays tappable as the close control; there is no Escape key on a phone -->
+  <button type="button" id="seo-about" class="crawl-about" data-i18n="seo.about" style="position:fixed;z-index:90;top:8px;left:11rem;font:600 13px/1.3 sans-serif;color:#143018;background:rgba(255,255,255,.82);padding:6px 8px;border-radius:8px;border:0;cursor:pointer">游戏介绍</button>
   <div id="hud-host" role="region" aria-label="游戏界面信息"></div>
   <!-- 纯装饰性视觉覆盖层（暗角 / 受伤白闪），无任何文本，读屏器本就不该念 -->
   <div id="vignette" aria-hidden="true"></div>
