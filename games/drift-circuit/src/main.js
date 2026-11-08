@@ -6,10 +6,13 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { LAYOUTS } from './layouts.js';
 import { MAPS, MODES } from './maps.js';
+import { RACE_MODE, isRaceMode, isTimeAttack } from './raceMode.js';
+import { GhostStore, LapRecorder, poseAt, ghostDelta } from './ghost.js';
+import { evaluateStars, softTargetMs, perfectTarget } from './stars.js';
 import { Track } from './track.js';
 import { buildSky, buildClouds, buildGround, buildWater, buildMountains, Batch, makeNoise } from './world.js';
 import { buildProps, isFree } from './props.js';
-import { buildCar, CAR_SKINS } from './carModel.js';
+import { buildCar, CAR_SKINS, ghostifyCar } from './carModel.js';
 import { PlayerCar, TUNE, NO_INPUT } from './vehicle.js';
 import { AICar, AI_NAMES } from './ai.js';
 import { Particles, SkidMarks } from './effects.js';
@@ -103,8 +106,19 @@ const MOUNTAINS = {
 
 class Game {
   constructor() {
-    this.settings = Object.assign({ map: 'city', mode: 'speed', skin: 0, laps: 2, diff: 1, quality: IS_TOUCH ? 'mid' : 'high', song: 0 }, this.load());
+    this.settings = Object.assign({ map: 'city', mode: RACE_MODE.speed, skin: 0, laps: 2, diff: 1, quality: IS_TOUCH ? 'mid' : 'high', song: 0 }, this.load());
+    if (!isRaceMode(this.settings.mode)) this.settings.mode = RACE_MODE.speed;
     if (!LAPS.includes(this.settings.laps)) this.settings.laps = 3;
+    if (!this.settings.ghosts || typeof this.settings.ghosts !== 'object' || Array.isArray(this.settings.ghosts)) this.settings.ghosts = {};
+    if (!this.settings.lastStars || typeof this.settings.lastStars !== 'object' || Array.isArray(this.settings.lastStars)) this.settings.lastStars = {};
+    this.ghostStore = GhostStore.attach(this.settings, () => this.save());
+    this.timeAttack = false;
+    this.recorder = null;
+    this.ghostModel = null;
+    this.ghostRec = null;
+    this.ghostPose = null;
+    this.lineCrossTime = null;
+    this.pbAtStartMs = 0;
     this.canvas = $('gl');
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.NeutralToneMapping;
@@ -143,8 +157,9 @@ class Game {
     // 语言切换：小按钮常驻右上角，菜单里在顶角、比赛中让位到小地图下方
     document.querySelectorAll('#lang button').forEach((b) => {
       b.addEventListener('click', () => {
-        setLocale(b.dataset.loc);
-        applyStaticText();
+        // 语言真的变了时，onLocaleChange 会先刷静态文案再重绘结算；
+        // 这里再刷一次会把结算标题盖回 data-i18n 的默认句。
+        if (!setLocale(b.dataset.loc)) applyStaticText();
         b.blur();
       });
     });
@@ -234,7 +249,7 @@ class Game {
     const opts = (el, list, label, sub) => {
       el.innerHTML = list.map((it, i) => `<div class="opt" data-i="${i}">${label(it, i)}${sub ? `<small>${sub(it, i)}</small>` : ''}</div>`).join('');
     };
-    opts($('modes'), MODES, (m) => t('mode.' + m.id + '.name'), (m) => t('mode.' + m.id + '.desc'));
+    opts($('modes'), MODES, (m) => t('mode.' + m.id + '.name'), (m) => this.modeSub(m));
     opts($('laps'), LAPS, (l) => (l === 1 ? t('menu.lap1') : t('menu.lapsN', { n: l })));
     opts($('diff'), DIFFS, (d, i) => t('diff.' + i));
     opts($('quality'), QUALITY, (q) => t('quality.' + q.id));
@@ -244,7 +259,16 @@ class Game {
   refreshMenuSel() {
     const S = this.settings;
     document.querySelectorAll('#maps .map').forEach((e) => e.classList.toggle('sel', e.dataset.id === S.map));
-    $('modes').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', MODES[e.dataset.i].id === S.mode));
+    $('modes').querySelectorAll('.opt').forEach((e) => {
+      const m = MODES[e.dataset.i];
+      e.classList.toggle('sel', m.id === S.mode);
+      const sub = e.querySelector('small');
+      if (sub) sub.textContent = this.modeSub(m);
+    });
+    const ta = isTimeAttack(S.mode);
+    $('diff').classList.toggle('off', ta);
+    $('diffnote').classList.toggle('hidden', !ta);
+    this.renderPbHint();
     $('laps').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', LAPS[e.dataset.i] === S.laps));
     $('diff').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', +e.dataset.i === S.diff));
     $('quality').querySelectorAll('.opt').forEach((e) => e.classList.toggle('sel', QUALITY[e.dataset.i].id === S.quality));
@@ -286,6 +310,31 @@ class Game {
     refresh();
   }
 
+  modeSub(m) {
+    return t('mode.' + m.id + '.desc') + this.starMark(m.id);
+  }
+
+  starMark(modeId) {
+    const n = this.settings.lastStars?.[this.settings.map]?.[modeId];
+    if (n == null || n === '') return '';
+    const k = Math.max(0, Math.min(3, n | 0));
+    return ` ${'★'.repeat(k)}${'☆'.repeat(3 - k)}`;
+  }
+
+  renderPbHint() {
+    const hint = $('pbhint');
+    const rec = isTimeAttack(this.settings.mode) ? this.ghostStore.get(this.settings.map) : null;
+    if (!rec) {
+      hint.classList.add('hidden');
+      hint.textContent = '';
+      return;
+    }
+    let text = t('menu.pbLap', { time: formatTime(rec.bestLapMs / 1000) });
+    if (rec.bestRaceMs > 0) text += ' · ' + t('menu.pbRace', { time: formatTime(rec.bestRaceMs / 1000) });
+    hint.textContent = text;
+    hint.classList.remove('hidden');
+  }
+
   toMenu() {
     ['pause', 'result'].forEach((i) => $(i).classList.add('hidden'));
     $('menu').classList.remove('hidden');
@@ -293,6 +342,8 @@ class Game {
     this.hud.show(false);
     this.hud.countdown('');
     this.startDemo();
+    this.renderMenuTexts();
+    this.refreshMenuSel();
   }
 
   onKey(code) {
@@ -398,9 +449,35 @@ class Game {
   disposeLevel() {
     this.clearRacers();
     if (this.items) { this.items.dispose(); this.items = null; }
+    this.clearGhost();
     this.level.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     this.scene.remove(this.level);
     this.level = null;
+  }
+
+  clearGhost() {
+    const model = this.ghostModel;
+    this.ghostModel = null;
+    this.ghostRec = null;
+    this.ghostPose = null;
+    if (!model) return;
+    this.scene.remove(model);
+    model.traverse((o) => {
+      if (o.isSprite || !o.material) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) m.dispose?.();
+    });
+  }
+
+  spawnGhost(rec) {
+    this.clearGhost();
+    if (!rec) return;
+    const model = buildCar(CAR_SKINS[this.settings.skin], {});
+    ghostifyCar(model);
+    model.visible = false;
+    this.scene.add(model);
+    this.ghostModel = model;
+    this.ghostRec = rec;
   }
 
   clearRacers() {
@@ -423,8 +500,9 @@ class Game {
     for (let i = skins.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [skins[i], skins[j]] = [skins[j], skins[i]]; }
     const names = [...AI_NAMES];
     for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
-    const total = 6;
-    const playerSlot = withPlayer ? 3 : -1;
+    const solo = withPlayer && this.timeAttack;
+    const total = solo ? 1 : 6;
+    const playerSlot = withPlayer ? (solo ? 0 : 3) : -1;
     let ai = 0;
     for (let k = 0; k < total; k++) {
       const d = -14 - Math.floor(k / 2) * 11;
@@ -433,7 +511,7 @@ class Game {
       if (k === playerSlot) {
         const model = buildCar(CAR_SKINS[S.skin], { isPlayer: true });
         r = new PlayerCar(this.track, model, '我'); // i18n-skip：stable id，显示经 tRacer 解析
-        r.reset(d, lat);
+        r.reset(solo ? -14 : d, solo ? 0 : lat);
       } else {
         const skin = CAR_SKINS[withPlayer ? skins[ai % skins.length] : (k + S.skin) % CAR_SKINS.length];
         const model = buildCar(skin, { name: names[ai % names.length] });
@@ -448,7 +526,7 @@ class Game {
       r.itemTimer = 2 + rnd() * 2;
       r.finished = false;
       r.finishTime = 0;
-      r.stats = { drift: 0, small: 0, perfect: 0, double: 0, nitro: 0, crash: 0, top: 0, land: 0 };
+      r.stats = { drift: 0, small: 0, perfect: 0, double: 0, nitro: 0, crash: 0, top: 0, land: 0, fills: 0 };
       if (r.isPlayer) {
         r.lapsDone = -1;
         r.owed = true;
@@ -466,6 +544,9 @@ class Game {
   startDemo() {
     if (!this.track) return;
     this.state = 'menu';
+    this.timeAttack = false;
+    this.clearGhost();
+    this.recorder = null;
     this.makeRacers(false);
     this.raceTime = 0;
     this.demoTarget = 0;
@@ -477,11 +558,18 @@ class Game {
     if (this.loading) return;
     this.audio.init();
     ['menu', 'pause', 'result'].forEach((i) => $(i).classList.add('hidden'));
-    this.itemMode = this.settings.mode === 'item';
+    this.itemMode = this.settings.mode === RACE_MODE.item;
+    this.timeAttack = isTimeAttack(this.settings.mode);
     this.makeRacers(true);
     if (this.items) this.items.dispose();
     this.items = this.itemMode ? new ItemSystem(this.scene, this.track, this, mulberry32(Date.now() & 0xffff)) : null;
     this.hud.setItemMode(this.itemMode);
+    this.hud.setTimeAttack(this.timeAttack);
+    this.lineCrossTime = null;
+    this.recorder = this.timeAttack ? new LapRecorder() : null;
+    const stored = this.timeAttack ? this.ghostStore.get(this.map.id) : null;
+    this.pbAtStartMs = stored ? stored.bestLapMs : 0;
+    this.spawnGhost(this.timeAttack ? stored : null);
     this.hud.show(true);
     $('touch').classList.toggle('hidden', !IS_TOUCH);
     this.fx.skids.clear();
@@ -578,6 +666,10 @@ class Game {
       r.syncModel(dt);
       this.updateProgress(r);
     }
+    if (this.timeAttack && this.recorder && racing && P && !P.finished) {
+      this.recorder.tick(dt, { x: P.x, y: P.y, z: P.z, h: P.h, s: P.s, d: P.d });
+    }
+    this.updateGhost(dt);
     this.standings = [...this.racers].sort((a, b) => {
       if (a.finished && b.finished) return a.finishTime - b.finishTime;
       if (a.finished) return -1;
@@ -647,11 +739,15 @@ class Game {
       const d = r.d;
       if (!init) {
         if (r.lastD > 0.75 * L && d < 0.25 * L) {
-          if (r.owed) { r.lapsDone++; r.owed = false; }
-          else if (r.half) { r.lapsDone++; r.half = false; this.onLap(r); }
+          if (r.owed) {
+            r.lapsDone++;
+            r.owed = false;
+            if (r.isPlayer && this.timeAttack && this.lineCrossTime == null) this.lineCrossTime = this.raceTime;
+          } else if (r.half) { r.lapsDone++; r.half = false; this.onLap(r); }
         } else if (r.lastD < 0.25 * L && d > 0.75 * L) {
           r.lapsDone--;
           r.owed = true;
+          if (r.isPlayer && r.lapsDone < 0) this.lineCrossTime = null;
         }
         if (d > 0.4 * L && d < 0.6 * L) r.half = true;
       }
@@ -670,11 +766,13 @@ class Game {
     const lapT = this.raceTime - (r.lapStart || 0);
     r.lapStart = this.raceTime;
     r.lapTimes.push(lapT);
+    if (r.isPlayer && this.timeAttack) this.commitLap(lapT);
     const laps = this.settings.laps;
     if (r.lapsDone >= laps && !r.finished) {
       r.finished = true;
       r.finishTime = this.raceTime;
       if (this.firstFinish < 0) this.firstFinish = this.raceTime;
+      if (r.isPlayer && this.timeAttack) this.ghostStore.tryRace(this.map.id, r.finishTime);
       if (r.isPlayer) {
         this.hud.message(t('msg.finished'), '#ffd23a');
         this.audio.play('finish');
@@ -697,7 +795,8 @@ class Game {
     if (this.state === 'finish') {
       this.finishT += dt;
       const allDone = this.racers.every((r) => r.finished);
-      if (this.finishT > 4 && (allDone || this.raceTime - this.firstFinish > 10 || this.finishT > 12)) this.showResults();
+      const wait = this.timeAttack ? 2.2 : 4;
+      if (this.finishT > wait && (allDone || this.raceTime - this.firstFinish > 10 || this.finishT > 12)) this.showResults();
       return;
     }
     if (this.firstFinish >= 0 && !P.finished) {
@@ -705,6 +804,90 @@ class Game {
       this.hud.finalCount(t('final.left', { n: Math.max(0, Math.ceil(left)) }));
       if (left <= 0) this.showResults();
     }
+  }
+
+  commitLap(lapT) {
+    if (!this.recorder) return;
+    const rec = this.recorder.close(lapT);
+    if (rec && this.ghostStore.tryLap(this.map.id, rec)) this.hud.message(t('msg.pb'), '#ffd23a');
+  }
+
+  // 幽灵与这一圈用同一条计时线。发车格纪录只在第 1 圈回放；飞驰圈纪录在越过起跑线之后回放。
+  ghostClock() {
+    const rec = this.ghostRec;
+    const P = this.player;
+    if (!rec || !P) return null;
+    const opening = P.lapsDone < 1;
+    if (rec.origin === 'grid') {
+      if (!opening) return null;
+      return Math.max(0, this.raceTime - (P.lapStart || 0));
+    }
+    if (opening) {
+      if (this.lineCrossTime == null) return null;
+      return Math.max(0, this.raceTime - this.lineCrossTime);
+    }
+    return Math.max(0, this.raceTime - (P.lapStart || 0));
+  }
+
+  updateGhost(dt) {
+    const model = this.ghostModel;
+    if (!model || !this.ghostRec) return;
+    const st = this.state;
+    if (st !== 'countdown' && st !== 'race') {
+      model.visible = false;
+      this.ghostPose = null;
+      return;
+    }
+    let t = null;
+    if (st === 'countdown') t = 0;
+    else {
+      const clock = this.ghostClock();
+      if (clock == null && this.ghostRec.origin === 'line' && this.player && this.player.lapsDone < 1) t = 0;
+      else t = clock;
+    }
+    const pose = t == null ? null : poseAt(this.ghostRec, t);
+    if (!pose) {
+      model.visible = false;
+      this.ghostPose = null;
+      return;
+    }
+    model.visible = true;
+    this.ghostPose = pose;
+    model.position.set(pose.x, pose.y, pose.z);
+    model.rotation.set(0, pose.h, 0, 'YXZ');
+    const wheels = model.userData.wheels;
+    if (wheels && st === 'race' && t > 0) {
+      for (const w of wheels) w.spin.rotation.x += (pose.s * dt) / 0.47;
+    }
+  }
+
+  renderStars(P, place) {
+    const bestLap = P.lapTimes.length ? Math.min(...P.lapTimes) * 1000 : 0;
+    const stats = {
+      finished: !!P.finished,
+      place,
+      perfect: P.stats.perfect,
+      small: P.stats.small,
+      fills: P.stats.fills || 0,
+      crash: P.stats.crash,
+      bestLapMs: bestLap,
+      prevBestLapMs: this.timeAttack ? this.pbAtStartMs : 0,
+      raceMs: P.finished ? P.finishTime * 1000 : 0,
+      softMs: softTargetMs(this.track.length, this.settings.laps),
+      perfectTarget: perfectTarget(this.settings.laps),
+    };
+    const result = evaluateStars(this.timeAttack ? RACE_MODE.timeAttack : this.settings.mode, stats);
+    let mapStars = this.settings.lastStars[this.map.id];
+    if (!mapStars || typeof mapStars !== 'object') {
+      mapStars = {};
+      this.settings.lastStars[this.map.id] = mapStars;
+    }
+    mapStars[this.settings.mode] = result.stars;
+    this.save();
+    const marks = [0, 1, 2].map((i) => `<b class="${i < result.stars ? 'on' : ''}">${i < result.stars ? '★' : '☆'}</b>`).join('');
+    const goals = result.checks.map((c) => `<li class="${c.ok ? 'ok' : ''}"><span class="mark">${c.ok ? '★' : '☆'}</span>${t(c.key, c.params)}</li>`).join('');
+    $('resStars').innerHTML = `<div class="starline">${marks}</div><ul class="goals">${goals}</ul>`;
+    return result;
   }
 
   showResults() {
@@ -715,9 +898,10 @@ class Game {
     const order = [...this.standings];
     const P = this.player;
     const place = order.indexOf(P) + 1;
-    const title = !P.finished ? t('res.dnf') : place === 1 ? t('res.champ') : t('res.place', { n: place });
+    const stars = this.renderStars(P, place);
+    const title = !P.finished ? t('res.dnf') : this.timeAttack ? t('res.taDone', { time: formatTime(P.finishTime) }) : place === 1 ? t('res.champ') : t('res.place', { n: place });
     $('resTitle').textContent = title;
-    $('resTitle').classList.toggle('win', P.finished && place === 1);
+    $('resTitle').classList.toggle('win', P.finished && (this.timeAttack ? stars.stars === 3 || (P.lapTimes.length > 0 && (this.pbAtStartMs <= 0 || Math.min(...P.lapTimes) * 1000 < this.pbAtStartMs)) : place === 1));
     const st = P.stats;
     $('resStats').innerHTML = [
       [t('res.stat.drift'), st.drift], [t('res.stat.small'), st.small], [t('res.stat.perfect'), st.perfect], [t('res.stat.double'), st.double], [t('res.stat.nitro'), st.nitro], [t('res.stat.top'), Math.round(st.top) + ''], [t('res.stat.crash'), st.crash],
@@ -862,6 +1046,7 @@ class Game {
           this.shake = Math.max(this.shake, 0.25);
           break;
         case 'gaugeFull':
+          st.fills++;
           this.hud.message(t('msg.gauge'), '#7af0ff', true);
           this.audio.play('gauge');
           break;
@@ -901,10 +1086,18 @@ class Game {
       color: '#' + r.model.userData.skin.body.toString(16).padStart(6, '0'),
     }));
     const lapNow = clamp(P.lapsDone + 1, 1, laps);
+    const sessionBest = P.lapTimes.length ? Math.min(...P.lapTimes) : 0;
+    const storedBest = this.timeAttack ? (this.ghostStore.get(this.map.id)?.bestLapMs || this.pbAtStartMs || 0) / 1000 : 0;
+    const best = [sessionBest, storedBest].filter((v) => v > 0).reduce((a, b) => Math.min(a, b), Infinity);
+    let delta = null;
+    if (this.timeAttack && this.ghostRec && this.state === 'race') {
+      const clock = this.ghostClock();
+      if (clock != null) delta = ghostDelta(this.ghostRec, clock, P.d, P.s, this.track.length);
+    }
     this.hud.update({
       lap: `${lapNow}/${laps}`,
       time: P.finished ? P.finishTime : this.state === 'countdown' ? 0 : this.raceTime,
-      best: P.lapTimes.length ? Math.min(...P.lapTimes) : 0,
+      best: Number.isFinite(best) ? best : 0,
       kmh: P.speedKmh,
       rank: this.standings.indexOf(P) + 1,
       total: this.racers.length,
@@ -914,9 +1107,10 @@ class Game {
       items: this.itemMode ? P.items : null,
       nitroOn: P.nitroTime > 0,
       smallOn: P.smallBoost > 0 || P.startBoost > 0 || P.padTime > 0,
+      delta,
     });
     this.hud.drawSpeedo(P.speedKmh, P.nitroTime > 0);
-    this.hud.drawMinimap(this.racers, P);
+    this.hud.drawMinimap(this.racers, P, this.ghostPose);
     let warn = null;
     if (P.wrongWay > 1.2 && this.state === 'race') warn = t('warn.wrong');
     if (this.missileWarn > 0) { this.missileWarn -= dt; warn = t('warn.missile'); }

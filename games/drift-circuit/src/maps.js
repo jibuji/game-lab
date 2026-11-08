@@ -1,3 +1,5 @@
+import { RACE_MODE } from './raceMode.js';
+
 // 四张地图的主题配置。视觉元素按同类街机竞速的地图风格设计：
 // 夜城（塔桥、飞艇、吉祥物气球、蓝色加速箭头）、爱琴海岸（白墙蓝顶、石板路、三角梅）、
 // 沙漠遗迹（紫白格起点、有翼狮身像、太阳圆盘门楼）、雪原飞驰（雪松、奖杯、热气球、看台横幅）
@@ -98,6 +100,7 @@ export const MAPS = [
 
 // 模式名/描述是 stable 数据（i18n-skip），显示经 mode.<id>.name/.desc key 解析
 export const MODES = [
-  { id: 'speed', name: '竞速模式', desc: '漂移集气、小喷、双喷，纯靠车技' }, // i18n-skip
-  { id: 'item', name: '道具模式', desc: '导弹、香蕉皮、天使、磁铁、氮气' }, // i18n-skip
+  { id: RACE_MODE.speed, name: '竞速模式', desc: '漂移集气、小喷、双喷，纯靠车技' }, // i18n-skip
+  { id: RACE_MODE.item, name: '道具模式', desc: '导弹、香蕉皮、天使、磁铁、氮气' }, // i18n-skip
+  { id: RACE_MODE.timeAttack, name: '计时赛', desc: '单人刷圈，最佳单圈会留下幽灵车' }, // i18n-skip
 ];

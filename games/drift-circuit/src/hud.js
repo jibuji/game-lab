@@ -67,6 +67,16 @@ export class HUD {
     this.cache = {};
   }
 
+  // 计时赛没有名次榜；差距行由 update() 按有没有幽灵决定显隐
+  setTimeAttack(on) {
+    this.rank.classList.toggle('hidden', on);
+    $('bigrank').classList.toggle('hidden', on);
+    if (!on) {
+      $('delta').classList.add('hidden');
+      this.cache.delta = null;
+    }
+  }
+
   setupMinimap(track) {
     const W = this.mm.width, pad = 26;
     const b = track.bounds;
@@ -120,10 +130,20 @@ export class HUD {
     this.mmBase = off;
   }
 
-  drawMinimap(racers, player) {
+  drawMinimap(racers, player, ghost) {
     const g = this.mmx, W = this.mm.width;
     g.clearRect(0, 0, W, W);
     if (this.mmBase) g.drawImage(this.mmBase, 0, 0);
+    if (ghost) {
+      const [gx, gy] = this.mmT(ghost.x, ghost.z);
+      g.beginPath();
+      g.arc(gx, gy, 8, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(126,224,255,.35)';
+      g.fill();
+      g.lineWidth = 3;
+      g.strokeStyle = 'rgba(190,245,255,.95)';
+      g.stroke();
+    }
     for (const r of racers) {
       if (r === player) continue;
       const [x, y] = this.mmT(r.x, r.z);
@@ -196,6 +216,22 @@ export class HUD {
     this.set('lap', this.lap, st.lap);
     this.set('time', this.time, formatTime(st.time));
     this.set('best', this.best, t('hud.best') + ' ' + formatTime(st.best));
+    const deltaEl = $('delta');
+    if (st.delta == null) {
+      if (!deltaEl.classList.contains('hidden')) {
+        deltaEl.classList.add('hidden');
+        deltaEl.classList.remove('ahead', 'behind');
+        this.cache.delta = null;
+      }
+    } else {
+      deltaEl.classList.remove('hidden');
+      const ahead = st.delta < -0.005;
+      const behind = st.delta > 0.005;
+      deltaEl.classList.toggle('ahead', ahead);
+      deltaEl.classList.toggle('behind', behind);
+      const text = (st.delta > 0 ? '+' : '') + st.delta.toFixed(2) + '  ' + t('hud.delta');
+      this.set('delta', deltaEl, text);
+    }
     this.set('spd', this.spd, String(Math.round(st.kmh)));
     this.set('rk', this.rk, String(st.rank));
     this.set('rkof', this.rkof, '/' + st.total);

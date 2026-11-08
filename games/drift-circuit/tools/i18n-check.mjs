@@ -47,7 +47,7 @@ const ZH_LATIN_ALLOW = (k) =>
 const CORE_KEYS = new Set(['meta.lang', 'meta.title', 'meta.desc']);
 
 // 只能动态拼接引用（t('map.' + id + '.name')）的前缀：不参与死键判定。
-const DYNAMIC_PREFIXES = ['map.', 'mode.', 'skin.', 'item.', 'song.', 'diff.', 'quality.', 'racer.'];
+const DYNAMIC_PREFIXES = ['map.', 'mode.', 'skin.', 'item.', 'song.', 'diff.', 'quality.', 'racer.', 'star.'];
 
 // index.html 里允许出现中文的行：静态 zh 默认值都必须带 data-i18n* 接线属性；
 // #lang 按钮的 中/EN 是语言标签本身，两种语言都要显示。

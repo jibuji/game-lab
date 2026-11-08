@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
 <title>漂移环道 · Drift Circuit</title>
-<meta name="description" content="浏览器里的 3D 竞速：街机漂移竞速：夜城、爱琴海岸、沙漠遗迹、雪原飞驰四张赛道，支持漂移集气、小喷、双喷、氮气、道具赛。" />
+<meta name="description" content="浏览器里的 3D 竞速：街机漂移竞速：夜城、爱琴海岸、沙漠遗迹、雪原飞驰四张赛道，支持漂移集气、小喷、双喷、氮气、道具赛与计时赛。" />
 <link rel="canonical" href="https://tot.hk/games/drift-circuit/" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://tot.hk/games/drift-circuit/" />
 <meta property="og:title" content="漂移环道 · Drift Circuit" />
-<meta property="og:description" content="浏览器里的 3D 竞速：街机漂移竞速：夜城、爱琴海岸、沙漠遗迹、雪原飞驰四张赛道，支持漂移集气、小喷、双喷、氮气、道具赛。" />
+<meta property="og:description" content="浏览器里的 3D 竞速：街机漂移竞速：夜城、爱琴海岸、沙漠遗迹、雪原飞驰四张赛道，支持漂移集气、小喷、双喷、氮气、道具赛与计时赛。" />
 <meta property="og:image" content="https://tot.hk/media/drift.jpg" />
 <meta property="og:image:width" content="1280" />
 <meta property="og:image:height" content="720" />
@@ -17,7 +17,7 @@
 <meta property="og:site_name" content="game-lab" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="漂移环道 · Drift Circuit" />
-<meta name="twitter:description" content="浏览器里的 3D 竞速：街机漂移竞速：夜城、爱琴海岸、沙漠遗迹、雪原飞驰四张赛道，支持漂移集气、小喷、双喷、氮气、道具赛。" />
+<meta name="twitter:description" content="浏览器里的 3D 竞速：街机漂移竞速：夜城、爱琴海岸、沙漠遗迹、雪原飞驰四张赛道，支持漂移集气、小喷、双喷、氮气、道具赛与计时赛。" />
 <meta name="twitter:image" content="https://tot.hk/media/drift.jpg" />
 <style>
 :root{
@@ -51,6 +51,9 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #timebox{padding:6px 18px;text-align:center;min-width:190px}
 #timebox .t{font-family:var(--num);font-size:28px;font-style:italic;letter-spacing:1px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 #timebox .s{font-size:12px;color:var(--muted)}
+#timebox .delta{font-family:var(--num);font-style:italic;font-size:15px;color:#fff;letter-spacing:.5px}
+#timebox .delta.ahead{color:#6dff9e}
+#timebox .delta.behind{color:#ff8a8a}
 #lapbox{padding:6px 16px;text-align:center}
 #lapbox .l{font-family:var(--num);font-size:28px;font-style:italic;color:var(--yellow)}
 #lapbox .s{font-size:12px;color:var(--muted)}
@@ -139,6 +142,7 @@ body.racing #lang{top:236px}
 .opt:hover{background:rgba(255,255,255,.16)}
 .opt.sel{background:linear-gradient(135deg,var(--orange),#ffb13b);border-color:#ffd48a;color:#fff;font-weight:800;box-shadow:0 0 14px rgba(255,138,0,.5)}
 .opt small{display:block;font-size:11px;opacity:.8;font-weight:400}
+.opts.off{opacity:.38;pointer-events:none}
 .maps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .map{cursor:pointer;border-radius:12px;padding:10px 12px;min-height:80px;position:relative;overflow:hidden;border:2px solid transparent;transition:transform .15s}
 .map:hover{transform:translateY(-2px)}
@@ -163,6 +167,7 @@ body.racing #lang{top:236px}
 .keylist{font-size:13px;line-height:1.9;color:#dce8ff}
 .keylist b{display:inline-block;min-width:26px;padding:0 6px;margin-right:6px;border-radius:5px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);text-align:center;color:#fff}
 .tip{font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px}
+#pbhint{text-align:center;color:#ffd23a;min-height:0}
 .foot{margin-top:14px;font-size:11px;color:rgba(200,220,255,.6)}
 #loading{background:rgba(6,14,36,.85);z-index:20}
 #loading .bar{width:260px;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:14px}
@@ -179,6 +184,12 @@ table.res td{padding:8px 6px;border-top:1px solid rgba(255,255,255,.1)}
 table.res tr.me td{background:rgba(255,138,0,.3);font-weight:800}
 table.res td.pos{font-family:var(--num);font-style:italic;color:var(--yellow);font-size:20px}
 #resTitle.win{background:linear-gradient(180deg,#fff,#ffd23a 50%,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.starline{font-size:28px;letter-spacing:6px;line-height:1;margin:0 0 8px;color:rgba(255,255,255,.28)}
+.starline b.on{color:#ffd23a;font-weight:400;text-shadow:0 0 12px rgba(255,210,58,.65)}
+.goals{list-style:none;margin:0 auto 10px;max-width:460px;text-align:left}
+.goals li{font-size:13px;line-height:1.55;color:var(--muted)}
+.goals li.ok{color:#eaf4ff}
+.goals li .mark{display:inline-block;width:1.3em;color:#ffd23a}
 .stats{display:flex;gap:10px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
 .stat{padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.08);font-size:12px;color:var(--muted)}
 .stat b{display:block;font-size:18px;color:#fff;font-family:var(--num);font-style:italic}
@@ -204,7 +215,7 @@ table.res td.pos{font-family:var(--num);font-style:italic;color:var(--yellow);fo
   <div id="rank" class="glass"></div>
   <div id="topc">
     <div id="lapbox" class="glass"><div class="l" id="lap">1/3</div><div class="s" data-i18n="hud.lap">圈数 LAP</div></div>
-    <div id="timebox" class="glass"><div class="t" id="time">00:00.00</div><div class="s" id="best" data-i18n="hud.bestInit">最佳单圈 --:--.--</div></div>
+    <div id="timebox" class="glass"><div class="t" id="time">00:00.00</div><div class="s" id="best" data-i18n="hud.bestInit">最佳单圈 --:--.--</div><div class="delta hidden" id="delta"></div></div>
     <div id="items" class="glass hidden">
       <div class="slot first" id="slot0"></div><div class="slot" id="slot1"></div>
       <div class="hint" data-i18n-html="hud.itemHint">Ctrl 使用<br>Alt 换位</div>
@@ -261,6 +272,7 @@ table.res td.pos{font-family:var(--num);font-style:italic;color:var(--yellow);fo
       <div class="opts" id="laps"></div>
       <h3 style="margin-top:12px" data-i18n="menu.diff">对手水平</h3>
       <div class="opts" id="diff"></div>
+      <p id="diffnote" class="tip hidden" data-i18n="menu.diffNa">计时赛没有对手</p>
       <h3 style="margin-top:12px" data-i18n="menu.quality">画质</h3>
       <div class="opts" id="quality"></div>
     </div>
@@ -270,6 +282,7 @@ table.res td.pos{font-family:var(--num);font-style:italic;color:var(--yellow);fo
       <div class="tip" data-i18n-html="menu.tip">技巧：漂移时集气条增长，集满获得 1 个氮气（最多 2 个）。松开 Shift 后车身回正的瞬间点一下 ↑ 触发小喷（越早越好，出现“完美”）；小喷与氮气叠加即“双喷”。倒计时“GO”出现瞬间按 ↑ 可以起步加速；跳台落地瞬间点 ↑ 触发落地喷。蓝色箭头是加速带。</div>
     </div>
   </div>
+  <div id="pbhint" class="tip hidden"></div>
   <button class="go" id="start" data-i18n="menu.start">开始比赛</button>
   <div class="mlinks"><a href="https://github.com/jibuji/game-lab" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span data-i18n="menu.repo">GitHub 开源仓库</span></a><a href="https://x.com/buji886" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg><span data-i18n="menu.follow">关注作者 X</span></a></div>
   <div class="foot" data-i18n="menu.foot">本作与任何商业竞速游戏无关。所有模型、贴图、音乐均为程序实时生成。</div>
@@ -292,6 +305,7 @@ table.res td.pos{font-family:var(--num);font-style:italic;color:var(--yellow);fo
 <div id="result" class="screen hidden">
   <div class="glass box">
     <h2 id="resTitle" data-i18n="res.title">比赛结束</h2>
+    <div id="resStars"></div>
     <div class="stats" id="resStats"></div>
     <table class="res"><thead><tr><th data-i18n="res.colPos">名次</th><th data-i18n="res.colDriver">车手</th><th data-i18n="res.colTotal">总时间</th><th data-i18n="res.colBest">最佳单圈</th></tr></thead><tbody id="resBody"></tbody></table>
     <div class="btns">
