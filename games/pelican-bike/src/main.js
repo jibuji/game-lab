@@ -137,7 +137,7 @@ for (let i = 0; i < 12; i++) {
   m.add(halo);
   m.visible = false;
   scene.add(m);
-  fishes.push({ mesh: m, halo, active: false, x: 0, y: 0, z: 0, golden: false, phase: 0, caught: -1 });
+  fishes.push({ mesh: m, halo, active: false, x: 0, y: 0, z: 0, golden: false, phase: 0, caught: -1, missed: false });
 }
 // 跃出海面的鱼
 const jumpers = [];
@@ -279,6 +279,18 @@ const S = {
   tricks: 0,
   bells: 0,
   honks: 0,
+  // 连击倍率：0 表示空闲（界面显示 ×1）。断链只把倍率放回 ×1。
+  streak: 0,
+  lastCatchDist: 0,
+  // 特技分，和鱼分分开计，断连击、落地都不清零
+  trickScore: 0,
+  trickActive: false,
+  wheelieHold: 0,
+  wheeliePend: 0,
+  airTime: 0,
+  airTotal: 0,
+  jumpDirty: false,
+  cleans: 0,
   lastSteer: -99,
   lastGearManual: -99,
   lastPointer: -99,
@@ -538,6 +550,8 @@ function updateLighting(dt) {
 const tmpV = new THREE.Vector3();
 const tmpV2 = new THREE.Vector3();
 const mouthW = new THREE.Vector3();
+// 空闲多少秒没转向，自动驾驶接管车道；断链提示同样以它区分人和自动驾驶
+const STEER_IDLE = 4;
 const gripL = new THREE.Vector3();
 const gripR = new THREE.Vector3();
 const lookTarget = new THREE.Vector3();
@@ -589,7 +603,7 @@ function updateRide(dt) {
   if (steerIn) {
     S.lastSteer = S.time;
     S.laneTarget = clamp(S.laneTarget + steerIn * 2.4 * dt, -2.15, 2.15);
-  } else if (settings.autopilot && S.time - S.lastSteer > 4) {
+  } else if (settings.autopilot && S.time - S.lastSteer > STEER_IDLE) {
     const next = nextFish(40);
     const want = next ? next.z : 0.9 + Math.sin(S.time * 0.23) * 0.7;
     S.laneTarget = damp(S.laneTarget, want, next ? 2.2 : 0.8, dt);
@@ -604,20 +618,26 @@ function updateRide(dt) {
   const steerT = S.trickT > 0 ? 0 : -clamp(S.latAcc * 0.05 + S.laneV * 0.12 / Math.max(1, S.speed * 0.3), -0.35, 0.35) + wobble;
   S.steer = damp(S.steer, steerT, 10, dt);
 
-  // 跳跃
+  // 跳跃：滞空计分，落地不失败
   if (S.airborne) {
+    S.airTime += dt;
+    if (keys.left || keys.right || Math.abs(S.lean) > 0.32) S.jumpDirty = true;
     S.vy -= 13 * dt;
     S.y += S.vy * dt;
-    if (S.y <= 0) {
-      S.y = 0;
-      S.airborne = false;
-      audio.thump();
-      burstDust(24);
-    }
+    if (S.y <= 0) finishJump();
   }
-  // 特技：放手 + 抬前轮
+  // 特技：点按抬一次前轮；按住 T 就一直举着，按秒记特技分
+  if (keys.trick && S.started && !S.trickActive) trick();
+  if (keys.trick && S.started) S.trickT = Math.max(S.trickT, 0.35);
   if (S.trickT > 0) S.trickT -= dt;
   S.trick = damp(S.trick, S.trickT > 0 ? 1 : 0, 4, dt);
+  const wheeling = S.trick > 0.55;
+  if (S.trickActive && wheeling) {
+    S.wheelieHold += dt;
+    S.wheeliePend += 4 * dt;
+    if (S.wheelieHold >= 3) unlock('wheelie3');
+  }
+  if (S.trickActive && !wheeling && S.trickT <= 0 && !keys.trick) finishTrick();
   const wheelieT = S.trick * 0.3 + (S.airborne ? S.vy * 0.025 : 0);
   S.wheelie = damp(S.wheelie, wheelieT, 6, dt);
 
@@ -634,18 +654,59 @@ function jump() {
   S.airborne = true;
   S.vy = 3.6;
   S.jumps++;
+  S.airTime = 0;
+  S.jumpDirty = false;
   audio.whoosh();
   unlock('jump');
 }
+function finishJump() {
+  const air = S.airTime;
+  S.y = 0;
+  S.vy = 0;
+  S.airborne = false;
+  S.airTime = 0;
+  audio.thump();
+  burstDust(24);
+  if (air < 0.2) return;
+  S.airTotal += air;
+  const airPts = Math.max(1, Math.round(air * 10));
+  const clean = !S.jumpDirty && S.speed > 1.5;
+  const bonus = clean ? 5 : 0;
+  if (clean) {
+    S.cleans++;
+    if (S.cleans >= 5) unlock('clean5');
+  }
+  S.trickScore += airPts + bonus;
+  popFloat(clean ? t('pop.clean', { air: airPts, bonus }) : t('pop.air', { n: airPts }), clean ? 'clean' : 'air');
+  if (S.airTotal >= 3) unlock('air3');
+  refreshScoreHud();
+}
 function trick() {
-  if (S.trickT > 0 || !S.started) return;
-  S.trickT = 3.4;
+  if (!S.started) return;
+  if (S.trickActive) {
+    S.trickT = Math.max(S.trickT, 1.15);
+    return;
+  }
+  S.trickActive = true;
+  S.trickT = 1.15;
+  S.wheelieHold = 0;
+  S.wheeliePend = 0;
   S.tricks++;
   pelican.honk();
   audio.honk();
   setTimeout(() => confetti.burst(tmpV.set(0.2, 1.8, S.lane)), 600);
   unlock('trick');
   if (S.tricks >= 3) unlock('trick3');
+}
+function finishTrick() {
+  S.trickActive = false;
+  const pts = Math.round(S.wheeliePend);
+  S.wheeliePend = 0;
+  if (pts > 0) {
+    S.trickScore += pts;
+    popFloat(t('pop.wheelie', { n: pts }), 'trick');
+  }
+  refreshScoreHud();
 }
 function ringBell() {
   audio.bell();
@@ -662,7 +723,16 @@ function honk() {
   unlock('honk');
 }
 
-// ---------------- 收集鱼 ----------------
+// ---------------- 收集鱼 / 连击 ----------------
+// 连击：连续抓到就叠倍率，最高 ×8。本条得分 = 鱼分 × 叠完后的倍率。
+// 金鱼本分 5，并且多跳一档（普通 +1，金鱼 +2）。
+// 断链只把倍率放回 ×1：同车道的鱼从嘴边溜过，或骑行 COMBO_GAP 米没再接到。
+// 里程、已得鱼分、特技分和这趟骑行都不动。
+const COMBO_CAP = 8;
+const COMBO_GAP = 100;
+const MISS_BEHIND = -2;
+// 嘴的横向咬鱼容差；断链判定对嘴的位置用同一容差，咬不到的鱼不断链
+const BEAK_TOL = 0.52;
 const LANES = [-1.8, -0.6, 0.6, 1.8];
 function nextFish(range) {
   let best = null;
@@ -678,6 +748,7 @@ function spawnFish(ahead = 85) {
   if (!f) return;
   f.active = true;
   f.caught = -1;
+  f.missed = false;
   f.x = S.distance + ahead;
   f.z = LANES[Math.floor(rnd() * LANES.length)];
   f.y = 1.3 + rnd() * 0.25;
@@ -687,6 +758,7 @@ function spawnFish(ahead = 85) {
   f.halo.material.color.set(f.golden ? '#ffd257' : '#7fe3ff');
   f.mesh.visible = true;
   f.mesh.scale.setScalar(1.35);
+  return f;
 }
 const gold = new THREE.Color('#ffd257');
 const cyan = new THREE.Color('#9fefff');
@@ -714,31 +786,48 @@ function updateFishes(dt) {
     f.mesh.position.set(rel, f.y + Math.sin(S.t * 3 + f.phase) * 0.08, f.z);
     f.mesh.rotation.set(Math.sin(S.t * 9 + f.phase) * 0.15, Math.PI + Math.sin(S.t * 1.5 + f.phase) * 0.6, 0);
     f.halo.material.opacity = 0.45 + Math.sin(S.t * 5 + f.phase) * 0.15;
-    if (rel < -12) {
-      f.active = false;
-      f.mesh.visible = false;
-      continue;
-    }
     const dx = f.mesh.position.x - mouthW.x;
     const dz = f.mesh.position.z - mouthW.z;
     const dy = f.mesh.position.y - mouthW.y;
-    if (Math.abs(dx) < 0.45 + S.speed * dt && Math.abs(dz) < 0.52 && Math.abs(dy) < 0.6) {
+    if (Math.abs(dx) < 0.45 + S.speed * dt && Math.abs(dz) < BEAK_TOL && Math.abs(dy) < 0.6) {
       f.caught = 0;
-      S.fish += f.golden ? 5 : 1;
+      const steps = f.golden ? 2 : 1;
+      S.streak = Math.min(COMBO_CAP, S.streak + steps);
+      const base = f.golden ? 5 : 1;
+      const gained = base * S.streak;
+      S.fish += gained;
+      S.lastCatchDist = S.distance;
       if (f.golden) S.golden++;
       pelican.gulp();
-      audio.gulp(f.golden);
+      audio.gulp(f.golden, S.streak);
       for (let i = 0; i < (f.golden ? 70 : 36); i++) {
         tmpV2.set(rnd() - 0.5, rnd() * 0.9 - 0.2, rnd() - 0.5).normalize().multiplyScalar(0.8 + rnd() * 1.6);
         sparkles.emit(mouthW, tmpV2, rnd() < 0.5 ? (f.golden ? gold : cyan) : white, 0.035 + rnd() * 0.03, 0.6 + rnd() * 0.6, { drag: 3 });
       }
-      popScore(f.golden ? t('pop.gold') : '+1', f.golden);
+      const label = f.golden
+        ? t('pop.gold', { n: gained, c: S.streak })
+        : (S.streak >= 2 ? `+${gained} ×${S.streak}` : `+${gained}`);
+      popScore(label, f.golden);
+      refreshScoreHud(true);
+      if (f.golden && S.started) toast('🌟', t('toast.goldCombo', { c: S.streak }), t('toast.goldComboSub', { n: gained }));
       unlock('fish1');
       if (f.golden) unlock('golden');
+      if (S.streak >= 3) unlock('combo3');
+      if (S.streak >= COMBO_CAP) unlock('combo8');
       if (S.fish >= 10) unlock('fish10');
       if (S.fish >= 50) unlock('fish50');
+      continue;
+    }
+    if (rel < MISS_BEHIND && !f.missed) {
+      f.missed = true;
+      if (Math.abs(f.z - mouthW.z) < BEAK_TOL) breakCombo();
+    }
+    if (rel < -12) {
+      f.active = false;
+      f.mesh.visible = false;
     }
   }
+  if (S.streak > 0 && S.distance - S.lastCatchDist > COMBO_GAP) breakCombo();
 }
 
 // 跃出海面的鱼（点击海面或随机）
@@ -845,14 +934,49 @@ const ACH = {
   night: ['🌙', 'ach.night', 'ach.night.sub'],
   bell10: ['🔔', 'ach.bell10', 'ach.bell10.sub'],
   honk: ['📢', 'ach.honk', 'ach.honk.sub'],
+  combo3: ['🔥', 'ach.combo3', 'ach.combo3.sub'],
+  combo8: ['🐟', 'ach.combo8', 'ach.combo8.sub'],
+  wheelie3: ['🚲', 'ach.wheelie3', 'ach.wheelie3.sub'],
+  air3: ['🌬️', 'ach.air3', 'ach.air3.sub'],
+  clean5: ['🪶', 'ach.clean5', 'ach.clean5.sub'],
 };
+function syncAch() {
+  $('#achCount').textContent = `${achieved.size}/${Object.keys(ACH).length}`;
+}
+syncAch();
+function breakCombo() {
+  if (S.streak <= 0) return;
+  const was = S.streak;
+  S.streak = 0;
+  refreshScoreHud(true);
+  // 自己在开的时候轻轻说一声；自动驾驶漏鱼不弹，免得闲置骑行被提示打断
+  if (was >= 2 && S.started && S.time - S.lastSteer <= STEER_IDLE) {
+    toast('🫧', t('toast.comboRest'), t('toast.comboRestSub'));
+  }
+}
+function refreshScoreHud(bumpCombo = false) {
+  const fish = $('#fishCount');
+  const combo = $('#combo');
+  const trick = $('#trickScore');
+  if (fish) fish.textContent = S.fish;
+  if (trick) trick.textContent = Math.floor(S.trickScore + S.wheeliePend);
+  if (!combo) return;
+  combo.textContent = `×${Math.max(1, S.streak)}`;
+  combo.classList.toggle('hot', S.streak >= 2);
+  combo.classList.toggle('cap', S.streak >= COMBO_CAP);
+  if (bumpCombo) {
+    combo.classList.remove('bump');
+    void combo.offsetWidth;
+    combo.classList.add('bump');
+  }
+}
 function unlock(id) {
   if (achieved.has(id) || !S.started) return;
   achieved.add(id);
   const [emo, titleKey, subKey] = ACH[id];
   toast(emo, t(titleKey), t(subKey));
-  $('#achCount').textContent = `${achieved.size}/${Object.keys(ACH).length}`;
-  if (['golden', 'fish10', 'speed45', 'km1', 'trick3', 'fish50', 'km5'].includes(id)) confetti.burst(tmpV.set(0.3, 1.9, S.lane));
+  syncAch();
+  if (['golden', 'fish10', 'speed45', 'km1', 'trick3', 'fish50', 'km5', 'combo8'].includes(id)) confetti.burst(tmpV.set(0.3, 1.9, S.lane));
 }
 function toast(emo, title, sub) {
   const box = $('#toasts');
@@ -876,6 +1000,16 @@ function popScore(text, golden) {
   p.textContent = text;
   // 定位到鹈鹕嘴部的屏幕坐标
   tmpV.copy(mouthW).project(camera);
+  p.style.left = `${(tmpV.x * 0.5 + 0.5) * innerWidth}px`;
+  p.style.top = `${(-tmpV.y * 0.5 + 0.5) * innerHeight}px`;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 1100);
+}
+function popFloat(text, kind) {
+  const p = document.createElement('div');
+  p.className = 'pop ' + kind;
+  p.textContent = text;
+  tmpV.set(0.15, 1.85, S.lane).project(camera);
   p.style.left = `${(tmpV.x * 0.5 + 0.5) * innerWidth}px`;
   p.style.top = `${(-tmpV.y * 0.5 + 0.5) * innerHeight}px`;
   document.body.appendChild(p);
@@ -991,6 +1125,7 @@ const KEYMAP = {
   ArrowLeft: 'left',
   KeyD: 'right',
   ArrowRight: 'right',
+  KeyT: 'trick',
 };
 addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLAnchorElement) return;
@@ -1127,6 +1262,25 @@ const ACTIONS = {
   },
 };
 document.querySelectorAll('[data-act]').forEach((b) => {
+  if (b.dataset.act === 'trick') {
+    const on = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      keys.trick = true;
+      b.classList.add('on');
+      trick();
+    };
+    const off = (e) => {
+      e.preventDefault();
+      keys.trick = false;
+      b.classList.remove('on');
+    };
+    b.addEventListener('pointerdown', on);
+    b.addEventListener('pointerup', off);
+    b.addEventListener('pointerleave', off);
+    b.addEventListener('pointercancel', off);
+    return;
+  }
   b.addEventListener('click', (e) => {
     e.stopPropagation();
     ACTIONS[b.dataset.act]?.();
@@ -1341,6 +1495,7 @@ function frame(ts) {
   updateFishes(dt);
   updateJumpers(dt);
   emitDust(dt);
+  refreshScoreHud();
   if (S.started && rnd() < dt * 0.12) launchJumper(8 + rnd() * 30, -20 - rnd() * 25);
   const scroll = S.speed * dt;
   dust.update(dt, scroll);
@@ -1405,6 +1560,7 @@ window.__pelican = {
   },
   S,
   settings,
+  fishes,
   setCamMode,
   jump,
   trick,
