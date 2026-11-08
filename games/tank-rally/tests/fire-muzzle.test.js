@@ -8,7 +8,7 @@
 import { test, expect } from "vitest";
 import T from "../scripts/lib/data/tank.yml";
 import { handle, worldFeet } from "../runtime/engine/world.js";
-import { add, rotate } from "../runtime/builtins/vec3.js";
+import { add, rotate, sub, normalize, len, clamp, yawToward } from "../runtime/builtins/vec3.js";
 
 globalThis.self = globalThis; // three.webgpu (builtin/tsl, via material-tread) reads `self` at import time
 const { onInput } = await import("../scripts/tank.js");
@@ -85,11 +85,31 @@ function fallbackTip(raw) {
   return add(at, { x: dir.x * BARREL_LEN, y: dir.y * BARREL_LEN, z: dir.z * BARREL_LEN });
 }
 
+// A shell can spawn at the right muzzle and still fly the wrong way. The position checks cannot see
+// that, so every shot also has to agree with the barrel axis it came from.
+function expectHeading(shell, dir) {
+  const want = normalize({ x: dir.x, y: clamp(dir.y, -0.2, 0.25), z: dir.z });
+  const vel = shell.state?.vel;
+  expect(vel, "fire() must give the shell a velocity").toBeTruthy();
+  const speed = len(vel);
+  expect(speed).toBeCloseTo(T.shellSpeed, 4);
+  expect(vel.x / speed).toBeCloseTo(want.x, 4);
+  expect(vel.y / speed).toBeCloseTo(want.y, 4);
+  expect(vel.z / speed).toBeCloseTo(want.z, 4);
+  const wantYaw = yawToward(want.x, want.z);
+  const delta = ((shell.rotation.yaw - wantYaw + 540) % 360) - 180;
+  expect(Math.abs(delta)).toBeLessThan(0.01);
+}
+
 function fire(id, spec) {
   const rig = make(id, spec);
   onInput(rig.ctx, { pressed: { fire: true }, axes: {}, held: {} });
   const shell = rig.getShell();
   expect(shell, "fire() must spawn a shell").toBeTruthy();
+  const axis = spec.withBarrel === false
+    ? rotate(rig.raw.rotation, { x: 0, y: 0, z: -1 })
+    : sub(muzzleTip(rig.barrel), worldFeet(rig.barrel));
+  expectHeading(shell, normalize(axis));
   return { ...rig, tip: shell.feetPosition };
 }
 
