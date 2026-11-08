@@ -114,7 +114,9 @@ body.touch #clinks{top:16px;right:238px}
 @media (max-width:860px){#clinks{top:150px}body.touch #clinks{top:16px;right:158px}}
 
 /* ---------- 语言切换 ---------- */
-#lang{position:fixed;right:16px;top:16px;z-index:40;display:flex;gap:4px;padding:5px;pointer-events:auto}
+/* z 90: the pill rides above the open content card (z 80) so its About button
+   stays tappable as the close control — phones have no Escape key */
+#lang{position:fixed;right:16px;top:16px;z-index:90;display:flex;gap:4px;padding:5px;pointer-events:auto}
 #lang button{pointer-events:auto;cursor:pointer;border:none;border-radius:8px;padding:4px 10px;font-size:12px;font-family:var(--ui);background:transparent;color:var(--muted);font-weight:700;letter-spacing:1px;transition:all .15s}
 #lang button:hover{background:rgba(255,255,255,.12);color:#fff}
 #lang button.sel{background:linear-gradient(135deg,var(--orange),#ffb13b);color:#fff;box-shadow:0 0 10px rgba(255,138,0,.45)}
@@ -192,6 +194,24 @@ table.res td.pos{font-family:var(--num);font-style:italic;color:var(--yellow);fo
   #countdown{font-size:120px}
   body.racing #lang{top:156px}
 }
+
+/* ---------- SEO content card ---------- */
+/* In flow after the screens: crawlers read the zh copy straight off the DOM
+   and applyStaticText re-stamps the live locale. The no-scroll body hides it
+   behind the fixed canvas stack until About opens it as a scroll layer. */
+.crawl-card{width:min(45rem,92%);margin:0 auto;padding:40px 20px 56px;color:var(--txt);font-family:var(--ui)}
+.crawl-card h1{margin:0 0 10px;font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15}
+.crawl-card h2{margin:1.5rem 0 .4rem;font-size:1.15rem;line-height:1.3;color:var(--cyan)}
+.crawl-card h3{margin:.9rem 0 .15rem;font-size:1rem}
+.crawl-card p{margin:.45rem 0 0;line-height:1.75}
+.crawl-card .crawl-dim{color:var(--muted)}
+.crawl-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.crawl-chips li{padding:4px 10px;border-radius:999px;font-size:.85rem;border:1px solid var(--line);color:var(--muted)}
+.crawl-card.open{position:fixed;inset:0;width:100%;box-sizing:border-box;z-index:80;overflow-y:auto;touch-action:pan-y;background:#0a1430;padding:40px max(20px,calc((100% - 45rem)/2)) 56px}
+.crawl-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px}
+.crawl-links a{color:var(--cyan)}
+.crawl-help ul{margin:.3rem 0 0;padding-left:1.2em;line-height:1.8}
+.crawl-help li{margin:.28rem 0}
 </style>
 </head>
 <body>
@@ -236,7 +256,7 @@ table.res td.pos{font-family:var(--num);font-style:italic;color:var(--yellow);fo
 
 <div id="clinks"><a href="https://github.com/jibuji/game-lab" target="_blank" rel="noopener noreferrer" data-i18n-attr="title:menu.repoTitle;aria-label:menu.repoTitle" title="GitHub 源码" aria-label="GitHub 源码"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a><a href="https://x.com/buji886" target="_blank" rel="noopener noreferrer" title="X @buji886" aria-label="X @buji886"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></div>
 
-<div id="lang" class="glass"><button data-loc="zh">中</button><button data-loc="en">EN</button></div>
+<div id="lang" class="glass"><button data-loc="zh">中</button><button data-loc="en">EN</button><button id="seo-about" class="crawl-about" data-i18n="seo.about">游戏介绍</button></div>
 
 <div id="touch" class="hidden">
   <div class="tb" id="t-left">◀</div><div class="tb" id="t-right">▶</div><div class="tb" id="t-brake" data-i18n="touch.brake">刹</div>
@@ -300,6 +320,45 @@ table.res td.pos{font-family:var(--num);font-style:italic;color:var(--yellow);fo
     </div>
   </div>
 </div>
+<!-- 内容卡：zh 文案进 HTML 给爬虫读；main.js 的 applyStaticText 按 data-i18n 刷语言。 i18n-skip -->
+<section class="crawl-card" data-i18n-attr="aria-label:seo.about" aria-label="漂移环道游戏介绍">
+  <h1 data-i18n="seo.h1">漂移环道</h1>
+  <p data-i18n="seo.lead">一局三四分钟的街机漂移竞速：夜城、爱琴海岸、沙漠遗迹、雪原飞驰四条赛道六车同场。按住漂移键甩尾给集气条充能，出弯回正瞬间点油门出小喷，小喷接氮气就是双喷；道具模式里导弹、香蕉皮、磁铁、天使样样有，落后也能翻盘。</p>
+  <p class="crawl-dim" data-i18n="seo.pitch">免费浏览器小游戏，免安装、无需账号：打开本页选好赛车就能跑，键盘或手机触屏都行。</p>
+  <ul class="crawl-chips">
+    <li data-i18n="seo.chip1">四条赛道</li>
+    <li data-i18n="seo.chip2">漂移集气</li>
+    <li data-i18n="seo.chip3">小喷双喷</li>
+    <li data-i18n="seo.chip4">道具模式</li>
+    <li data-i18n="seo.chip5">触屏可玩</li>
+  </ul>
+  <div class="crawl-links">
+    <a data-i18n="seo.hub" href="https://tot.hk/">游戏大厅首页</a>
+    <a data-i18n="seo.sib1" href="https://tot.hk/games/tank-rally/">坦克拉力</a>
+    <a data-i18n="seo.sib2" href="https://tot.hk/games/bounce-hero/">弹射小英雄</a>
+  </div>
+  <div class="crawl-help">
+    <h2 data-i18n="seo.helph">怎么玩</h2>
+    <ul>
+      <li data-i18n="seo.help1">在菜单里挑赛道、赛车、圈数（1/2/3/5 圈）和模式，点“开始比赛”。</li>
+      <li data-i18n="seo.help2">方向键油门、刹车和转向；按住 Shift 加方向漂移，按得越久甩尾越大。</li>
+      <li data-i18n="seo.help3">漂移给集气条充能，集满得一罐氮气（最多两罐），按 Ctrl 或空格释放。</li>
+      <li data-i18n="seo.help4">出弯车身回正的瞬间点油门出小喷，按得越早越完美；小喷叠氮气是双喷。</li>
+      <li data-i18n="seo.help5">倒计时“GO”亮起瞬间按油门起步加速；跳台落地瞬间点油门触发落地喷。</li>
+      <li data-i18n="seo.help6">道具模式撞问号箱拿道具：导弹追前车、香蕉皮坑后车、磁铁吸尾流。</li>
+    </ul>
+    <h2 data-i18n="seo.playh">上手建议</h2>
+    <p data-i18n="seo.playb">新手难度先跑夜城熟悉手感；小喷攒着用在直道尾段收益最大。</p>
+    <p data-i18n="seo.playb2">雪原和沙漠弯急路滑，提前入弯、漂移别贪长；道具按名次发货，落后别省着用。</p>
+    <h2 data-i18n="seo.faqh">常见问题</h2>
+    <h3 data-i18n="seo.faq1q">手机能玩吗？</h3>
+    <p data-i18n="seo.faq1a">能。屏幕下方有虚拟按键：左下转向、刹车，右下漂移、氮气、小喷和道具换位。</p>
+    <h3 data-i18n="seo.faq2q">要下载或注册吗？</h3>
+    <p data-i18n="seo.faq2a">都不用。整个游戏就跑在这个网页里：没有安装、没有登录、没有内购。</p>
+    <h3 data-i18n="seo.faq3q">有哪些赛道和模式？</h3>
+    <p data-i18n="seo.faq3a">夜城、爱琴海岸、沙漠遗迹、雪原飞驰四条赛道；竞速模式拼漂移和双喷，道具模式有导弹、香蕉皮、天使、磁铁和氮气。</p>
+  </div>
+</section>
 <!--APP_SCRIPT-->
 </body>
 </html>

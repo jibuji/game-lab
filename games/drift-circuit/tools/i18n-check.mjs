@@ -37,9 +37,10 @@ const zhKeys = Object.keys(zh);
 /* ------------------------------------------------------------------ */
 
 // zh 值允许含 3+ 连续拉丁字母的键：键位名（WASD/Ctrl 是键帽不是文案）、
-// 双语标题与链接里的英文品牌词（Drift Circuit / GitHub / WebGL）、门楼横幅的 "START ·" 前缀。
+// 双语标题与链接里的英文品牌词（Drift Circuit / GitHub / WebGL）、门楼横幅的 "START ·" 前缀、
+// 内容卡的键帽引用（seo.* 的说明文字同样要写 Shift/Ctrl）。
 const ZH_LATIN_ALLOW = (k) =>
-  k.startsWith('keys.') || k.startsWith('gate.')
+  k.startsWith('keys.') || k.startsWith('gate.') || k.startsWith('seo.')
   || k === 'hud.lap' || k === 'hud.itemHint' || k === 'menu.tip' || k === 'meta.title'
   || k === 'menu.repo' || k === 'menu.repoTitle' || k === 'err.webgl';
 
