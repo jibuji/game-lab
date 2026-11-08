@@ -22,7 +22,7 @@ function mantletLocal(turretDeg) {
   return { x: TRUNNION.x * Math.cos(y) + lz * Math.sin(y), y: TRUNNION.y, z: -TRUNNION.x * Math.sin(y) + lz * Math.cos(y) };
 }
 
-function make(id, { hull, turretDeg = 0, withBarrel = true }) {
+function make(id, { hull, turretDeg = 0, barrelPitch = 0, withBarrel = true }) {
   const raw = {
     id,
     tags: ["tank"],
@@ -40,7 +40,7 @@ function make(id, { hull, turretDeg = 0, withBarrel = true }) {
   const barrel = {
     id: `${id}/barrel`,
     feetPosition: mantletLocal(turretDeg),
-    rotation: { yaw: (raw.rotation.yaw ?? 0) + turretDeg, pitch: 0, roll: 0 },
+    rotation: { yaw: (raw.rotation.yaw ?? 0) + turretDeg, pitch: barrelPitch, roll: 0 },
     velocity: { x: 0, y: 0, z: 0 },
     parent: raw,
     children: [],
@@ -138,6 +138,16 @@ test("a traversed barrel on a yawed hull still fires from the handle's world fee
   // The handle point is already world. Treating it as hull-local and composing again is the miss.
   const doubled = add(worldFeet(barrel.parent), rotate(barrel.parent.rotation, worldFeet(barrel)));
   expect(Math.hypot(tip.x - doubled.x, tip.z - doubled.z)).toBeGreaterThan(40);
+});
+
+test("an elevated barrel fires up on a heading past 90° of world yaw", () => {
+  // rotate() must compose like the renderer's YXZ Euler: pitch climbs inside the yawed frame. Composed
+  // the other way round it inverts for every heading whose world yaw sits between 90° and 270° — the
+  // barrel is drawn +12.6° up and the shell leaves at -9°, straight into the dirt a few metres out.
+  const hull = { x: 5, y: 0.2, z: -20, yaw: -148 };
+  const { tip, barrel, getShell } = fire("muzzle-elevated", { hull, turretDeg: 12.05, barrelPitch: 12.606 });
+  expect(getShell().state.vel.y).toBeGreaterThan(0);
+  expectAt(tip, muzzleTip(barrel), hull);
 });
 
 test("without a barrel child the fallback still tracks the hull", () => {

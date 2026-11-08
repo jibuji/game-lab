@@ -25,41 +25,40 @@ export const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.
 
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
-// Euler rotation in degrees, applied Y → X → Z (yaw, pitch, roll), matching the order the tree authors
-// rotations in: { yaw, pitch, roll } with negative Z forward.
+// Euler rotation in degrees. The renderer draws { yaw, pitch, roll } as a three.js "YXZ" Euler — pitch
+// and roll are carried inside the yawed frame — so the vector gets roll, then pitch, then yaw, and the
+// same rotation a mesh draws is the direction this function returns.
 const D2R = Math.PI / 180;
 
 export function rotate(rot, v) {
   const { yaw = 0, pitch = 0, roll = 0 } = rot ?? {};
-  // Yaw about +Y. The tree's forward is -Z, so a yaw of 0 sends (0,0,-1) to (0,0,-1) and a positive yaw
-  // turns it toward -X, matching yawToward() = atan2(-dx, -dz).
-  const cy = Math.cos(yaw * D2R), sy = Math.sin(yaw * D2R);
-  let x = v.x * cy + v.z * sy;
-  let z = -v.x * sy + v.z * cy;
-  let y = v.y;
-  if (pitch) {
-    const cp = Math.cos(pitch * D2R), sp = Math.sin(pitch * D2R);
-    const y2 = y * cp - z * sp;
-    z = y * sp + z * cp;
-    y = y2;
-  }
+  let { x, y, z } = v;
   if (roll) {
     const cr = Math.cos(roll * D2R), sr = Math.sin(roll * D2R);
     const x2 = x * cr - y * sr;
     y = x * sr + y * cr;
     x = x2;
   }
-  return { x, y, z };
+  if (pitch) {
+    const cp = Math.cos(pitch * D2R), sp = Math.sin(pitch * D2R);
+    const y2 = y * cp - z * sp;
+    z = y * sp + z * cp;
+    y = y2;
+  }
+  // Yaw about +Y. The tree's forward is -Z, so a yaw of 0 sends (0,0,-1) to (0,0,-1) and a positive yaw
+  // turns it toward -X, matching yawToward() = atan2(-dx, -dz).
+  const cy = Math.cos(yaw * D2R), sy = Math.sin(yaw * D2R);
+  return { x: x * cy + z * sy, y, z: -x * sy + z * cy };
 }
 
 // The inverse of rotate(): world direction -> the object's local frame.
 export function unrotate(rot, v) {
   const { yaw = 0, pitch = 0, roll = 0 } = rot ?? {};
   let { x, y, z } = v;
-  if (roll) {
-    const cr = Math.cos(-roll * D2R), sr = Math.sin(-roll * D2R);
-    const x2 = x * cr - y * sr;
-    y = x * sr + y * cr;
+  if (yaw) {
+    const cy = Math.cos(-yaw * D2R), sy = Math.sin(-yaw * D2R);
+    const x2 = x * cy + z * sy;
+    z = -x * sy + z * cy;
     x = x2;
   }
   if (pitch) {
@@ -68,8 +67,13 @@ export function unrotate(rot, v) {
     z = y * sp + z * cp;
     y = y2;
   }
-  const cy = Math.cos(-yaw * D2R), sy = Math.sin(-yaw * D2R);
-  return { x: x * cy + z * sy, y, z: -x * sy + z * cy };
+  if (roll) {
+    const cr = Math.cos(-roll * D2R), sr = Math.sin(-roll * D2R);
+    const x2 = x * cr - y * sr;
+    y = x * sr + y * cr;
+    x = x2;
+  }
+  return { x, y, z };
 }
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
