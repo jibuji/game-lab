@@ -250,13 +250,14 @@ export class AudioEngine {
     vib.stop(t + 0.55);
   }
 
-  gulp(golden) {
+  gulp(golden, combo = 1) {
     if (!this.enabled) return;
     const t = this.ctx.currentTime;
     this.tone({ freq: 420, glide: 90, t, dur: 0.18, vol: 0.35 });
     this.tone({ freq: 260, glide: 70, t: t + 0.12, dur: 0.2, vol: 0.25 });
-    // 收集音：五声音阶上行琶音
-    const notes = golden ? [79, 83, 86, 91, 95] : [76, 81, 88];
+    // 收集音：五声音阶上行琶音。连击越高，音列越亮一点。
+    const shift = Math.min(5, Math.max(0, (combo || 1) - 1));
+    const notes = (golden ? [79, 83, 86, 91, 95] : [76, 81, 88]).map((n) => n + shift);
     notes.forEach((n, i) => {
       const g = this.tone({ freq: midi(n), t: t + 0.05 + i * 0.07, dur: 0.6, vol: 0.12, type: 'triangle' });
       g.connect(this.reverb);
