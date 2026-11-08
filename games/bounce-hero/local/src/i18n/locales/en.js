@@ -209,4 +209,37 @@ export default {
 
   "player.name": "Player",
   "milestone.clear": "Level {n} clear",
+  // ---- content card (end of index.html, wired with data-i18n) ----
+  // zh ships statically for crawlers; applyStaticCard in src/i18n/index.js
+  // rewrites these nodes to the live locale. References are collected from the
+  // data-i18n attributes by tools/i18n-check.mjs.
+  "seo.about": "About this game",
+  "seo.h1": "Bounce Hero",
+  "seo.lead": "A top-down bounce shooter: hold to aim — the white dotted line is the bullet's true path — and fire on release. Bullets ricochet between walls and monsters, one shot can chain dozens of hits, and open lanes let you snipe the back rows — angles and lanes matter more than reflexes.",
+  "seo.pitch": "A free browser mini game — no install, no account; play with touch on a phone or mouse and keyboard on desktop.",
+  "seo.chip1": "Ricochet barrage",
+  "seo.chip2": "Twenty levels",
+  "seo.chip3": "Skill-card builds",
+  "seo.chip4": "Combos heal",
+  "seo.chip5": "Boss gates",
+  "seo.hub": "Back to the game hub",
+  "seo.sib1": "Cargo Deck",
+  "seo.sib2": "Drift Circuit",
+  "seo.helph": "Controls",
+  "seo.help1": "Desktop: hold the mouse and drag to where you want to shoot, the white dotted line tracking your hand the whole way, release to fire; drag back under the soldier and release to cancel.",
+  "seo.help2": "Phone: press where you want to shoot — the aim line appears at once, drag to fine-tune, release to fire.",
+  "seo.help3": "When all bullets are back, the monsters step down one row and a new row spawns on top; never let them reach the bottom.",
+  "seo.help4": "Every few waves you pick a skill card, and the same card can level up: pierce, freeze, blast, chain and poison each run their own way.",
+  "seo.help5": "Keyboard: P pause, F fast-forward, R restart, H help.",
+  "seo.help6": "The card picker can reroll: once the free rerolls are spent, gold buys another pick.",
+  "seo.playh": "How a run goes",
+  "seo.playb": "Every monster has its own mind: greens march step by step, blue robots soak hits and hit hard, supers lob red orbs at you, and mysteries pop at a touch to hand you a bonus card, while healers give health back the more you hit them. Bosses hold waves 10, 20 and 30 — summoning, raining orbs, shielding the board — and drop 300 gold and a card when they burst — do not waste firepower on the small fry.",
+  "seo.playb2": "Breaking a level's combo record heals you, and the longer the combo the more it heals. More health left at the clear means more stars — eighty percent and no revive is three. Survive wave 30 and clear the field to win; before health runs out there is one free revive that also wipes the three rows nearest the hero. Stuck? Change the card build and try again — one card leveled up beats a hand of level ones. Twenty levels run from Boot Camp to Final Battle, and you can hop between them at any time.",
+  "seo.faqh": "Questions",
+  "seo.faq1q": "Do I need to download it?",
+  "seo.faq1a": "No. Open it in a browser; level picks, records and scores stay on your machine — no sign-up either.",
+  "seo.faq2q": "Stuck on a level?",
+  "seo.faq2a": "Health hits zero once per run with a free revive on offer; bank combos to heal, and a heal or vitality card makes the next run safer.",
+  "seo.faq3q": "How do I play something else?",
+  "seo.faq3a": "Use the game-hub link to return to the hub, where more free mini games — tower defense, shooters, racing and more — are one click away.",
 };
