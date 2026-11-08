@@ -252,3 +252,37 @@ export function buildCar(skin, { name = null, isPlayer = false } = {}) {
   car.userData = { root, wheels, flames, exhausts, flameMatOuter, under, glowMat, tag, shield, skin, isPlayer, tailM };
   return car;
 }
+
+// 计时赛幽灵：克隆材质做成半透明，不改共享几何，也不动玩家那辆车上的材质。
+export function ghostifyCar(model) {
+  const tint = new THREE.Color(0xc8f4ff);
+  const seen = new Set();
+  model.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    const list = Array.isArray(o.material) ? o.material : [o.material];
+    const cloned = list.map((m) => {
+      const c = m.clone();
+      c.transparent = true;
+      c.opacity = Math.min(0.42, c.opacity == null ? 1 : c.opacity);
+      c.depthWrite = false;
+      if (c.color) c.color.lerp(tint, 0.55);
+      if (c.emissive) {
+        c.emissive.setHex(0x8ae8ff);
+        c.emissiveIntensity = Math.max(0.55, c.emissiveIntensity || 0);
+      }
+      return c;
+    });
+    o.material = cloned.length === 1 ? cloned[0] : cloned;
+    o.castShadow = false;
+    o.receiveShadow = false;
+    for (const m of list) {
+      if (seen.has(m)) continue;
+      seen.add(m);
+      m.dispose();
+    }
+  });
+  const u = model.userData;
+  if (u.tag) u.tag.visible = false;
+  if (u.shield) u.shield.visible = false;
+  if (u.flames) for (const f of u.flames) f.visible = false;
+}
