@@ -223,6 +223,10 @@ const BOOT_SUITE = `(() => {
   ok('600s run has no NaN', ...pair(S.longRun(600)));
   ok('a run reaches victory or defeat', ...pair(S.terminates()));
   ok('enemy count stays bounded', ...pair(S.enemyBound()));
+  // Issue #44: drives the LIVE combat, not a sandbox — the other checks above
+  // all build their own runs, so the live state this leaves behind is theirs
+  // to ignore. Runs last for the same reason: it asserts wiring in main.ts.
+  ok('energy refills on wave end', ...pair(S.energyRefillsOnWaveEnd()));
   return out;
 })()`;
 
