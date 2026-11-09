@@ -112,6 +112,7 @@ async function simPhase() {
     ['REGRESSION a wave ends on "nothing alive", not "map empty"', H.wavesAdvancePastCorpses()],
     ['REGRESSION corpses are held for the renderer', H.corpsesAreHeld()],
     ['REGRESSION boss phases fire at their thresholds', H.bossPhasesFire()],
+    ['REGRESSION each wave spawns on its own clock', H.spawnsStaggerAcrossWaves()],
   ];
   for (const [name, r] of regressions) record(name, r.pass, r.detail);
 
