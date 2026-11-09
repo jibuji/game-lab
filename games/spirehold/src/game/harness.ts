@@ -424,7 +424,7 @@ export function wavesAdvancePastCorpses(): Measure {
  * scheduled time sat far in the past and the whole roster entered in a single
  * frame, turning the interval/delay choreography in `content.ts` into a wall
  * of bodies. A one-enemy wave cannot fail on cadence, so the check also
- * demands the full roster per wave and a spread wider than one tick.
+ * demands the full roster per wave and a roster spread over seconds.
  */
 export function spawnsStaggerAcrossWaves(): Measure {
   // No towers and a bottomless life pool: the point is to observe the spawn
@@ -455,7 +455,11 @@ export function spawnsStaggerAcrossWaves(): Measure {
     const total = spec.entries.reduce((n, g) => n + g.count, 0);
     if (w.spawns.length !== total) incomplete.push(`w${index}:${w.spawns.length}/${total}`);
     const spread = w.spawns.length > 1 ? w.spawns[w.spawns.length - 1] - w.spawns[0] : Infinity;
-    if (w.maxPerTick > 1 || spread < 0.3) dumped.push(`w${index} maxPerTick=${w.maxPerTick} spread=${spread.toFixed(2)}s`);
+    // Entries may legitimately coincide on a tick — `delay` is wave-relative,
+    // so two groups can be due at once — but one group cannot put two spawns
+    // in a tick (interval >= 0.4s). A dump puts the whole roster, many times
+    // `entries.length`, in one tick.
+    if (w.maxPerTick > spec.entries.length || spread < 0.3) dumped.push(`w${index} maxPerTick=${w.maxPerTick} spread=${spread.toFixed(2)}s`);
   }
   const reachedAll = waves.size === s.run.combat.waves.length;
   return {
@@ -463,7 +467,7 @@ export function spawnsStaggerAcrossWaves(): Measure {
     detail: `${waves.size}/${s.run.combat.waves.length} waves over ${guard} steps; ` +
       (dumped.length || incomplete.length
         ? `dumped [${dumped.join('; ')}] incomplete [${incomplete.join('; ')}]`
-        : 'every wave spreads its roster over seconds, max 1 spawn per tick'),
+        : 'every wave spreads its roster over seconds, at most one spawn per group per tick'),
   };
 }
 

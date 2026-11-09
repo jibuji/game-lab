@@ -107,13 +107,16 @@ export class Combat {
     this.spawnQueue.length = 0;
     this.waveClock = 0;
 
-    let t = 0;
+    // `delay` counts from the wave's start, not from the end of the previous
+    // entry: groups overlap by design ("overlapping lines" in `content.ts`)
+    // and `waveTable`'s window math assumes the same. Scheduling each group
+    // after the previous one finishes plays a different wave than the table
+    // was authored and measured against.
     for (const group of wave.entries) {
-      const base = t + (group.delay ?? 0);
+      const base = group.delay ?? 0;
       for (let i = 0; i < group.count; i++) {
         this.spawnQueue.push({ enemyId: group.enemyId, at: base + i * wave.interval });
       }
-      t = base + group.count * wave.interval;
     }
     this.spawnQueue.sort((a, b) => a.at - b.at);
     this.emit({ t: 'waveStart', index, total: this.state.waves.length });

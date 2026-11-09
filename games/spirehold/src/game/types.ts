@@ -287,7 +287,12 @@ export interface WaveSpec {
   index: number;
   /** Seconds between spawns within this group. */
   interval: number;
-  entries: { enemyId: string; count: number; delay?: number }[];
+  entries: {
+    enemyId: string;
+    count: number;
+    /** Seconds into the wave at which this group starts entering; groups overlap. */
+    delay?: number;
+  }[];
 }
 
 export interface CombatState {
