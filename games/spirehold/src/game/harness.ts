@@ -15,9 +15,10 @@
  * imports this file directly into node, so anything browser-only here breaks
  * the whole harness.)
  */
-import { makeLane, cellToWorld, CELL, type PathLane } from './board';
+import { makeLane, cellToWorld, CELL, type PathLane, laneCoverage } from './board';
 import { Combat } from './combat';
 import { RunController } from './run-controller';
+import { OPENING_TOWERS, openingLoadout } from './loadout';
 import { ENEMY_MAP, TOWER_MAP, wavesForAct, TOWERS } from './content';
 import { startingDeck } from './cards';
 import { Rng } from '../core/rng';
@@ -107,17 +108,7 @@ export function freshRun(opts: SandboxOptions = {}): Sandbox {
  * Geometry helpers
  * ------------------------------------------------------------------ */
 
-/** How much of the lane a tower standing on this cell would cover. */
-export function laneCoverage(lane: PathLane, col: number, row: number, range: number): number {
-  const w = cellToWorld(col, row);
-  let covered = 0;
-  const step = 0.05;
-  for (let d = 0; d < lane.length; d += step) {
-    const p = lane.at(d);
-    if (Math.hypot(p.x - w.x, p.y - w.y) <= range) covered += step;
-  }
-  return covered;
-}
+export { laneCoverage };
 
 /** Every cell the sim will accept a tower on, best lane coverage first. */
 export function buildableCells(sandbox: Sandbox, range: number): { col: number; row: number; cover: number }[] {
@@ -249,36 +240,43 @@ export function towersCanOnlyBeBuiltWhereTheyCanShoot(): Measure {
   }
   const first = firstBuildableCell(s);
   const firstCover = first ? laneCoverage(s.lane, first.c, first.r, 3.2) : 0;
-  // The two placements `src/main.ts` actually gets accepted for the default
-  // board must stay legal, or the fix silently deletes a tower from every
-  // capture scene. (4,6) was refused before this change and still is.
-  const seeded = [[6, 3], [8, 5]].filter(([c, r]) => s.combat.canPlace(c, r));
+  // The cells main.ts places at boot come from a coverage scan now, not
+  // constants — that guarantee lives in bootLoadoutFits, and pinning specific
+  // cells here would just freeze one scan result into a fixture.
   return {
-    pass: worstCover >= 1.0 && firstCover >= 1.0 && cells >= 20 && seeded.length === 2,
+    pass: worstCover >= 1.0 && firstCover >= 1.0 && cells >= 20,
     detail: `${cells}/140 cells buildable; worst coverage ${worstCover.toFixed(2)} lane units at (${worstCell}), ` +
-            `first buildable (${first?.c},${first?.r}) covers ${firstCover.toFixed(2)}/${s.lane.length.toFixed(2)}, ` +
-            `main.ts seed cells still legal ${seeded.length}/2`,
+            `first buildable (${first?.c},${first?.r}) covers ${firstCover.toFixed(2)}/${s.lane.length.toFixed(2)}`,
   };
 }
 
 /**
  * The opening loadout must land all three towers.
  *
- * Issue #46: `src/main.ts` seeds warden, pyromancer and frostbinder on
- * hardcoded cells, but the lane is generated from the same seed — and for the
- * boot seed 12345 it runs straight through (4,6). `placeFree` refused the
+ * Issue #46: `src/main.ts` seeds warden, pyromancer and frostbinder at boot,
+ * and the lane is generated from the same seed — for the boot seed 12345 it
+ * ran straight through the hardcoded (4,6). `placeFree` refused the
  * frostbinder and returned null, which nobody checked, so every run opened
- * with two towers where the design calls for three. These are the exact
- * placements main.ts makes; the check is red until the loadout is picked the
- * way the bot picks cells, by scan rather than by constant.
+ * with two towers where the design calls for three. The cells now come from
+ * `openingLoadout`, the same coverage scan the game calls — no seed can put a
+ * picked cell on its own lane — so this drives the real pick across a spread
+ * of seeds instead of replaying a fixture.
  */
 export function bootLoadoutFits(): Measure {
-  const seeded: [string, number, number][] = [['warden', 6, 3], ['pyromancer', 8, 5], ['frostbinder', 4, 6]];
-  const s = freshRun({ seed: 12345 });
-  for (const [id, c, r] of seeded) s.controller.placeFree(TOWER_MAP.get(id)!, c, r);
+  const seeds = [12345, 99, 1, 7, 42, 4242, 1007, 2231];
+  const short: string[] = [];
+  for (const seed of seeds) {
+    const s = freshRun({ seed });
+    for (const p of openingLoadout(s.lane, (c, r) => s.combat.canPlace(c, r))) {
+      s.controller.placeFree(p.spec, p.col, p.row);
+    }
+    if (s.run.combat.towers.size !== OPENING_TOWERS.length) short.push(`${seed}:${s.run.combat.towers.size}`);
+  }
   return {
-    pass: s.run.combat.towers.size === seeded.length,
-    detail: `${s.run.combat.towers.size}/${seeded.length} seed towers placed at the boot seed 12345`,
+    pass: short.length === 0,
+    detail: short.length
+      ? `loadout short at seeds ${short.join(' ')}`
+      : `${OPENING_TOWERS.length} seed towers placed at every seed (${seeds.join(', ')})`,
   };
 }
 
