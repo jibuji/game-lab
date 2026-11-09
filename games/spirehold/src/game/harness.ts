@@ -21,7 +21,7 @@ import { RunController } from './run-controller';
 import { ENEMY_MAP, TOWER_MAP, wavesForAct, TOWERS } from './content';
 import { startingDeck } from './cards';
 import { Rng } from '../core/rng';
-import type { CombatState, EnemySpec, RelicSpec, RunState, TowerSpec } from './types';
+import type { CombatEvent, CombatState, EnemySpec, RelicSpec, RunState, TowerSpec } from './types';
 
 /* ------------------------------------------------------------------ *
  * Isolated runs
@@ -772,6 +772,46 @@ export function turnLoopRefillsEnergy(): Measure {
             `waveEnds ${s.tally['waveEnd'] ?? 0} on / ${c.tally['waveEnd'] ?? 0} off, ` +
             `ticks ${w1.ticks}+${w2.ticks} on / ${wc.ticks} off`,
   };
+}
+
+/**
+ * A rushed wave must still end like a wave.
+ *
+ * The END TURN plate calls `rushWave` mid-countdown, so `beginWave` has to
+ * absorb the armed `interWaveTimer`. If it leaks through, the rushed wave's
+ * clear fails the `<= 0` arming test and its `waveEnd` is never emitted — the
+ * turn loop then starves exactly one refill per press (PR #51 review finding,
+ * latent until the plate went live). "Its waveEnd" has to be tracked by wave
+ * index: a later wave's `waveEnd` fires on schedule even while the rushed
+ * one is swallowed, so a bare count cannot tell the two apart.
+ */
+export function rushKeepsTheTurnLoop(): Measure {
+  const CAP = 120 * 60;
+  const s = freshRun({ seed: 41, act: 1, turnsOnWaveEnd: true });
+  const ends: number[] = [];
+  const onEnd = (ev: CombatEvent): void => { if (ev.t === 'waveEnd') ends.push(ev.index); };
+  s.combat.bus.on('e', onEnd);
+  let ticks = 0;
+  try {
+    s.combat.beginWave(0);
+    while (ends.length < 1 && !s.combat.finished && ticks < CAP) { s.tick(); ticks++; }
+    s.run.energy = 0;
+    const pressed = s.combat.canRush && s.controller.requestNextWave();
+    const pressedWave = s.combat.state.waveIndex;
+    while (!s.combat.finished && ticks < CAP &&
+           !ends.includes(pressedWave) && s.combat.state.waveIndex <= pressedWave) {
+      s.tick(); ticks++;
+    }
+    const sawEnd = ends.includes(pressedWave);
+    return {
+      pass: pressed && sawEnd && s.run.energy === s.run.maxEnergy && s.run.turn >= 2,
+      detail: `pressed=${pressed}, pressedWave=${pressedWave}, ends=[${ends.join(',')}], ` +
+              `energy=${s.run.energy}/${s.run.maxEnergy}, turn=${s.run.turn}, ` +
+              `waveIndex=${s.combat.state.waveIndex}, ticks=${ticks}`,
+    };
+  } finally {
+    s.combat.bus.off('e', onEnd);
+  }
 }
 
 /* ------------------------------------------------------------------ *

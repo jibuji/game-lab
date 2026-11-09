@@ -106,6 +106,10 @@ export class Combat {
     this.state.waveIndex = index;
     this.spawnQueue.length = 0;
     this.waveClock = 0;
+    // A started wave supersedes any armed gap timer. rushWave reaches here
+    // mid-countdown; without the reset the leftover timer eats the new wave's
+    // waveEnd (the `<= 0` arming test fails) and silently starts the next one.
+    this.state.interWaveTimer = 0;
 
     // `delay` counts from the wave's start, not from the end of the previous
     // entry: groups overlap by design ("overlapping lines" in `content.ts`)

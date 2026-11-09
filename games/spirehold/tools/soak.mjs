@@ -167,6 +167,9 @@ async function simPhase() {
   record('REGRESSION the wave is the turn: cleared waves refill energy and advance the turn',
     ...unpack(H.turnLoopRefillsEnergy()));
 
+  record('REGRESSION a rushed wave still emits its waveEnd and refills the turn',
+    ...unpack(H.rushKeepsTheTurnLoop()));
+
   return b;
 }
 
@@ -230,6 +233,7 @@ const BOOT_SUITE = `(() => {
   // all build their own runs, so the live state this leaves behind is theirs
   // to ignore. Runs last for the same reason: it asserts wiring in main.ts.
   ok('energy refills on wave end', ...pair(S.energyRefillsOnWaveEnd()));
+  ok('END TURN rush still ends its wave', ...pair(S.rushKeepsTurnLoop()));
   return out;
 })()`;
 

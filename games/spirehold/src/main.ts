@@ -888,6 +888,40 @@ function setChrome(visible: boolean): void {
                 `wave ${waveBefore} -> ${combat.state.waveIndex}, waveEnd=${waveEndSeen}, ${steps} steps`,
       };
     },
+    /**
+     * The END TURN plate drives `controller.requestNextWave`, so this presses
+     * it like a click: settle into a board-clear gap, press, and require the
+     * summoned wave to report its own `waveEnd` — tracked by index, because a
+     * later wave's `waveEnd` fires on schedule even when the rushed one is
+     * swallowed (the armed-timer regression this guards, PR #51 review).
+     */
+    rushKeepsTurnLoop: () => {
+      const endIndices: number[] = [];
+      const onEnd = (ev: CombatEvent): void => { if (ev.t === 'waveEnd') endIndices.push(ev.index); };
+      combat.bus.on('e', onEnd);
+      let steps = 0;
+      try {
+        while (!combat.canRush && !combat.finished && steps < 120 * 60) { combat.update(1 / 60); steps++; }
+        const turnBefore = run.turn;
+        run.energy = 0;
+        const pressed = controller.requestNextWave();
+        const pressedWave = combat.state.waveIndex;
+        while (!combat.finished && steps < 120 * 60 &&
+               !endIndices.includes(pressedWave) && combat.state.waveIndex <= pressedWave) {
+          combat.update(1 / 60);
+          steps++;
+        }
+        const sawEnd = endIndices.includes(pressedWave);
+        return {
+          pass: pressed && sawEnd && run.energy === run.maxEnergy && run.turn > turnBefore,
+          detail: `pressed=${pressed}, pressedWave=${pressedWave}, ends=[${endIndices.join(',')}], ` +
+                  `waveIndex=${combat.state.waveIndex}, energy 0->${run.energy}/${run.maxEnergy}, ` +
+                  `turn ${turnBefore}->${run.turn}, ${steps} steps`,
+        };
+      } finally {
+        combat.bus.off('e', onEnd);
+      }
+    },
   },
 };
 
