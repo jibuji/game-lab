@@ -164,6 +164,9 @@ async function simPhase() {
     `avg ${b.avgTowers} towers / ${b.avgKills} kills, ` +
     `stopped at w${b.waveHistogram.map((v, i) => v ? `${i}:${v}` : null).filter(Boolean).join(' w')}`);
 
+  record('REGRESSION the wave is the turn: cleared waves refill energy and advance the turn',
+    ...unpack(H.turnLoopRefillsEnergy()));
+
   return b;
 }
 

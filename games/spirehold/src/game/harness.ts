@@ -51,6 +51,11 @@ export interface SandboxOptions {
   waves?: CombatState['waves'];
   /** Skip the starting deck; the default bot needs it. */
   deck?: boolean;
+  /**
+   * Turn cleared waves into turns (issue #44). Off by default, because the bot
+   * drives its own turn cadence and the balance gate measures that cadence.
+   */
+  turnsOnWaveEnd?: boolean;
 }
 
 export function freshRun(opts: SandboxOptions = {}): Sandbox {
@@ -76,7 +81,7 @@ export function freshRun(opts: SandboxOptions = {}): Sandbox {
     run.deck = startingDeck();
     run.drawPile = new Rng(seed ^ 0x1234).shuffle(run.deck);
   }
-  const controller = new RunController({ run, combat });
+  const controller = new RunController({ run, combat, turnsOnWaveEnd: opts.turnsOnWaveEnd });
 
   const tally: Record<string, number> = {};
   let kills = 0, damage = 0;
@@ -694,6 +699,78 @@ export function bossPhasesFire(): Measure {
   return {
     pass: seen.length === spec.phases!.length,
     detail: `${spec.name}: ${spec.phases!.length} thresholds, fired ${seen.length} [${seen.join(' ')}]`,
+  };
+}
+
+/**
+ * The turn loop has to run itself off the wave cycle.
+ *
+ * Issue #44: `startTurn` had zero callers in the live game, so the opening 3
+ * energy got spent once and every card after that was unplayable for the rest
+ * of the run. The fix turns a cleared wave into a turn — but only when the
+ * controller is constructed with `turnsOnWaveEnd`, because the balance bot
+ * drives its own turn cadence and the 40-60% gate measures that cadence. So
+ * this check has two sides: the option on must refill and advance on EVERY
+ * cleared wave, and the option off must leave energy untouched — the control
+ * side is the bot's contract, and without it a regression that flipped the
+ * default would hide inside a "passing" balance gate.
+ */
+export function turnLoopRefillsEnergy(): Measure {
+  // ~120s of sim per wait. A turn loop that never fires must fail loudly, not
+  // hang the suite.
+  const CAP = 120 * 60;
+
+  // Spend below max energy. Attack cards need an alive enemy and the board may
+  // have none yet, so the loop can legitimately end without spending on an
+  // unlucky deal — firstOk/secondOk carry spentTo < max, because the refill
+  // assertion would otherwise pass vacuously on a hand that was never spent.
+  const drain = (s: Sandbox): void => {
+    while (s.run.energy >= s.run.maxEnergy) {
+      const card = s.run.hand.find((c) => c.spec.id.startsWith('defend') && s.controller.canPlay(c)) ??
+        s.run.hand.find((c) => s.controller.canPlay(c));
+      if (!card || !s.controller.playCard(card)) break;
+    }
+  };
+
+  const waitWaveEnd = (s: Sandbox, want: number): { reached: boolean; ticks: number } => {
+    let ticks = 0;
+    while ((s.tally['waveEnd'] ?? 0) < want && !s.combat.finished && ticks < CAP) { s.tick(); ticks++; }
+    return { reached: (s.tally['waveEnd'] ?? 0) >= want, ticks };
+  };
+
+  // Side A — the option on: every cleared wave refills and advances.
+  const s = freshRun({ seed: 41, act: 1, turnsOnWaveEnd: true });
+  s.combat.beginWave(0);
+  s.controller.draw(5);   // a fresh sandbox has an empty hand; the live page deals one
+  drain(s);
+  const spentTo = s.run.energy;
+  const w1 = waitWaveEnd(s, 1);
+  const firstOk = w1.reached && spentTo < s.run.maxEnergy &&
+    s.run.energy === s.run.maxEnergy && s.run.turn >= 1;
+  const e1 = s.run.energy, t1 = s.run.turn;
+  drain(s);
+  const spentTo2 = s.run.energy;
+  const w2 = waitWaveEnd(s, 2);
+  const secondOk = w2.reached && spentTo2 < s.run.maxEnergy &&
+    s.run.energy === s.run.maxEnergy && s.run.turn >= 2;
+  const e2 = s.run.energy, t2 = s.run.turn;
+
+  // Side B — the option off: waveEnd alone must not refill. No towers, so the
+  // wave clears by leaking; the gold poke in sellRefund is the same style of
+  // state poke.
+  const c = freshRun({ seed: 41, act: 1 });
+  c.run.energy = 0;
+  c.combat.beginWave(0);
+  const wc = waitWaveEnd(c, 1);
+  const controlOk = wc.reached && c.run.energy === 0 && c.run.turn === 0;
+
+  return {
+    pass: firstOk && secondOk && controlOk,
+    detail: `on: spent to ${spentTo}, after waveEnd 1 ${e1}/${s.run.maxEnergy} (turn ${t1}), ` +
+            `after waveEnd 2 ${e2}/${s.run.maxEnergy} (turn ${t2}); ` +
+            `off: energy stayed ${c.run.energy}, turn ${c.run.turn} at waveEnd 1; ` +
+            `waveEnds ${s.tally['waveEnd'] ?? 0} on / ${c.tally['waveEnd'] ?? 0} off, ` +
+            `ticks ${w1.ticks}+${w2.ticks} on / ${wc.ticks} off`,
   };
 }
 

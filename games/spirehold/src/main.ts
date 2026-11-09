@@ -162,7 +162,8 @@ function boot(seed = 12345) {
 
   // The controller is what turns sim events into run state. Without it the bus
   // has no subscriber, lives never fall and bounties are never collected.
-  controller = new RunController({ run, combat });
+  // waves run on a continuous timer, so the cleared wave is the turn (issue #44).
+  controller = new RunController({ run, combat, turnsOnWaveEnd: true });
   battlefield.attach(controller);
 
   // The event bridge. Everything visible that happens because of a combat
@@ -252,6 +253,9 @@ function frame(now: number) {
   hand.setHand(run.hand, run.energy, elapsed);
   hand.update(rawDt, elapsed, pointer.x, pointer.y);
   hud.update(run, combat.state.waveIndex + 1, combat.state.waves.length);
+  // 'active' is the WAITING label: a wave in flight is not a moment the plate
+  // can act on, and the label is what says so instead of a dead click.
+  hud.setButtonState('endTurn', combat.finished ? 'disabled' : combat.canRush ? 'normal' : 'active');
 
   stage.render(rawDt);
   requestAnimationFrame(frame);
@@ -293,6 +297,12 @@ canvas.addEventListener('pointerdown', (e) => {
   const btn = hud.hitTest(p.x, p.y);
   if (btn === 'lang') {
     setLocale(getLocale() === 'zh' ? 'en' : 'zh');
+    return;
+  }
+  if (btn === 'endTurn') {
+    // rushWave's own guards make this a no-op unless the board is settled, so
+    // a stray click mid-wave cannot skip anything that is still alive.
+    controller.requestNextWave();
     return;
   }
   const hit = hand.hitTest(p.x, p.y);
@@ -455,9 +465,13 @@ async function capture(name: string): Promise<void> {
     case 'chrome': {
       // The HUD alone. Pushed in and aimed low so the bar, the resource chips
       // and both piles are the subject rather than a strip along the top.
+      // Long enough to carry wave 0 past its last leak (~18.2s of sim): the
+      // board-clear gap is the one state where the End Turn plate reads
+      // END TURN, and this scene is the only capture of that primary state —
+      // every shorter scene runs mid-wave, where the plate shows WAITING.
       combat.state.enemies.clear();
       combat.beginWave(0);
-      await simAdvance(1.0);
+      await simAdvance(21.0);
       setChrome(true);
       stage.rig.setOrbit(0.20, 0.80, 9.0);
       stage.rig.setTarget(-0.5, 0, 3.0);
