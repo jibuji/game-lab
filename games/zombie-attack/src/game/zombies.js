@@ -316,9 +316,18 @@ export class Zombie {
     return this.burnTimer > 0;
   }
 
-  /** True once the corpse has finished toppling and can leave the lawn. */
+  /**
+   * True once the corpse has finished toppling and can leave the lawn.
+   * An escaped zombie is not instantly removable while its lane's mower can
+   * still cover the breach: the blade is coming and scores it like any other
+   * kill. With no mower left it is already inside the house and can go.
+   */
   get removable() {
-    return this.escaped || (this.dead && this.deathTimer >= this.deathDuration);
+    if (this.escaped) {
+      const mower = this.game.lawnmowers?.mowers?.[this.row];
+      return !(mower && (mower.armed || mower.running));
+    }
+    return this.dead && this.deathTimer >= this.deathDuration;
   }
 
   /**
