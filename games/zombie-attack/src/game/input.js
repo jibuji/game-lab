@@ -605,6 +605,11 @@ export class InputSystem {
   }
 
   onKeyDown(e) {
+    // Keys aimed at a text field or editable element belong to it, not to the
+    // game — the hub's feedback textarea is mounted outside #hud, so the
+    // activeElement/#hud guard below cannot catch it.
+    const t = e.target;
+    if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     if (!this.enabled) return;
     const k = e.key;
 
