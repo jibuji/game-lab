@@ -215,6 +215,24 @@ export function applyDocumentLang() {
 }
 
 /**
+ * The content card at the end of index.html: the zh copy ships in the HTML so
+ * a crawler that never runs script still reads the game. This stamps the live
+ * locale over those static defaults (the drift-circuit applyStaticText job;
+ * it lives here because bounce-hero's HUD mounts elsewhere and the card must
+ * be in place before first paint anyway). Keys ride in data-i18n attributes,
+ * which tools/i18n-check.mjs collects as references.
+ */
+function applyStaticCard() {
+  if (typeof document === "undefined") return;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (key) el.textContent = t(key);
+  });
+  // the section's aria-label is part of the copy too — swap it with the rest
+  document.querySelector(".crawl-card")?.setAttribute("aria-label", t("seo.about"));
+}
+
+/**
  * Init once, at module load, BEFORE the HUD mounts. main.js imports this
  * module first, so the first paint is already in the resolved locale.
  */
@@ -237,3 +255,34 @@ export { curLang };
 
 /* Initialised on import so any module can just call t(). */
 initLocale();
+/* The card's static defaults are correct for zh only — stamp the resolved
+   locale over them now, and keep following switches for the life of the page. */
+applyStaticCard();
+onLocaleChange(applyStaticCard);
+
+/* The About button (next to the game-lab chip) opens the card as a fullscreen
+   scroll layer; Escape closes it. The Escape listener runs in capture and stops
+   propagation while the overlay is open, so the game's own Escape handling
+   (pause) never fires behind it; closed, it intercepts nothing. One extra line:
+   main.js preventDefaults touchmove at window level, so stop it at the card to
+   keep the overlay's default touch scroll alive. */
+if (typeof document !== "undefined") {
+  const about = document.getElementById("seo-about");
+  const card = document.querySelector(".crawl-card");
+  if (about && card) {
+    const close = () => { card.classList.remove("open"); about.focus(); };
+    about.addEventListener("click", () => {
+      if (card.classList.contains("open")) { close(); return; }
+      card.classList.add("open");
+      if (!card.hasAttribute("tabindex")) card.tabIndex = -1;
+      card.focus();
+    });
+    card.addEventListener("touchmove", (e) => e.stopPropagation());
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && card.classList.contains("open")) {
+        e.stopPropagation();
+        close();
+      }
+    }, true);
+  }
+}

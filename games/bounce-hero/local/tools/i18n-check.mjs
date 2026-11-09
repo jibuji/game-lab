@@ -170,6 +170,13 @@ for (const dir of scanDirs) {
     for (const m of src.matchAll(SHAPED)) addUse(m[1], rel);
   }
 }
+// The content card in local/index.html is wired with data-i18n attributes (the
+// drift-circuit convention): collect those as uses, or the seo.* keys read as
+// dead and the static zh defaults fail the residual scan in section 6.
+{
+  const html = readFileSync(join(LOCAL, "index.html"), "utf8");
+  for (const m of html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)) addUse(m[1], "local/index.html");
+}
 // dynamic keys the shape-scan cannot see
 for (const mv of ["summon", "orbs", "shield"]) addUse("pop." + mv, "scripts/game.js MOVE_NAME");
 for (const id of Object.keys(CARDS)) { addUse(`card.${id}.name`, "scripts/ui.js cardName"); addUse(`card.${id}.desc`, "scripts/ui.js cardDesc"); }
@@ -223,6 +230,7 @@ for (const dir of scanDirs) {
   const lines = readFileSync(join(LOCAL, "index.html"), "utf8").split("\n");
   lines.forEach((line, i) => {
     if (/^\s*<\/?(script|style|link)/i.test(line)) return;
+    if (line.includes("data-i18n")) return; // wired zh default (drift-circuit's HTML_LINE_ALLOW)
     for (const m of line.matchAll(/>([^<>]*)</g)) {
       if (CJK.test(m[1]) && !allowed(rel, m[1])) fail(`${rel}:${i + 1}: Chinese text not swapped at boot: ${JSON.stringify(m[1].trim().slice(0, 40))}`);
     }

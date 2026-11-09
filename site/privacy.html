@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>隐私政策 · game-lab｜tot.hk</title>
+<meta name="description" content="tot.hk（game-lab）隐私政策：本站不设账号，语言偏好与游戏进度仅存于本机浏览器；页面含 Google 广告及其 cookie 用途说明。" />
+<meta name="theme-color" content="#143018" />
+<link rel="canonical" href="https://tot.hk/privacy.html" />
+<style>
+  :root { --field: #143018; --ink: #e7f6d8; --btn: #f2c14e; --btn-ink: #1a1408;
+    --gutter: color-mix(in srgb, var(--field) 36%, black); }
+  html, body { margin: 0; padding: 0; background: var(--field); color: var(--ink);
+    font-family: "Noto Sans SC", system-ui, sans-serif; line-height: 1.65; }
+  .wrap { max-width: 46rem; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 6px; }
+  .meta { color: color-mix(in srgb, var(--ink) 72%, transparent); font-size: 0.92rem; margin: 0 0 28px; }
+  h2 { font-size: 1.15rem; margin: 1.8rem 0 0.45rem; color: var(--btn); }
+  a { color: var(--btn); }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .switch button { font: 600 13px/1.3 "Noto Sans SC", system-ui, sans-serif; color: var(--ink);
+    background: var(--gutter); border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+    padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: var(--btn); color: var(--btn-ink); }
+  .legal { margin-top: 40px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+    color: color-mix(in srgb, var(--ink) 72%, transparent); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 data-i18n="h1">隐私政策</h1>
+    <div class="switch">
+      <button type="button" id="set-zh" aria-pressed="true">中文</button>
+      <button type="button" id="set-en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <p class="meta" data-i18n="updated">2026-11-09 起生效 · 适用于 tot.hk 上的 game-lab 全部页面</p>
+
+  <h2 data-i18n="store-h">我们保存什么</h2>
+  <p data-i18n="store">game-lab 是一个静态小游戏站，不设账号，也不要求注册。你的语言偏好（记在本机浏览器里）和各游戏的进度、成绩一样，都只保存在你自己的浏览器本地存储中，不会上传到本站的服务器。清除浏览器数据即会一并清除这些记录。</p>
+
+  <h2 data-i18n="no-track-h">不使用流量分析</h2>
+  <p data-i18n="no-track">本站没有接入任何流量统计或行为分析工具。</p>
+
+  <h2 data-i18n="ads-h">广告与 Cookie</h2>
+  <p data-i18n="ads">本站页面含 Google 提供的广告。Google 及其合作伙伴会使用 cookie 或类似技术，根据你对你此前访问的记录投放广告。你可以在 <a href="https://adssettings.google.com" rel="noopener">Google 广告设置</a>中管理个性化广告，或在浏览器中关闭第三方 cookie。</p>
+
+  <h2 data-i18n="feedback-h">反馈</h2>
+  <p data-i18n="feedback">各游戏页面提供反馈入口。你提交的反馈会以公开 issue 的形式记录在 GitHub 的 game-lab 公开仓库中，内容对所有人可见，请勿在反馈中填写个人信息。</p>
+
+  <h2 data-i18n="contact-h">联系方式</h2>
+  <p data-i18n="contact">有关本政策或本站的问题，通过 GitHub 仓库 jibuji/game-lab 的 issue 提出。</p>
+
+  <h2 data-i18n="changes-h">政策变更</h2>
+  <p data-i18n="changes">本页如有变更，会直接在本页更新并修改生效日期。</p>
+
+  <p class="legal"><a href="/" data-i18n="back">返回 game-lab</a></p>
+</div>
+<script>
+(function () {
+  var KEY = "gl.locale";
+  function stored() {
+    try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
+  }
+  function detect() {
+    var s = stored();
+    if (s === "zh" || s === "en") return s;
+    var tags = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
+    for (var i = 0; i < tags.length; i++) {
+      if (!tags[i]) continue;
+      return /^zh([-_]|$)/i.test(String(tags[i]).toLowerCase()) ? "zh" : "en";
+    }
+    return "en";
+  }
+  var UI = {
+    zh: {
+      h1: "隐私政策",
+      updated: "2026-11-09 起生效 · 适用于 tot.hk 上的 game-lab 全部页面",
+      "store-h": "我们保存什么",
+      store: "game-lab 是一个静态小游戏站，不设账号，也不要求注册。你的语言偏好（记在本机浏览器里）和各游戏的进度、成绩一样，都只保存在你自己的浏览器本地存储中，不会上传到本站的服务器。清除浏览器数据即会一并清除这些记录。",
+      "no-track-h": "不使用流量分析",
+      "no-track": "本站没有接入任何流量统计或行为分析工具。",
+      "ads-h": "广告与 Cookie",
+      ads: "本站页面含 Google 提供的广告。Google 及其合作伙伴会使用 cookie 或类似技术，根据你对你此前访问的记录投放广告。你可以在 Google 广告设置中管理个性化广告，或在浏览器中关闭第三方 cookie。",
+      "feedback-h": "反馈",
+      feedback: "各游戏页面提供反馈入口。你提交的反馈会以公开 issue 的形式记录在 GitHub 的 game-lab 公开仓库中，内容对所有人可见，请勿在反馈中填写个人信息。",
+      "contact-h": "联系方式",
+      contact: "有关本政策或本站的问题，通过 GitHub 仓库 jibuji/game-lab 的 issue 提出。",
+      "changes-h": "政策变更",
+      changes: "本页如有变更，会直接在本页更新并修改生效日期。",
+      back: "返回 game-lab"
+    },
+    en: {
+      h1: "Privacy policy",
+      updated: "Effective 2026-11-09 · applies to every page of game-lab on tot.hk",
+      "store-h": "What we store",
+      store: "game-lab is a static game site with no accounts and no sign-up. Your language choice (kept in this browser) and each game's progress and scores live only in your browser's local storage on this device. Nothing is uploaded to a server of this site. Clearing the browser's site data clears those records too.",
+      "no-track-h": "No analytics",
+      "no-track": "This site runs no traffic analytics and no behavior-tracking tools.",
+      "ads-h": "Ads and cookies",
+      ads: "Pages on this site carry ads served by Google. Google and its partners use cookies or similar technologies to serve ads based on your prior visits. You can manage personalized ads in Google's Ads Settings, or turn off third-party cookies in your browser.",
+      "feedback-h": "Feedback",
+      feedback: "Game pages offer a feedback link. Feedback you send becomes a public issue in the public game-lab repository on GitHub, visible to everyone. Please do not include personal information in feedback.",
+      "contact-h": "Contact",
+      contact: "Questions about this policy or the site go through issues in the jibuji/game-lab GitHub repository.",
+      "changes-h": "Changes",
+      changes: "If this policy changes, it changes on this page, and the effective date above moves.",
+      back: "Back to game-lab"
+    }
+  };
+  var lang = detect();
+  var html = document.documentElement;
+  function apply() {
+    var ui = UI[lang];
+    html.lang = lang === "zh" ? "zh-CN" : "en";
+    document.getElementById("set-zh").setAttribute("aria-pressed", lang === "zh" ? "true" : "false");
+    document.getElementById("set-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute("data-i18n");
+      if (ui[k] != null) nodes[i].textContent = ui[k];
+    }
+    document.title = lang === "zh" ? "隐私政策 · game-lab｜tot.hk" : "Privacy policy · game-lab on tot.hk";
+  }
+  function set(l) { lang = l; try { window.localStorage.setItem(KEY, l); } catch (e) {} apply(); }
+  document.getElementById("set-zh").addEventListener("click", function () { set("zh"); });
+  document.getElementById("set-en").addEventListener("click", function () { set("en"); });
+  apply();
+})();
+</script>
+</body>
+</html>

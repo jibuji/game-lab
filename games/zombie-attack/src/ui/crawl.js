@@ -16,6 +16,7 @@ const TEXT = [
   ["seo-chip2", "seo.chip2"],
   ["seo-chip3", "seo.chip3"],
   ["seo-chip4", "seo.chip4"],
+  ["seo-chip5", "seo.chip5"],
   ["seo-start", "seo.start"],
   ["seo-hub", "seo.hub"],
   ["seo-pelican", "seo.pelican"],
@@ -28,6 +29,9 @@ const TEXT = [
   ["seo-help5", "seo.help5"],
   ["seo-playh", "seo.playh"],
   ["seo-playb", "seo.playb"],
+  ["seo-playb2", "seo.playb2"],
+  ["seo-featureh", "seo.featureh"],
+  ["seo-feature", "seo.feature"],
   ["seo-faqh", "seo.faqh"],
   ["seo-faq1q", "seo.faq1q"],
   ["seo-faq1a", "seo.faq1a"],
@@ -35,6 +39,10 @@ const TEXT = [
   ["seo-faq2a", "seo.faq2a"],
   ["seo-faq3q", "seo.faq3q"],
   ["seo-faq3a", "seo.faq3a"],
+  ["seo-faq4q", "seo.faq4q"],
+  ["seo-faq4a", "seo.faq4a"],
+  ["seo-faq5q", "seo.faq5q"],
+  ["seo-faq5a", "seo.faq5a"],
 ];
 
 function applyCrawlCopy() {

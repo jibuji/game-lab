@@ -23,6 +23,7 @@ import type { CombatState, RunState } from './game/types';
 import { Battlefield } from './render/battlefield';
 import { preloadSprites } from './render/sprites';
 import { getLocale, onLocaleChange, setLocale } from './i18n';
+import { mountSeoCard } from './ui/seo-card';
 
 const app = document.getElementById('app')!;
 
@@ -34,6 +35,10 @@ app.innerHTML = `
 `;
 const canvas = document.getElementById('stage') as HTMLCanvasElement;
 const uiRoot = document.getElementById('ui') as HTMLDivElement;
+
+// The content card below the game viewport ships zh in the HTML for crawlers;
+// mount it here so the live locale — and later switches — rewrite it.
+mountSeoCard();
 
 /* ---------------- boot ---------------- */
 

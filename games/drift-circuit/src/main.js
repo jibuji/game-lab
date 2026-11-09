@@ -23,6 +23,7 @@ import { ItemSystem } from './items.js';
 import { clamp, lerp, damp, dampAngle, wrapAngle, mulberry32, formatTime, smoothstep } from './util.js';
 import { setMaxAniso } from './textures.js';
 import { t, tRacer, setLocale, onLocaleChange } from './i18n/index.js';
+import './seo-card.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE = 'feiche3d.v1';

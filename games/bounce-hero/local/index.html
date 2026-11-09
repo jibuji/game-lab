@@ -85,6 +85,27 @@
     #vignette, #flash { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
     #err { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 9; color: #fff; background: #7a1020ee; padding: 8px 10px; border-radius: 8px; font: 12px/1.4 ui-monospace, monospace; display: none; white-space: pre-wrap; }
     .fixed { position: fixed; } .absolute { position: absolute; } .inset-0 { inset: 0; } .inset-x-0 { left: 0; right: 0; }
+    /* 内容卡在游戏视口（#app 是 fixed 的）下方的文档流里：zh 默认文案进 HTML 给爬虫读，
+       i18n 模块的 applyStaticCard 按当前语言重写这些 data-i18n 节点。 */
+    .crawl-card { width: min(45rem, 92%); margin: 0 auto; padding: 32px 20px 48px;
+      color: #143018; font: 400 15px/1.75 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .crawl-card h1 { margin: 0 0 10px; font: 800 clamp(1.8rem, 5vw, 2.5rem)/1.2 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; color: #143018; }
+    .crawl-card h2 { margin: 1.5rem 0 0.4rem; font-size: 1.15rem; line-height: 1.3; color: #1c4a26; }
+    .crawl-card h3 { margin: 0.9rem 0 0.15rem; font-size: 1rem; }
+    .crawl-card p { margin: 0.45rem 0 0; }
+    .crawl-card .crawl-dim { color: #3d5a42; }
+    .crawl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+    .crawl-chips li { padding: 4px 10px; border-radius: 999px; font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(20, 48, 24, 0.25); }
+    .crawl-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; }
+    .crawl-links a { color: #1c4a26; }
+    .crawl-help ul { margin: 0.3rem 0 0; padding-left: 1.2em; }
+    .crawl-help li { margin: 0.28rem 0; }
+    /* Open state: the card covers the game as a fullscreen scroll layer (the
+       zombie-attack #intro pattern). The base state above stays in flow
+       untouched, so crawlers keep reading the same static markup. */
+    .crawl-card.open { position: fixed; inset: 0; width: 100%; box-sizing: border-box; z-index: 80; overflow-y: auto; touch-action: pan-y;
+      background: #8ec8ee; padding: 32px max(20px, calc((100% - 45rem) / 2)) 48px; }
     .pointer-events-none { pointer-events: none; } .pointer-events-auto { pointer-events: auto; }
     .flex { display: flex; } .flex-col { flex-direction: column; } .items-center { align-items: center; } .justify-center { justify-content: center; }
     .text-center { text-align: center; }
@@ -96,11 +117,57 @@
        正确的做法是把 aria-label 加到 canvas 元素上，那是运行时的事，见 bug-inventory D3。 -->
   <div id="app"></div>
   <a href="https://tot.hk/" style="position:fixed;z-index:40;top:8px;left:8px;font:600 13px/1.3 sans-serif;color:#143018;background:rgba(255,255,255,.82);padding:6px 8px;border-radius:8px;text-decoration:none">返回 game-lab</a>
+  <!-- z 90: above the open card (z 80) so the button stays tappable as the close control; there is no Escape key on a phone -->
+  <button type="button" id="seo-about" class="crawl-about" data-i18n="seo.about" style="position:fixed;z-index:90;top:8px;left:11rem;font:600 13px/1.3 sans-serif;color:#143018;background:rgba(255,255,255,.82);padding:6px 8px;border-radius:8px;border:0;cursor:pointer">游戏介绍</button>
   <div id="hud-host" role="region" aria-label="游戏界面信息"></div>
   <!-- 纯装饰性视觉覆盖层（暗角 / 受伤白闪），无任何文本，读屏器本就不该念 -->
   <div id="vignette" aria-hidden="true"></div>
   <div id="flash" aria-hidden="true"></div>
   <div id="err"></div>
+  <!-- 内容卡：zh 默认文案直接进 HTML 给爬虫读；i18n 模块的 applyStaticCard
+       按 data-i18n 把这些节点刷成当前语言（drift-circuit 的约定）。 -->
+  <section class="crawl-card" aria-label="弹射小英雄游戏介绍">
+    <h1 id="seo-h1" data-i18n="seo.h1">弹射小英雄</h1>
+    <p id="seo-lead" data-i18n="seo.lead">俯视角的弹射射击：按住拖动瞄准，白色虚线就是子弹真实的路线，松手才发射。子弹在墙壁和怪物之间来回反弹，一颗能连撞几十下，从空出来的通道打进后排——角度和路线比手速重要。</p>
+    <p id="seo-pitch" class="crawl-dim" data-i18n="seo.pitch">免费浏览器小游戏，免安装、无需账号，手机触屏和电脑键鼠都能玩。</p>
+    <ul class="crawl-chips">
+      <li id="seo-chip1" data-i18n="seo.chip1">弹射弹幕</li>
+      <li id="seo-chip2" data-i18n="seo.chip2">二十个关卡</li>
+      <li id="seo-chip3" data-i18n="seo.chip3">技能卡构筑</li>
+      <li id="seo-chip4" data-i18n="seo.chip4">连击回血</li>
+      <li id="seo-chip5" data-i18n="seo.chip5">魔王关口</li>
+    </ul>
+    <p class="crawl-links">
+      <a id="seo-hub" data-i18n="seo.hub" href="https://tot.hk/">游戏大厅首页</a>
+      <a id="seo-sib1" data-i18n="seo.sib1" href="https://tot.hk/games/cargo-deck/">货舱甲板</a>
+      <a id="seo-sib2" data-i18n="seo.sib2" href="https://tot.hk/games/drift-circuit/">漂移环道</a>
+    </p>
+    <section class="crawl-help">
+      <h2 id="seo-helph" data-i18n="seo.helph">操作说明</h2>
+      <ul>
+        <li id="seo-help1" data-i18n="seo.help1">电脑：按住鼠标拖到想打的地方，白色虚线会实时跟着手走，松手开火；拖回小兵下方再松手就取消。</li>
+        <li id="seo-help2" data-i18n="seo.help2">手机：手指按住想打的位置，瞄准线马上出现，按住拖动微调，松手发射。</li>
+        <li id="seo-help3" data-i18n="seo.help3">子弹全部回来后，怪物往下走一格，新的一排从上面出来；让怪物压到最底下就危险了。</li>
+        <li id="seo-help4" data-i18n="seo.help4">每隔几波挑一张技能卡，同一张可以升级：穿甲、冰冻、爆裂、闪电、毒液各成一派。</li>
+        <li id="seo-help5" data-i18n="seo.help5">键盘：P 暂停、F 两倍速、R 重来、H 打开玩法帮助。</li>
+        <li id="seo-help6" data-i18n="seo.help6">选卡面板可以重置：免费次数用完后，花金币也能再选一次。</li>
+      </ul>
+    </section>
+    <section class="crawl-play">
+      <h2 id="seo-playh" data-i18n="seo.playh">玩法要点</h2>
+      <p id="seo-playb" data-i18n="seo.playb">怪物各怀心思：绿怪一步步压进来，蓝机器人血厚撞得疼，超级怪还会朝你打光球，问号怪一碰就爆、送一张额外技能卡，补血怪则是越打越给你回血。第 10、20、30 波有魔王坐镇，召唤小弟、下光球雨、给全员上盾，打爆它有 300 金币和一张技能卡，别把火力浪费在小怪身上。</p>
+      <p id="seo-playb2" class="crawl-dim" data-i18n="seo.playb2">连击破本关纪录会回血，连得越多回得越多；通关时剩的血越多星越多，八成以上且没复活拿三星。撑过第 30 波并清空全场就算通关，血量见底前有一次免费复活，还会顺手清掉离英雄最近的三排怪物。卡关了就换一套技能卡组合再试——同一张卡升满级，比攒一堆一级卡更有用。从「新兵训练」到「终极决战」共二十关，中途随时可以换关重打。</p>
+    </section>
+    <section class="crawl-faq">
+      <h2 id="seo-faqh" data-i18n="seo.faqh">常见问题</h2>
+      <h3 id="seo-faq1q" data-i18n="seo.faq1q">要下载吗？</h3>
+      <p id="seo-faq1a" data-i18n="seo.faq1a">不用。浏览器打开即可，选关、纪录和成绩都留在本机，也不用注册。</p>
+      <h3 id="seo-faq2q" data-i18n="seo.faq2q">打不过怎么办？</h3>
+      <p id="seo-faq2a" data-i18n="seo.faq2a">血量掉到 0 可以免费复活一次；平时多攒连击回血，选卡时补一张急救或强身健体更稳。</p>
+      <h3 id="seo-faq3q" data-i18n="seo.faq3q">怎么换游戏？</h3>
+      <p id="seo-faq3a" data-i18n="seo.faq3a">点「游戏大厅首页」回到游戏大厅，那里还有塔防、枪战、竞速等更多免费小游戏。</p>
+    </section>
+  </section>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
