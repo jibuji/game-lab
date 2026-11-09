@@ -58,6 +58,8 @@ const RESOLVE_HOOK = `export async function resolve(s, c, n) {
 }`;
 register(`data:text/javascript,${encodeURIComponent(RESOLVE_HOOK)}`);
 
+const { cellToWorld, CELL, PAD_GAP_MAX, PAD_GAP_MIN } = await import(pathToFileURL(join(ROOT, 'src/game/board.ts')).href);
+
 const results = [];
 const record = (name, pass, detail, kind = 'sim') => {
   results.push({ name, pass: !!pass, detail: String(detail), kind });
@@ -146,6 +148,18 @@ async function simPhase() {
     table.map((w) => `w${w.index}:${w.hpPerSecond}hp/s(${w.hp}hp/${w.window}s)`).join(' ') +
     `; ${dips.length} dips below 80% of the previous wave`);
 
+  /* ---- flyerKill: issue #47. The moth is unavoidable damage unless the
+   * player can field the one tower that shoots it, and one tower must be
+   * enough on the best buildable cell. Red at arcanist damage 22 (three
+   * shots = 66 < 95 hp), green at 34 (102 >= 95) — measured on this exact
+   * check shape across seeds 7..12345. The cell picker walks the chord the
+   * flyer actually flies (spawn gate -> keep gate) and rejects the ends of
+   * it: near the spawn the in-range window is clipped to two shots, which
+   * makes the check pass on paper and leak in the sim.
+   */
+  record('REGRESSION the arcanist kills the flyer it was built for (issue #47)',
+    ...unpack(flyerKillGate(H, C)));
+
   /* ---- 24. the balance gate: 100 seeded runs, 40-75% wins ----
    *
    * Recalibrated with issue #43, twice. The wave-local clock first restored
@@ -174,6 +188,59 @@ async function simPhase() {
 }
 
 const unpack = (m) => [m.pass, m.detail];
+
+/**
+ * One chord-placed arcanist vs one moth, on seed 12345.
+ *
+ * The shape was measured before it became a gate: at damage 22 this exact
+ * scenario leaked on 6 of 7 seeds (777, 12345, 31, 29, 17, 13, 7), at 34 it
+ * killed on all 7. PASS means a death event for the moth, no leak event, and
+ * all 20 lives intact.
+ */
+function flyerKillGate(H, C) {
+  const s = H.freshRun({
+    seed: 12345,
+    waves: [{ index: 0, interval: 1.0, entries: [{ enemyId: 'flyer', count: 1 }] }],
+  });
+  const a = s.lane.points[0];
+  const b = s.lane.points[s.lane.points.length - 1];
+  const abx = b.x - a.x, aby = b.y - a.y;
+  const proj = (p) => ((p.x - a.x) * abx + (p.y - a.y) * aby) / (abx * abx + aby * aby);
+  const distToSegment = (p) => {
+    const t = Math.max(0, Math.min(1, proj(p)));
+    return Math.hypot(p.x - (a.x + abx * t), p.y - (a.y + aby * t));
+  };
+
+  let best = null;
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 14; c++) {
+      if (!s.combat.canPlace(c, r)) continue;
+      const w = cellToWorld(c, r);
+      // Only cells the player can actually click: the plots are drawn in the
+      // PAD_GAP band (render/ground.ts), not wherever canPlace says yes.
+      const gap = s.lane.distanceTo(w.x, w.y);
+      if (gap < CELL * PAD_GAP_MIN || gap > CELL * PAD_GAP_MAX) continue;
+      const t = proj(w);
+      if (t < 0.2 || t > 0.9) continue;
+      const d = distToSegment(w);
+      if (!best || d < best.d) best = { c, r, d, t: +t.toFixed(2) };
+    }
+  }
+  if (!best) return { pass: false, detail: 'no buildable pad cell in the chord window t 0.2..0.9' };
+  const spec = C.TOWER_MAP.get('arcanist');
+  if (!s.controller.placeFree(spec, best.c, best.r)) {
+    return { pass: false, detail: `placement refused at ${best.c},${best.r}` };
+  }
+  s.combat.beginWave(0);
+  s.step(40);
+  const deaths = s.tally['death'] ?? 0;
+  const leaks = s.tally['leak'] ?? 0;
+  return {
+    pass: deaths >= 1 && leaks === 0 && s.run.lives === s.run.maxLives,
+    detail: `arcanist ${spec.damage} dmg at (${best.c},${best.r}), chord dist ${best.d.toFixed(2)} t=${best.t}: ` +
+      `${deaths} death, ${leaks} leak, lives ${s.run.lives}/${s.run.maxLives}`,
+  };
+}
 
 /**
  * Every relic must be observable.
