@@ -261,6 +261,27 @@ export function towersCanOnlyBeBuiltWhereTheyCanShoot(): Measure {
   };
 }
 
+/**
+ * The opening loadout must land all three towers.
+ *
+ * Issue #46: `src/main.ts` seeds warden, pyromancer and frostbinder on
+ * hardcoded cells, but the lane is generated from the same seed — and for the
+ * boot seed 12345 it runs straight through (4,6). `placeFree` refused the
+ * frostbinder and returned null, which nobody checked, so every run opened
+ * with two towers where the design calls for three. These are the exact
+ * placements main.ts makes; the check is red until the loadout is picked the
+ * way the bot picks cells, by scan rather than by constant.
+ */
+export function bootLoadoutFits(): Measure {
+  const seeded: [string, number, number][] = [['warden', 6, 3], ['pyromancer', 8, 5], ['frostbinder', 4, 6]];
+  const s = freshRun({ seed: 12345 });
+  for (const [id, c, r] of seeded) s.controller.placeFree(TOWER_MAP.get(id)!, c, r);
+  return {
+    pass: s.run.combat.towers.size === seeded.length,
+    detail: `${s.run.combat.towers.size}/${seeded.length} seed towers placed at the boot seed 12345`,
+  };
+}
+
 /** A tower with `projectiles: 2` fires twice. It did not — it fired once. */
 export function projectilesAreFired(): Measure {
   const spec = TOWER_MAP.get('frostbinder')!;

@@ -170,6 +170,9 @@ async function simPhase() {
   record('REGRESSION a rushed wave still emits its waveEnd and refills the turn',
     ...unpack(H.rushKeepsTheTurnLoop()));
 
+  record('REGRESSION the opening loadout lands all 3 seed towers',
+    ...unpack(H.bootLoadoutFits()));
+
   return b;
 }
 
@@ -213,6 +216,9 @@ const BOOT_SUITE = `(() => {
   if (!g || !g.ready) return out;
   if (window.__tdError) { ok('no boot error', false, window.__tdError); return out; }
   ok('no boot error', true, 'clean');
+  // Issue #46: the frostbinder's hardcoded cell sat on seed 12345's lane, so
+  // placeFree refused it and every run opened a tower short.
+  ok('boot places 3 seed towers', g.stats().towers === 3, g.stats().towers + ' towers at boot');
   const S = g.soak;
   const a = S.runDefended(99, 30, 'warden');
   const b = S.runDefended(99, 30, 'warden');
