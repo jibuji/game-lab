@@ -482,14 +482,15 @@ export const ACT2_WAVES: WaveSpec[] = ACT1_WAVES.map((w, i) => ({
 
 export const ACT3_WAVES: WaveSpec[] = ACT2_WAVES.map((w, i) => ({
   ...w,
-  entries: w.entries.map((e, k) => ({
-    ...e,
-    // The finale escalates through all three bosses rather than repeating one.
-    enemyId: i === ACT2_WAVES.length - 1
-      ? ['boss-hollow', 'boss-tide', 'boss-iron'][k % 3]!
-      : e.enemyId,
-    count: e.enemyId.startsWith('boss') ? e.count : Math.round(e.count * 1.25),
-  })),
+  // The finale escalates through all three bosses rather than repeating one:
+  // one entry per boss so they arrive as a staggered gauntlet, not a wall.
+  entries:
+    i === ACT2_WAVES.length - 1
+      ? ['boss-hollow', 'boss-tide', 'boss-iron'].map((enemyId, k) => ({ enemyId, count: 1, delay: k * 15 }))
+      : w.entries.map((e) => ({
+          ...e,
+          count: e.enemyId.startsWith('boss') ? e.count : Math.round(e.count * 1.25),
+        })),
   interval: Math.max(0.4, w.interval * 0.9),
 }));
 
