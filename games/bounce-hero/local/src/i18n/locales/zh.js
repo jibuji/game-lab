@@ -187,6 +187,14 @@ export default {
   "board.empty": "还没有人上榜，快来当第一名!",
   "board.me": "我",
   "board.wave": "{n}波",
+  "board.fresh": "重新开始",
+  "board.fresh.aria": "清空全部进度并重新开始",
+  "board.fresh.title": "重新开始？",
+  "board.fresh.body": "将清空金币、已解锁关卡、星星和最高分，无法撤销。",
+  "board.fresh.erase": "全部清空",
+  "board.fresh.erase.aria": "清空全部进度并重载",
+  "board.fresh.keep": "保留进度",
+  "board.fresh.keep.aria": "关闭且不清空",
 
   // ---- 打磨进度（isEditor 开发面板的框架文案；PIECES 数据留在 scripts/lib/progress.js）----
   "progress.title": "打磨进度 · 第 {n} 波",

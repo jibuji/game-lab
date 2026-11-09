@@ -1038,6 +1038,21 @@ export default function render(ctx, player) {
               ${i < 3 ? `<span class="rank" style="background:${["#ffd23f", "#d8e2f0", "#f0b27a"][i]}">${i + 1}</span>` : `<span style="width:24px;text-align:center;font-size:13px;color:#8a94ad;flex:none">${i + 1}</span>`}
               <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}${r.me ? ` <span style="font-size:11px;color:#f0a300">(${tr("board.me")})</span>` : ""}</span>
               ${tab === "stars" ? `<span style="color:#f0a300">★${r.stars}</span><span style="font-size:12px;color:#6b7597;width:66px;text-align:right">${fmt(r.score)}</span>` : `<span style="font-size:12px;color:#f0a300;letter-spacing:-1px">${"★".repeat(r.stars ?? 0)}</span><span style="font-size:12px;color:#6b7597">${r.stars ? "" : tr("board.wave", { n: r.wave })}</span><span style="width:70px;text-align:right;color:#2a5bd7">${fmt(r.score)}</span>`}</div>`).join("")}
+        </div>
+        <div style="margin-top:10px;text-align:center"><button class="lnkbtn" ${mbtn("start-fresh", "board.fresh.aria")} style="font-size:13px;color:#8a94ad;padding:8px 14px" onclick="sendAction('menu',{m:'fresh'})">${tr("board.fresh")}</button></div>
+      </div></div></div>`;
+  }
+
+  // ---- start fresh: erase the saved profile, then reload
+  if (s.menu === "fresh") {
+    html += `<div class="absolute inset-0 pointer-events-auto" style="background:#0b1030a0;z-index:40" ${SCRIM} onclick="sendAction('menu',{m:'fresh'})"></div>`;
+    html += `<div data-modal class="panel pointer-events-auto" style="top:50%;transform:translateY(-50%);z-index:41"><div style="animation:pop .3s ease-out">
+      <div class="phead stroke" style="background:linear-gradient(#ff7a5c,#e0393b)"><span style="display:inline-flex;align-items:center;gap:6px">${tr("board.fresh.title")}</span><button class="xbtn" ${mbtn("x-fresh", "board.fresh.keep.aria")} onclick="sendAction('menu',{m:'fresh'})">${closeGlyph}</button></div>
+      <div style="padding:14px 16px;color:var(--ink);text-align:center">
+        <div style="font-size:14px;font-weight:400;line-height:1.6;margin-bottom:14px;max-width:300px">${tr("board.fresh.body")}</div>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <button class="btn" ${mbtn("fresh-erase", "board.fresh.erase.aria")} style="background:linear-gradient(#ff7a5c,#e0393b);height:46px;flex:1;max-width:150px;font-size:17px" onclick="window.bhStartFresh && window.bhStartFresh()"><span class="stroke-s">${tr("board.fresh.erase")}</span></button>
+          <button class="btn" ${mbtn("fresh-keep", "board.fresh.keep.aria")} style="background:linear-gradient(#6aa8ff,#2f6fe0);height:46px;flex:1;max-width:150px;font-size:17px" onclick="sendAction('menu',{m:'fresh'})"><span class="stroke-s">${tr("board.fresh.keep")}</span></button>
         </div></div></div></div>`;
   }
 

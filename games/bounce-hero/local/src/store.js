@@ -1,7 +1,8 @@
 const PLAYER = "bh-local-player";
 const BEST = "bh-local-best";
-const KEEP = ["unlocked", "stars", "bestScore", "lang", "langAuto", "speed", "devOpen"];
+const KEEP = ["unlocked", "stars", "bestScore", "coins", "lang", "langAuto", "speed", "devOpen"];
 const ME = "local";
+let wiped = false;
 
 export function loadPlayer() {
   let s = {};
@@ -15,15 +16,21 @@ export function loadPlayer() {
   return s;
 }
 export function savePlayer(state) {
+  if (wiped) return; // a reset + reload races the tick loop: keep the wipe final
   const row = {};
   for (const k of KEEP) if (state[k] != null) row[k] = state[k];
   localStorage.setItem(PLAYER, JSON.stringify(row));
+}
+export function resetSave() {
+  wiped = true;
+  localStorage.removeItem(PLAYER);
+  localStorage.removeItem(BEST);
 }
 
 function rows() {
   try { return JSON.parse(localStorage.getItem(BEST) || "[]"); } catch { return []; }
 }
-function write(list) { localStorage.setItem(BEST, JSON.stringify(list)); }
+function write(list) { if (!wiped) localStorage.setItem(BEST, JSON.stringify(list)); }
 
 export async function sql(strings, ...vals) {
   const head = strings[0].trim();

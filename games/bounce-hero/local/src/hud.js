@@ -1,6 +1,7 @@
 import render, { aimDown, aimMove, aimLost, aimCancel, aimUp, declineRevive, onMount } from "../../scripts/ui.js";
 import { project } from "../../scripts/lib/board.js";
 import { getLocale, onLocaleChange, setLocale } from "./i18n/index.js";
+import { resetSave } from "./store.js";
 
 function clocks(s, now) {
   const bit = (t, ms) => (t && now - t < ms ? "1" : "0");
@@ -15,6 +16,8 @@ function clocks(s, now) {
 
 export function mountHud(ctx) {
   window.sendAction = (name, data) => ctx.pushInput(name, data);
+  // the board panel's start-fresh confirm calls this; the save layer owns the keys, ui.js stays storage-free
+  window.bhStartFresh = () => { resetSave(); location.reload(); };
   // language switch: ui.js's 中/EN chip calls window.setGLLocale; the i18n module owns the choice
   // (gl.locale) and broadcasts; here we mirror it into the game state, whose re-render signature
   // already keys on s.lang — so the whole HUD redraws in the new language on the next tick.

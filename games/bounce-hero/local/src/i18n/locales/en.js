@@ -188,6 +188,14 @@ export default {
   "board.empty": "No one here yet. Be the first!",
   "board.me": "me",
   "board.wave": "W{n}",
+  "board.fresh": "Start fresh",
+  "board.fresh.aria": "Erase all progress and start fresh",
+  "board.fresh.title": "Start fresh?",
+  "board.fresh.body": "This erases coins, unlocked levels, stars and your best score. It cannot be undone.",
+  "board.fresh.erase": "Erase everything",
+  "board.fresh.erase.aria": "Erase all progress and reload",
+  "board.fresh.keep": "Keep my progress",
+  "board.fresh.keep.aria": "Close without erasing",
 
   // ---- polish board (isEditor dev panel chrome; PIECES data stays in scripts/lib/progress.js) ----
   "progress.title": "Polish board · wave {n}",
