@@ -10,7 +10,7 @@
  *
  * The numbers below are measured, not asserted: `tools/soak.mjs` runs the bot in
  * `src/game/harness.ts` over 100 seeded runs and reports the win rate. Anything
- * changed here has to leave that number inside 40-60%.
+ * changed here has to leave that number inside the band soak gates on (40-75%).
  */
 import type { EnemySpec, RelicSpec, TowerSpec, WaveSpec } from './types';
 
@@ -100,7 +100,12 @@ export const ENEMIES: EnemySpec[] = [
     id: 'boss-hollow',
     name: 'The Hollow King',
     archetype: 'boss',
-    base: { hp: 1500, maxHp: 1500, armour: 10, speed: 0.55, attack: 26, attackInterval: 1.5, leaks: 3 },
+    // 3000/0.74, not 1500/0.55: the issue #49 playtests showed every survivor
+    // of wave 7 won the act (239/239 sim, live proxy included) with the King
+    // dying at ~30% of the lane — a finale that could never threaten. At 2x hp
+    // he dies at 81-98% of the lane and actually reached the gate once in 39
+    // seeded runs; the walk itself has to stretch or he still melts early.
+    base: { hp: 3000, maxHp: 3000, armour: 10, speed: 0.74, attack: 26, attackInterval: 1.5, leaks: 3 },
     size: 2.4,
     tint: '#2a2038',
     accent: '#e0552b',

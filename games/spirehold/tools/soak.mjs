@@ -170,6 +170,15 @@ async function simPhase() {
    * that: above 75% the ramp reads as trivial, below 40% it reads as a wall.
    * A content retune against human playtests may move the band again; record
    * the batches when it does.
+   *
+   * Issue #49's pass: the ramp itself measured right. A scripted human-proxy
+   * run on the shipped bundle (real inputs only: build bar, pad clicks,
+   * END TURN rushes) won in 185s at 15/20 lives with zero dead air, while
+   * the bot's margin stayed thin — every win at 1-5 lives, every defeat on
+   * wave 7. The flat spot was the finale: 239/239 runs that reached wave 8
+   * won it, the King dying at ~30% of the lane, never a threat. boss-hollow
+   * went to 3000hp/0.74 speed; he now dies at 81-98% of the lane and leaks
+   * ~2% of the time, and the honest batches moved to 66/53/45/56%.
    */
   const b = H.measureBalance(RUNS, 1000);
   const inBand = b.winRate >= 0.4 && b.winRate <= 0.75;
