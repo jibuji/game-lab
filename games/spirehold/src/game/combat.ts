@@ -106,6 +106,10 @@ export class Combat {
     this.state.waveIndex = index;
     this.spawnQueue.length = 0;
     this.waveClock = 0;
+    // A started wave supersedes any armed gap timer. rushWave reaches here
+    // mid-countdown; without the reset the leftover timer eats the new wave's
+    // waveEnd (the `<= 0` arming test fails) and silently starts the next one.
+    this.state.interWaveTimer = 0;
 
     // `delay` counts from the wave's start, not from the end of the previous
     // entry: groups overlap by design ("overlapping lines" in `content.ts`)
@@ -283,14 +287,28 @@ export class Combat {
     }
   }
 
-  /** Between waves the player may pay gold to skip the remaining wait. */
-  rushWave(): boolean {
+  /**
+   * True when the board is settled enough for the next wave to be sent now.
+   *
+   * The HUD reads this every frame to decide whether the End Turn plate is a
+   * live action or its WAITING state, so it has to be a property of the sim
+   * rather than logic the UI re-derives — the UI copy would drift from what
+   * `rushWave` actually accepts.
+   *
+   * Corpses are not a reason to refuse — they are already dead.
+   */
+  get canRush(): boolean {
     const s = this.state;
     if (s.phase !== 'wave' && s.phase !== 'idle') return false;
     if (this.spawnQueue.length > 0) return false;
-    // Corpses are not a reason to refuse — they are already dead.
     for (const e of s.enemies.values()) if (e.alive) return false;
-    this.beginWave(s.waveIndex + 1);
+    return true;
+  }
+
+  /** Send the next wave now, skipping the remaining inter-wave wait. */
+  rushWave(): boolean {
+    if (!this.canRush) return false;
+    this.beginWave(this.state.waveIndex + 1);
     return true;
   }
 

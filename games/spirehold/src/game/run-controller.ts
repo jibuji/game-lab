@@ -39,6 +39,15 @@ export interface RunControllerOptions {
    * need towers on the board before the player has earned any gold.
    */
   placeFree?(spec: TowerSpec, col: number, row: number): CombatTower | null;
+  /**
+   * Turn every cleared wave into a turn. The live game runs waves on a
+   * continuous timer and has no end-of-turn gesture, so without this the turn
+   * cycle fires exactly once per run (issue #44: the opening 3 energy got
+   * spent and every card after that was unplayable). The harness bot opts out —
+   * it drives its own turn cadence on a 2s timer, and letting waveEnd also
+   * start turns would change the behaviour the 40-60% balance gate measures.
+   */
+  turnsOnWaveEnd?: boolean;
 }
 
 export class RunController {
@@ -47,6 +56,7 @@ export class RunController {
   private readonly onDefeat?: () => void;
   private readonly onVictory?: () => void;
   private readonly onCardEvent?: RunControllerOptions['onCardEvent'];
+  private readonly turnsOnWaveEnd: boolean;
 
   /** Seeded off the run so a seed reproduces the exact same shuffles. */
   private readonly rng: Rng;
@@ -62,6 +72,7 @@ export class RunController {
     this.onDefeat = opts.onDefeat;
     this.onVictory = opts.onVictory;
     this.onCardEvent = opts.onCardEvent;
+    this.turnsOnWaveEnd = opts.turnsOnWaveEnd ?? false;
     this.rng = new Rng(opts.run.seed ^ 0x5f3a91);
 
     // Relics change numbers the simulation reads every step, so the sim is
@@ -145,6 +156,15 @@ export class RunController {
       }
       case 'waveEnd': {
         for (const relic of this.run.relics) relic.onWaveEnd?.(this.run);
+        // Issue #44: a cleared wave IS the turn here. The guard matters because
+        // the final wave's waveEnd arrives after combat has already set phase
+        // to 'victory' — starting a turn on it would refill energy in a run
+        // that is over. startTurn deliberately does not bump the turn counter
+        // (the bot bumps its own before calling), so this branch bumps here.
+        if (this.turnsOnWaveEnd && !this.combatOver) {
+          this.run.turn++;
+          this.startTurn();
+        }
         break;
       }
       case 'combatEnd': {

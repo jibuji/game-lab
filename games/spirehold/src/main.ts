@@ -19,7 +19,7 @@ import { Hand } from './ui/card';
 import { Hud } from './ui/hud';
 import { ENEMIES, ENEMY_MAP, TOWERS, TOWER_MAP, wavesForAct } from './game/content';
 import { L, M, SHAKE } from './design/tokens';
-import type { CombatState, RunState } from './game/types';
+import type { CombatEvent, CombatState, RunState } from './game/types';
 import { Battlefield } from './render/battlefield';
 import { preloadSprites } from './render/sprites';
 import { getLocale, onLocaleChange, setLocale, tc } from './i18n';
@@ -168,7 +168,8 @@ function boot(seed = 12345) {
 
   // The controller is what turns sim events into run state. Without it the bus
   // has no subscriber, lives never fall and bounties are never collected.
-  controller = new RunController({ run, combat });
+  // waves run on a continuous timer, so the cleared wave is the turn (issue #44).
+  controller = new RunController({ run, combat, turnsOnWaveEnd: true });
   battlefield.attach(controller);
 
   // The event bridge. Everything visible that happens because of a combat
@@ -311,6 +312,9 @@ function frame(now: number) {
   hand.setHand(run.hand, run.energy, elapsed);
   hand.update(rawDt, elapsed, pointer.x, pointer.y);
   hud.update(run, combat.state.waveIndex + 1, combat.state.waves.length);
+  // 'active' is the WAITING label: a wave in flight is not a moment the plate
+  // can act on, and the label is what says so instead of a dead click.
+  hud.setButtonState('endTurn', combat.finished ? 'disabled' : combat.canRush ? 'normal' : 'active');
 
   stage.render(rawDt);
   requestAnimationFrame(frame);
@@ -352,6 +356,12 @@ canvas.addEventListener('pointerdown', (e) => {
   const btn = hud.hitTest(p.x, p.y);
   if (btn === 'lang') {
     setLocale(getLocale() === 'zh' ? 'en' : 'zh');
+    return;
+  }
+  if (btn === 'endTurn') {
+    // rushWave's own guards make this a no-op unless the board is settled, so
+    // a stray click mid-wave cannot skip anything that is still alive.
+    controller.requestNextWave();
     return;
   }
   const hit = hand.hitTest(p.x, p.y);
@@ -526,9 +536,13 @@ async function capture(name: string): Promise<void> {
     case 'chrome': {
       // The HUD alone. Pushed in and aimed low so the bar, the resource chips
       // and both piles are the subject rather than a strip along the top.
+      // Long enough to carry wave 0 past its last leak (~18.2s of sim): the
+      // board-clear gap is the one state where the End Turn plate reads
+      // END TURN, and this scene is the only capture of that primary state —
+      // every shorter scene runs mid-wave, where the plate shows WAITING.
       combat.state.enemies.clear();
       combat.beginWave(0);
-      await simAdvance(1.0);
+      await simAdvance(21.0);
       setChrome(true);
       stage.rig.setOrbit(0.20, 0.80, 9.0);
       stage.rig.setTarget(-0.5, 0, 3.0);
@@ -586,6 +600,10 @@ function setChrome(visible: boolean): void {
     gold: run.gold,
     seed: run.seed,
     fps: Math.round(1 / Math.max(1e-3, smoothedFrame)),
+    energy: run.energy,
+    hand: run.hand.length,
+    draw: run.drawPile.length,
+    discard: run.discardPile.length,
   }),
   /** Ground-truth pixel readback, for diagnosing exposure without guessing. */
   probe: (x: number, y: number, w: number, h: number) => stage.probe(x, y, w, h),
@@ -814,6 +832,95 @@ function setChrome(visible: boolean): void {
         pass: peak <= 200,
         detail: `peak live+dead enemies ${peak} over 50s`,
       };
+    },
+    /**
+     * The turn loop has to run itself. Issue #44: `startTurn` had zero callers
+     * in the live page — the opening hand was dealt once, the three starting
+     * energy got spent, and every card after that was unplayable for the rest
+     * of the run. The balance bot calls startTurn from harness.ts, which is why
+     * every sim-phase check stayed green while the shipped page had no turn
+     * cycle at all. That is also why this check drives the LIVE combat instead
+     * of a freshRun sandbox: the defect is the missing wiring in THIS module,
+     * and a sandbox builds its own controller, so it cannot see it no matter
+     * what it asserts.
+     */
+    energyRefillsOnWaveEnd: () => {
+      // Spend the hand the way the harness bot targets: first playable card to
+      // the frontmost alive enemy (highest distance), until nothing is playable.
+      const spendHand = (): void => {
+        for (;;) {
+          const card = run.hand.find((c) => controller.canPlay(c));
+          if (!card) break;
+          const frontmost = [...combat.state.enemies.values()]
+            .filter((e) => e.alive)
+            .sort((a, b) => b.distance - a.distance)[0];
+          if (!controller.playCard(card, frontmost?.id)) break;
+        }
+      };
+      spendHand();
+      const energyBefore = run.energy;
+      const turnBefore = run.turn;
+      const waveBefore = combat.state.waveIndex;
+
+      let waveEndSeen = false;
+      // The bus is one channel carrying every combat event, so the handler
+      // must test the discriminant: the first spawn of the wave would
+      // otherwise end this wait one step after it started.
+      const onWaveEnd = (ev: CombatEvent): void => { if (ev.t === 'waveEnd') waveEndSeen = true; };
+      combat.bus.on('e', onWaveEnd);
+      let steps = 0;
+      try {
+        while (!waveEndSeen && !combat.finished && steps < 120 * 60) {
+          combat.update(1 / 60);
+          steps++;
+          // Spend only while the wave is still running: event handlers run
+          // synchronously, so once waveEnd has fired the refill (when the turn
+          // loop is wired) has already happened, and a card played after it
+          // would drain the very energy being asserted on.
+          if (!waveEndSeen && [...combat.state.enemies.values()].some((e) => e.alive)) spendHand();
+        }
+      } finally {
+        combat.bus.off('e', onWaveEnd);
+      }
+      return {
+        pass: waveEndSeen && run.energy === run.maxEnergy && run.turn > turnBefore,
+        detail: `energy ${energyBefore} -> ${run.energy}/${run.maxEnergy}, turn ${turnBefore} -> ${run.turn}, ` +
+                `wave ${waveBefore} -> ${combat.state.waveIndex}, waveEnd=${waveEndSeen}, ${steps} steps`,
+      };
+    },
+    /**
+     * The END TURN plate drives `controller.requestNextWave`, so this presses
+     * it like a click: settle into a board-clear gap, press, and require the
+     * summoned wave to report its own `waveEnd` — tracked by index, because a
+     * later wave's `waveEnd` fires on schedule even when the rushed one is
+     * swallowed (the armed-timer regression this guards, PR #51 review).
+     */
+    rushKeepsTurnLoop: () => {
+      const endIndices: number[] = [];
+      const onEnd = (ev: CombatEvent): void => { if (ev.t === 'waveEnd') endIndices.push(ev.index); };
+      combat.bus.on('e', onEnd);
+      let steps = 0;
+      try {
+        while (!combat.canRush && !combat.finished && steps < 120 * 60) { combat.update(1 / 60); steps++; }
+        const turnBefore = run.turn;
+        run.energy = 0;
+        const pressed = controller.requestNextWave();
+        const pressedWave = combat.state.waveIndex;
+        while (!combat.finished && steps < 120 * 60 &&
+               !endIndices.includes(pressedWave) && combat.state.waveIndex <= pressedWave) {
+          combat.update(1 / 60);
+          steps++;
+        }
+        const sawEnd = endIndices.includes(pressedWave);
+        return {
+          pass: pressed && sawEnd && run.energy === run.maxEnergy && run.turn > turnBefore,
+          detail: `pressed=${pressed}, pressedWave=${pressedWave}, ends=[${endIndices.join(',')}], ` +
+                  `waveIndex=${combat.state.waveIndex}, energy 0->${run.energy}/${run.maxEnergy}, ` +
+                  `turn ${turnBefore}->${run.turn}, ${steps} steps`,
+        };
+      } finally {
+        combat.bus.off('e', onEnd);
+      }
     },
   },
 };
