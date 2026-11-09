@@ -59,8 +59,8 @@ let endScreen: SummaryScreen | null = null;
 let resizeWired = false;
 
 function boot(seed = 12345) {
-  // Fresh clock per run: the old one carries finished tweens into the next
-  // boot's queue.
+  // Fresh clock per run: the old one's in-flight tweens are still bound to
+  // the dead run's objects, and nothing retires them once the run is gone.
   ticker = new Ticker();
   lane = makeLane('serpentine', seed);
 
@@ -257,6 +257,8 @@ function restart(seed: number): void {
   endScreen = null;
   controller.dispose();
   battlefield.dispose();
+  hud.dispose();
+  hand.dispose();
   stage.dispose();
   boot(seed);
 }

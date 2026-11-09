@@ -25,6 +25,23 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { Rng } from '../core/rng';
 import { FIELD, SHAKE } from '../design/tokens';
 
+/**
+ * Dispose every geometry and material under `root` — never their textures,
+ * and never a Sprite's geometry (every Sprite shares one global quad; freeing
+ * it forces all of them to re-upload). Textures are the same kind of shared
+ * resource: the unit maps live in a module-level cache and the next boot
+ * reads them straight back out of it.
+ */
+export function disposeTree(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!(o as THREE.Sprite).isSprite) m.geometry?.dispose?.();
+    const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+    if (Array.isArray(mat)) for (const mm of mat) mm.dispose();
+    else mat?.dispose();
+  });
+}
+
 export interface StageOptions {
   canvas?: HTMLCanvasElement;
   width?: number;
@@ -622,6 +639,9 @@ export class Stage {
 
   dispose(): void {
     this.disposed = true;
+    // Backdrop and friends; anything still parented under the scene that the
+    // run's own dispose did not already reap.
+    disposeTree(this.scene);
     this.composer.dispose();
     this.renderer.dispose();
   }

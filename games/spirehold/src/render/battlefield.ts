@@ -11,7 +11,7 @@
  *    single biggest thing that separates "empty plane" from "a place".
  */
 import * as THREE from 'three';
-import { Stage } from './stage';
+import { Stage, disposeTree } from './stage';
 import { cellToWorld, type PathLane } from '../game/board';
 import { Combat } from '../game/combat';
 import { TOWER_MAP } from '../game/content';
@@ -696,6 +696,14 @@ export class Battlefield {
   }
 
   dispose(): void {
+    // Floaters still mid-flight own their canvases — the same reap _updateFx
+    // does on expiry, for the ones the end state cut short.
+    for (const f of this.floaters) {
+      (f.sprite.material as THREE.SpriteMaterial).map?.dispose();
+      f.sprite.material.dispose();
+    }
+    this.floaters.length = 0;
+    disposeTree(this.group);
     this.stage.scene.remove(this.group);
   }
 }
