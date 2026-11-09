@@ -160,3 +160,15 @@ export const isOnPath = (lane: PathLane, col: number, row: number): boolean => {
   const w = cellToWorld(col, row);
   return lane.distanceTo(w.x, w.y) < CELL * 0.62;
 };
+
+/** How much of the lane a tower standing on this cell would cover. */
+export function laneCoverage(lane: PathLane, col: number, row: number, range: number): number {
+  const w = cellToWorld(col, row);
+  let covered = 0;
+  const step = 0.05;
+  for (let d = 0; d < lane.length; d += step) {
+    const p = lane.at(d);
+    if (Math.hypot(p.x - w.x, p.y - w.y) <= range) covered += step;
+  }
+  return covered;
+}

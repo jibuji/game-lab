@@ -14,6 +14,7 @@ import { makeLane, cellToWorld, type PathLane } from './game/board';
 import { Combat } from './game/combat';
 import { RunController } from './game/run-controller';
 import { startingDeck, CARD_MAP } from './game/cards';
+import { OPENING_TOWERS, openingLoadout } from './game/loadout';
 import { Rng } from './core/rng';
 import { Hand } from './ui/card';
 import { Hud } from './ui/hud';
@@ -196,10 +197,16 @@ function boot(seed = 12345) {
     }
   });
 
-  // Seed a couple of towers so the capture scenes have something to look at.
-  battlefield.placeTower('warden', 6, 3, true);
-  battlefield.placeTower('pyromancer', 8, 5, true);
-  battlefield.placeTower('frostbinder', 4, 6, true);
+  // Seed the opening towers so the capture scenes have something to look at.
+  // The cells come from openingLoadout's coverage scan, not constants — a
+  // hardcoded cell can land on the seed's own lane, and the refusal used to
+  // be silent (issue #46).
+  for (const p of openingLoadout(lane, (c, r) => combat.canPlace(c, r))) {
+    battlefield.placeTower(p.spec.id, p.col, p.row, true);
+  }
+  if (combat.state.towers.size < OPENING_TOWERS.length) {
+    console.warn(`[boot] opening loadout placed ${combat.state.towers.size}/${OPENING_TOWERS.length} towers`);
+  }
 
   combat.beginWave(0);
 

@@ -31,12 +31,11 @@ const DOT_PERIOD = 1.0;
  * How far from the lane a tower may be built, in cells.
  *
  * The number is a compromise with a measured reason on both sides. At 1.0 the
- * buildable set is the two rows flanking the path — tight, but it refuses
- * (8,5), which `src/main.ts` has been seeding a Pyromancer onto since M0, so
- * the default board loses a tower and every capture scene loses a silhouette.
- * At 2.0 the top-left corner (0,0) comes back in, 2.48 cells from the lane, and
- * the whole failure this fixes returns. 1.75 takes the corner out (21 buildable
- * cells at 1.0, 38 at 1.75) and keeps every placement the game already makes.
+ * buildable set is the two rows flanking the path, tight enough to refuse
+ * cells like (8,5) that `openingLoadout` and the player can pick today, and
+ * the pool drops to 21 cells. At 2.0 the top-left corner (0,0) comes back in,
+ * 2.48 cells from the lane, and the whole failure this fixes returns. 1.75
+ * takes the corner out and keeps 38 buildable cells in play.
  *
  * It is in cells rather than world units so it survives a change to the grid.
  */
