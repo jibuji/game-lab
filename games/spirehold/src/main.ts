@@ -19,7 +19,8 @@ import { Hand } from './ui/card';
 import { Hud } from './ui/hud';
 import { ENEMIES, ENEMY_MAP, TOWERS, TOWER_MAP, wavesForAct } from './game/content';
 import { L, M, SHAKE } from './design/tokens';
-import type { CombatEvent, CombatState, RunState } from './game/types';
+import type { CombatEvent, CombatState, RunState, TowerSpec } from './game/types';
+import { BuildBar } from './ui/build-bar';
 import { Battlefield } from './render/battlefield';
 import { preloadSprites } from './render/sprites';
 import { getLocale, onLocaleChange, setLocale, tc } from './i18n';
@@ -52,6 +53,13 @@ let run: RunState;
 let controller: RunController;
 let hand: Hand;
 let hud: Hud;
+let buildBar: BuildBar | null = null;
+
+/**
+ * The tower waiting to be placed, when the build bar has armed one. Null
+ * outside placement mode.
+ */
+let placing: TowerSpec | null = null;
 
 let simSpeed = 1;
 let paused = false;
@@ -172,6 +180,20 @@ function boot(seed = 12345) {
   controller = new RunController({ run, combat, turnsOnWaveEnd: true });
   battlefield.attach(controller);
 
+  // The build bar is the gold spender (issue #47): bounties had income with no
+  // outlet, and the one tower that reaches flyers could never be fielded.
+  buildBar?.destroy();
+  placing = null;
+  buildBar = new BuildBar(uiRoot, TOWERS, {
+    onSelect: (id) => {
+      const spec = TOWER_MAP.get(id);
+      if (!spec || combat.finished || endScreen) return;
+      // Clicking the armed entry again disarms it, so Esc is never the only way out.
+      if (placing?.id === id) exitPlacement();
+      else enterPlacement(spec);
+    },
+  });
+
   // The event bridge. Everything visible that happens because of a combat
   // event is wired here rather than inside the sim — the sim does not know
   // a muzzle flash exists, and it should not.
@@ -209,6 +231,20 @@ function boot(seed = 12345) {
   }
 }
 
+/* ---------------- placement mode ---------------- */
+
+function enterPlacement(spec: TowerSpec): void {
+  placing = spec;
+  buildBar?.setActive(spec.id);
+}
+
+function exitPlacement(): void {
+  if (!placing) return;
+  placing = null;
+  battlefield.clearPlacementPreview();
+  buildBar?.setActive(null);
+}
+
 /**
  * The run ended — mount the summary screen over the frozen field.
  *
@@ -218,6 +254,8 @@ function boot(seed = 12345) {
  */
 function showEnd(result: 'victory' | 'defeat'): void {
   if (endScreen) return;
+  // A placement mode pointing at a frozen field is a dead control; drop it.
+  exitPlacement();
   const stats = statsFrom({
     stats: {
       kills: combat.kills,
@@ -315,6 +353,9 @@ function frame(now: number) {
   // 'active' is the WAITING label: a wave in flight is not a moment the plate
   // can act on, and the label is what says so instead of a dead click.
   hud.setButtonState('endTurn', combat.finished ? 'disabled' : combat.canRush ? 'normal' : 'active');
+  // Affordability is the bar's only per-frame state, and the bar guards its
+  // own DOM writes, so this is safe to call every frame.
+  buildBar?.update(run.gold);
 
   stage.render(rawDt);
   requestAnimationFrame(frame);
@@ -335,6 +376,18 @@ function toOverlay(e: PointerEvent): { x: number; y: number } {
   return { x: e.clientX - w / 2, y: h / 2 - e.clientY };
 }
 
+const raycaster = new THREE.Raycaster();
+const pointerNdc = new THREE.Vector2();
+
+/** The buildable pad under the pointer, via the world camera. Null off-board. */
+function padUnderPointer(e: PointerEvent): { c: number; r: number } | null {
+  pointerNdc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  raycaster.setFromCamera(pointerNdc, stage.camera);
+  const hit = raycaster.intersectObjects(battlefield.padMeshes, false)[0];
+  const cell = hit?.object.userData['cell'] as { c: number; r: number } | undefined;
+  return cell ? { c: cell.c, r: cell.r } : null;
+}
+
 canvas.addEventListener('pointermove', (e) => {
   const p = toOverlay(e);
   pointer.x = p.x;
@@ -342,6 +395,11 @@ canvas.addEventListener('pointermove', (e) => {
   pointer.inside = true;
   const hit = hand.hitTest(p.x, p.y);
   for (const v of hand.views) v.hovered = v === hit;
+  if (placing) {
+    const cell = padUnderPointer(e);
+    if (cell) battlefield.setPlacementPreview(cell, placing.range, combat.canPlace(cell.c, cell.r));
+    else battlefield.clearPlacementPreview();
+  }
 });
 
 canvas.addEventListener('pointerleave', () => {
@@ -364,6 +422,20 @@ canvas.addEventListener('pointerdown', (e) => {
     controller.requestNextWave();
     return;
   }
+  // Placement mode wins over card targeting: the click that lands a tower
+  // must never also play the card under the pointer.
+  if (placing) {
+    if (e.button === 2) { exitPlacement(); return; }
+    if (e.button !== 0) return;
+    const cell = padUnderPointer(e);
+    if (!cell || !combat.canPlace(cell.c, cell.r)) return;
+    // Paid path. `placeTower` returns null before deducting when the cell has
+    // been taken since the hover or the gold has moved, so a refusal keeps
+    // the mode with nothing spent.
+    const tower = battlefield.placeTower(placing.id, cell.c, cell.r);
+    if (tower) exitPlacement();
+    return;
+  }
   const hit = hand.hitTest(p.x, p.y);
   if (!hit) return;
   if (!controller.canPlay(hit.card)) {
@@ -378,6 +450,12 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// Esc is the one hotkey placement gets. Module scope, one listener: it only
+// touches module-level state, so it survives run restarts untouched.
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') exitPlacement();
+});
 
 // Locale switch: the band captions, the pile labels and every card face are
 // baked canvas text, so they cannot follow a variable — they rebuild here.

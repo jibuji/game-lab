@@ -20,6 +20,10 @@ const en: Record<string, string> = {
   'hud.draw': 'DRAW',
   'hud.discard': 'DISCARD',
 
+  // -- build bar (issue #47) --------------------------------------------
+  'hud.build': 'Build',
+  'hud.build.hint': 'Pick a plot to place it · right-click or Esc cancels',
+
   // -- card type plaques ------------------------------------------------
   'cardtype.attack': 'ATTACK',
   'cardtype.skill': 'SKILL',

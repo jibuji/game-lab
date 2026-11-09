@@ -12,6 +12,16 @@ export const GRID_W = 14;
 export const GRID_H = 10;
 export const CELL = 1.0;
 
+/**
+ * The band the buildable plots are drawn in, in cells from the lane. The sim's
+ * `canPlace` is wider ([0.62, 1.75]): the band here is the visual/game decision
+ * that keeps the plots from burying the board (render/ground.ts), and the soak
+ * gate for issue #47 reads it so it only ever proves the fix on cells the
+ * player can actually click. One definition, three readers.
+ */
+export const PAD_GAP_MIN = 1.3;
+export const PAD_GAP_MAX = 3.4;
+
 /** World position of a grid cell's centre. */
 export const cellToWorld = (col: number, row: number): Vec2 => ({
   x: (col - (GRID_W - 1) / 2) * CELL,

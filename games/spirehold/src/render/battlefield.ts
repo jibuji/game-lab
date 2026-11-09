@@ -328,6 +328,73 @@ export class Battlefield {
   }
 
   /* ================================================================ *
+   * Placement preview
+   * ================================================================ */
+
+  /** Pad highlight plus range ring for the build flow. Built lazily, hidden when idle. */
+  private preview: THREE.Group | null = null;
+  private previewRing: THREE.Mesh | null = null;
+  private previewRange = 0;
+
+  /**
+   * Hover feedback while a tower is waiting to be placed: the pad under the
+   * pointer turns green where the sim would accept the tower and red where
+   * it would not, with the range ring the tower itself will show — so the
+   * purchase is previewed in the visual language of what the player will own.
+   */
+  setPlacementPreview(cell: { c: number; r: number } | null, range: number, valid: boolean): void {
+    if (!cell) {
+      if (this.preview) this.preview.visible = false;
+      return;
+    }
+    if (!this.preview) {
+      this.preview = new THREE.Group();
+      // The flat quad sits above the pad cap (top at y~0.14) and reads as a
+      // light on the stone, not as a new slab. `toneMapped: false` for the
+      // same reason as the health bars: this is UI, not a lit surface.
+      const pad = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.92, 0.92),
+        new THREE.MeshBasicMaterial({
+          transparent: true, opacity: 0.45, depthWrite: false,
+          side: THREE.DoubleSide, toneMapped: false,
+        }),
+      );
+      pad.rotation.x = -Math.PI / 2;
+      pad.position.y = 0.15;
+      pad.renderOrder = 2;
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(range - 0.06, range, 48),
+        new THREE.MeshBasicMaterial({
+          transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false,
+        }),
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.04;
+      this.preview.add(pad, ring);
+      this.previewRing = ring;
+      this.group.add(this.preview);
+    }
+    // The ring tracks the tower about to be placed, the way the tower's own
+    // ring tracks its spec. Rebuilt only when the range actually changes.
+    if (this.previewRange !== range) {
+      this.previewRing!.geometry.dispose();
+      this.previewRing!.geometry = new THREE.RingGeometry(range - 0.06, range, 48);
+      this.previewRange = range;
+    }
+    const color = valid ? C.good : C.bad;
+    for (const child of this.preview.children) {
+      ((child as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(color);
+    }
+    const w = cellToWorld(cell.c, cell.r);
+    this.preview.position.set(w.x, 0, w.y);
+    this.preview.visible = true;
+  }
+
+  clearPlacementPreview(): void {
+    if (this.preview) this.preview.visible = false;
+  }
+
+  /* ================================================================ *
    * Enemies
    * ================================================================ */
 
