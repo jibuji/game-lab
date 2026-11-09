@@ -414,6 +414,63 @@ export function wavesAdvancePastCorpses(): Measure {
   };
 }
 
+/**
+ * Each wave meters its spawns through its own clock, not the run clock.
+ *
+ * Regression guard for the wave-dump defect: `beginWave` schedules spawn times
+ * relative to the wave's own start, but the update loop compared them against
+ * the cumulative `state.elapsed`, which never resets. Wave 0 passed only
+ * because the run clock also starts at zero; from the second wave on, every
+ * scheduled time sat far in the past and the whole roster entered in a single
+ * frame, turning the interval/delay choreography in `content.ts` into a wall
+ * of bodies. A one-enemy wave cannot fail on cadence, so the check also
+ * demands the full roster per wave and a roster spread over seconds.
+ */
+export function spawnsStaggerAcrossWaves(): Measure {
+  // No towers and a bottomless life pool: the point is to observe the spawn
+  // cadence of all nine waves, not who wins. Everything leaks; that is fine.
+  const s = freshRun({ seed: 12, lives: 1e9 });
+  const waves = new Map<number, { start: number; spawns: number[]; maxPerTick: number }>();
+  let current = -1;
+  let tickSpawns = 0;
+  s.combat.bus.on('e', (ev) => {
+    if (ev.t === 'waveStart') {
+      current = ev.index;
+      waves.set(current, { start: s.run.combat.elapsed, spawns: [], maxPerTick: 0 });
+      tickSpawns = 0;
+    } else if (ev.t === 'spawn') {
+      const w = waves.get(current)!;
+      w.spawns.push(s.run.combat.elapsed);
+      w.maxPerTick = Math.max(w.maxPerTick, ++tickSpawns);
+    }
+  });
+  s.combat.beginWave(0);
+  let guard = 0;
+  while (!s.combat.finished && guard < 60 * 600) { s.tick(); tickSpawns = 0; guard++; }
+
+  const dumped: string[] = [];
+  const incomplete: string[] = [];
+  for (const [index, w] of waves) {
+    const spec = s.run.combat.waves[index]!;
+    const total = spec.entries.reduce((n, g) => n + g.count, 0);
+    if (w.spawns.length !== total) incomplete.push(`w${index}:${w.spawns.length}/${total}`);
+    const spread = w.spawns.length > 1 ? w.spawns[w.spawns.length - 1] - w.spawns[0] : Infinity;
+    // Entries may legitimately coincide on a tick — `delay` is wave-relative,
+    // so two groups can be due at once — but one group cannot put two spawns
+    // in a tick (interval >= 0.4s). A dump puts the whole roster, many times
+    // `entries.length`, in one tick.
+    if (w.maxPerTick > spec.entries.length || spread < 0.3) dumped.push(`w${index} maxPerTick=${w.maxPerTick} spread=${spread.toFixed(2)}s`);
+  }
+  const reachedAll = waves.size === s.run.combat.waves.length;
+  return {
+    pass: reachedAll && dumped.length === 0 && incomplete.length === 0,
+    detail: `${waves.size}/${s.run.combat.waves.length} waves over ${guard} steps; ` +
+      (dumped.length || incomplete.length
+        ? `dumped [${dumped.join('; ')}] incomplete [${incomplete.join('; ')}]`
+        : 'every wave spreads its roster over seconds, at most one spawn per group per tick'),
+  };
+}
+
 function bestCoords(s: Sandbox, range: number): [number, number] {
   const b = bestCell(s, range)!;
   return [b.col, b.row];

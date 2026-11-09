@@ -66,6 +66,17 @@ export class Combat {
   private deps: CombatDeps;
   private rng: Rng;
   private spawnQueue: { enemyId: string; at: number }[] = [];
+  /**
+   * Scheduling clock for the current wave, in seconds since `beginWave`.
+   *
+   * The queue's `at` values are wave-relative, and the run clock
+   * (`state.elapsed`) is the wrong yardstick for them: it never resets, so
+   * from the second wave on every `at` sat far in the past and the whole
+   * queue drained in a single frame. This is a separate counter rather than a
+   * reset of `elapsed` because the run clock means "seconds since run start"
+   * to the harness turn policy and to the save file.
+   */
+  private waveClock = 0;
   private nextUid = 1;
   private killCount = 0;
   private leakCount = 0;
@@ -94,14 +105,18 @@ export class Combat {
     this.state.phase = 'wave';
     this.state.waveIndex = index;
     this.spawnQueue.length = 0;
+    this.waveClock = 0;
 
-    let t = 0;
+    // `delay` counts from the wave's start, not from the end of the previous
+    // entry: groups overlap by design ("overlapping lines" in `content.ts`)
+    // and `waveTable`'s window math assumes the same. Scheduling each group
+    // after the previous one finishes plays a different wave than the table
+    // was authored and measured against.
     for (const group of wave.entries) {
-      const base = t + (group.delay ?? 0);
+      const base = group.delay ?? 0;
       for (let i = 0; i < group.count; i++) {
         this.spawnQueue.push({ enemyId: group.enemyId, at: base + i * wave.interval });
       }
-      t = base + group.count * wave.interval;
     }
     this.spawnQueue.sort((a, b) => a.at - b.at);
     this.emit({ t: 'waveStart', index, total: this.state.waves.length });
@@ -151,13 +166,14 @@ export class Combat {
     const s = this.state;
     if (s.phase === 'victory' || s.phase === 'defeat') return;
     s.elapsed += dt;
+    this.waveClock += dt;
     // Relics that change how fast everything moves. Read once per step so a
     // relic collected mid-wave takes effect on the very next frame.
     const mods = this.mods();
     const speedMod = mods.enemySpeedMult ?? 1;
 
     // --- spawns ---
-    while (this.spawnQueue.length && this.spawnQueue[0]!.at <= s.elapsed) {
+    while (this.spawnQueue.length && this.spawnQueue[0]!.at <= this.waveClock) {
       const item = this.spawnQueue.shift()!;
       this.spawn(item.enemyId);
     }
