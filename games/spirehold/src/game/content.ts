@@ -273,7 +273,11 @@ export const TOWERS: TowerSpec[] = [
     id: 'arcanist',
     name: 'Arcanist',
     class: 'arcanist',
-    damage: 22,
+    // 34, not 22: a moth (95 hp, no arcane resist) survives a full 3-shot
+    // pass at range 3.8 on 22-damage shots — 66 < 95 — so the "only answer
+    // to flyers" could never actually kill one (issue #47). 3 x 34 = 102
+    // closes that; tools/soak.mjs holds the gate.
+    damage: 34,
     damageType: 'arcane',
     cooldown: 1.4,
     range: 3.8,
@@ -288,12 +292,12 @@ export const TOWERS: TowerSpec[] = [
       {
         name: 'Arcanist II',
         cost: 120,
-        modifiers: { damage: 30, cooldown: 1.25, shred: 6, description: 'Strips six armour a hit. The answer to Bulwarks.' },
+        modifiers: { damage: 44, cooldown: 1.25, shred: 6, description: 'Strips six armour a hit. The answer to Bulwarks.' },
       },
       {
         name: 'Arcanist III',
         cost: 210,
-        modifiers: { damage: 38, cooldown: 1.1, range: 4.0, projectiles: 2, shred: 8, description: 'Twin arcs at the tail of the wave, both shredding.' },
+        modifiers: { damage: 52, cooldown: 1.1, range: 4.0, projectiles: 2, shred: 8, description: 'Twin arcs at the tail of the wave, both shredding.' },
       },
     ],
   },

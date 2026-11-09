@@ -48,7 +48,7 @@
  * the placement highlight. They are handed over through `padMeshes`.
  */
 import * as THREE from 'three';
-import { CELL, GRID_H, GRID_W, cellToWorld, type PathLane } from '../game/board';
+import { CELL, GRID_H, GRID_W, PAD_GAP_MAX, PAD_GAP_MIN, cellToWorld, type PathLane } from '../game/board';
 import { Combat } from '../game/combat';
 import { FIELD } from '../design/tokens';
 import { Rng } from '../core/rng';
@@ -504,8 +504,8 @@ export class Ground {
         // from the centreline; the road's toe is at 0.52 cells and its shoulder
         // slope reaches 0.47, so a plot whose centre is inside 1.3 cells would
         // sit on the shoulder and bury it.
-        if (d < CELL * 1.3) continue;
-        if (d > CELL * 3.4) continue;
+        if (d < CELL * PAD_GAP_MIN) continue;
+        if (d > CELL * PAD_GAP_MAX) continue;
         const w = w0;
         const m = new THREE.Mesh(top, mat);
         m.position.set(w.x, H_PLINTH * 0.5, w.y);

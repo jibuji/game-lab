@@ -18,6 +18,10 @@ const zh: Record<string, string> = {
   'hud.draw': '抽牌堆',
   'hud.discard': '弃牌堆',
 
+  // -- build bar (issue #47) --------------------------------------------
+  'hud.build': '建造',
+  'hud.build.hint': '点击一块地基放置 · 右键或 Esc 取消',
+
   // -- card type plaques ------------------------------------------------
   'cardtype.attack': '攻击',
   'cardtype.skill': '技能',
