@@ -185,6 +185,11 @@ export class Hud {
    * every path that closes one resumes — see closeScreen/clearScreens — so a
    * level can never inherit a pause it did not ask for.
    */
+  /** True while a menu (pause / help) owns the pause. Read by InputSystem. */
+  get uiPaused() {
+    return this._uiPaused;
+  }
+
   setPaused(on) {
     const loop = this._loop();
     this._uiPaused = !!on;

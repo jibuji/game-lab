@@ -350,7 +350,7 @@ export class InputSystem {
    */
   commitCell(cell, worldPoint, { typeId = this.selected, keepSelection = false, collect = true } = {}) {
     if (!this.enabled) return false;
-    if (this.game.phase !== "playing") return false;
+    if (this.game.phase !== "playing" || this.hud?.uiPaused) return false;
 
     // Sun first, and with the real pointer position: a click on a sun collects
     // it and never also plants, whatever the lawn geometry says underneath.
@@ -618,6 +618,12 @@ export class InputSystem {
       this.clearDrag();
       return;
     }
+    // Every key below is lawn control. While a menu owns the pause or the
+    // level is not running, the overlay owns the keyboard — Esc above stays
+    // live so a held selection can always be dropped. The gate is the HUD's
+    // menu-pause flag, not the loop's paused flag: the debug pause freezes
+    // the clock without a menu, and scripted play drives input through it.
+    if (this.game.phase !== "playing" || this.hud?.uiPaused) return;
     if (k === "s" || k === "S") {
       this.toggleShovel();
       return;
