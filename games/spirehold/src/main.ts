@@ -13,7 +13,7 @@ import { ease, lerp } from './core/math';
 import { makeLane, cellToWorld, type PathLane } from './game/board';
 import { Combat } from './game/combat';
 import { RunController } from './game/run-controller';
-import { startingDeck } from './game/cards';
+import { startingDeck, CARD_MAP } from './game/cards';
 import { Rng } from './core/rng';
 import { Hand } from './ui/card';
 import { Hud } from './ui/hud';
@@ -22,8 +22,9 @@ import { L, M, SHAKE } from './design/tokens';
 import type { CombatEvent, CombatState, RunState } from './game/types';
 import { Battlefield } from './render/battlefield';
 import { preloadSprites } from './render/sprites';
-import { getLocale, onLocaleChange, setLocale } from './i18n';
+import { getLocale, onLocaleChange, setLocale, tc } from './i18n';
 import { mountSeoCard } from './ui/seo-card';
+import { SummaryScreen, statsFrom } from './ui/summary';
 
 const app = document.getElementById('app')!;
 
@@ -54,8 +55,13 @@ let hud: Hud;
 
 let simSpeed = 1;
 let paused = false;
+let endScreen: SummaryScreen | null = null;
+let resizeWired = false;
 
 function boot(seed = 12345) {
+  // Fresh clock per run: the old one's in-flight tweens are still bound to
+  // the dead run's objects, and nothing retires them once the run is gone.
+  ticker = new Ticker();
   lane = makeLane('serpentine', seed);
 
   // Debug switches so the render chain can be bisected without a rebuild.
@@ -184,6 +190,8 @@ function boot(seed = 12345) {
       // quake over 400ms, which reads as a dropped frame, not as impact.
       case 'shake':    stage.shakePixels(ev.magnitude * 40, M.shakeHit); break;
       case 'leak':     stage.shakePixels(SHAKE.leakPx, M.shakeLeak); break;
+      // The run is over — mount the summary instead of freezing the frame.
+      case 'combatEnd': showEnd(ev.result); break;
       default: break;
     }
   });
@@ -195,14 +203,65 @@ function boot(seed = 12345) {
 
   combat.beginWave(0);
 
-  // Locale switch: the band captions, the pile labels and every card face are
-  // baked canvas text, so they cannot follow a variable — they rebuild here.
-  onLocaleChange(() => {
-    hud.repaint();
-    hand.repaintFaces();
-  });
+  if (!resizeWired) {
+    resizeWired = true;
+    wireResize();
+  }
+}
 
-  wireResize();
+/**
+ * The run ended — mount the summary screen over the frozen field.
+ *
+ * Wired on the bus rather than through `RunController`'s callbacks for the
+ * same reason everything else visible is: one subscription, the whole story
+ * in order.
+ */
+function showEnd(result: 'victory' | 'defeat'): void {
+  if (endScreen) return;
+  const stats = statsFrom({
+    stats: {
+      kills: combat.kills,
+      damage: controller.damageDealt,
+      goldEarned: run.gold,
+      cardsPlayed: run.cardsPlayed.length,
+      turnsTaken: run.turn,
+      // The wave you die on was never cleared; victory cleared them all.
+      wavesCleared: result === 'victory' ? combat.state.waves.length : Math.max(0, combat.state.waveIndex),
+      leaks: combat.leaks,
+      towersBuilt: combat.state.towers.size,
+    },
+    lives: run.lives,
+    maxLives: run.maxLives,
+  });
+  const uses = new Map<string, number>();
+  for (const c of run.cardsPlayed) uses.set(c.id, (uses.get(c.id) ?? 0) + 1);
+  const endedSeed = run.seed;
+  endScreen = new SummaryScreen(uiRoot, {
+    outcome: result,
+    floor: combat.state.waveIndex + 1,
+    stats,
+    relics: run.relics.map((r) => ({ id: r.id, name: tc(`relic.${r.id}.name`, r.name), rarity: r.rarity })),
+    cards: [...uses].map(([id, count]) => ({
+      name: tc(`card.${id}.name`, CARD_MAP.get(id)?.name ?? id),
+      count,
+    })),
+    // Defeat is a rematch on the same seed — "Same seed, new decisions" is
+    // literal. Victory descends into a fresh one, or it would be the same
+    // run again.
+    onContinue: () => restart(result === 'defeat' ? endedSeed : (Math.random() * 0x7fffffff) | 0),
+  });
+}
+
+/** Tear the finished run down and boot a new one in place — no page reload. */
+function restart(seed: number): void {
+  endScreen?.destroy();
+  endScreen = null;
+  controller.dispose();
+  battlefield.dispose();
+  hud.dispose();
+  hand.dispose();
+  stage.dispose();
+  boot(seed);
 }
 
 function wireResize() {
@@ -320,6 +379,15 @@ canvas.addEventListener('pointerdown', (e) => {
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
+// Locale switch: the band captions, the pile labels and every card face are
+// baked canvas text, so they cannot follow a variable — they rebuild here.
+// Module scope, one subscription: `hud`/`hand` are replaced on every boot,
+// and subscribing inside boot() would stack a duplicate listener per run.
+onLocaleChange(() => {
+  hud?.repaint();
+  hand?.repaintFaces();
+});
+
 /** The enemy under the pointer, for card targeting. Null = no target. */
 let hoverEnemyId: string | undefined;
 
@@ -387,6 +455,9 @@ declare global {
       debug: {
         stage: Stage;
         scene: import('three').Scene;
+        /** The live sim, for probes that need to drive the run to an end
+            state (emit a `leak`, read phase) without a five-minute soak. */
+        combat: Combat;
       };
       /** Every visible drawable in the world, with the facts that matter. */
   dump: (filter?: string) => Record<string, unknown>[];
@@ -524,8 +595,10 @@ function setChrome(visible: boolean): void {
     enemies: combat.state.enemies.size,
     towers: combat.state.towers.size,
     wave: combat.state.waveIndex,
+    phase: combat.state.phase,
     lives: run.lives,
     gold: run.gold,
+    seed: run.seed,
     fps: Math.round(1 / Math.max(1e-3, smoothedFrame)),
     energy: run.energy,
     hand: run.hand.length,
@@ -544,6 +617,7 @@ function setChrome(visible: boolean): void {
     // `stage` does not exist until boot() runs.
     get stage(): Stage { return stage; },
     get scene(): THREE.Scene { return stage.scene; },
+    get combat(): Combat { return combat; },
   },
   /**
    * Walk the scene graph and report every visible drawable.

@@ -24,6 +24,7 @@
  */
 
 import { BAR, C } from '../design/tokens';
+import { t } from '../i18n';
 import { Shell, ShellStrips, el, escapeHtml, type ShellOptions } from './shell';
 
 export type Outcome = 'victory' | 'defeat';
@@ -60,34 +61,32 @@ export interface SummaryOptions extends ShellOptions {
   build?: string;
 }
 
-const HEADLINE: Record<Outcome, string> = {
-  victory: 'The Spire Is Held',
-  defeat: 'Your Run Ends Here',
-};
-
-const SUBTITLE: Record<Outcome, string> = {
-  victory:
-    'The last door opens and the dark behind it goes quiet. <em>You are carrying it out.</em>',
-  defeat: 'The hold takes what you brought and keeps the rest. <em>It always does.</em>',
-};
-
 export class SummaryScreen {
   readonly shell: Shell;
 
   constructor(host: HTMLElement, opts: SummaryOptions) {
     const outcome = opts.outcome;
     this.shell = new Shell(host, { ...opts, art: opts.art ?? 'summary', fieldOffset: 0.62 });
+    const floor = opts.floor ?? 9;
     this.shell.chrome.configure({
       name: 'Spirehold',
-      stamp: ['Run Log', outcome === 'victory' ? `Floor ${opts.floor ?? 9} cleared` : `Fell on floor ${opts.floor ?? 9}`],
+      stamp: [
+        t('summary.stamp.log'),
+        outcome === 'victory' ? t('summary.stamp.cleared', { n: floor }) : t('summary.stamp.fell', { n: floor }),
+      ],
       build: opts.build ?? '',
     });
 
     /* --- headline -------------------------------------------------- */
-    this.shell.field.eyebrow(outcome === 'victory' ? 'Victory' : 'Defeat');
-    this.shell.field.title(HEADLINE[outcome], outcome === 'victory' ? 'gold' : 'bad');
+    this.shell.field.eyebrow(outcome === 'victory' ? t('summary.eyebrow.victory') : t('summary.eyebrow.defeat'));
+    this.shell.field.title(
+      outcome === 'victory' ? t('summary.headline.victory') : t('summary.headline.defeat'),
+      outcome === 'victory' ? 'gold' : 'bad',
+    );
     this.shell.field.hair();
-    this.shell.field.subtitle(SUBTITLE[outcome]);
+    this.shell.field.subtitle(
+      outcome === 'victory' ? t('summary.subtitle.victory') : t('summary.subtitle.defeat'),
+    );
 
     /* --- the numbers ------------------------------------------------ */
     const stats = opts.stats ?? [];
@@ -123,7 +122,7 @@ export class SummaryScreen {
     const cards = opts.cards ?? [];
     const ledger = el('div', 'sh-ledger');
     if (cards.length === 0) {
-      ledger.append(el('div', 'sh-ledger-empty', 'No cards were played.'));
+      ledger.append(el('div', 'sh-ledger-empty', t('summary.ledger.empty')));
     } else {
       for (const c of cards.slice(0, 12)) {
         const row = el('div', 'sh-ledger-row');
@@ -141,19 +140,24 @@ export class SummaryScreen {
     /* --- options ----------------------------------------------------- */
     const strips = new ShellStrips(this.shell.field.root);
     strips.add({
-      key: outcome === 'victory' ? 'Descend Further' : 'Try Again',
+      key: outcome === 'victory' ? t('summary.strip.continue.victory') : t('summary.strip.continue.defeat'),
       note: outcome === 'victory'
-        ? 'The floor below is darker and better paid.'
-        : 'Same seed, new decisions.',
+        ? t('summary.strip.continue.note.victory')
+        : t('summary.strip.continue.note.defeat'),
       hint: '↵',
       selected: true,
       onSelect: () => opts.onContinue(),
     });
-    strips.add({
-      key: 'Abandon Run',
-      note: 'Back to the <b>title</b>. The log is kept until you overwrite it.',
-      onSelect: () => opts.onAbandon?.(),
-    });
+    // Optional: only screens that actually have somewhere to abandon TO
+    // render the strip — a button that goes nowhere is worse than none.
+    if (opts.onAbandon) {
+      const onAbandon = opts.onAbandon;
+      strips.add({
+        key: t('summary.strip.abandon'),
+        note: t('summary.strip.abandon.note'),
+        onSelect: () => onAbandon(),
+      });
+    }
   }
 
   destroy(): void {
@@ -185,15 +189,15 @@ export function statsFrom(save: {
   const perWave = s.wavesCleared > 0 ? Math.round(s.damage / s.wavesCleared) : 0;
   const perTurn = s.turnsTaken > 0 ? Math.round(s.cardsPlayed / s.turnsTaken) : 0;
   return [
-    { key: 'Damage', value: format(s.damage), sub: s.wavesCleared ? `${format(perWave)} / wave` : undefined },
-    { key: 'Kills', value: String(s.kills) },
-    { key: 'Gold', value: format(s.goldEarned), tone: 'plain' },
-    { key: 'Cards', value: String(s.cardsPlayed), sub: perTurn ? `${perTurn} / turn` : undefined },
-    { key: 'Waves', value: String(s.wavesCleared) },
+    { key: t('summary.stat.damage'), value: format(s.damage), sub: s.wavesCleared ? t('summary.stat.perWave', { n: format(perWave) }) : undefined },
+    { key: t('summary.stat.kills'), value: String(s.kills) },
+    { key: t('summary.stat.gold'), value: format(s.goldEarned), tone: 'plain' },
+    { key: t('summary.stat.cards'), value: String(s.cardsPlayed), sub: perTurn ? t('summary.stat.perTurn', { n: perTurn }) : undefined },
+    { key: t('summary.stat.waves'), value: String(s.wavesCleared) },
     {
-      key: 'Lives Left',
+      key: t('summary.stat.lives'),
       value: `${save.lives}/${save.maxLives}`,
-      sub: s.leaks ? `${s.leaks} leaked` : 'clean run',
+      sub: s.leaks ? t('summary.stat.leaked', { n: s.leaks }) : t('summary.stat.clean'),
       tone: save.lives === save.maxLives ? 'gold' : 'plain',
     },
   ];
