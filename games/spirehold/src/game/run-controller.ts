@@ -117,7 +117,10 @@ export class RunController {
         this.run.lives = Math.max(0, this.run.lives - remaining);
         if (this.run.lives <= 0) {
           this.combat.state.phase = 'defeat';
-          this.onDefeat?.();
+          // Defeat has to reach the bus, not only the optional callback —
+          // the end screen listens for `combatEnd` and lives were the only
+          // end state the bus never announced.
+          this.combat.emit({ t: 'combatEnd', result: 'defeat' });
         }
         break;
       }
@@ -146,6 +149,7 @@ export class RunController {
       }
       case 'combatEnd': {
         if (ev.result === 'victory') this.onVictory?.();
+        else this.onDefeat?.();
         break;
       }
       default:

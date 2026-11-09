@@ -257,7 +257,11 @@ export class Combat {
     for (const e of s.enemies.values()) {
       if (e.alive) { allDead = false; break; }
     }
-    if (queueEmpty && allDead) {
+    // `s.phase === 'wave'` — a leak can flip the phase to 'defeat' inside the
+    // enemy loop above, and without this check a cleared board would overwrite
+    // it with 'victory' on the last wave, or arm the inter-wave timer and
+    // `beginWave` would resurrect a dead run seconds later.
+    if (queueEmpty && allDead && s.phase === 'wave') {
       const last = s.waveIndex >= s.waves.length - 1;
       if (last) {
         s.phase = 'victory';
@@ -273,7 +277,7 @@ export class Combat {
         }
       }
     }
-    if (queueEmpty && allDead && s.interWaveTimer > 0) {
+    if (queueEmpty && allDead && s.phase === 'wave' && s.interWaveTimer > 0) {
       s.interWaveTimer -= dt;
       if (s.interWaveTimer <= 0) this.beginWave(s.waveIndex + 1);
     }
