@@ -140,7 +140,6 @@ reference/    real Slay the Spire 2 frames — the yardstick, local only
 pipeline/     the measured colour law
 docs/         PLAN.md
 deploy/       oss-cors.xml, upload-assets.sh
-.agents/      workflow skills + run logs
 .tmp/, .view/, shots/   working captures — none of it in git
 ```
 
