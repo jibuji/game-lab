@@ -8,3 +8,9 @@ site/dist/
 
 .impeccable/
 .dev.vars
+
+# One-off session probes and run artifacts (screenshots, logs). Promote a probe
+# to the game's tools/ root only if it stays useful.
+**/tools/sessions/
+**/.shots/
+playtest-temp.mjs
