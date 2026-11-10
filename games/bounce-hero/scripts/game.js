@@ -1403,7 +1403,7 @@ function offerCards(ctx, R) {
 }
 function pickCard(ctx, R, i) {
   const S = ctx.self.state, id = S.cards?.[i];
-  if (!id || S.phase !== "cards") return;
+  if (!id || S.phase !== "cards" || S.hp <= 0) return;
   const skills = { ...(S.skills ?? {}) }; skills[id] = (skills[id] ?? 0) + 1; S.skills = skills;
   if (id === "vigor") { const add = Math.round(T.heroHp * T.vigorFrac); /* flat, off the starting HP: 5 picks = 2.5x, never compounding */ S.maxHp += add; heal(ctx, R, add); }
   if (id === "heal") heal(ctx, R, S.maxHp * 0.4);
@@ -1533,12 +1533,12 @@ export function onInput(ctx, input) {
   }
   if (input.pressed.revive) revive(ctx, R);
   if (input.pressed.pick) pickCard(ctx, R, input.actionData?.pick?.i ?? 0);
-  if (input.pressed.reroll && S.phase === "cards") {
+  if (input.pressed.reroll && S.phase === "cards" && S.hp > 0) {
     const paid = input.actionData?.reroll?.paid;
     if (!paid && S.rerolls > 0) { S.rerolls -= 1; S.cards = rollCards(ctx); S.cardsAt = ctx.now(); sound(ctx, "card-shuffle", { x: 0, y: 0, z: 0 }); }
     else if (paid && S.coins >= T.rerollCost) { S.coins -= T.rerollCost; S.cards = rollCards(ctx); S.cardsAt = ctx.now(); sound(ctx, "card-shuffle", { x: 0, y: 0, z: 0 }); }
   }
-  if (input.pressed.aim && S.phase === "aim" && !S.paused && !S.menu) {
+  if (input.pressed.aim && S.phase === "aim" && !S.paused && !S.menu && S.hp > 0) {
     let a = input.actionData?.aim; if (!a) return; if (a.a > 0.2) R.asp = a.a;
     // 拖动原点的可视化要记**手指真实位置**：弹弓分支下面 a.u/a.v 会被改写成镜像后的瞄点，
     // 记它就等于记「手往回拉了多远」的反面——所以这里先存一份原始的。
@@ -1564,6 +1564,10 @@ export function update(ctx, dt) {
   const k = Math.min(dt, 0.05) * (S.speed || 1);
   R.t += k;
   if (R.q.length) { const due = R.q.filter((e) => e.at <= R.t); R.q = R.q.filter((e) => e.at > R.t); for (const e of due) e.fn(); }
+  // A scheduled ram/orb hit can zero hp after the round already advanced to a
+  // player-facing phase. Settle it here — leaving it to nextRound let the
+  // player pick cards and fire a full volley at 0 hp.
+  if (S.hp <= 0 && (S.phase === "aim" || S.phase === "cards")) { gameOver(ctx, R); return; }
   if (S.phase === "aim") showAim(ctx, R);
   if (S.phase === "fire") {
     while (R.fired < R.n && R.t >= R.nextFireAt) { launch(ctx, R); R.nextFireAt += T.fireInterval; }
