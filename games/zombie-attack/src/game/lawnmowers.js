@@ -93,7 +93,9 @@ export class LawnmowerSystem {
       return "saved";
     }
 
-    if (mower && this.game.elapsed - mower.savedAt < BREACH_GRACE) return "saved";
+    // A running sweep still covers the lane: the blade kills everything in
+    // its path, so a second breach mid-sweep is not a zombie in the house.
+    if (mower && (mower.running || this.game.elapsed - mower.savedAt < BREACH_GRACE)) return "saved";
 
     // No mower left for this lane: a zombie is in the house.  Game.lose()
     // itself refuses to run twice, so the phase flips to "lost" exactly once.
