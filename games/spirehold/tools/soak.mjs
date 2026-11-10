@@ -204,6 +204,12 @@ async function simPhase() {
    * already cleared the earlier acts. Winnable is the gate: below 40% reads
    * as a wall, same as act 1. No ceiling — how hard the last act should
    * push back on a developed build is a design call for when acts ship.
+   *
+   * Issue #74's mechanism was upstream of the waves: `towerOrder` named
+   * four classes but the pick was `find(id => TOWER_MAP.has(id))`, which
+   * always returned the first, so the roster was dead code and every
+   * purchase was a Warden. The pick now cycles. Measured 2026-11-10:
+   * act2 100/100, act3 93/100 (every death on wave 7).
    */
   for (const act of [2, 3]) {
     const a = H.measureBalance(RUNS, 1000, { ...H.DEFAULT_POLICY, act });

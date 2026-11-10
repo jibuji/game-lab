@@ -844,7 +844,12 @@ export interface BotPolicy {
   cardOrder: string[];
   /** Gold kept in reserve rather than spent on a tower. */
   reserve: number;
-  /** Build order. */
+  /**
+   * Build order, cycled: the Nth tower bought is `towerOrder[N % length]`.
+   * The list decides what a run can field at all — an order that never names
+   * `arcanist` fields no anti-air, and every flyer becomes a guaranteed leak
+   * the balance gate can only read as lost lives, not as missing towers.
+   */
   towerOrder: string[];
   /** Upgrade when this much gold is spare on top of the next purchase. */
   upgradeSlack: number;
@@ -925,6 +930,7 @@ export function playRun(seed: number, policy: BotPolicy = DEFAULT_POLICY): RunRe
   let steps = 0;
   const maxSteps = Math.round(policy.maxSeconds * 60);
 
+  let buildIndex = 0;
   const spendGold = (): void => {
     // Upgrade first when it is cheap relative to a new tower: an upgrade keeps
     // a good firing position, a new tower needs a free cell next to the lane.
@@ -939,12 +945,13 @@ export function playRun(seed: number, policy: BotPolicy = DEFAULT_POLICY): RunRe
           if (s.controller.upgradeTower(t.id)) { did = true; break; }
         }
         if (did) continue;
-        const specId = policy.towerOrder.find((id) => TOWER_MAP.has(id))!;
+        const specId = policy.towerOrder[buildIndex % policy.towerOrder.length]!;
         const spec = TOWER_MAP.get(specId)!;
         if (s.run.gold < spec.cost + policy.reserve) return;
         const cell = bestCell(s, spec.range);
         if (!cell) return;
         if (!s.controller.placeTower(spec, cell.col, cell.row)) return;
+        buildIndex++;
       }
       if (pass === 0) {
         // Only one upgrade sweep before buying; after that, buy more towers.
