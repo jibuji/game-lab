@@ -52,6 +52,7 @@ export class Actor {
     this.soldier.root.visible = !this.isPlayer;
     this.scoped = 0; this.scopeReady = false;
     this.streak = 0;
+    this.pendingThrow = 0; this.autoSwitchAt = 0; this.drawFireBuf = false;
   }
   // wish: 世界坐标系下的期望移动方向（长度 0..1）
   move(dt, wishX, wishZ, jump, crouch, walk) {
@@ -160,7 +161,12 @@ export class Actor {
       if (this.scoped && now - this.scopeT > 0.18) this.scopeReady = true;
       if (this.reScope && now >= w.boltUntil && !w.reloading) { this.scoped = this.reScope; this.reScope = 0; this.scopeT = now; this.scopeReady = false; g.onScope(this); }
     }
-    if (now < this.readyAt) return;
+    if (now < this.readyAt) {
+      // a press inside the draw window is not lost: it fires on the first ready frame
+      if (inp.firePressed) this.drawFireBuf = true;
+      return;
+    }
+    if (this.drawFireBuf) { this.drawFireBuf = false; inp = { ...inp, firePressed: true }; }
     // 换弹
     if (inp.reload && w.canReload()) this.startReload();
     if (w.reloading) return;

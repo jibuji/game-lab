@@ -73,7 +73,12 @@ export class Input {
     e.preventDefault();
     this.touchActive = true;
     const t = e.touches[0];
-    if (phase === "end") { if (this.touch.active) { this.touch.active = false; this.axes.moveX = 0; this.axes.moveZ = 0; this.touchActive = e.touches.length > 0; } return; }
+    if (phase === "end") {
+      if (this._touchHeld) { this.held.delete(this._touchHeld); this._touchHeld = null; }
+      if (this.touch.active) { this.touch.active = false; this.axes.moveX = 0; this.axes.moveZ = 0; }
+      this.touchActive = e.touches.length > 0;
+      return;
+    }
     if (!t) return;
     const r = this.canvas.getBoundingClientRect();
     const x = t.clientX - r.left, y = t.clientY - r.top;
@@ -127,7 +132,6 @@ export class Input {
       touchActive: this.touchActive,
     };
     this.pressed.clear();
-    if (this._touchHeld && !this.held.has(this._touchHeld)) { /* released via touchend handled below */ }
     return frame;
   }
 }

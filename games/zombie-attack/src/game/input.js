@@ -170,29 +170,34 @@ export class InputSystem {
   /* ------------------------------------------------------------------ */
 
   select(typeId) {
+    const wasShovel = this.shovelActive;
     this.shovelActive = false;
     this.selected = typeId;
     // Picking up a new seed drops the previous preview immediately.
     this.ghostId = null;
     this.game.bus.emit(EV.SEED_SELECTED, { type: typeId });
+    if (wasShovel) this.game.bus.emit(EV.SHOVEL_TOGGLED, { active: false });
   }
 
   toggleShovel() {
-    const wasShovel = this.shovelActive;
+    const had = this.selected;
     this.selected = null;
     this.ghostId = null;
-    this.shovelActive = !wasShovel;
-    this.game.bus.emit(this.shovelActive ? EV.SHOVEL_TOGGLED : EV.SEED_DESELECTED, { active: this.shovelActive });
+    this.shovelActive = !this.shovelActive;
+    if (had) this.game.bus.emit(EV.SEED_DESELECTED, {});
+    this.game.bus.emit(EV.SHOVEL_TOGGLED, { active: this.shovelActive });
   }
 
   /** Esc / right click / a click that landed nowhere: total reset. */
   clearSelection() {
-    const had = this.selected || this.shovelActive;
+    const wasShovel = this.shovelActive;
+    const had = this.selected || wasShovel;
     this.selected = null;
     this.shovelActive = false;
     this.ghostId = null;
     this.dropGhost();
     if (had) this.game.bus.emit(EV.SEED_DESELECTED, {});
+    if (wasShovel) this.game.bus.emit(EV.SHOVEL_TOGGLED, { active: false });
   }
 
   /** Abort a drag in progress without touching the selection. */
