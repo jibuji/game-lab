@@ -81,6 +81,10 @@ export class Game {
   }
 
   restart(seed) {
+    // Input is not a registered system, so the loop below never clears a held
+    // seed, shovel or drag — without this they leak into the new level.
+    this.input?.clearSelection?.();
+    this.input?.clearDrag?.();
     for (const s of this.systems) s.reset?.();
     if (seed !== null && seed !== undefined) this.rng.reset(seed);
     this.bus.emit(EV.GAME_RESTART, {});
