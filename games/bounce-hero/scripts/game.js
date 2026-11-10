@@ -458,7 +458,7 @@ R.dots.push(ctx.spawn({ audience: "local", tags: AIM_TAGS, visible: false, castS
   R.dots.push(ctx.spawn({ audience: "local", tags: AIM_TAGS, visible: false, castShadow: false, feetPosition: { x: 0, y: B.ballY, z: 0 }, pivot: "center", primitive: { kind: "box", width: 0.07, height: 0.02, depth: 0.3 }, material: { color: CORD_COL, emissive: CORD_EM, emissiveIntensity: 0.8, opacity: 0.75, transparent: true, depthWrite: false } }));
   R.dots.push(ctx.spawn({ audience: "local", tags: AIM_TAGS, visible: false, castShadow: false, feetPosition: { x: 0, y: B.ballY, z: 0 }, pivot: "center", rotation: { pitch: 90 }, primitive: { kind: "torus", radius: 0.13, tube: 0.035, radialSegments: 8, tubularSegments: 20 }, material: { color: CORD_COL, emissive: CORD_EM, emissiveIntensity: 1.2, opacity: 0.9, transparent: true, depthWrite: false } }));
   Object.assign(S, {
-    phase: "aim", round: 1, coins: 0, hp: T.heroHp, maxHp: T.heroHp, balls: T.startBalls, ballsLeft: T.startBalls,
+    phase: "aim", round: 1, coins: S.coins ?? 0, hp: T.heroHp, maxHp: T.heroHp, balls: T.startBalls, ballsLeft: T.startBalls,
     combo: 0, comboAt: 0, bestCombo: 0, speed: S.speed || 1, paused: false, skills: {}, cards: null, rerolls: 0,
     revived: false, strongPct: 0, overAt: 0, bonusCards: 0, cardsBonus: false, heroId: R.hero, kills: 0, hurtAt: 0, healAt: 0, pickedAt: 0, lastPick: null, startedAt: ctx.now(),
     waves: WAVES, levelName: lvRow(S.level).name, dmg: 0, revives: 0, result: null, menu: null, boss: null, bossAt: 0, bossKills: 0,
