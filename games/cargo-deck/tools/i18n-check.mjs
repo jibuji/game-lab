@@ -138,7 +138,7 @@ for (const f of srcFiles) {
 
 // 动态拼出来的键族：数据驱动，表里空了说明数据源挪走了，什么都没被检查到。
 const DYNAMIC = [
-  ['weapon.', Object.keys(WEAPONS), 'weapons.js'],
+  ['weapon.', [...Object.keys(WEAPONS), 'world'], 'weapons.js'],
   ['blurb.', PRIMARIES, 'weapons.js'],
   ['bot.', BOT_NAMES.map((_, i) => i), 'bots.js'],
   ['diff.', Object.keys(DIFF), 'bots.js'],

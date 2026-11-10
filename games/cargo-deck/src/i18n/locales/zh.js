@@ -75,6 +75,7 @@ export default {
   'weapon.deagle': '沙漠之鹰',
   'weapon.knife': '军刀',
   'weapon.he': '手雷',
+  'weapon.world': '虚空',
 
   'player.you': '我',
 
@@ -115,6 +116,7 @@ export default {
   'hud.dead': '你阵亡了',
   'hud.killedBy': '被 {attacker} 用 {weapon}{hs}击杀',
   'hud.killedBySelf': '被自己的 {weapon} 击杀',
+  'hud.fellOut': '坠落而亡',
   'hud.respawn': '{s} 秒后复活 · 按 B 更换武器',
   'hud.protect': '出生保护 {s}s（开火即解除）',
   'hud.map': '运输船',

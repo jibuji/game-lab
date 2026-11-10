@@ -121,7 +121,7 @@ export class Actor {
     }
     void wasGround;
     // 防卡死：掉出世界
-    if (this.pos.y < -3) { this.pos.y = 0.1; this.vel.set(0, 0, 0); }
+    if (this.pos.y < -3 && this.alive) g.kill(this, this, 'world', false, false, { x: 0, z: 1 });
   }
   // 武器逻辑。inp: {fire, firePressed, alt, altPressed, reload, sw}
   weaponUpdate(dt, inp) {

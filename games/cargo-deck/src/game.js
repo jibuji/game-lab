@@ -542,7 +542,9 @@ export class Game {
           hs: hs ? t('kill.hsTag') : '',
         })
         : att === v
-          ? t('hud.killedBySelf', { weapon: wn })
+          ? wid === 'world'
+            ? t('hud.fellOut')
+            : t('hud.killedBySelf', { weapon: wn })
           : t('hud.dead');
     }
     this.fx.bloodSplat(v.pos);
