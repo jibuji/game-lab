@@ -170,11 +170,13 @@ export class InputSystem {
   /* ------------------------------------------------------------------ */
 
   select(typeId) {
+    const wasShovel = this.shovelActive;
     this.shovelActive = false;
     this.selected = typeId;
     // Picking up a new seed drops the previous preview immediately.
     this.ghostId = null;
     this.game.bus.emit(EV.SEED_SELECTED, { type: typeId });
+    if (wasShovel) this.game.bus.emit(EV.SHOVEL_TOGGLED, { active: false });
   }
 
   toggleShovel() {

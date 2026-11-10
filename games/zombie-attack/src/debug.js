@@ -305,7 +305,7 @@ export function installDebugApi(ctx) {
       input.clearSelection();
     },
     shovel(on = true) {
-      input.shovelActive = on;
+      if (on !== input.shovelActive) input.toggleShovel();
       return on;
     },
     plant(typeId, col, row) {
