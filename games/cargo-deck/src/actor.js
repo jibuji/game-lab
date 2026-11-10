@@ -52,7 +52,7 @@ export class Actor {
     this.soldier.root.visible = !this.isPlayer;
     this.scoped = 0; this.scopeReady = false;
     this.streak = 0;
-    this.pendingThrow = 0; this.autoSwitchAt = 0;
+    this.pendingThrow = 0; this.autoSwitchAt = 0; this.drawFireBuf = false;
   }
   // wish: 世界坐标系下的期望移动方向（长度 0..1）
   move(dt, wishX, wishZ, jump, crouch, walk) {
