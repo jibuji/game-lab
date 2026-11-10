@@ -5,9 +5,9 @@ import { project } from "./lib/board.js";
 import { CARDS } from "./lib/cards.js";
 import { PIECES, WAVE } from "./lib/progress.js";
 import { curLang, has, NATIVE, tr } from "./lib/i18n.js";
+import T from "./lib/data/tuning.yml";
 
 const REVIVE_S = 8;          // the revive window, seconds
-const REROLL_COST = 60;      // mirrors tuning.yml rerollCost
 const RAIL = "var(--spawn-chrome-reservation-right-inset, 50px)";
 // the tutorial strip owns a reserved lane at the very bottom of the screen; the hero status plate is
 // clamped to stay above whatever height that lane currently takes (see clampBottom / tidyTick)
@@ -921,7 +921,7 @@ export default function render(ctx, player) {
 
   // ---- skill cards
   if (phase === "cards" && s.cards) {
-    const free = (s.rerolls ?? 0) > 0, rich = (s.coins ?? 0) >= REROLL_COST;
+    const free = (s.rerolls ?? 0) > 0, rich = (s.coins ?? 0) >= T.rerollCost;
     html += `<div class="absolute inset-0 pointer-events-auto" ${SCRIM} style="background:#0b1030b0;animation:fadein .2s"></div>
     <div data-modal class="panel pointer-events-auto" style="top:50%;transform:translateY(-50%)"><div style="animation:pop .3s ease-out">
       <div class="phead stroke" style="${s.cardsBonus ? "background:linear-gradient(#ffd23f,#f0a300)" : ""}">${s.cardsBonus ? tr("cards.bonus.head") : tr("cards.head")}</div>
@@ -932,8 +932,8 @@ export default function render(ctx, player) {
       <div class="flex justify-center" style="margin-top:4px;gap:12px">
         <button class="btn ${free ? "" : "off"}" ${mbtn("reroll-free", "cards.reroll.free.aria", { n: s.rerolls ?? 0 })} style="background:linear-gradient(#5be38a,#27b556);height:44px;flex:1;max-width:140px;font-size:17px" onclick="sendAction('reroll',{paid:false})">
           <svg width="20" height="20" viewBox="0 0 20 20"><path d="M16 7a7 7 0 1 0 1 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M17 2v6h-6z" fill="#fff"/></svg><span class="stroke-s">${tr("cards.reroll")}</span><span class="stroke-s" style="font-size:12px">×${s.rerolls ?? 0}</span></button>
-        <button class="btn ${rich ? "" : "off"}" ${mbtn("reroll-paid", "cards.reroll.paid.aria", { n: REROLL_COST })} style="background:linear-gradient(#ffd966,#f5a300);height:44px;flex:1;max-width:140px;font-size:17px" onclick="sendAction('reroll',{paid:true})">
-          <span class="coin" style="width:18px;height:18px"></span><span class="stroke-s" style="font-size:13px">${REROLL_COST}</span><span class="stroke-s">${tr("cards.reroll")}</span></button>
+        <button class="btn ${rich ? "" : "off"}" ${mbtn("reroll-paid", "cards.reroll.paid.aria", { n: T.rerollCost })} style="background:linear-gradient(#ffd966,#f5a300);height:44px;flex:1;max-width:140px;font-size:17px" onclick="sendAction('reroll',{paid:true})">
+          <span class="coin" style="width:18px;height:18px"></span><span class="stroke-s" style="font-size:13px">${T.rerollCost}</span><span class="stroke-s">${tr("cards.reroll")}</span></button>
       </div></div></div></div>`;
   }
 
