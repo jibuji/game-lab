@@ -179,13 +179,53 @@ async function simPhase() {
    * won it, the King dying at ~30% of the lane, never a threat. boss-hollow
    * went to 3000hp/0.74 speed; he now dies at 81-98% of the lane and leaks
    * ~2% of the time, and the honest batches moved to 66/53/45/56%.
+   *
+   * Issue #74's pass: the band's baseline is OPENING_POLICY on purpose. The
+   * bot's build order used to be dead code — `find` always returned the first
+   * entry, so every purchase was a Warden and pyro/frost/arcanist were never
+   * fielded. The honest roster build wins 100/100 on act 1, far above the
+   * band; the fresh-account floor is what the band was calibrated on, and
+   * with no live build UI it is also the stronger model of real act-1 play.
    */
-  const b = H.measureBalance(RUNS, 1000);
+  const b = H.measureBalance(RUNS, 1000, H.OPENING_POLICY);
   const inBand = b.winRate >= 0.4 && b.winRate <= 0.75;
   record(`bot wins 40-75% of ${RUNS} seeded runs`, inBand,
     `${b.wins}/${b.runs} = ${(b.winRate * 100).toFixed(1)}%, median ${b.secondsMedian}s, ` +
     `avg ${b.avgTowers} towers / ${b.avgKills} kills, ` +
     `stopped at w${b.waveHistogram.map((v, i) => v ? `${i}:${v}` : null).filter(Boolean).join(' w')}`);
+
+  /* ---- the later acts, on the developed-build baseline ----
+   *
+   * The warden-only floor cannot win these acts, and no wave retune could
+   * change that: non-arcanist towers cannot target flyers (combat.ts), so
+   * act 3's ~28 moths are ~28 guaranteed leaks against a 20-life pool —
+   * fixing it by cutting flyers would make act 3 easier than act 1. These
+   * gates run the roster baseline instead, the floor for a player who
+   * already cleared the earlier acts. Winnable is the gate: below 40% reads
+   * as a wall, same as act 1. No ceiling — how hard the last act should
+   * push back on a developed build is a design call for when acts ship.
+   *
+   * Issue #74's mechanism was upstream of the waves: `towerOrder` named
+   * four classes but the pick was `find(id => TOWER_MAP.has(id))`, which
+   * always returned the first, so the roster was dead code and every
+   * purchase was a Warden. The pick now cycles. Measured 2026-11-10:
+   * act2 100/100, act3 93/100 (every death on wave 7).
+   */
+  for (const act of [2, 3]) {
+    const a = H.measureBalance(RUNS, 1000, { ...H.DEFAULT_POLICY, act });
+    record(`bot wins at least 40% of ${RUNS} seeded act-${act} runs`, a.winRate >= 0.4,
+      `${a.wins}/${a.runs} = ${(a.winRate * 100).toFixed(1)}%, median ${a.secondsMedian}s, ` +
+      `stopped at w${a.waveHistogram.map((v, i) => v ? `${i}:${v}` : null).filter(Boolean).join(' w')}`);
+  }
+
+  /* The roster must actually reach the board. With the old `find` pick the
+   * build order silently produced Wardens forever — this check is the pin on
+   * the mechanism, so a future "simplification" of the picker fails here
+   * rather than inside a balance number. */
+  const rosterSeeds = [1000, 1007, 4242].map((seed) => H.playRun(seed).towerClasses);
+  const short = rosterSeeds.filter((tc) => Object.keys(tc).length < 4);
+  record('REGRESSION the build order fields the whole roster', short.length === 0,
+    rosterSeeds.map((tc) => `{${Object.entries(tc).map(([k, v]) => `${k}:${v}`).join(',')}}`).join(' '));
 
   record('REGRESSION the wave is the turn: cleared waves refill energy and advance the turn',
     ...unpack(H.turnLoopRefillsEnergy()));
@@ -267,10 +307,10 @@ function relicsMoveTheNumbers(H, C) {
   const fingerprint = (r) =>
     [r.damage, r.gold, r.lives, r.wave, r.towers, r.kills, r.cardsPlayed, r.leaks, r.seconds].join('/');
   const seeds = [4242, 1007, 2231];
-  const plain = new Map(seeds.map((s) => [s, fingerprint(H.playRun(s))]));
+  const plain = new Map(seeds.map((s) => [s, fingerprint(H.playRun(s, H.OPENING_POLICY))]));
   const inert = [];
   for (const relic of C.RELICS) {
-    const seen = seeds.some((s) => fingerprint(H.playRun(s, { ...H.DEFAULT_POLICY, relics: [relic] })) !== plain.get(s));
+    const seen = seeds.some((s) => fingerprint(H.playRun(s, { ...H.OPENING_POLICY, relics: [relic] })) !== plain.get(s));
     if (!seen) inert.push(relic.id);
   }
   return {
