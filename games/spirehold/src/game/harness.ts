@@ -850,6 +850,8 @@ export interface BotPolicy {
   upgradeSlack: number;
   /** Give up after this many simulated seconds. */
   maxSeconds: number;
+  /** Act whose wave table the run uses. Defaults to 1. */
+  act?: number;
   /** Relics in the collection, applied through `RunController.beginRun`. */
   relics?: RelicSpec[];
 }
@@ -866,6 +868,20 @@ export const DEFAULT_POLICY: BotPolicy = {
   maxSeconds: 900,
 };
 
+/**
+ * The fresh-account floor: a build that never gets past Wardens.
+ *
+ * The act-1 40-75% band was calibrated on this bot — for most of the soak
+ * gate's life the build order was silently ignored and every purchase was a
+ * Warden, which is what made 46-67% the measured shape of act 1. It is also
+ * not far off the shipped reality: the 2026-11-09 playtest found no live
+ * build UI, so real act-1 players today field the opening loadout plus
+ * whatever the few working paths add. Later acts use DEFAULT_POLICY instead —
+ * a player who reaches act 2 or 3 arrived with a developed build, so their
+ * floor is the full roster.
+ */
+export const OPENING_POLICY: BotPolicy = { ...DEFAULT_POLICY, towerOrder: ['warden'] };
+
 export interface RunResult {
   seed: number;
   result: 'victory' | 'defeat' | 'timeout';
@@ -874,6 +890,8 @@ export interface RunResult {
   lives: number;
   gold: number;
   towers: number;
+  /** Towers standing at the end, counted by class. */
+  towerClasses: Record<string, number>;
   kills: number;
   damage: number;
   seconds: number;
@@ -896,7 +914,7 @@ const cardScore = (id: string, order: string[]): number => {
  * knows the answer can win, the game is not winnable.
  */
 export function playRun(seed: number, policy: BotPolicy = DEFAULT_POLICY): RunResult {
-  const s = freshRun({ seed, act: 1 });
+  const s = freshRun({ seed, act: policy.act ?? 1 });
   if (policy.relics?.length) {
     s.run.relics = [...policy.relics];
     s.controller.beginRun();
@@ -969,6 +987,10 @@ export function playRun(seed: number, policy: BotPolicy = DEFAULT_POLICY): RunRe
     steps++;
   }
 
+  const towerClasses: Record<string, number> = {};
+  for (const t of s.run.combat.towers.values()) {
+    towerClasses[t.spec.class] = (towerClasses[t.spec.class] ?? 0) + 1;
+  }
   return {
     seed,
     result: s.combat.finished ? (s.run.combat.phase === 'victory' ? 'victory' : 'defeat') : 'timeout',
@@ -977,6 +999,7 @@ export function playRun(seed: number, policy: BotPolicy = DEFAULT_POLICY): RunRe
     lives: s.run.lives,
     gold: s.run.gold,
     towers: s.run.combat.towers.size,
+    towerClasses,
     kills: s.kills,
     damage: s.damage,
     seconds: +(steps / 60).toFixed(1),
