@@ -396,7 +396,10 @@ function results(race, myId, now) {
   const win = rows.find((s) => s.id === race.winner) ?? rows[0];
   const body = rows.map((s) => {
     const ran = s.finishedAt != null;
-    const g = s === win ? null : behind(s, win);
+    const raw = s === win ? null : behind(s, win);
+    // a gap that comes back negative — an unfinished racer whose prog a rescue nudge pushed past the
+    // winner's frozen mark — is no gap at all, so it wears the same blank the winner's own row does.
+    const g = raw != null && raw < 0 ? null : raw;
     return `<tr${s.id === myId ? ' class="me"' : ""}>`
       + `<td class="num">${ord(s.pos)}</td>`
       + `<td><div class="who"><i class="chip" style="background:${esc(s.color)}"></i><span>${nm(s.name)}</span>`

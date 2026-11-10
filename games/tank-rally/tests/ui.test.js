@@ -111,6 +111,20 @@ describe("the HUD", () => {
     const before = render(ctxWith(s, { phase: "finished", resultsAt: NOW - 500, winner: "i0" }), me);
     expect(render(ctxWith(s, { phase: "finished", resultsAt: NOW - 500, winner: "i0", finishAt: NOW - 9000 }), me)).toBe(before);
   });
+
+  test("a racer whose prog was pushed past the winner's shows no negative gap", () => {
+    const s = mk(6);
+    s.forEach((r, i) => { r.finishedAt = NOW - (3000 - i * 500); r.time = 175000 + i * 4000; });
+    // a rescue nudge can push a DNF's prog past the winner's frozen mark, where the prog-derived
+    // gap reads negative — that row shows the same blank the winner's own row does
+    s[2].finishedAt = null; s[2].time = null; s[2].prog = 1e9;
+    s[4].finishedAt = null; s[4].time = null; s[4].prog = 150;
+    const out = render(ctxWith(s, { phase: "finished", resultsAt: NOW - 500, winner: "i0" }), me);
+    const tbody = out.slice(out.indexOf("<tbody>"), out.indexOf("</tbody>"));
+    const cells = [...tbody.matchAll(/<td class="num">([\s\S]*?)<\/td>/g)].map((m) => m[1]);
+    expect(cells.join("|")).not.toMatch(/-\d/);
+    expect(out).toContain("+12.5s");   // an ordinary unfinished racer still gets the estimate
+  });
 });
 
 // --- the results screen -------------------------------------------------------------------------------
