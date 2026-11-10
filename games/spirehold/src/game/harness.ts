@@ -878,10 +878,12 @@ export const DEFAULT_POLICY: BotPolicy = {
  *
  * The act-1 40-75% band was calibrated on this bot — for most of the soak
  * gate's life the build order was silently ignored and every purchase was a
- * Warden, which is what made 46-67% the measured shape of act 1. It is also
- * not far off the shipped reality: the 2026-11-09 playtest found no live
- * build UI, so real act-1 players today field the opening loadout plus
- * whatever the few working paths add. Later acts use DEFAULT_POLICY instead —
+ * Warden, which is what made 46-67% the measured shape of act 1. It stays
+ * the act-1 baseline for calibration continuity: the full-roster build wins
+ * 100/100 on act 1, far above the band, so the band would read act 1 as
+ * trivial. (The build bar shipped 2026-11-09 in #54 and real players can
+ * field any tower from wave 0; this floor is the calibrated weakest build,
+ * not a model of the shipped UI.) Later acts use DEFAULT_POLICY instead —
  * a player who reaches act 2 or 3 arrived with a developed build, so their
  * floor is the full roster.
  */
