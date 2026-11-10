@@ -115,6 +115,7 @@ export default {
   'hud.pressR': 'Press R to reload',
   'hud.dead': 'YOU DIED',
   'hud.killedBy': 'Killed by {attacker} with {weapon}{hs}',
+  'hud.killedBySelf': 'Killed by your own {weapon}',
   'hud.respawn': 'Respawn in {s}s · press B to change weapons',
   'hud.protect': 'Spawn protection {s}s (ends when you fire)',
   'hud.map': 'TRANSPORT SHIP',

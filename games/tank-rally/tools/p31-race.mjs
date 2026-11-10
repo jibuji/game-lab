@@ -191,7 +191,7 @@ const WATCH = `(async () => {
 const AUTOPILOT = `(() => {
   if (window.__p31auto) return "already";
   const rt = window.__tankRally.runtime;
-  const A = { on: true, err: null };
+  const A = { on: true, err: null, exc: null, keys: { w: false, a: false, s: false, d: false } };
   window.__p31auto = A;
   const orig = rt.frame.bind(rt);
   rt.frame = (dt) => {
@@ -206,10 +206,11 @@ const AUTOPILOT = `(() => {
           const want = (Math.atan2(-(ax - f.x), -(az - f.z)) * 180) / Math.PI;
           const err = ((want - (t.rotation?.yaw ?? 0) + 540) % 360) - 180;
           A.err = +err.toFixed(1); A.spd = +s.toFixed(1);
-          KEY.w = s < 21 && Math.abs(err) < 55; KEY.s = s > 23; KEY.a = err > 3; KEY.d = err < -3;
+          const K = A.keys;
+          K.w = s < 21 && Math.abs(err) < 55; K.s = s > 23; K.a = err > 3; K.d = err < -3;
         }
       }
-    } catch (e) { A.err = String(e); }
+    } catch (e) { A.exc = String(e); }
     orig(dt);
   };
   return "auto installed";
@@ -219,7 +220,7 @@ const HELD = { w: false, a: false, s: false, d: false };
 async function syncKeys(page) {
   const st = await page.evaluate(() => window.__p31auto ?? null).catch(() => null);
   for (const k of ["w", "a", "s", "d"]) {
-    const want = !!(st && st["KEY" + k.toUpperCase()]);
+    const want = !!(st && st.keys && st.keys[k]);
     if (want && !HELD[k]) { await page.keyboard.down(k); HELD[k] = true; }
     else if (!want && HELD[k]) { await page.keyboard.up(k); HELD[k] = false; }
   }
@@ -346,14 +347,16 @@ async function main() {
       await sleep(500);
     }
     const t0 = Date.now();
-    let lastN = -1;
+    let lastN = -1, autoExcShown = false;
     while (Date.now() - t0 < (flag("--max-min", "60")) * 60000) {
       const st = await page.evaluate(() => {
         const S = window.__p31; if (!S) return null;
         const R = window.__tankRally.runtime.place.state?.race;
-        return { cur: S.cur?.raceNo ?? null, phase: R?.phase, nextAt: R?.nextAt ? Math.round((R.nextAt - window.__tankRally.runtime.clock) / 1000) : null };
+        return { cur: S.cur?.raceNo ?? null, phase: R?.phase, nextAt: R?.nextAt ? Math.round((R.nextAt - window.__tankRally.runtime.clock) / 1000) : null,
+                 aexc: window.__p31auto?.exc ?? null };
       }).catch(() => null);
       if (!st) { console.log("  page reloaded (another agent saved); re-arming — banked races are already safe"); break; }
+      if (st.aexc && !autoExcShown) { autoExcShown = true; console.log(`  autopilot exception: ${st.aexc}`); }
       if (got.races.length >= RACES) { done = true; break; }
       if (st.cur != null && st.cur !== lastN) { lastN = st.cur; console.log(`  race ${st.cur} running (${st.phase}, next race in ${fmt(st.nextAt, 0)} s)`); }
       if (HUMAN === "drive") await syncKeys(page);

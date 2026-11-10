@@ -321,14 +321,19 @@ function progress(ctx, s, t, m, now, dt) {
     if (d > lim) d = lim; else if (d < -lim) d = -lim;
   }
   m.px = p.x; m.pz = p.z;
-  if (Math.abs(d) < 60) m.prog += d;
+  if (Math.abs(d) < 60) { m.prog += d; m.drove = (m.drove ?? 0) + Math.max(0, d); }
   m.s = pr.s;
+  // The stuck clock reads metres the hull actually drove (d is already capped to ground covered
+  // along the road), not the prog counter crossing a floor that a snap froze. The old test left a
+  // dead zone: a rescue's exit coast could stop with prog parked above floor + gainM but short of
+  // the gift, refreshing bestAt on every tick for the rest of the race — one rescue and the stuck
+  // rule never fired again.
+  if ((m.drove ?? 0) >= GAIN_M) { m.drove = 0; m.bestAt = now; }
   // A snap may put the counter up to nudgeM past the driven high-water mark. It may not raise that mark, or the
   // nudge would compound — one rescue after another, each buying 12 m for nothing. So the gain test reads the
   // higher of the two, and `best` only moves once a racer has driven gainM past wherever it was last put down.
   const floor = Math.max(m.best, m.snapProg ?? -Infinity);
   if (m.prog > floor + GAIN_M) {
-    m.bestAt = now;                                  // the stuck detector always reads a real gain
     // The ground a snap HANDS OVER is not driven ground. A rescue sets the hull rolling down the road at
     // exitSpeed with nobody steering it; measured over this circuit a hull runs 30-47 m before the coast
     // brake stops it, and rollM — the stretch of road the referee guarantees is there to roll onto — is 20.
@@ -390,7 +395,7 @@ function rescue(ctx, s, t, m, now) {
   // the hull has been put down somewhere else, so the last ground it covered is the ground it is standing on:
   // the arc cap above reads the gap between the two, and a stale one would read the whole snap as driven
   m.s = f.s; m.px = x; m.pz = z;
-  m.bestAt = now; m.settleUntil = now + (RESCUE.settleMs ?? 700); m.off = 0; m.last = null; m.wrong = 0;
+  m.drove = 0; m.bestAt = now; m.settleUntil = now + (RESCUE.settleMs ?? 700); m.off = 0; m.last = null; m.wrong = 0;
   m.atLine = null; // the snap re-anchors the hull, so its crossing time starts again from here
   m.side = lineFrame({ x, z }).along;
   ctx.emit("flash", { target: s.id, color: "#8fb8de", duration: 0.6 });

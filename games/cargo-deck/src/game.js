@@ -514,6 +514,8 @@ export class Game {
       this.score[att.team]++;
       att.multi = this.time - att.lastKillT < 5 ? att.multi + 1 : 1;
       att.lastKillT = this.time; att.streak++;
+    } else if (att === v) {
+      this.score[v.team === 'BL' ? 'GR' : 'BL']++;
     }
     this.hud.killFeed(att && att !== v ? att : null, v, wid, hs, wall, att === p || v === p);
     if (att === p && v !== p) {
@@ -539,7 +541,9 @@ export class Game {
           weapon: wn,
           hs: hs ? t('kill.hsTag') : '',
         })
-        : t('hud.dead');
+        : att === v
+          ? t('hud.killedBySelf', { weapon: wn })
+          : t('hud.dead');
     }
     this.fx.bloodSplat(v.pos);
     if (this.score.BL >= this.goal || this.score.GR >= this.goal) setTimeout(() => { if (this.playing) this.endMatch(); }, 1200);
