@@ -73,14 +73,7 @@ Thumbs.db
 # tooling scratch, never part of a deliverable
 .vfxcrop-profile/
 
-# whatever a killed workflow run leaves behind
-.agents/rescue/
 *.zip
-
-# Workflow run logs: state.json carries a heartbeatAt that a live run
-# rewrites every ~20s, so while any workflow is running this repo can never
-# report a clean status. The skills in .agents/skills/ stay tracked.
-.agents/workflows/
 
 # The blind sheets themselves. review/**/*.key.json stays: the key is the
 # only record of which side was ours, and it is a few hundred bytes.
