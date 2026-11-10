@@ -76,6 +76,7 @@ export default {
   'weapon.deagle': 'Desert Eagle',
   'weapon.knife': 'Knife',
   'weapon.he': 'Grenade',
+  'weapon.world': 'the void',
 
   'player.you': 'YOU',
 
@@ -116,6 +117,7 @@ export default {
   'hud.dead': 'YOU DIED',
   'hud.killedBy': 'Killed by {attacker} with {weapon}{hs}',
   'hud.killedBySelf': 'Killed by your own {weapon}',
+  'hud.fellOut': 'FELL TO YOUR DEATH',
   'hud.respawn': 'Respawn in {s}s · press B to change weapons',
   'hud.protect': 'Spawn protection {s}s (ends when you fire)',
   'hud.map': 'TRANSPORT SHIP',
