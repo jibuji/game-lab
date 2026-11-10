@@ -62,7 +62,10 @@ export class Input {
     this.canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
     // Touch: a left stick drives, buttons fire actions. The stick maps thumb direction to axes.
+    // Every finger is tracked by its identifier so a second finger can work the buttons while the
+    // first keeps steering; only the stick's own liftoff cancels the stick.
     this.touch = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
+    this._touchBtns = new Map();   // touch identifier -> action name, while that finger is down
     this.canvas.addEventListener("touchstart", (e) => this._touch(e, "start"), { passive: false });
     this.canvas.addEventListener("touchmove", (e) => this._touch(e, "move"), { passive: false });
     this.canvas.addEventListener("touchend", (e) => this._touch(e, "end"), { passive: false });
@@ -71,26 +74,26 @@ export class Input {
 
   _touch(e, phase) {
     e.preventDefault();
-    this.touchActive = true;
-    const t = e.touches[0];
-    if (phase === "end") {
-      if (this._touchHeld) { this.held.delete(this._touchHeld); this._touchHeld = null; }
-      if (this.touch.active) { this.touch.active = false; this.axes.moveX = 0; this.axes.moveZ = 0; }
-      this.touchActive = e.touches.length > 0;
-      return;
-    }
-    if (!t) return;
+    this.touchActive = e.touches.length > 0;
     const r = this.canvas.getBoundingClientRect();
-    const x = t.clientX - r.left, y = t.clientY - r.top;
     // Left half = driving stick, right half = action buttons (fire/boost/item/reset by position).
-    if (x < r.width * 0.5 && phase === "start" && !this.touch.active) {
-      this.touch.active = true; this.touch.id = t.identifier; this.touch.ox = x; this.touch.oy = y; this.touch.x = x; this.touch.y = y;
-    } else if (this.touch.active && t.identifier === this.touch.id) {
-      this.touch.x = x; this.touch.y = y;
-    } else {
-      // a tap on the right: map to the nearest action button
-      const btn = this._touchButton(x, y, r);
-      if (phase === "start" && btn) { this.pressed.add(btn); this.held.add(btn); this._touchHeld = btn; }
+    for (const t of e.changedTouches) {
+      const x = t.clientX - r.left, y = t.clientY - r.top;
+      if (phase === "start") {
+        if (x < r.width * 0.5 && !this.touch.active) {
+          this.touch.active = true; this.touch.id = t.identifier; this.touch.ox = x; this.touch.oy = y; this.touch.x = x; this.touch.y = y;
+        } else {
+          // a tap on the right: map to the nearest action button
+          const btn = this._touchButton(x, y, r);
+          if (btn) { this.pressed.add(btn); this.held.add(btn); this._touchBtns.set(t.identifier, btn); }
+        }
+      } else if (phase === "move") {
+        if (this.touch.active && t.identifier === this.touch.id) { this.touch.x = x; this.touch.y = y; }
+      } else {
+        if (this.touch.active && t.identifier === this.touch.id) { this.touch.active = false; this.axes.moveX = 0; this.axes.moveZ = 0; }
+        const btn = this._touchBtns.get(t.identifier);
+        if (btn !== undefined) { this.held.delete(btn); this._touchBtns.delete(t.identifier); }
+      }
     }
   }
   _touchButton(x, y, r) {
