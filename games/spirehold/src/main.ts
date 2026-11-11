@@ -55,6 +55,7 @@ let controller: RunController;
 let hand: Hand;
 let hud: Hud;
 let buildBar: BuildBar | null = null;
+let barObserver: ResizeObserver | null = null;
 
 /**
  * The tower waiting to be placed, when the build bar has armed one. Null
@@ -197,6 +198,12 @@ function boot(seed = 12345) {
   // The bar is DOM over the canvas: cards under it get no pointer events, so
   // the fan yields the span the bar occupies (issue #95).
   hand.setLeftObstacle(buildBarEdge());
+  // The bar's width is content-driven and can change without a window resize —
+  // a locale switch rewrites the tower names, and the webfont swap lands after
+  // boot. Watch the box rather than guessing which events can resize it.
+  barObserver?.disconnect();
+  barObserver = new ResizeObserver(() => hand?.setLeftObstacle(buildBarEdge()));
+  barObserver.observe(buildBar.root);
 
   // The event bridge. Everything visible that happens because of a combat
   // event is wired here rather than inside the sim — the sim does not know
@@ -324,6 +331,7 @@ function wireResize() {
     stage.resize(w, h);
     uiRoot.style.width = `${w}px`;
     uiRoot.style.height = `${h}px`;
+    hand?.resize(w, h);
     // The bar's screen rect is fixed; its overlay-space edge moves with width.
     hand?.setLeftObstacle(buildBarEdge());
   };
@@ -482,8 +490,7 @@ window.addEventListener('keydown', (e) => {
 onLocaleChange(() => {
   hud?.repaint();
   hand?.repaintFaces();
-  // Tower names resize the bar in its own subscription; measure after it.
-  requestAnimationFrame(() => hand?.setLeftObstacle(buildBarEdge()));
+  // The bar's ResizeObserver re-measures the edge when the tower names resize it.
 });
 
 /** The enemy under the pointer, for card targeting. Null = no target. */
