@@ -627,7 +627,6 @@ export class Combat {
     // --- amplify / debuff modifiers ---
     for (const st of e.statuses) {
       if (st.id === 'vulnerable') dmg *= 1 + 0.5 * st.stacks;
-      if (st.id === 'weaken') dmg *= Math.max(0.2, 1 - 0.25 * st.stacks);
       if (st.id === 'corrode') { /* armour already reduced on apply */ }
     }
 

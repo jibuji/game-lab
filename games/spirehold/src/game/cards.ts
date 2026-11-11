@@ -73,7 +73,7 @@ const Bolt: CardSpec = {
   rarity: 'starter',
   type: 'attack',
   art: 'card-bolt',
-  text: 'Deal 5 damage. Apply 1 Weak.',
+  text: 'Deal 5 damage. Apply 1 Vulnerable.',
   flavor: 'The air tastes like copper.',
   target: 'enemy',
   playable: (ctx) => aliveEnemies(ctx).length > 0,
@@ -81,7 +81,7 @@ const Bolt: CardSpec = {
     const id = targetOrFirst(ctx);
     if (!id) return;
     ctx.dealDamage(id, 5, 'lightning');
-    ctx.applyStatus(id, 'weaken', 1, 2);
+    ctx.applyStatus(id, 'vulnerable', 1, 2);
   },
 };
 
@@ -89,13 +89,13 @@ const BoltPlus: CardSpec = {
   ...Bolt,
   id: 'bolt+',
   name: 'Bolt+',
-  text: 'Deal 7 damage. Apply 2 Weak.',
+  text: 'Deal 7 damage. Apply 2 Vulnerable.',
   upgradeOf: 'bolt',
   resolve: (ctx) => {
     const id = targetOrFirst(ctx);
     if (!id) return;
     ctx.dealDamage(id, 7, 'lightning');
-    ctx.applyStatus(id, 'weaken', 2, 2);
+    ctx.applyStatus(id, 'vulnerable', 2, 2);
   },
 };
 
