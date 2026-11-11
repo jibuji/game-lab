@@ -88,6 +88,9 @@ function boot(seed = 12345) {
     grade: !q.has('nograde'),
     smaa: !q.has('nosmaa'),
   });
+  // The settings screen reads the persisted scale; the stage has to match it
+  // from the first frame, or a stored "High" renders at 1x until re-picked.
+  stage.setRenderScale(loadSettings(defaultStorage()).resolutionScale);
   /* Camera framing.
    *
    * The board is the subject and it was filling 22.4% of a 1600x900 frame,
