@@ -98,6 +98,9 @@ const CARD_PLAY_ROT = -0.18;
 /** Committed size on the way out. */
 const CARD_PLAY_SCALE = 1.12;
 
+/** Clearance kept between a blocking DOM panel and the nearest card body. */
+const PANEL_GAP = 10;
+
 /**
  * One 1x1 quad, shared by every card, its rim and its scrim. Never disposed:
  * it is four vertices, and the alternative is a geometry per card.
@@ -198,6 +201,8 @@ export class Hand {
   private pointerX = 0;
   private pointerY = 0;
   private dragged: CardView | null = null;
+  /** Overlay-space x a DOM panel owns; the fan keeps card bodies right of it. */
+  private leftObstacle = -Infinity;
 
   constructor(width: number, height: number) {
     this.width = width;
@@ -237,6 +242,17 @@ export class Hand {
     this.camera.top = h / 2;
     this.camera.bottom = -h / 2;
     this.camera.updateProjectionMatrix();
+    this.layout();
+  }
+
+  /**
+   * Keep the fan clear of a DOM panel that shares the band (the build bar).
+   * `x` is the panel's right edge in overlay px; null releases the space.
+   */
+  setLeftObstacle(x: number | null): void {
+    const v = x ?? -Infinity;
+    if (v === this.leftObstacle) return;
+    this.leftObstacle = v;
     this.layout();
   }
 
@@ -410,6 +426,17 @@ export class Hand {
     const step = (L.cardW * (1 - L.cardOverlap) - FACE.padX) * this.cardScale;
     const totalW = step * (n - 1);
     const bodyH = L.cardH * this.cardScale;
+    // A DOM panel can own the left of the band: the fan recentres inside the
+    // span it leaves rather than letting cards slide under it and go dead
+    // (issue #95). When the free span is narrower than the fan the fan centres
+    // on what is left, so the overflow falls on both sides instead of stacking
+    // under the panel.
+    const bodyHalf = (L.cardW * this.cardScale) / 2;
+    const cxLo = this.leftObstacle + PANEL_GAP + bodyHalf + totalW / 2;
+    const cxHi = this.width / 2 - bodyHalf - totalW / 2;
+    const cx = cxLo > cxHi
+      ? (this.leftObstacle + PANEL_GAP + this.width / 2) / 2
+      : Math.min(Math.max(0, cxLo), cxHi);
     // A third of the shadow padding, so the card's own shadow lands inside the
     // frame instead of being cut by the bottom edge.
     const baseY = -this.height / 2 + (FACE.padBottom / 3) * this.cardScale + bodyH / 2;
@@ -421,7 +448,7 @@ export class Hand {
       if (!v) continue;
       // t: -1 at the left end, 0 dead centre, +1 at the right end.
       const t = n > 1 ? (i - (n - 1) / 2) / ((n - 1) / 2) : 0;
-      v.restX = -totalW / 2 + step * i;
+      v.restX = cx - totalW / 2 + step * i;
       // The ends of the fan rise: a hand is an arc around a point below the
       // frame, and a flat row of cards is the single clearest tell of a
       // programmer-drawn hand.

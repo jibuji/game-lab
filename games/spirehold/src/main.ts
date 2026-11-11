@@ -194,6 +194,9 @@ function boot(seed = 12345) {
       else enterPlacement(spec);
     },
   });
+  // The bar is DOM over the canvas: cards under it get no pointer events, so
+  // the fan yields the span the bar occupies (issue #95).
+  hand.setLeftObstacle(buildBarEdge());
 
   // The event bridge. Everything visible that happens because of a combat
   // event is wired here rather than inside the sim — the sim does not know
@@ -239,6 +242,12 @@ function boot(seed = 12345) {
 }
 
 /* ---------------- placement mode ---------------- */
+
+/** The build bar's right edge in overlay px — the space the hand yields. */
+function buildBarEdge(): number | null {
+  if (!buildBar) return null;
+  return buildBar.root.getBoundingClientRect().right - window.innerWidth / 2;
+}
 
 function enterPlacement(spec: TowerSpec): void {
   placing = spec;
@@ -315,6 +324,8 @@ function wireResize() {
     stage.resize(w, h);
     uiRoot.style.width = `${w}px`;
     uiRoot.style.height = `${h}px`;
+    // The bar's screen rect is fixed; its overlay-space edge moves with width.
+    hand?.setLeftObstacle(buildBarEdge());
   };
   window.addEventListener('resize', onResize);
   onResize();
@@ -471,6 +482,8 @@ window.addEventListener('keydown', (e) => {
 onLocaleChange(() => {
   hud?.repaint();
   hand?.repaintFaces();
+  // Tower names resize the bar in its own subscription; measure after it.
+  requestAnimationFrame(() => hand?.setLeftObstacle(buildBarEdge()));
 });
 
 /** The enemy under the pointer, for card targeting. Null = no target. */
@@ -703,6 +716,8 @@ function setChrome(visible: boolean): void {
     get stage(): Stage { return stage; },
     get scene(): THREE.Scene { return stage.scene; },
     get combat(): Combat { return combat; },
+    get hand(): Hand { return hand; },
+    get hud(): Hud { return hud; },
   },
   /**
    * Walk the scene graph and report every visible drawable.

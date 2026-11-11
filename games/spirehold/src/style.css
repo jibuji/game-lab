@@ -162,8 +162,9 @@ html, body {
 .fx { will-change: transform, opacity; }
 
 /* ==========================================================================
-   Build bar — the gold spender (issue #47). Bottom-left, clear of the hand's
-   fan and the HUD band. Panel treatment matches .panel; tokens only.
+   Build bar — the gold spender (issue #47). Bottom-left; the hand's fan is
+   shifted right of it by Hand.setLeftObstacle (issue #95), so the two never
+   overlap. Panel treatment matches .panel; tokens only.
    ========================================================================== */
 
 .build-bar {
