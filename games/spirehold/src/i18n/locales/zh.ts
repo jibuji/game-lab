@@ -1,6 +1,6 @@
 /**
  * Chinese strings — zh-CN, following the Slay the Spire official glossary
- * where one exists: block 格挡, weak 虚弱, burn 灼烧, energy 能量, curse 诅咒.
+ * where one exists: block 格挡, weak 虚弱, vulnerable 易伤, burn 灼烧, energy 能量, curse 诅咒.
  * Rules text keeps a thin space around numerals so the keyword colouriser and
  * the line wrapper both get break points; the flavour line is translated for
  * tone, not literally.
@@ -36,10 +36,10 @@ const zh: Record<string, string> = {
   'card.strike+.text': '造成 9 点伤害。',
   'card.strike+.flavor': '只需命中一次。',
   'card.bolt.name': '电击',
-  'card.bolt.text': '造成 5 点伤害。施加 1 层虚弱。',
+  'card.bolt.text': '造成 5 点伤害。施加 1 层易伤。',
   'card.bolt.flavor': '空气里有一股铜锈味。',
   'card.bolt+.name': '电击+',
-  'card.bolt+.text': '造成 7 点伤害。施加 2 层虚弱。',
+  'card.bolt+.text': '造成 7 点伤害。施加 2 层易伤。',
   'card.bolt+.flavor': '空气里有一股铜锈味。',
   'card.fireball.name': '火球',
   'card.fireball.text': '对所有敌人造成 11 点伤害。施加 2 层灼烧。',
