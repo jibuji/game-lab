@@ -27,6 +27,8 @@ import { preloadSprites } from './render/sprites';
 import { getLocale, onLocaleChange, setLocale, tc } from './i18n';
 import { mountSeoCard } from './ui/seo-card';
 import { SummaryScreen, statsFrom } from './ui/summary';
+import { SettingsScreen } from './ui/settings';
+import { defaultStorage, loadSettings } from './core/save';
 
 const app = document.getElementById('app')!;
 
@@ -66,6 +68,9 @@ let placing: TowerSpec | null = null;
 let simSpeed = 1;
 let paused = false;
 let endScreen: SummaryScreen | null = null;
+let settingsScreen: SettingsScreen | null = null;
+/** Whether the sim was running when Settings opened, so close restores it. */
+let resumeAfterSettings = false;
 let resizeWired = false;
 
 function boot(seed = 12345) {
@@ -184,6 +189,11 @@ function boot(seed = 12345) {
 
   // The build bar is the gold spender (issue #47): bounties had income with no
   // outlet, and the one tower that reaches flyers could never be fielded.
+  settingsScreen?.destroy();
+  settingsScreen = null;
+  // A fresh run starts unpaused at x1: nothing about the clock is save state.
+  paused = false;
+  simSpeed = 1;
   buildBar?.destroy();
   placing = null;
   buildBar = new BuildBar(uiRoot, TOWERS, {
@@ -313,8 +323,35 @@ function showEnd(result: 'victory' | 'defeat'): void {
   });
 }
 
+/**
+ * Mount the settings screen over the field. The sim pauses while it is open —
+ * tuning under fire is how a wave leaks — and resumes only if it was running
+ * when the screen opened.
+ */
+function openSettings(): void {
+  if (settingsScreen) return;
+  const storage = defaultStorage();
+  resumeAfterSettings = !paused;
+  paused = true;
+  settingsScreen = new SettingsScreen(uiRoot, {
+    settings: loadSettings(storage),
+    storage,
+    audioUnavailable: true,   // the live page builds no AudioEngine yet
+    onResolution: (s) => stage.setRenderScale(s),
+    onClose: closeSettings,
+  });
+}
+
+function closeSettings(): void {
+  settingsScreen?.destroy();
+  settingsScreen = null;
+  paused = !resumeAfterSettings;
+}
+
 /** Tear the finished run down and boot a new one in place — no page reload. */
 function restart(seed: number): void {
+  settingsScreen?.destroy();
+  settingsScreen = null;
   endScreen?.destroy();
   endScreen = null;
   controller.dispose();
@@ -379,6 +416,10 @@ function frame(now: number) {
   // 'active' is the WAITING label: a wave in flight is not a moment the plate
   // can act on, and the label is what says so instead of a dead click.
   hud.setButtonState('endTurn', combat.finished ? 'disabled' : combat.canRush ? 'normal' : 'active');
+  hud.setButtonState('pause', paused ? 'active' : 'normal');
+  hud.setButtonState('x1', simSpeed === 1 ? 'active' : 'normal');
+  hud.setButtonState('x2', simSpeed === 2 ? 'active' : 'normal');
+  hud.setButtonState('x4', simSpeed === 4 ? 'active' : 'normal');
   // Affordability is the bar's only per-frame state, and the bar guards its
   // own DOM writes, so this is safe to call every frame.
   buildBar?.update(run.gold);
@@ -448,6 +489,12 @@ canvas.addEventListener('pointerdown', (e) => {
     controller.requestNextWave();
     return;
   }
+  if (btn === 'pause') { paused = !paused; return; }
+  if (btn === 'x1' || btn === 'x2' || btn === 'x4') {
+    simSpeed = btn === 'x1' ? 1 : btn === 'x2' ? 2 : 4;
+    return;
+  }
+  if (btn === 'settings') { openSettings(); return; }
   // Placement mode wins over card targeting: the click that lands a tower
   // must never also play the card under the pointer.
   if (placing) {
@@ -477,10 +524,12 @@ canvas.addEventListener('pointerdown', (e) => {
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-// Esc is the one hotkey placement gets. Module scope, one listener: it only
-// touches module-level state, so it survives run restarts untouched.
+// Esc is the one hotkey placement and the settings screen get. Module scope,
+// one listener: it only touches module-level state, so it survives restarts.
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') exitPlacement();
+  if (e.key !== 'Escape') return;
+  if (settingsScreen) closeSettings();
+  else exitPlacement();
 });
 
 // Locale switch: the band captions, the pile labels and every card face are
@@ -706,6 +755,8 @@ function setChrome(visible: boolean): void {
     seed: run.seed,
     fps: Math.round(1 / Math.max(1e-3, smoothedFrame)),
     energy: run.energy,
+    paused,
+    simSpeed,
     hand: run.hand.length,
     draw: run.drawPile.length,
     discard: run.discardPile.length,

@@ -16,6 +16,8 @@
 .sh-root {
   position: absolute;
   inset: 0;
+  /* Above the in-game DOM chrome (build bar z-20); below the crawl card (80). */
+  z-index: 60;
   overflow: hidden;
   background: var(--sh-backdrop-bot);
   color: var(--sh-text-body);
