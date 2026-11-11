@@ -81,11 +81,18 @@ export class Stage {
   private uiCamera: THREE.Camera | null = null;
   private disposed = false;
   private maxPixelRatio: number;
+  /** Resolution multiplier from the settings screen; 1 = native. */
+  private renderScale = 1;
+  /** CSS-pixel surface size, kept so a ratio change can resize on its own. */
+  private cssWidth = 0;
+  private cssHeight = 0;
 
   constructor(opts: StageOptions = {}) {
     const width = opts.width ?? window.innerWidth;
     const height = opts.height ?? window.innerHeight;
     this.maxPixelRatio = opts.maxPixelRatio ?? 2;
+    this.cssWidth = width;
+    this.cssHeight = height;
 
     /* ---------------- renderer ---------------- */
     this.renderer = new THREE.WebGLRenderer({
@@ -561,13 +568,38 @@ export class Stage {
     }
   }
 
+  /**
+   * Resolution multiplier for the 3D pipeline — the settings screen's Render
+   * Scale row. The UI overlay is unaffected: it is already 1 unit = 1 px.
+   */
+  setRenderScale(scale: number): void {
+    if (scale === this.renderScale) return;
+    this.renderScale = scale;
+    this.applyPixelRatio();
+  }
+
+  /** One formula for every place the pixel ratio changes: boot, resize, scale. */
+  private applyPixelRatio(): void {
+    const pr = Math.min(window.devicePixelRatio * this.renderScale, this.maxPixelRatio);
+    this.renderer.setPixelRatio(pr);
+    this.composer.setPixelRatio(pr);
+    // Buffer size follows the ratio only through setSize.
+    this.renderer.setSize(this.cssWidth, this.cssHeight, false);
+    // composer.setSize already forwards width*pixelRatio to every pass, so
+    // calling bloomPass.setSize / aoPass.setSize with CSS pixels OVERWRITES the
+    // correct device-pixel size: on a 2x screen GTAO's four render targets came
+    // back at a quarter of the beauty buffer (blocky AO, double-radius bloom).
+    this.composer.setSize(this.cssWidth, this.cssHeight);
+  }
+
   resize(width: number, height: number): void {
     if (this.disposed) return;
+    this.cssWidth = width;
+    this.cssHeight = height;
     // Re-read the device pixel ratio: a window dragged from a 1x display to a
     // 2x display never updated it, so the frame silently rendered at half
     // resolution for the rest of the session.
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.maxPixelRatio));
-    this.composer.setPixelRatio(this.renderer.getPixelRatio());
+    this.applyPixelRatio();
     if (this.gradePass) {
       // The vignette is circular in SCREEN space, so it needs the aspect; a
       // hardcoded 16:9 makes it elliptical on any other window, which is how
@@ -578,14 +610,6 @@ export class Stage {
 
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(width, height, false);
-    // composer.setSize already forwards width*pixelRatio to every pass, so
-    // calling bloomPass.setSize / aoPass.setSize here with CSS pixels OVERWROTE
-    // the correct device-pixel size. On a 2x screen that left GTAO's four
-    // render targets at a quarter of the beauty buffer (so AO came back blocky
-    // with double its effective radius) and every bloom mip at half resolution
-    // (so the blur radius doubled in screen pixels and staircased).
-    this.composer.setSize(width, height);
   }
 
   /** Subtle camera punch on impact. Magnitude in world units. */
