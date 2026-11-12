@@ -20,7 +20,7 @@ import { Hand } from './ui/card';
 import { Hud } from './ui/hud';
 import { ENEMIES, ENEMY_MAP, TOWERS, TOWER_MAP, wavesForAct } from './game/content';
 import { L, M, SHAKE } from './design/tokens';
-import type { CombatEvent, CombatState, RunState, TowerSpec } from './game/types';
+import type { CardInstance, CombatEvent, CombatState, RelicSpec, RunState, TowerSpec } from './game/types';
 import { BuildBar } from './ui/build-bar';
 import { Battlefield } from './render/battlefield';
 import { preloadSprites } from './render/sprites';
@@ -73,7 +73,19 @@ let settingsScreen: SettingsScreen | null = null;
 let resumeAfterSettings = false;
 let resizeWired = false;
 
-function boot(seed = 12345) {
+/**
+ * What a deeper act keeps from the run that ended. Lives, gold, deck and
+ * relics persist; piles, towers and the lane itself do not — the next floor
+ * is a new board with the same collection.
+ */
+interface CarryOver {
+  lives: number;
+  gold: number;
+  deck: CardInstance[];
+  relics: RelicSpec[];
+}
+
+function boot(seed = 12345, act = 1, carry?: CarryOver) {
   // Fresh clock per run: the old one's in-flight tweens are still bound to
   // the dead run's objects, and nothing retires them once the run is gone.
   ticker = new Ticker();
@@ -130,7 +142,7 @@ function boot(seed = 12345) {
   const combatState: CombatState = {
     phase: 'idle',
     waveIndex: -1,
-    waves: wavesForAct(1),
+    waves: wavesForAct(act),
     enemies: new Map(),
     towers: new Map(),
     seed,
@@ -142,11 +154,11 @@ function boot(seed = 12345) {
 
   run = {
     seed,
-    act: 1,
+    act,
     nodeId: null,
-    lives: 20,
+    lives: carry?.lives ?? 20,
     maxLives: 20,
-    gold: 260,
+    gold: carry?.gold ?? 260,
     energy: 3,
     maxEnergy: 3,
     deck: [],
@@ -154,7 +166,7 @@ function boot(seed = 12345) {
     hand: [],
     discardPile: [],
     exhausted: [],
-    relics: [],
+    relics: carry?.relics ?? [],
     combat: combatState,
     map: [],
     drawCount: 0,
@@ -176,8 +188,9 @@ function boot(seed = 12345) {
 
   // The starting deck, so the first frame of a run already has a hand to look at
   // rather than an empty bar the player has to learn to trust.
-  run.deck = startingDeck();
-  run.drawPile = new Rng(seed ^ 0x1234).shuffle(run.deck);
+  run.deck = carry?.deck ?? startingDeck();
+  // shuffle() is in-place: deal from a copy so `run.deck` keeps its own array.
+  run.drawPile = new Rng(seed ^ 0x1234).shuffle([...run.deck]);
   run.discardPile = [];
   // Deal the opening hand. StS opens with a hand already in it, and the reason
   // is not cosmetic: a player who has never seen a card pick itself up does not
@@ -310,6 +323,12 @@ function showEnd(result: 'victory' | 'defeat'): void {
   const uses = new Map<string, number>();
   for (const c of run.cardsPlayed) uses.set(c.id, (uses.get(c.id) ?? 0) + 1);
   const endedSeed = run.seed;
+  const endedAct = run.act;
+  // Victory carries the collection downstairs; defeat is a fresh rematch on
+  // the same seed — "same seed, new decisions" stays literal.
+  const carry: CarryOver | undefined = result === 'victory'
+    ? { lives: run.lives, gold: run.gold, deck: run.deck, relics: run.relics }
+    : undefined;
   endScreen = new SummaryScreen(uiRoot, {
     outcome: result,
     floor: combat.state.waveIndex + 1,
@@ -322,7 +341,11 @@ function showEnd(result: 'victory' | 'defeat'): void {
     // Defeat is a rematch on the same seed — "Same seed, new decisions" is
     // literal. Victory descends into a fresh one, or it would be the same
     // run again.
-    onContinue: () => restart(result === 'defeat' ? endedSeed : (Math.random() * 0x7fffffff) | 0),
+    onContinue: () => restart(
+      result === 'defeat' ? endedSeed : (Math.random() * 0x7fffffff) | 0,
+      result === 'victory' ? endedAct + 1 : endedAct,
+      carry,
+    ),
   });
 }
 
@@ -352,7 +375,7 @@ function closeSettings(): void {
 }
 
 /** Tear the finished run down and boot a new one in place — no page reload. */
-function restart(seed: number): void {
+function restart(seed: number, act: number, carry?: CarryOver): void {
   settingsScreen?.destroy();
   settingsScreen = null;
   endScreen?.destroy();
@@ -362,7 +385,7 @@ function restart(seed: number): void {
   hud.dispose();
   hand.dispose();
   stage.dispose();
-  boot(seed);
+  boot(seed, act, carry);
 }
 
 function wireResize() {
