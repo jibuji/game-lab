@@ -11,20 +11,22 @@ import { Stage } from './render/stage';
 import { Ticker } from './core/tween';
 import { ease, lerp } from './core/math';
 import { makeLane, cellToWorld, type PathLane } from './game/board';
-import { Combat } from './game/combat';
+import { Combat, INTER_WAVE_SECONDS } from './game/combat';
 import { RunController } from './game/run-controller';
 import { startingDeck, CARD_MAP } from './game/cards';
 import { OPENING_TOWERS, openingLoadout } from './game/loadout';
 import { Rng } from './core/rng';
 import { Hand } from './ui/card';
 import { Hud } from './ui/hud';
-import { ENEMIES, ENEMY_MAP, TOWERS, TOWER_MAP, wavesForAct } from './game/content';
+import { ENEMIES, ENEMY_MAP, TOWERS, TOWER_MAP, RELIC_MAP, wavesForAct } from './game/content';
+import { rollCardReward, rollRelicDrop } from './game/map';
 import { L, M, SHAKE } from './design/tokens';
 import type { CardInstance, CombatEvent, CombatState, RelicSpec, RunState, TowerSpec } from './game/types';
 import { BuildBar } from './ui/build-bar';
+import { RewardScreen } from './ui/reward';
 import { Battlefield } from './render/battlefield';
 import { preloadSprites } from './render/sprites';
-import { getLocale, onLocaleChange, setLocale, tc } from './i18n';
+import { getLocale, onLocaleChange, setLocale, t, tc } from './i18n';
 import { mountSeoCard } from './ui/seo-card';
 import { SummaryScreen, statsFrom } from './ui/summary';
 import { SettingsScreen } from './ui/settings';
@@ -69,6 +71,9 @@ let simSpeed = 1;
 let paused = false;
 let endScreen: SummaryScreen | null = null;
 let settingsScreen: SettingsScreen | null = null;
+let rewardScreen: RewardScreen | null = null;
+/** The sim is frozen while the reward draft is open — same contract as pause. */
+let rewardOpen = false;
 /** Whether the sim was running when Settings opened, so close restores it. */
 let resumeAfterSettings = false;
 let resizeWired = false;
@@ -254,6 +259,9 @@ function boot(seed = 12345, act = 1, carry?: CarryOver) {
       case 'leak':     stage.shakePixels(SHAKE.leakPx, M.shakeLeak); break;
       // The run is over — mount the summary instead of freezing the frame.
       case 'combatEnd': showEnd(ev.result); break;
+      // A cleared wave pays out: freeze the inter-wave countdown behind the
+      // draft so the pick is made at human speed, not inside 4 seconds.
+      case 'waveEnd': openReward(ev.index); break;
       default: break;
     }
   });
@@ -377,12 +385,51 @@ function closeSettings(): void {
   paused = !resumeAfterSettings;
 }
 
+/**
+ * Post-wave draft (issue #114): freeze the inter-wave countdown behind a
+ * card pick so progression is a choice, not a timer. Relics drop every
+ * third cleared wave, straight from the existing `map.ts` rosters.
+ */
+function openReward(waveIndex: number): void {
+  if (rewardOpen || endScreen || waveIndex >= combat.state.waves.length - 1) return;
+  rewardOpen = true;
+  const offer = rollCardReward(run.seed + waveIndex * 131, run.deck.map((c) => c.spec.id), waveIndex + 1);
+  let relic: RelicSpec | null = null;
+  if ((waveIndex + 1) % 3 === 0) {
+    const id = rollRelicDrop(run.seed + waveIndex * 977, run.relics.map((r) => r.id));
+    const spec = id ? RELIC_MAP.get(id) : undefined;
+    if (spec) {
+      relic = spec;
+      controller.addRelic(spec);
+    }
+  }
+  rewardScreen = new RewardScreen(uiRoot, offer, relic, t('reward.waveCleared', { n: waveIndex + 1 }), {
+    onPick: (i) => {
+      const card = i >= 0 ? offer[i] : undefined;
+      if (card) {
+        run.deck.push(card);
+        run.discardPile.push(card);
+      }
+      closeReward();
+    },
+  });
+}
+
+function closeReward(): void {
+  rewardScreen?.destroy();
+  rewardScreen = null;
+  rewardOpen = false;
+  // Fresh intermission after the pick — the countdown was frozen, not spent.
+  combat.state.interWaveTimer = INTER_WAVE_SECONDS;
+}
+
 /** Tear the finished run down and boot a new one in place — no page reload. */
 function restart(seed: number, act: number, carry?: CarryOver): void {
   settingsScreen?.destroy();
   settingsScreen = null;
   endScreen?.destroy();
   endScreen = null;
+  closeReward();
   controller.dispose();
   battlefield.dispose();
   hud.dispose();
@@ -425,7 +472,7 @@ function frame(now: number) {
   if (rawDt > 0) smoothedFrame += (rawDt - smoothedFrame) * 0.08;
   const elapsed = now / 1000;
 
-  if (!paused) {
+  if (!paused && !rewardOpen) {
     const dt = rawDt * simSpeed;
     combat.update(dt);
     ticker.update(dt);
@@ -524,6 +571,9 @@ canvas.addEventListener('pointerleave', () => {
 });
 
 canvas.addEventListener('pointerdown', (e) => {
+  // The reward draft owns the board while it is open: a card click that
+  // slips past the overlay must not resolve into the frozen run.
+  if (rewardOpen) return;
   const p = toOverlay(e);
   // The chrome wins first: the lang switch lives in the top bar, and the
   // End Turn plate overlaps the icon row, so the bar's own hit order decides.
@@ -842,6 +892,8 @@ function setChrome(visible: boolean): void {
     hand: run.hand.length,
     draw: run.drawPile.length,
     discard: run.discardPile.length,
+    deck: run.deck.length,
+    relics: run.relics.map((r) => r.id),
   }),
   /** Ground-truth pixel readback, for diagnosing exposure without guessing. */
   probe: (x: number, y: number, w: number, h: number) => stage.probe(x, y, w, h),
