@@ -429,6 +429,11 @@ export interface RunState {
   lives: number;
   maxLives: number;
   gold: number;
+  /**
+   * Gold taken in over the run — bounties, relic bonuses, sell refunds.
+   * Spending never reduces it; the summary screen reports this, not `gold`.
+   */
+  goldEarned: number;
   energy: number;
   maxEnergy: number;
 

@@ -7,7 +7,7 @@ import { PIECES, WAVE } from "./lib/progress.js";
 import { curLang, has, NATIVE, tr } from "./lib/i18n.js";
 import T from "./lib/data/tuning.yml";
 
-const REVIVE_S = 8;          // the revive window, seconds
+const REVIVE_S = T.reviveWindow; // the revive window, seconds of unpaused game time
 const RAIL = "var(--spawn-chrome-reservation-right-inset, 50px)";
 // the tutorial strip owns a reserved lane at the very bottom of the screen; the hero status plate is
 // clamped to stay above whatever height that lane currently takes (see clampBottom / tidyTick)
@@ -250,8 +250,8 @@ const CSS = `<style>
 #hud .spd{flex-direction:column;gap:1px}
 #hud .spd-x{font-size:10px;line-height:11px;letter-spacing:.5px} /* inside the button now: a straddling corner badge read as sloppy (P9-r1 blind) */
 #hud .bossbar{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--spawn-safe-area-top, 0px) + 58px);z-index:12}
-@media (max-width:720px){#hud .bossbar{top:calc(var(--spawn-safe-area-top, 0px) + 106px) !important}#hud .toast{top:calc(var(--spawn-safe-area-top, 0px) + 106px) !important}}
-#hud .toast{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--spawn-safe-area-top, 0px) + 2px);max-width:calc(100vw - 24px - ${RAIL});gap:10px;background:#1d2340e8;border:2.5px solid #ffffff40;border-radius:14px;padding:6px 16px 6px 6px;box-shadow:0 4px 0 #0b1030a0;animation:toastin .25s ease-out,toastout .3s 2.2s forwards}
+@media (max-width:720px){#hud .bossbar{top:calc(var(--spawn-safe-area-top, 0px) + 106px) !important}#hud .toast{top:calc(var(--spawn-safe-area-top, 0px) + 148px) !important}}
+#hud .toast{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--spawn-safe-area-top, 0px) + 2px);max-width:calc(100vw - 24px - ${RAIL});gap:10px;background:#1d2340e8;border:2.5px solid #ffffff40;border-radius:14px;padding:6px 16px 6px 6px;box-shadow:0 4px 0 #0b1030a0}
 /* tutorial hint: a footer strip in a RESERVED bottom lane (the street/curb zone, where no monster
    ever walks) instead of a pill parked on the battlefield's top row (P9-r1 blind).
    P9-r3: it used to ride 46px up the bottom edge, which at 2208x968 and 2241x1115 swallowed the hero
@@ -275,7 +275,7 @@ const CSS = `<style>
    groups (shots / life), so they take the wide tier between them and keep the tight tier within. */
 #hud .heroplate{display:flex;align-items:center;gap:var(--sp-group);justify-content:center}
 #hud .hpchip{position:relative;width:128px;height:29px;box-sizing:border-box;background:var(--plate);border:var(--ring);border-radius:var(--plate-radius);box-shadow:var(--plate-drop);overflow:hidden;flex:none}
-#hud .hplag{position:absolute;left:0;top:0;bottom:0;background:#ffe27a;transition:width .5s .3s ease-out}
+#hud .hplag{position:absolute;left:0;top:0;bottom:0;background:#ffe27a}
 #hud .hpfill{position:absolute;left:0;top:0;bottom:0;box-shadow:inset 0 2px 0 #ffffff60;transition:width .12s}
 /* Flex-centred, not a line-height. A percentage line-height on a block resolves against the FONT SIZE
    (CSS 2.1), not the box, so line-height:100% put the digit 5.5px high — worse than the hard-coded 24px it
@@ -558,7 +558,7 @@ const cardName = (id) => tr(`card.${id}.name`);
 const cardDesc = (id) => tr(`card.${id}.desc`);
 const lvName = (n, zh) => (n && has(`level.${n}.name`) ? tr(`level.${n}.name`) : zh ?? "");
 const lvTag = (n) => tr("level.tag", { n });
-let lastSend = 0, down = false, skew = 0, declinedFor = -1;
+let lastSend = 0, down = false, declinedFor = -1;
 
 // P9-r8 · focus retention across the whole-HUD rewrite. See the note at the queueMicrotask in render() for
 // why this is a microtask and not a rAF. Two functions, no state beyond one string, and the only thing
@@ -592,6 +592,30 @@ function syncCoins(total) {
   coinTarget = total;
   if (shown === null || total < shown) { shown = total; return; }
   if (total > shown && flying === 0 && !settleT) settleT = setTimeout(() => { settleT = 0; if (flying === 0) { shown = coinTarget; paintCoins(); } }, 300);
+}
+// hero HP lag bar: the pale trail used to ride a CSS transition on .hplag, but the HUD is a
+// string rebuilt on ANY state tick — a fresh element is born at the new width with nothing to
+// transition from, so the trail never trailed. The width is now analytic: lagSt remembers where
+// the bar was when hp last changed, lagPct(now) is the eased position (300 ms hold + 500 ms
+// ease-out, the old transition's timing), render() emits it so rebuilds land mid-trail, and
+// tidyTick rewrites the live node's width every frame so the trail animates between rebuilds.
+let lagSt = null;
+function lagPct(now) {
+  const L = lagSt; if (!L) return 0;
+  const age = now - L.at;
+  if (age < 300) return L.from;
+  const p = Math.min(1, (age - 300) / 500), e = 1 - Math.pow(1 - p, 3);
+  return L.from + (L.to - L.from) * e;
+}
+function syncLag(to, now) {
+  if (lagSt == null) { lagSt = { from: to, to, at: now }; return; }
+  if (Math.abs(to - lagSt.to) > 0.01) lagSt = { from: lagPct(now), to, at: now };
+}
+function lagDrive() { // per-frame width for the live .hplag node; null once the trail has landed
+  const L = lagSt, c = tidy.ctx;
+  if (!L || !c) return null;
+  const now = c.now(), age = now - L.at;
+  return age > 900 ? null : lagPct(now);
 }
 function send(p, e, why) { sendAction("aim", { p, u: e.clientX / innerWidth, v: e.clientY / innerHeight, a: innerWidth / innerHeight }); }
 // touch = slingshot: press anywhere, pull DOWN, the shot goes UP the opposite way; the finger stays under the hero, off the line.
@@ -771,6 +795,8 @@ function tidyTick() {
     }
     tidy.lane = hintLane();
     for (const el of document.querySelectorAll("[data-clamp='bottom']")) clampBottom(el);
+    const lp = lagDrive();
+    if (lp != null) { const lagEl = document.querySelector("#hud .hplag"); if (lagEl) lagEl.style.width = lp.toFixed(2) + "%"; }
   } catch { /* display-only: never let the tidy pass break the game loop */ }
   requestAnimationFrame(tidyTick);
 }
@@ -800,7 +826,6 @@ export default function render(ctx, player) {
   queueMicrotask(restoreFocus);
   const s = player.state ?? {}, now = ctx.now();
   LANG = curLang(); // the host's i18n module is the only authority; hud.js feeds the choice into the game state
-  skew = Date.now() - now;
   const phase = s.phase ?? "aim";
   const hpPct = Math.max(0, Math.min(100, 100 * (s.hp ?? 0) / (s.maxHp || 1)));
   const hurt = now - (s.hurtAt ?? 0) < 400, healed = now - (s.healAt ?? 0) < 600;
@@ -808,6 +833,7 @@ export default function render(ctx, player) {
   const fast = (s.speed ?? 1) === 2;
   const roundPop = (s.round ?? 1) !== lastRound; lastRound = s.round ?? 1;
   syncCoins(Math.max(0, Math.round(s.coins ?? 0)));
+  syncLag(hpPct, now);
 
   let html = `${CSS}<div id="hud" class="fixed inset-0 pointer-events-none">`;
   // P9-r6 · the top bar's backdrop, painted first so every control sits on top of it (docs/logs/P9-r6.md
@@ -885,8 +911,11 @@ export default function render(ctx, player) {
     const cfs = Math.min(80, 50 + s.combo * 0.8);
     const cW = 0.875 * cfs * String(s.combo).length, cH = 0.9 * cfs + 28;
     const cKick = Math.ceil((1.8 * (cW * Math.cos(14 * Math.PI / 180) + cH * Math.sin(14 * Math.PI / 180)) - cW) / 2) + 9;
+    // the HUD string is rebuilt on ANY state tick, so animation delays are anchored to comboAt
+    // (negative = resume partway) instead of element birth — rebuilds can no longer replay kick/cfade
+    const cAge = now - (s.comboAt ?? 0);
     html += `<div class="absolute text-center" style="right:calc(${RAIL} + 18px + ${cKick}px);top:calc(${topPad} + 70px)">
-      <div id="combo-${s.combo}" style="transform:rotate(-8deg);animation:kick .2s ease-out,cfade .35s 1.2s forwards">
+      <div id="combo-${s.combo}" style="transform:rotate(-8deg);animation:kick .2s ease-out ${(-cAge).toFixed(0)}ms,cfade .35s ${(1200 - cAge).toFixed(0)}ms forwards">
         <div style="color:${big};font-size:${Math.min(80, 50 + s.combo * 0.8)}px;line-height:.9;-webkit-text-stroke:0;text-shadow:-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff,3px 3px 0 #fff,0 -3px 0 #fff,0 3px 0 #fff,-5px 0 0 #fff,5px 0 0 #fff,0 7px 0 #7a0014,4px 7px 0 #7a0014">${s.combo}</div>
         <div style="color:${big};font-size:19px;margin-top:4px;text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,0 3px 0 #7a0014">${tr("hud.combo")}</div>
       </div></div>`;
@@ -899,7 +928,7 @@ export default function render(ctx, player) {
     const balls = (phase === "aim" || phase === "fire") ? `<div class="ballchip"><span class="balldot"></span><span class="stroke-s" style="font-size:16px;line-height:1.15">×${phase === "fire" ? s.ballsLeft : s.balls}</span></div>` : "";
     html += `<div data-hero-hp data-clamp="bottom" data-clamp-x data-world-anchor="${s.heroId}" data-anchor-offset="0 0.1 0.92" style="transform:translate(-50%,0)"><div class="heroplate" style="--ring:${ringCss("footer")}">${balls}
       <div class="hpchip" style="${hurt ? "animation:shake .3s" : healed ? "animation:glow .6s" : ""}">
-        <div class="hplag" style="width:${hpPct}%"></div>
+        <div class="hplag" style="width:${lagPct(now).toFixed(2)}%"></div>
         <div class="hpfill" style="width:${hpPct}%;background:${col};border-radius:${hpPct > 92 ? 999 : 11}px 0 0 ${hpPct > 92 ? 999 : 11}px"></div>
         <div class="hpnum stroke-s" style="color:${healed ? "#d8ffe2" : "#fff"}">${fmt(s.hp)}</div></div></div></div>`;
   }
@@ -907,7 +936,8 @@ export default function render(ctx, player) {
   // ---- skill toast after a pick: centred chip under the top bar, fades in and out on its own
   if (s.lastPick && now - (s.pickedAt ?? 0) < 2600 && phase !== "cards") {
     const c = { name: cardName(s.lastPick), desc: cardDesc(s.lastPick) };
-    html += `<div id="toast-${s.pickedAt}" class="toast flex items-center">
+    const tAge = now - (s.pickedAt ?? 0); // same rebuild-proof anchoring as the combo counter
+    html += `<div id="toast-${s.pickedAt}" class="toast flex items-center" style="animation:toastin .25s ease-out ${(-tAge).toFixed(0)}ms,toastout .3s ${(2200 - tAge).toFixed(0)}ms forwards">
       ${icon(s.lastPick, 44)}<div><div style="font-size:17px">${c.name ?? ""}</div><div style="font-size:11px;opacity:.85;font-weight:400">${c.desc ?? ""}</div></div></div>`;
   }
 
@@ -942,8 +972,8 @@ export default function render(ctx, player) {
 
   // ---- game over: the revive card counts down first, then the result card
   if (phase === "over") {
-    const overAt = s.overAt ?? now, elapsed = Math.max(0, now - overAt);
-    const left = Math.max(0, Math.ceil(REVIVE_S - elapsed / 1000));
+    const overAt = s.overAt ?? now, overAge = s.overAge ?? 0;
+    const left = Math.max(0, Math.ceil(REVIVE_S - overAge));
     const canRevive = !s.revived && left > 0 && declinedFor !== overAt;
     html += `<div class="absolute inset-0 pointer-events-auto" ${SCRIM} style="background:#0b1030c0;animation:fadein .4s"></div>`;
     html += `<div id="revive" data-modal data-over="${overAt}" class="panel pointer-events-auto text-center" style="top:50%;transform:translateY(-50%);${canRevive ? "" : "display:none"}"><div style="animation:pop .35s ease-out">
@@ -952,7 +982,7 @@ export default function render(ctx, player) {
         <div style="font-size:19px">${tr("revive.soclose")}</div>
         <div style="position:relative;width:118px;height:118px;margin:10px auto 12px">
           <svg width="118" height="118" viewBox="0 0 100 100" style="transform:rotate(-90deg)"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#dde6f5" stroke-width="12"/>
-            <circle cx="50" cy="50" r="40" fill="none" stroke="#ffc21a" stroke-width="12" stroke-linecap="round" stroke-dasharray="251" style="animation:ring ${REVIVE_S}s linear -${(elapsed / 1000).toFixed(2)}s forwards"/></svg>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#ffc21a" stroke-width="12" stroke-linecap="round" stroke-dasharray="251" style="animation:ring ${REVIVE_S}s linear -${overAge.toFixed(2)}s forwards${s.paused ? ";animation-play-state:paused" : ""}"/></svg>
           <div id="rv-num" class="stroke" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px;color:#ffd23f">${left}</div></div>
         <div style="display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #bcd0f0;border-radius:14px;padding:8px 10px;text-align:left">
           <svg width="44" height="40" viewBox="0 0 48 44" style="flex:none"><path d="M24 41S5 29 5 16a9 9 0 0 1 19-4 9 9 0 0 1 19 4c0 13-19 25-19 25z" fill="#ff4d6a" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/><path d="M13 14a5 5 0 0 1 6-3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
@@ -1069,7 +1099,7 @@ export default function render(ctx, player) {
 
 // coins burst from the kill, arc to the counter, and the counter bumps as each lands
 const recSeen = {};
-export function onMount(container) {
+export function onMount(container, getState) {
   // the tutorial hint steps aside on the first press anywhere: the player has the message (capture: aimpad's own handlers must still get it)
   const hintBye = () => document.getElementById("hintpill")?.classList.add("bye");
   container.addEventListener("pointerdown", hintBye, true);
@@ -1107,7 +1137,7 @@ export function onMount(container) {
   const iv = setInterval(() => {
     const r = document.getElementById("revive"), n = document.getElementById("rv-num");
     if (!r || !n || r.style.display === "none") return;
-    const over = Number(r.dataset.over), left = Math.max(0, Math.ceil(REVIVE_S - (Date.now() - skew - over) / 1000));
+    const over = Number(r.dataset.over), left = Math.max(0, Math.ceil(REVIVE_S - (getState?.().overAge ?? 0)));
     if (n.textContent !== String(left)) { n.textContent = String(left); n.animate([{ transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 200 }); }
     if (left <= 0) { declinedFor = over; showResult(); }
   }, 200);

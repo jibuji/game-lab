@@ -43,7 +43,7 @@ export function mountHud(ctx) {
   const view = document.createElement("div");
   view.style.cssText = "position:absolute;inset:0;pointer-events:none";
   host.appendChild(view);
-  onMount(host);
+  onMount(host, () => ctx.self.state);
   let sig = "";
   let aiming = false;
   const orig = ctx.pushInput.bind(ctx);

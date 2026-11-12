@@ -24,6 +24,7 @@ import { L, M, SHAKE } from './design/tokens';
 import type { CardInstance, CombatEvent, CombatState, RelicSpec, RunState, TowerSpec } from './game/types';
 import { BuildBar } from './ui/build-bar';
 import { RewardScreen } from './ui/reward';
+import { TowerPopover } from './ui/tower-popover';
 import { Battlefield } from './render/battlefield';
 import { preloadSprites } from './render/sprites';
 import { getLocale, onLocaleChange, setLocale, t, tc } from './i18n';
@@ -59,6 +60,7 @@ let controller: RunController;
 let hand: Hand;
 let hud: Hud;
 let buildBar: BuildBar | null = null;
+let towerPopover: TowerPopover | null = null;
 let barObserver: ResizeObserver | null = null;
 
 /**
@@ -86,6 +88,7 @@ let resizeWired = false;
 interface CarryOver {
   lives: number;
   gold: number;
+  goldEarned: number;
   deck: CardInstance[];
   relics: RelicSpec[];
 }
@@ -167,6 +170,7 @@ function boot(seed = 12345, act = 1, carry?: CarryOver) {
     lives: carry?.lives ?? 20,
     maxLives: 20,
     gold: carry?.gold ?? 260,
+    goldEarned: carry?.goldEarned ?? 0,
     energy: 3,
     maxEnergy: 3,
     deck: [],
@@ -238,6 +242,23 @@ function boot(seed = 12345, act = 1, carry?: CarryOver) {
   barObserver?.disconnect();
   barObserver = new ResizeObserver(() => hand?.setLeftObstacle(buildBarEdge()));
   barObserver.observe(buildBar.root);
+
+  // The tower popover is the upgrade/sell path (issue #113): the controller
+  // ops existed with no UI caller, so a placed tower was permanent.
+  towerPopover?.destroy();
+  towerPopover = new TowerPopover(uiRoot, {
+    onUpgrade: (id) => {
+      if (!combat.state.towers.has(id) || !controller.upgradeTower(id)) return;
+      buildBar?.update(run.gold);
+      towerPopover?.update(run.gold);
+    },
+    onSell: (id) => {
+      if (!battlefield.sellTower(id)) return;
+      towerPopover?.hide();
+      battlefield.showRange(null);
+      buildBar?.update(run.gold);
+    },
+  });
 
   // The event bridge. Everything visible that happens because of a combat
   // event is wired here rather than inside the sim — the sim does not know
@@ -316,11 +337,13 @@ function showEnd(result: 'victory' | 'defeat'): void {
   if (endScreen) return;
   // A placement mode pointing at a frozen field is a dead control; drop it.
   exitPlacement();
+  towerPopover?.hide();
+  battlefield.showRange(null);
   const stats = statsFrom({
     stats: {
       kills: combat.kills,
       damage: controller.damageDealt,
-      goldEarned: run.gold,
+      goldEarned: run.goldEarned,
       cardsPlayed: run.cardsPlayed.length,
       turnsTaken: run.turn,
       // The wave you die on was never cleared; victory cleared them all.
@@ -338,7 +361,7 @@ function showEnd(result: 'victory' | 'defeat'): void {
   // Victory carries the collection downstairs; defeat is a fresh rematch on
   // the same seed — "same seed, new decisions" stays literal.
   const carry: CarryOver | undefined = result === 'victory'
-    ? { lives: run.lives, gold: run.gold, deck: run.deck, relics: run.relics }
+    ? { lives: run.lives, gold: run.gold, goldEarned: run.goldEarned, deck: run.deck, relics: run.relics }
     : undefined;
   endScreen = new SummaryScreen(uiRoot, {
     outcome: result,
@@ -486,7 +509,7 @@ function frame(now: number) {
   // shift, the draw-in) sat in the tree, correct and typechecked, with an empty
   // `run.hand` and no caller of `setHand`, so the most recognisable frame in the
   // genre rendered as an empty bar. Draw the opening hand here.
-  hand.setHand(run.hand, run.energy, (c) => controller.canPlay(c), elapsed);
+  hand.setHand(run.hand, run.energy, (c) => !paused && controller.canPlay(c), elapsed);
   hand.update(rawDt, elapsed, pointer.x, pointer.y);
   hud.update(run, combat.state.waveIndex + 1, combat.state.waves.length);
   // 'active' is the WAITING label: a wave in flight is not a moment the plate
@@ -499,6 +522,7 @@ function frame(now: number) {
   // Affordability is the bar's only per-frame state, and the bar guards its
   // own DOM writes, so this is safe to call every frame.
   buildBar?.update(run.gold);
+  towerPopover?.update(run.gold);
 
   stage.render(rawDt);
   requestAnimationFrame(frame);
@@ -551,6 +575,26 @@ function enemyUnderPointer(e: PointerEvent): string | undefined {
   return best;
 }
 
+const towerNdc = new THREE.Vector3();
+/**
+ * The tower under the pointer, by screen distance — the same projection pick
+ * enemies use. Pads are NOT the tower hit region: the buildable plots are a
+ * subset of `canPlace` cells, and the opening loadout (plus any pad-less
+ * cell) puts towers where no pad mesh exists to raycast.
+ */
+function towerUnderPointer(e: PointerEvent): { id: string; c: number; r: number } | null {
+  let best: { id: string; c: number; r: number } | null = null;
+  let bestD = 56;
+  for (const t of combat.state.towers.values()) {
+    towerNdc.set(t.x, 0.9, t.z).project(stage.camera);
+    const dx = (towerNdc.x * 0.5 + 0.5) * window.innerWidth - e.clientX;
+    const dy = (-towerNdc.y * 0.5 + 0.5) * window.innerHeight - e.clientY;
+    const d = Math.hypot(dx, dy);
+    if (d < bestD) { bestD = d; best = { id: t.id, c: t.cellX, r: t.cellZ }; }
+  }
+  return best;
+}
+
 canvas.addEventListener('pointermove', (e) => {
   const p = toOverlay(e);
   pointer.x = p.x;
@@ -584,8 +628,10 @@ canvas.addEventListener('pointerdown', (e) => {
   }
   if (btn === 'endTurn') {
     // rushWave's own guards make this a no-op unless the board is settled, so
-    // a stray click mid-wave cannot skip anything that is still alive.
-    controller.requestNextWave();
+    // a stray click mid-wave cannot skip anything that is still alive. While
+    // paused the board is frozen for the player too — beginning the next wave
+    // under the pause overlay is the same leak as a card resolving.
+    if (!paused) controller.requestNextWave();
     return;
   }
   if (btn === 'pause') { paused = !paused; return; }
@@ -594,9 +640,15 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (btn === 'settings') { openSettings(); return; }
+  // Everything below mutates the run — tower placement, an armed card's target,
+  // a card leaving the hand. The chrome above stays live so the player can
+  // unpause; the board does not take orders while it is frozen.
+  if (paused) return;
   // Placement mode wins over card targeting: the click that lands a tower
   // must never also play the card under the pointer.
   if (placing) {
+    towerPopover?.hide();
+    battlefield.showRange(null);
     if (e.button === 2) { exitPlacement(); return; }
     if (e.button !== 0) return;
     const cell = padUnderPointer(e);
@@ -612,6 +664,8 @@ canvas.addEventListener('pointerdown', (e) => {
   // other click — empty board, another card, right button — cancels the arm
   // rather than firing blind; a spent card is not a mistake to undo.
   if (targeting) {
+    towerPopover?.hide();
+    battlefield.showRange(null);
     const card = targeting;
     targeting = undefined;
     canvas.style.cursor = '';
@@ -625,6 +679,25 @@ canvas.addEventListener('pointerdown', (e) => {
       hand.reject(card);
     }
     return;
+  }
+  // A left-click on an occupied pad selects the tower: the popover carries
+  // upgrade/sell, the range ring is the on-board read. Clicking the same
+  // tower again, or empty board, dismisses.
+  if (e.button === 0) {
+    const t = towerUnderPointer(e);
+    if (t) {
+      const tower = combat.state.towers.get(t.id);
+      if (tower && towerPopover?.selectedId === t.id) {
+        towerPopover.hide();
+        battlefield.showRange(null);
+      } else if (tower) {
+        battlefield.showRange(t.id);
+        towerPopover?.show(tower, e.clientX, e.clientY, run.gold);
+      }
+      return;
+    }
+    towerPopover?.hide();
+    battlefield.showRange(null);
   }
   const hit = hand.hitTest(p.x, p.y);
   if (!hit) return;
@@ -653,7 +726,7 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (settingsScreen) closeSettings();
-  else { exitPlacement(); disarmTargeting(); }
+  else { exitPlacement(); disarmTargeting(); towerPopover?.hide(); battlefield.showRange(null); }
 });
 
 // Locale switch: the band captions, the pile labels and every card face are
@@ -744,6 +817,12 @@ declare global {
         /** The live sim, for probes that need to drive the run to an end
             state (emit a `leak`, read phase) without a five-minute soak. */
         combat: Combat;
+        /**
+         * The production pick path exposed for probes: which tower (if any)
+         * sits under a client pixel. Scanning a grid with this finds a
+         * tower's clickable spot without re-implementing the camera math.
+         */
+        towerAt: (clientX: number, clientY: number) => { id: string; c: number; r: number } | null;
       };
       /** Every visible drawable in the world, with the facts that matter. */
   dump: (filter?: string) => Record<string, unknown>[];
@@ -910,6 +989,10 @@ function setChrome(visible: boolean): void {
     get combat(): Combat { return combat; },
     get hand(): Hand { return hand; },
     get hud(): Hud { return hud; },
+    towerAt: (clientX: number, clientY: number) => {
+      const t = towerUnderPointer({ clientX, clientY } as PointerEvent);
+      return t ? { id: t.id, c: t.c, r: t.r } : null;
+    },
   },
   /**
    * Walk the scene graph and report every visible drawable.
@@ -1239,7 +1322,7 @@ function freshRun(seed: number): Sandbox {
   const c = new Combat(state, { lane, enemySpecs: ENEMY_MAP });
   const rs: RunState = {
     seed, act: 1, nodeId: null,
-    lives: 20, maxLives: 20, gold: 260,
+    lives: 20, maxLives: 20, gold: 260, goldEarned: 0,
     energy: 3, maxEnergy: 3,
     deck: [], drawPile: [], hand: [], discardPile: [], exhausted: [], relics: [],
     combat: state, map: [], drawCount: 0, discardCount: 0,

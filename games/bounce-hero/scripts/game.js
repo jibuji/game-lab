@@ -426,7 +426,7 @@ function newRun(ctx) {
   const S = ctx.self.state;
   S.unlocked = Math.max(1, S.unlocked ?? 1); S.stars ??= {}; S.bestScore ??= {};
   S.devOpen = !!(ctx.self.isEditor && ctx.world.mode === "dev") || !!S.devOpen; // build room + builder, or the local devOpen switch (?dev=1 / localStorage / the 0 key). Kept, not re-derived: the local host is never isEditor+dev, and re-deriving snapped a picked level back (design.md 2026-09-29). Without it players still unlock in order
-  S.level = Math.max(1, Math.min(S.devOpen ? NLV : S.unlocked, NLV, S.level ?? S.unlocked)); // devOpen: the level picked stays picked (it used to snap back to the highest unlocked)
+  S.level = Math.max(1, Math.min(S.devOpen ? NLV : Math.max(S.unlocked, S.devForceLevel ?? 0), NLV, S.level ?? S.unlocked)); // devOpen: the level picked stays picked (it used to snap back to the highest unlocked)
   const R = { L: lvRow(S.level), t: 0, q: [], blocks: [], balls: [], dots: [], aim: null, heroX: 0, nextX: null, fired: 0, home: 0, n: 0, lastHitSfx: 0, rockets: 0, dragFrom: null, dragTo: null };
   // the hero is a painted chibi machine-gunner on a card that always faces the camera: from the steep board camera a 3D body read as a helmet, this reads as a person
   R.face = 1;
@@ -460,9 +460,10 @@ R.dots.push(ctx.spawn({ audience: "local", tags: AIM_TAGS, visible: false, castS
   Object.assign(S, {
     phase: "aim", round: 1, coins: S.coins ?? 0, hp: T.heroHp, maxHp: T.heroHp, balls: T.startBalls, ballsLeft: T.startBalls,
     combo: 0, comboAt: 0, bestCombo: 0, speed: S.speed || 1, paused: false, skills: {}, cards: null, rerolls: 0,
-    revived: false, strongPct: 0, overAt: 0, bonusCards: 0, cardsBonus: false, heroId: R.hero, kills: 0, hurtAt: 0, healAt: 0, pickedAt: 0, lastPick: null, startedAt: ctx.now(),
+    revived: false, strongPct: 0, overAt: 0, overAge: 0, bonusCards: 0, cardsBonus: false, heroId: R.hero, kills: 0, hurtAt: 0, healAt: 0, pickedAt: 0, lastPick: null, startedAt: ctx.now(),
     waves: WAVES, levelName: lvRow(S.level).name, dmg: 0, revives: 0, result: null, menu: null, boss: null, bossAt: 0, bossKills: 0,
   });
+  ctx.self.vignette = 0;
   RUNS.set(ctx.self.id, R);
   spawnRow(ctx, R, 0, 1);
   spawnRow(ctx, R, 1, 1, true);
@@ -689,7 +690,7 @@ function dmgNow(ctx) {
   const S = ctx.self.state;
   return T.baseDamage * (1 + T.damagePerRound * (S.round - 1)) * (1 + 0.25 * (S.skills?.power ?? 0));
 }
-function at(R, delay, fn) { R.q.push({ at: R.t + delay, fn }); }
+function at(R, delay, fn, fx) { R.q.push({ at: R.t + delay, fn, fx: !!fx }); }
 
 // ---------- aim ----------
 const HERO_ART = A("/cdn/value.0cb315f9ebacf5cbec3cddaaefa7608182b680fce150b0340fcd9c5d6b76b5e8.png"), HERO_SIZE = 3.0; // 1.45x after the blind review (he read too small); chibi gunner from behind, facing the board
@@ -1414,7 +1415,7 @@ function pickCard(ctx, R, i) {
 }
 function gameOver(ctx, R) {
   const S = ctx.self.state;
-  S.phase = "over"; S.overAt = ctx.now();
+  S.phase = "over"; S.overAt = ctx.now(); S.overAge = 0;
   S.best = Math.max(S.best ?? 0, S.round);
   finishRun(ctx, R, false);
   out(ctx, "slowMo", { scale: 0.4, duration: 0.6 });
@@ -1474,15 +1475,15 @@ function winLevel(ctx, R) {
     const p = { x: rnd(ctx, -3.2, 3.2), y: rnd(ctx, 2.6, 4.2), z: rnd(ctx, -6, 1) };
     out(ctx, "fx", { position: p, script: FIREWORK, params: fwHue(hues[i % hues.length]) });
     sound(ctx, "firework-pop-crackle", p, rnd(ctx, 0.85, 1.2), 0.55);
-  });
+  }, true);
   if (starsFor(S) >= 3) { // 完美通关: a second, bigger golden volley once the first dies down
     for (let i = 0; i < 8; i++) at(R, 2.9 + i * 0.18, () => {
       const p = { x: rnd(ctx, -3.4, 3.4), y: rnd(ctx, 3, 4.8), z: rnd(ctx, -6.5, 0.5) };
       out(ctx, "fx", { position: p, script: FIREWORK, params: fwHue(i % 2 ? 85 : 55) });
       out(ctx, "fx", { position: p, script: FIREWORK, params: fwHue(hues[(i * 2) % hues.length]) });
       sound(ctx, "firework-pop-crackle", p, rnd(ctx, 0.75, 1.1), 0.6);
-    });
-    at(R, 2.9, () => sound(ctx, "perfect-clear-cheer-fanfare", { x: 0, y: 1, z: 0 }, 1, 0.9));
+    }, true);
+    at(R, 2.9, () => sound(ctx, "perfect-clear-cheer-fanfare", { x: 0, y: 1, z: 0 }, 1, 0.9), true);
   }
 }
 // a hue in degrees -> bright HDR rgb params for the firework (fx colours take numbers, not a param inside oklch)
@@ -1494,13 +1495,13 @@ pop flash burst=1 life=.25 size=1.4 col=<%r|2.2,%g|1.6,%b|.4>*.8+<.6,.6,.6> a=1>
 pop light burst=1 life=.5 r=light(<1,.85,.6>,(1>0)*40,10)`;
 function startLevel(ctx, n) {
   const S = ctx.self.state;
-  if (n < 1 || n > Math.min(NLV, S.devOpen ? NLV : S.unlocked ?? 1)) return; // the creator in the build room may open any level to test it
+  if (n < 1 || n > Math.min(NLV, S.devOpen ? NLV : Math.max(S.unlocked ?? 1, S.devForceLevel ?? 0))) return; // the creator in the build room may open any level to test it; devForceLevel is the debug hook's session-only ceiling (never persisted)
   S.level = n; S.board = null; RUNS.delete(ctx.self.id); newRun(ctx);
   sound(ctx, "card-pick-powerup", { x: 0, y: 0, z: 0 }, 1.1, 0.7);
 }
 function revive(ctx, R) {
   const S = ctx.self.state;
-  if (S.phase !== "over" || S.revived) return;
+  if (S.phase !== "over" || S.revived || (S.overAge ?? 0) >= T.reviveWindow) return;
   S.revived = true; S.revives = (S.revives ?? 0) + 1; S.hp = S.maxHp; S.result = null; ctx.self.vignette = 0;
   // clear the three rows closest to the hero
   for (const b of [...R.blocks]) if (b.row >= B.rows - 3) { out(ctx, "fx", { position: { x: b.x, y: 0.5, z: b.z }, script: BOOM }); b.dead = true; ctx.destroy(b.id); }
@@ -1560,10 +1561,20 @@ export function update(ctx, dt) {
   let R = R_(ctx);
   if (!R) R = newRun(ctx);
   const S = ctx.self.state;
+  if (!S.paused && S.phase === "over") S.overAge = (S.overAge ?? 0) + dt; // revive window ticks on unpaused time, shared with the HUD countdown
   if (S.paused) return;
   const k = Math.min(dt, 0.05) * (S.speed || 1);
   R.t += k;
-  if (R.q.length) { const due = R.q.filter((e) => e.at <= R.t); R.q = R.q.filter((e) => e.at > R.t); for (const e of due) e.fn(); }
+  // Once the run is decided the world is frozen: queued ram/orb/round callbacks
+  // must not keep mutating the board under the result panel. Only entries marked
+  // fx (the win fireworks) still run; every other pending event is dropped so a
+  // revive does not fire a stale burst.
+  const terminal = S.phase === "over" || S.phase === "win";
+  if (R.q.length) {
+    const due = R.q.filter((e) => e.at <= R.t);
+    R.q = R.q.filter((e) => e.at > R.t && (!terminal || e.fx));
+    for (const e of due) { if ((S.phase === "over" || S.phase === "win") && !e.fx) continue; e.fn(); }
+  }
   // A scheduled ram/orb hit can zero hp after the round already advanced to a
   // player-facing phase. Settle it here — leaving it to nextRound let the
   // player pick cards and fire a full volley at 0 hp.
