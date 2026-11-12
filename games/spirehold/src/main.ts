@@ -439,7 +439,7 @@ function frame(now: number) {
   // shift, the draw-in) sat in the tree, correct and typechecked, with an empty
   // `run.hand` and no caller of `setHand`, so the most recognisable frame in the
   // genre rendered as an empty bar. Draw the opening hand here.
-  hand.setHand(run.hand, run.energy, (c) => controller.canPlay(c), elapsed);
+  hand.setHand(run.hand, run.energy, (c) => !paused && controller.canPlay(c), elapsed);
   hand.update(rawDt, elapsed, pointer.x, pointer.y);
   hud.update(run, combat.state.waveIndex + 1, combat.state.waves.length);
   // 'active' is the WAITING label: a wave in flight is not a moment the plate
@@ -534,8 +534,10 @@ canvas.addEventListener('pointerdown', (e) => {
   }
   if (btn === 'endTurn') {
     // rushWave's own guards make this a no-op unless the board is settled, so
-    // a stray click mid-wave cannot skip anything that is still alive.
-    controller.requestNextWave();
+    // a stray click mid-wave cannot skip anything that is still alive. While
+    // paused the board is frozen for the player too — beginning the next wave
+    // under the pause overlay is the same leak as a card resolving.
+    if (!paused) controller.requestNextWave();
     return;
   }
   if (btn === 'pause') { paused = !paused; return; }
@@ -544,6 +546,10 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (btn === 'settings') { openSettings(); return; }
+  // Everything below mutates the run — tower placement, an armed card's target,
+  // a card leaving the hand. The chrome above stays live so the player can
+  // unpause; the board does not take orders while it is frozen.
+  if (paused) return;
   // Placement mode wins over card targeting: the click that lands a tower
   // must never also play the card under the pointer.
   if (placing) {
