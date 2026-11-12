@@ -86,6 +86,9 @@ interface CarryOver {
 }
 
 function boot(seed = 12345, act = 1, carry?: CarryOver) {
+  // An armed card belongs to the run that is ending; carrying it across a
+  // restart would fire an old-run card at a new-run board.
+  disarmTargeting();
   // Fresh clock per run: the old one's in-flight tweens are still bound to
   // the dead run's objects, and nothing retires them once the run is gone.
   ticker = new Ticker();
@@ -481,6 +484,26 @@ function padUnderPointer(e: PointerEvent): { c: number; r: number } | null {
   return cell ? { c: cell.c, r: cell.r } : null;
 }
 
+const enemyNdc = new THREE.Vector3();
+/**
+ * The alive enemy under the pointer, by screen distance. Enemy bodies are
+ * camera-facing sprite groups, not raycastable pads, so picking projects each
+ * world position to screen space and takes the nearest inside reach.
+ */
+function enemyUnderPointer(e: PointerEvent): string | undefined {
+  let best: string | undefined;
+  let bestD = 48;
+  for (const en of combat.state.enemies.values()) {
+    if (!en.alive) continue;
+    enemyNdc.set(en.x, 0.9, en.z).project(stage.camera);
+    const dx = (enemyNdc.x * 0.5 + 0.5) * window.innerWidth - e.clientX;
+    const dy = (-enemyNdc.y * 0.5 + 0.5) * window.innerHeight - e.clientY;
+    const d = Math.hypot(dx, dy);
+    if (d < bestD) { bestD = d; best = en.id; }
+  }
+  return best;
+}
+
 canvas.addEventListener('pointermove', (e) => {
   const p = toOverlay(e);
   pointer.x = p.x;
@@ -535,6 +558,24 @@ canvas.addEventListener('pointerdown', (e) => {
     if (tower) exitPlacement();
     return;
   }
+  // An armed single-target card resolves on the enemy under this click. Any
+  // other click — empty board, another card, right button — cancels the arm
+  // rather than firing blind; a spent card is not a mistake to undo.
+  if (targeting) {
+    const card = targeting;
+    targeting = undefined;
+    canvas.style.cursor = '';
+    if (e.button !== 0) return;
+    const id = enemyUnderPointer(e);
+    if (!id) return;
+    if (controller.canPlay(card)) {
+      hand.play(card);
+      controller.playCard(card, id);
+    } else {
+      hand.reject(card);
+    }
+    return;
+  }
   const hit = hand.hitTest(p.x, p.y);
   if (!hit) return;
   if (!controller.canPlay(hit.card)) {
@@ -544,8 +585,15 @@ canvas.addEventListener('pointerdown', (e) => {
     hand.reject(hit.card);
     return;
   }
+  // Single-target cards arm on the click and wait for the enemy click; cards
+  // that need no aim still fire straight from the fan.
+  if (hit.card.spec.target === 'enemy') {
+    targeting = hit.card;
+    canvas.style.cursor = 'crosshair';
+    return;
+  }
   hand.play(hit.card);
-  controller.playCard(hit.card, hoverEnemyId);
+  controller.playCard(hit.card);
 });
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -555,7 +603,7 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (settingsScreen) closeSettings();
-  else exitPlacement();
+  else { exitPlacement(); disarmTargeting(); }
 });
 
 // Locale switch: the band captions, the pile labels and every card face are
@@ -568,8 +616,16 @@ onLocaleChange(() => {
   // The bar's ResizeObserver re-measures the edge when the tower names resize it.
 });
 
-/** The enemy under the pointer, for card targeting. Null = no target. */
-let hoverEnemyId: string | undefined;
+/**
+ * The single-target card waiting for its enemy click. `target: 'enemy'` cards
+ * arm on the fan click instead of firing — the board decides where they land.
+ */
+let targeting: CardInstance | undefined;
+
+function disarmTargeting(): void {
+  targeting = undefined;
+  canvas.style.cursor = '';
+}
 
 /**
  * Boot, then load every sprite before the first frame.
