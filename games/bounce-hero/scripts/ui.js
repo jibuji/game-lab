@@ -7,7 +7,7 @@ import { PIECES, WAVE } from "./lib/progress.js";
 import { curLang, has, NATIVE, tr } from "./lib/i18n.js";
 import T from "./lib/data/tuning.yml";
 
-const REVIVE_S = 8;          // the revive window, seconds
+const REVIVE_S = T.reviveWindow; // the revive window, seconds of unpaused game time
 const RAIL = "var(--spawn-chrome-reservation-right-inset, 50px)";
 // the tutorial strip owns a reserved lane at the very bottom of the screen; the hero status plate is
 // clamped to stay above whatever height that lane currently takes (see clampBottom / tidyTick)
@@ -558,7 +558,7 @@ const cardName = (id) => tr(`card.${id}.name`);
 const cardDesc = (id) => tr(`card.${id}.desc`);
 const lvName = (n, zh) => (n && has(`level.${n}.name`) ? tr(`level.${n}.name`) : zh ?? "");
 const lvTag = (n) => tr("level.tag", { n });
-let lastSend = 0, down = false, skew = 0, declinedFor = -1;
+let lastSend = 0, down = false, declinedFor = -1;
 
 // P9-r8 · focus retention across the whole-HUD rewrite. See the note at the queueMicrotask in render() for
 // why this is a microtask and not a rAF. Two functions, no state beyond one string, and the only thing
@@ -826,7 +826,6 @@ export default function render(ctx, player) {
   queueMicrotask(restoreFocus);
   const s = player.state ?? {}, now = ctx.now();
   LANG = curLang(); // the host's i18n module is the only authority; hud.js feeds the choice into the game state
-  skew = Date.now() - now;
   const phase = s.phase ?? "aim";
   const hpPct = Math.max(0, Math.min(100, 100 * (s.hp ?? 0) / (s.maxHp || 1)));
   const hurt = now - (s.hurtAt ?? 0) < 400, healed = now - (s.healAt ?? 0) < 600;
@@ -973,8 +972,8 @@ export default function render(ctx, player) {
 
   // ---- game over: the revive card counts down first, then the result card
   if (phase === "over") {
-    const overAt = s.overAt ?? now, elapsed = Math.max(0, now - overAt);
-    const left = Math.max(0, Math.ceil(REVIVE_S - elapsed / 1000));
+    const overAt = s.overAt ?? now, overAge = s.overAge ?? 0;
+    const left = Math.max(0, Math.ceil(REVIVE_S - overAge));
     const canRevive = !s.revived && left > 0 && declinedFor !== overAt;
     html += `<div class="absolute inset-0 pointer-events-auto" ${SCRIM} style="background:#0b1030c0;animation:fadein .4s"></div>`;
     html += `<div id="revive" data-modal data-over="${overAt}" class="panel pointer-events-auto text-center" style="top:50%;transform:translateY(-50%);${canRevive ? "" : "display:none"}"><div style="animation:pop .35s ease-out">
@@ -983,7 +982,7 @@ export default function render(ctx, player) {
         <div style="font-size:19px">${tr("revive.soclose")}</div>
         <div style="position:relative;width:118px;height:118px;margin:10px auto 12px">
           <svg width="118" height="118" viewBox="0 0 100 100" style="transform:rotate(-90deg)"><circle cx="50" cy="50" r="40" fill="#fff" stroke="#dde6f5" stroke-width="12"/>
-            <circle cx="50" cy="50" r="40" fill="none" stroke="#ffc21a" stroke-width="12" stroke-linecap="round" stroke-dasharray="251" style="animation:ring ${REVIVE_S}s linear -${(elapsed / 1000).toFixed(2)}s forwards"/></svg>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#ffc21a" stroke-width="12" stroke-linecap="round" stroke-dasharray="251" style="animation:ring ${REVIVE_S}s linear -${overAge.toFixed(2)}s forwards${s.paused ? ";animation-play-state:paused" : ""}"/></svg>
           <div id="rv-num" class="stroke" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px;color:#ffd23f">${left}</div></div>
         <div style="display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #bcd0f0;border-radius:14px;padding:8px 10px;text-align:left">
           <svg width="44" height="40" viewBox="0 0 48 44" style="flex:none"><path d="M24 41S5 29 5 16a9 9 0 0 1 19-4 9 9 0 0 1 19 4c0 13-19 25-19 25z" fill="#ff4d6a" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/><path d="M13 14a5 5 0 0 1 6-3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
@@ -1100,7 +1099,7 @@ export default function render(ctx, player) {
 
 // coins burst from the kill, arc to the counter, and the counter bumps as each lands
 const recSeen = {};
-export function onMount(container) {
+export function onMount(container, getState) {
   // the tutorial hint steps aside on the first press anywhere: the player has the message (capture: aimpad's own handlers must still get it)
   const hintBye = () => document.getElementById("hintpill")?.classList.add("bye");
   container.addEventListener("pointerdown", hintBye, true);
@@ -1138,7 +1137,7 @@ export function onMount(container) {
   const iv = setInterval(() => {
     const r = document.getElementById("revive"), n = document.getElementById("rv-num");
     if (!r || !n || r.style.display === "none") return;
-    const over = Number(r.dataset.over), left = Math.max(0, Math.ceil(REVIVE_S - (Date.now() - skew - over) / 1000));
+    const over = Number(r.dataset.over), left = Math.max(0, Math.ceil(REVIVE_S - (getState?.().overAge ?? 0)));
     if (n.textContent !== String(left)) { n.textContent = String(left); n.animate([{ transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 200 }); }
     if (left <= 0) { declinedFor = over; showResult(); }
   }, 200);

@@ -460,7 +460,7 @@ R.dots.push(ctx.spawn({ audience: "local", tags: AIM_TAGS, visible: false, castS
   Object.assign(S, {
     phase: "aim", round: 1, coins: S.coins ?? 0, hp: T.heroHp, maxHp: T.heroHp, balls: T.startBalls, ballsLeft: T.startBalls,
     combo: 0, comboAt: 0, bestCombo: 0, speed: S.speed || 1, paused: false, skills: {}, cards: null, rerolls: 0,
-    revived: false, strongPct: 0, overAt: 0, bonusCards: 0, cardsBonus: false, heroId: R.hero, kills: 0, hurtAt: 0, healAt: 0, pickedAt: 0, lastPick: null, startedAt: ctx.now(),
+    revived: false, strongPct: 0, overAt: 0, overAge: 0, bonusCards: 0, cardsBonus: false, heroId: R.hero, kills: 0, hurtAt: 0, healAt: 0, pickedAt: 0, lastPick: null, startedAt: ctx.now(),
     waves: WAVES, levelName: lvRow(S.level).name, dmg: 0, revives: 0, result: null, menu: null, boss: null, bossAt: 0, bossKills: 0,
   });
   ctx.self.vignette = 0;
@@ -1415,7 +1415,7 @@ function pickCard(ctx, R, i) {
 }
 function gameOver(ctx, R) {
   const S = ctx.self.state;
-  S.phase = "over"; S.overAt = ctx.now();
+  S.phase = "over"; S.overAt = ctx.now(); S.overAge = 0;
   S.best = Math.max(S.best ?? 0, S.round);
   finishRun(ctx, R, false);
   out(ctx, "slowMo", { scale: 0.4, duration: 0.6 });
@@ -1501,7 +1501,7 @@ function startLevel(ctx, n) {
 }
 function revive(ctx, R) {
   const S = ctx.self.state;
-  if (S.phase !== "over" || S.revived) return;
+  if (S.phase !== "over" || S.revived || (S.overAge ?? 0) >= T.reviveWindow) return;
   S.revived = true; S.revives = (S.revives ?? 0) + 1; S.hp = S.maxHp; S.result = null; ctx.self.vignette = 0;
   // clear the three rows closest to the hero
   for (const b of [...R.blocks]) if (b.row >= B.rows - 3) { out(ctx, "fx", { position: { x: b.x, y: 0.5, z: b.z }, script: BOOM }); b.dead = true; ctx.destroy(b.id); }
@@ -1561,6 +1561,7 @@ export function update(ctx, dt) {
   let R = R_(ctx);
   if (!R) R = newRun(ctx);
   const S = ctx.self.state;
+  if (!S.paused && S.phase === "over") S.overAge = (S.overAge ?? 0) + dt; // revive window ticks on unpaused time, shared with the HUD countdown
   if (S.paused) return;
   const k = Math.min(dt, 0.05) * (S.speed || 1);
   R.t += k;
