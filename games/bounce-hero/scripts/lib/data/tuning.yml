@@ -41,6 +41,7 @@ ramSuper: 1.6          # 超级怪 hardest
 cardEvery: 3           # skill pick entering round 4, 7, 10, 13 ...
 healEvery: 4           # green pillar heal every Nth round
 healFrac: 0.15
+reviveWindow: 8        # seconds the revive card counts down (unpaused game time)
 rerollCost: 100        # ~4-5 kills of coins
 freeRerolls: 1         # per pick
 burnFrac: 0.35         # burn per level, of ball damage, each round
