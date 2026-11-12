@@ -104,6 +104,12 @@ const zh: Record<string, string> = {
   'tower.arcanist.u2.name': '奥术师 III',
   'tower.arcanist.u2.desc': '双道电弧劈向队尾，双双削甲。',
 
+  // -- tower popover (issue #113) ---------------------------------------
+  'tower.pop.level': '等级 {n}',
+  'tower.pop.upgrade': '升级',
+  'tower.pop.sell': '出售',
+  'tower.pop.maxed': '已满级',
+
   // -- enemies: content.ts ----------------------------------------------
   'enemy.grunt.name': '空壳',
   'enemy.runner.name': '疾行者',

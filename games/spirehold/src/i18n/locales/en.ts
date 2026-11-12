@@ -106,6 +106,12 @@ const en: Record<string, string> = {
   'tower.arcanist.u2.name': 'Arcanist III',
   'tower.arcanist.u2.desc': 'Twin arcs at the tail of the wave, both shredding.',
 
+  // -- tower popover (issue #113) ---------------------------------------
+  'tower.pop.level': 'Lv {n}',
+  'tower.pop.upgrade': 'Upgrade',
+  'tower.pop.sell': 'Sell',
+  'tower.pop.maxed': 'Max level',
+
   // -- enemies: content.ts ----------------------------------------------
   'enemy.grunt.name': 'Husk',
   'enemy.runner.name': 'Skitter',
