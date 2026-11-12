@@ -413,7 +413,7 @@ function frame(now: number) {
   // shift, the draw-in) sat in the tree, correct and typechecked, with an empty
   // `run.hand` and no caller of `setHand`, so the most recognisable frame in the
   // genre rendered as an empty bar. Draw the opening hand here.
-  hand.setHand(run.hand, run.energy, elapsed);
+  hand.setHand(run.hand, run.energy, (c) => controller.canPlay(c), elapsed);
   hand.update(rawDt, elapsed, pointer.x, pointer.y);
   hud.update(run, combat.state.waveIndex + 1, combat.state.waves.length);
   // 'active' is the WAITING label: a wave in flight is not a moment the plate
@@ -518,7 +518,7 @@ canvas.addEventListener('pointerdown', (e) => {
     // A rejected card shakes rather than plays. Silence here reads as a broken
     // input, and the player has no other way to tell "unaffordable" from
     // "the game ignored me".
-    hit.lift = -18;
+    hand.reject(hit.card);
     return;
   }
   hand.play(hit.card);

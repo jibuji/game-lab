@@ -193,7 +193,7 @@ if (td) {
     if (name !== 'ui-card') return;
     if (mode !== 'off') {
       const hand = buildHand();
-      ensureHand(hand, 3, performance.now() / 1000);
+      ensureHand(hand, 3, () => true, performance.now() / 1000);
       await sleep(1500);
       await face(mode);
     } else {
