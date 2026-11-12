@@ -17,6 +17,9 @@ const en: Record<string, string> = {
   'hud.wave': 'WAVE {n}',
   'hud.endTurn': 'END TURN',
   'hud.waiting': 'WAITING',
+  'reward.waveCleared': 'WAVE {n} CLEARED',
+  'reward.choose': 'Choose a card for your deck',
+  'reward.skip': 'Skip',
   'hud.draw': 'DRAW',
   'hud.discard': 'DISCARD',
 

@@ -15,6 +15,9 @@ const zh: Record<string, string> = {
   'hud.wave': '第 {n} 波',
   'hud.endTurn': '结束回合',
   'hud.waiting': '等待中',
+  'reward.waveCleared': '第 {n} 波已肃清',
+  'reward.choose': '选择一张加入牌组的卡牌',
+  'reward.skip': '跳过',
   'hud.draw': '抽牌堆',
   'hud.discard': '弃牌堆',
 

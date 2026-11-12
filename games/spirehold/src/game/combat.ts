@@ -22,7 +22,7 @@ export interface CombatEvents {
 /** Crit chance and multiplier, tuned so crits feel like an event, not a coin flip. */
 const CORPSE_LIFE = 1.2;
 /** Seconds of quiet between waves before the next one is sent in. */
-const INTER_WAVE_SECONDS = 4.0;
+export const INTER_WAVE_SECONDS = 4.0;
 const CRIT_CHANCE = 0.12;
 const CRIT_MULT = 2.0;
 /** One second of damage-over-time, in simulation seconds. */
