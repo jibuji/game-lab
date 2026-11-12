@@ -275,7 +275,7 @@ const CSS = `<style>
    groups (shots / life), so they take the wide tier between them and keep the tight tier within. */
 #hud .heroplate{display:flex;align-items:center;gap:var(--sp-group);justify-content:center}
 #hud .hpchip{position:relative;width:128px;height:29px;box-sizing:border-box;background:var(--plate);border:var(--ring);border-radius:var(--plate-radius);box-shadow:var(--plate-drop);overflow:hidden;flex:none}
-#hud .hplag{position:absolute;left:0;top:0;bottom:0;background:#ffe27a;transition:width .5s .3s ease-out}
+#hud .hplag{position:absolute;left:0;top:0;bottom:0;background:#ffe27a}
 #hud .hpfill{position:absolute;left:0;top:0;bottom:0;box-shadow:inset 0 2px 0 #ffffff60;transition:width .12s}
 /* Flex-centred, not a line-height. A percentage line-height on a block resolves against the FONT SIZE
    (CSS 2.1), not the box, so line-height:100% put the digit 5.5px high — worse than the hard-coded 24px it
@@ -593,6 +593,30 @@ function syncCoins(total) {
   if (shown === null || total < shown) { shown = total; return; }
   if (total > shown && flying === 0 && !settleT) settleT = setTimeout(() => { settleT = 0; if (flying === 0) { shown = coinTarget; paintCoins(); } }, 300);
 }
+// hero HP lag bar: the pale trail used to ride a CSS transition on .hplag, but the HUD is a
+// string rebuilt on ANY state tick — a fresh element is born at the new width with nothing to
+// transition from, so the trail never trailed. The width is now analytic: lagSt remembers where
+// the bar was when hp last changed, lagPct(now) is the eased position (300 ms hold + 500 ms
+// ease-out, the old transition's timing), render() emits it so rebuilds land mid-trail, and
+// tidyTick rewrites the live node's width every frame so the trail animates between rebuilds.
+let lagSt = null;
+function lagPct(now) {
+  const L = lagSt; if (!L) return 0;
+  const age = now - L.at;
+  if (age < 300) return L.from;
+  const p = Math.min(1, (age - 300) / 500), e = 1 - Math.pow(1 - p, 3);
+  return L.from + (L.to - L.from) * e;
+}
+function syncLag(to, now) {
+  if (lagSt == null) { lagSt = { from: to, to, at: now }; return; }
+  if (Math.abs(to - lagSt.to) > 0.01) lagSt = { from: lagPct(now), to, at: now };
+}
+function lagDrive() { // per-frame width for the live .hplag node; null once the trail has landed
+  const L = lagSt, c = tidy.ctx;
+  if (!L || !c) return null;
+  const now = c.now(), age = now - L.at;
+  return age > 900 ? null : lagPct(now);
+}
 function send(p, e, why) { sendAction("aim", { p, u: e.clientX / innerWidth, v: e.clientY / innerHeight, a: innerWidth / innerHeight }); }
 // touch = slingshot: press anywhere, pull DOWN, the shot goes UP the opposite way; the finger stays under the hero, off the line.
 // the aim point is the hero's screen spot + the pull flipped x3, so a small pull is fine control.
@@ -771,6 +795,8 @@ function tidyTick() {
     }
     tidy.lane = hintLane();
     for (const el of document.querySelectorAll("[data-clamp='bottom']")) clampBottom(el);
+    const lp = lagDrive();
+    if (lp != null) { const lagEl = document.querySelector("#hud .hplag"); if (lagEl) lagEl.style.width = lp.toFixed(2) + "%"; }
   } catch { /* display-only: never let the tidy pass break the game loop */ }
   requestAnimationFrame(tidyTick);
 }
@@ -808,6 +834,7 @@ export default function render(ctx, player) {
   const fast = (s.speed ?? 1) === 2;
   const roundPop = (s.round ?? 1) !== lastRound; lastRound = s.round ?? 1;
   syncCoins(Math.max(0, Math.round(s.coins ?? 0)));
+  syncLag(hpPct, now);
 
   let html = `${CSS}<div id="hud" class="fixed inset-0 pointer-events-none">`;
   // P9-r6 · the top bar's backdrop, painted first so every control sits on top of it (docs/logs/P9-r6.md
@@ -902,7 +929,7 @@ export default function render(ctx, player) {
     const balls = (phase === "aim" || phase === "fire") ? `<div class="ballchip"><span class="balldot"></span><span class="stroke-s" style="font-size:16px;line-height:1.15">×${phase === "fire" ? s.ballsLeft : s.balls}</span></div>` : "";
     html += `<div data-hero-hp data-clamp="bottom" data-clamp-x data-world-anchor="${s.heroId}" data-anchor-offset="0 0.1 0.92" style="transform:translate(-50%,0)"><div class="heroplate" style="--ring:${ringCss("footer")}">${balls}
       <div class="hpchip" style="${hurt ? "animation:shake .3s" : healed ? "animation:glow .6s" : ""}">
-        <div class="hplag" style="width:${hpPct}%"></div>
+        <div class="hplag" style="width:${lagPct(now).toFixed(2)}%"></div>
         <div class="hpfill" style="width:${hpPct}%;background:${col};border-radius:${hpPct > 92 ? 999 : 11}px 0 0 ${hpPct > 92 ? 999 : 11}px"></div>
         <div class="hpnum stroke-s" style="color:${healed ? "#d8ffe2" : "#fff"}">${fmt(s.hp)}</div></div></div></div>`;
   }
