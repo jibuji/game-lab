@@ -426,7 +426,7 @@ function newRun(ctx) {
   const S = ctx.self.state;
   S.unlocked = Math.max(1, S.unlocked ?? 1); S.stars ??= {}; S.bestScore ??= {};
   S.devOpen = !!(ctx.self.isEditor && ctx.world.mode === "dev") || !!S.devOpen; // build room + builder, or the local devOpen switch (?dev=1 / localStorage / the 0 key). Kept, not re-derived: the local host is never isEditor+dev, and re-deriving snapped a picked level back (design.md 2026-09-29). Without it players still unlock in order
-  S.level = Math.max(1, Math.min(S.devOpen ? NLV : S.unlocked, NLV, S.level ?? S.unlocked)); // devOpen: the level picked stays picked (it used to snap back to the highest unlocked)
+  S.level = Math.max(1, Math.min(S.devOpen ? NLV : Math.max(S.unlocked, S.devForceLevel ?? 0), NLV, S.level ?? S.unlocked)); // devOpen: the level picked stays picked (it used to snap back to the highest unlocked)
   const R = { L: lvRow(S.level), t: 0, q: [], blocks: [], balls: [], dots: [], aim: null, heroX: 0, nextX: null, fired: 0, home: 0, n: 0, lastHitSfx: 0, rockets: 0, dragFrom: null, dragTo: null };
   // the hero is a painted chibi machine-gunner on a card that always faces the camera: from the steep board camera a 3D body read as a helmet, this reads as a person
   R.face = 1;
@@ -1495,7 +1495,7 @@ pop flash burst=1 life=.25 size=1.4 col=<%r|2.2,%g|1.6,%b|.4>*.8+<.6,.6,.6> a=1>
 pop light burst=1 life=.5 r=light(<1,.85,.6>,(1>0)*40,10)`;
 function startLevel(ctx, n) {
   const S = ctx.self.state;
-  if (n < 1 || n > Math.min(NLV, S.devOpen ? NLV : S.unlocked ?? 1)) return; // the creator in the build room may open any level to test it
+  if (n < 1 || n > Math.min(NLV, S.devOpen ? NLV : Math.max(S.unlocked ?? 1, S.devForceLevel ?? 0))) return; // the creator in the build room may open any level to test it; devForceLevel is the debug hook's session-only ceiling (never persisted)
   S.level = n; S.board = null; RUNS.delete(ctx.self.id); newRun(ctx);
   sound(ctx, "card-pick-powerup", { x: 0, y: 0, z: 0 }, 1.1, 0.7);
 }

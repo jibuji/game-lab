@@ -134,10 +134,10 @@ export function mountDebug(ctx, view, hud) {
   }
   function startLevel(n = 1) {
     n = Math.max(1, Math.round(n));
-    // 调试便利：本地 ctx 不是 isEditor，devOpen=false 时 game.js 只允许 S.unlocked 以内的关卡；
-    // 钩子先把 unlocked 提到 n（改 state 不改逻辑），再走真实 level 输入。
+    // devForceLevel 是会话级天花板：不在 store.js KEEP 里，永远不会写进 localStorage。
+    // 旧写法直接抬 S.unlocked，等于白送一个永久解锁（存档每帧都存）。
     const S = ctx.self.state;
-    S.unlocked = Math.max(S.unlocked ?? 1, n);
+    S.devForceLevel = Math.max(S.devForceLevel ?? 0, n);
     ctx.pushInput("level", { n });
     return { ok: S.level === n && S.phase === "aim", level: ctx.self.state.level, phase: ctx.self.state.phase };
   }
