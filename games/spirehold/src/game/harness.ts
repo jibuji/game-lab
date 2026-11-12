@@ -73,6 +73,7 @@ export function freshRun(opts: SandboxOptions = {}): Sandbox {
     seed, act, nodeId: null,
     lives: opts.lives ?? 20, maxLives: opts.lives ?? 20,
     gold: opts.gold ?? 260,
+    goldEarned: 0,
     energy: 3, maxEnergy: 3,
     deck: [], drawPile: [], hand: [], discardPile: [], exhausted: [], relics: [],
     combat: state, map: [], drawCount: 0, discardCount: 0,

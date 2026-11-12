@@ -90,8 +90,8 @@ export class RunController {
   beginRun(): void {
     this.run.mods = {};
     for (const relic of this.run.relics) {
-      relic.onRunStart?.(this.run);
-      relic.onTurnStart?.(this.run);
+      this._relicHook(() => relic.onRunStart?.(this.run));
+      this._relicHook(() => relic.onTurnStart?.(this.run));
     }
   }
 
@@ -99,7 +99,20 @@ export class RunController {
   addRelic(relic: RelicSpec): void {
     if (this.run.relics.some((r) => r.id === relic.id)) return;
     this.run.relics.push(relic);
-    relic.onRunStart?.(this.run);
+    this._relicHook(() => relic.onRunStart?.(this.run));
+  }
+
+  /**
+   * Run one relic hook and bank any gold it paid out. Relics mutate `run.gold`
+   * directly, so the delta is the only honest measure of what they earned —
+   * and it keeps `goldEarned` correct for hooks added later without touching
+   * every relic.
+   */
+  private _relicHook(fn: () => void): void {
+    const before = this.run.gold;
+    fn();
+    const gained = this.run.gold - before;
+    if (gained > 0) this.run.goldEarned += gained;
   }
 
   dispose(): void {
@@ -142,6 +155,7 @@ export class RunController {
           const mult = this.run.relics.reduce((m, r) => m * (r.goldMultiplier ?? 1), 1);
           const gained = Math.round(ev.bounty * mult);
           this.run.gold += gained;
+          this.run.goldEarned += gained;
           this.combat.emit({ t: 'gold', amount: gained, total: this.run.gold });
         }
         break;
@@ -151,11 +165,12 @@ export class RunController {
         const mult = this.run.relics.reduce((m, r) => m * (r.goldMultiplier ?? 1), 1);
         const gained = Math.round(ev.bounty * mult);
         this.run.gold += gained;
+        this.run.goldEarned += gained;
         this.combat.emit({ t: 'gold', amount: gained, total: this.run.gold });
         break;
       }
       case 'waveEnd': {
-        for (const relic of this.run.relics) relic.onWaveEnd?.(this.run);
+        for (const relic of this.run.relics) this._relicHook(() => relic.onWaveEnd?.(this.run));
         // Issue #44: a cleared wave IS the turn here. The guard matters because
         // the final wave's waveEnd arrives after combat has already set phase
         // to 'victory' — starting a turn on it would refill energy in a run
@@ -225,6 +240,7 @@ export class RunController {
     if (!tower) return false;
     const refund = Math.floor(tower.invested * 0.7);
     this.run.gold += refund;
+    this.run.goldEarned += refund;
     this.run.combat.towers.delete(towerId);
     this.combat.emit({ t: 'towerSold', towerId, x: tower.x, z: tower.z, refund });
     return true;
@@ -267,7 +283,7 @@ export class RunController {
     this.run.energy = this.run.maxEnergy;
     this.run.block = 0;
     for (const t of this.run.combat.towers.values()) t.damageBonus = 1;
-    for (const relic of this.run.relics) relic.onTurnStart?.(this.run);
+    for (const relic of this.run.relics) this._relicHook(() => relic.onTurnStart?.(this.run));
     this.draw(drawCount);
   }
 
@@ -326,7 +342,7 @@ export class RunController {
     this.run.hand.splice(i, 1);
     this.run.energy -= card.cost;
     this.run.cardsPlayed.push({ uid: card.uid, id: card.spec.id, turn: this.run.turn });
-    for (const relic of this.run.relics) relic.onCardPlayed?.(this.run, card.spec);
+    for (const relic of this.run.relics) this._relicHook(() => relic.onCardPlayed?.(this.run, card.spec));
     if (card.spec.type === 'curse') this.run.exhausted.push(card);
     else this.run.discardPile.push(card);
     this.emitCard('cardPlayed', { id: card.spec.id, cost: card.cost });
