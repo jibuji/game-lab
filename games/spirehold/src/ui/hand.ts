@@ -279,10 +279,13 @@ export class Hand {
   }
 
   /** Rebuild the fan from a hand. Anything already on screen animates in. */
-  setHand(hand: readonly CardInstance[], energy: number, now: number): void {
+  setHand(
+    hand: readonly CardInstance[], energy: number,
+    canPlay: (card: CardInstance) => boolean, now: number,
+  ): void {
     this.hand = hand.slice();
     this.uidInHand = new Set(hand.map((c) => c.uid));
-    this.signature = Hand.signature(hand, energy);
+    this.signature = Hand.signature(hand, energy, canPlay);
 
     // Drop views for cards that have left the hand and are no longer in
     // flight. A played card leaves `run.hand` on the frame it is played, so
@@ -301,7 +304,7 @@ export class Hand {
         view = this.createView(card, i, now);
         this.cards.push(view);
       }
-      view.veil = card.cost > energy || card.spec.type === 'curse';
+      view.veil = !canPlay(card);
     }
     this.layout();
   }
@@ -314,15 +317,24 @@ export class Hand {
    * to call from the render loop instead of from every place that mutates
    * `run.hand` — and there are five of those.
    */
-  ensure(hand: readonly CardInstance[], energy: number, now: number): void {
-    const sig = Hand.signature(hand, energy);
+  ensure(
+    hand: readonly CardInstance[], energy: number,
+    canPlay: (card: CardInstance) => boolean, now: number,
+  ): void {
+    const sig = Hand.signature(hand, energy, canPlay);
     if (sig === this.signature) return;
-    this.setHand(hand, energy, now);
+    this.setHand(hand, energy, canPlay, now);
   }
 
-  private static signature(hand: readonly CardInstance[], energy: number): string {
+  // Playability rides in the signature: the board, not the hand, decides
+  // whether Strike is legal, so an empty battlefield has to re-veil a hand
+  // whose uids and energy did not change.
+  private static signature(
+    hand: readonly CardInstance[], energy: number,
+    canPlay: (card: CardInstance) => boolean,
+  ): string {
     let s = `${energy}`;
-    for (const c of hand) s += `,${c.uid}`;
+    for (const c of hand) s += `,${c.uid}${canPlay(c) ? '' : '!'}`;
     return s;
   }
 
@@ -769,9 +781,11 @@ export class Hand {
  * hand is not invisible and it is not behind the board — it does not exist.
  */
 export function ensureHand(
-  hand: readonly CardInstance[], energy: number, now: number, owner: Hand | null = activeHand,
+  hand: readonly CardInstance[], energy: number,
+  canPlay: (card: CardInstance) => boolean,
+  now: number, owner: Hand | null = activeHand,
 ): void {
-  owner?.ensure(hand, energy, now);
+  owner?.ensure(hand, energy, canPlay, now);
 }
 
 /** The hand the app constructed, or null before it exists. Lets a caller reach
