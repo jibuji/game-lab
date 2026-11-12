@@ -448,6 +448,7 @@ export interface HudSnapshot {
   lives: number;
   maxLives: number;
   gold: number;
+  act: number;
   wave: number;
   waveTotal: number;
   deckCount: number;
@@ -630,7 +631,7 @@ function paintBarBand(
   g.stroke();
 
   /* --- left: the three type tiers, one string --- */
-  tieredText(g, 1, s.wave, pad, barH * 0.66);
+  tieredText(g, s.act, s.wave, pad, barH * 0.66);
 
   /* --- right: controls, then resources --- */
   const row = buttonRow(w, barH, pad);
@@ -1143,7 +1144,7 @@ export class Hud {
     this.w = w;
     this.h = h;
     this.snap = {
-      lives: 0, maxLives: 0, gold: 0, wave: 0, waveTotal: 1,
+      lives: 0, maxLives: 0, gold: 0, act: 1, wave: 0, waveTotal: 1,
       deckCount: 0, discardCount: 0, block: 0,
     };
 
@@ -1245,6 +1246,7 @@ export class Hud {
     const snap: HudSnapshot = {
       lives: state.lives, maxLives: state.maxLives,
       gold: state.gold,
+      act: state.act,
       wave, waveTotal,
       deckCount: state.drawPile.length,
       discardCount: state.discardPile.length,
