@@ -463,6 +463,7 @@ R.dots.push(ctx.spawn({ audience: "local", tags: AIM_TAGS, visible: false, castS
     revived: false, strongPct: 0, overAt: 0, bonusCards: 0, cardsBonus: false, heroId: R.hero, kills: 0, hurtAt: 0, healAt: 0, pickedAt: 0, lastPick: null, startedAt: ctx.now(),
     waves: WAVES, levelName: lvRow(S.level).name, dmg: 0, revives: 0, result: null, menu: null, boss: null, bossAt: 0, bossKills: 0,
   });
+  ctx.self.vignette = 0;
   RUNS.set(ctx.self.id, R);
   spawnRow(ctx, R, 0, 1);
   spawnRow(ctx, R, 1, 1, true);
