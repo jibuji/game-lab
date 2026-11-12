@@ -81,6 +81,7 @@ let resizeWired = false;
 interface CarryOver {
   lives: number;
   gold: number;
+  goldEarned: number;
   deck: CardInstance[];
   relics: RelicSpec[];
 }
@@ -162,6 +163,7 @@ function boot(seed = 12345, act = 1, carry?: CarryOver) {
     lives: carry?.lives ?? 20,
     maxLives: 20,
     gold: carry?.gold ?? 260,
+    goldEarned: carry?.goldEarned ?? 0,
     energy: 3,
     maxEnergy: 3,
     deck: [],
@@ -312,7 +314,7 @@ function showEnd(result: 'victory' | 'defeat'): void {
     stats: {
       kills: combat.kills,
       damage: controller.damageDealt,
-      goldEarned: run.gold,
+      goldEarned: run.goldEarned,
       cardsPlayed: run.cardsPlayed.length,
       turnsTaken: run.turn,
       // The wave you die on was never cleared; victory cleared them all.
@@ -330,7 +332,7 @@ function showEnd(result: 'victory' | 'defeat'): void {
   // Victory carries the collection downstairs; defeat is a fresh rematch on
   // the same seed — "same seed, new decisions" stays literal.
   const carry: CarryOver | undefined = result === 'victory'
-    ? { lives: run.lives, gold: run.gold, deck: run.deck, relics: run.relics }
+    ? { lives: run.lives, gold: run.gold, goldEarned: run.goldEarned, deck: run.deck, relics: run.relics }
     : undefined;
   endScreen = new SummaryScreen(uiRoot, {
     outcome: result,
@@ -1193,7 +1195,7 @@ function freshRun(seed: number): Sandbox {
   const c = new Combat(state, { lane, enemySpecs: ENEMY_MAP });
   const rs: RunState = {
     seed, act: 1, nodeId: null,
-    lives: 20, maxLives: 20, gold: 260,
+    lives: 20, maxLives: 20, gold: 260, goldEarned: 0,
     energy: 3, maxEnergy: 3,
     deck: [], drawPile: [], hand: [], discardPile: [], exhausted: [], relics: [],
     combat: state, map: [], drawCount: 0, discardCount: 0,
