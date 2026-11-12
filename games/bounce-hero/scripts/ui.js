@@ -250,8 +250,8 @@ const CSS = `<style>
 #hud .spd{flex-direction:column;gap:1px}
 #hud .spd-x{font-size:10px;line-height:11px;letter-spacing:.5px} /* inside the button now: a straddling corner badge read as sloppy (P9-r1 blind) */
 #hud .bossbar{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--spawn-safe-area-top, 0px) + 58px);z-index:12}
-@media (max-width:720px){#hud .bossbar{top:calc(var(--spawn-safe-area-top, 0px) + 106px) !important}#hud .toast{top:calc(var(--spawn-safe-area-top, 0px) + 106px) !important}}
-#hud .toast{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--spawn-safe-area-top, 0px) + 2px);max-width:calc(100vw - 24px - ${RAIL});gap:10px;background:#1d2340e8;border:2.5px solid #ffffff40;border-radius:14px;padding:6px 16px 6px 6px;box-shadow:0 4px 0 #0b1030a0;animation:toastin .25s ease-out,toastout .3s 2.2s forwards}
+@media (max-width:720px){#hud .bossbar{top:calc(var(--spawn-safe-area-top, 0px) + 106px) !important}#hud .toast{top:calc(var(--spawn-safe-area-top, 0px) + 148px) !important}}
+#hud .toast{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--spawn-safe-area-top, 0px) + 2px);max-width:calc(100vw - 24px - ${RAIL});gap:10px;background:#1d2340e8;border:2.5px solid #ffffff40;border-radius:14px;padding:6px 16px 6px 6px;box-shadow:0 4px 0 #0b1030a0}
 /* tutorial hint: a footer strip in a RESERVED bottom lane (the street/curb zone, where no monster
    ever walks) instead of a pill parked on the battlefield's top row (P9-r1 blind).
    P9-r3: it used to ride 46px up the bottom edge, which at 2208x968 and 2241x1115 swallowed the hero
@@ -885,8 +885,11 @@ export default function render(ctx, player) {
     const cfs = Math.min(80, 50 + s.combo * 0.8);
     const cW = 0.875 * cfs * String(s.combo).length, cH = 0.9 * cfs + 28;
     const cKick = Math.ceil((1.8 * (cW * Math.cos(14 * Math.PI / 180) + cH * Math.sin(14 * Math.PI / 180)) - cW) / 2) + 9;
+    // the HUD string is rebuilt on ANY state tick, so animation delays are anchored to comboAt
+    // (negative = resume partway) instead of element birth — rebuilds can no longer replay kick/cfade
+    const cAge = now - (s.comboAt ?? 0);
     html += `<div class="absolute text-center" style="right:calc(${RAIL} + 18px + ${cKick}px);top:calc(${topPad} + 70px)">
-      <div id="combo-${s.combo}" style="transform:rotate(-8deg);animation:kick .2s ease-out,cfade .35s 1.2s forwards">
+      <div id="combo-${s.combo}" style="transform:rotate(-8deg);animation:kick .2s ease-out ${(-cAge).toFixed(0)}ms,cfade .35s ${(1200 - cAge).toFixed(0)}ms forwards">
         <div style="color:${big};font-size:${Math.min(80, 50 + s.combo * 0.8)}px;line-height:.9;-webkit-text-stroke:0;text-shadow:-3px -3px 0 #fff,3px -3px 0 #fff,-3px 3px 0 #fff,3px 3px 0 #fff,0 -3px 0 #fff,0 3px 0 #fff,-5px 0 0 #fff,5px 0 0 #fff,0 7px 0 #7a0014,4px 7px 0 #7a0014">${s.combo}</div>
         <div style="color:${big};font-size:19px;margin-top:4px;text-shadow:-2px -2px 0 #fff,2px -2px 0 #fff,-2px 2px 0 #fff,2px 2px 0 #fff,0 3px 0 #7a0014">${tr("hud.combo")}</div>
       </div></div>`;
@@ -907,7 +910,8 @@ export default function render(ctx, player) {
   // ---- skill toast after a pick: centred chip under the top bar, fades in and out on its own
   if (s.lastPick && now - (s.pickedAt ?? 0) < 2600 && phase !== "cards") {
     const c = { name: cardName(s.lastPick), desc: cardDesc(s.lastPick) };
-    html += `<div id="toast-${s.pickedAt}" class="toast flex items-center">
+    const tAge = now - (s.pickedAt ?? 0); // same rebuild-proof anchoring as the combo counter
+    html += `<div id="toast-${s.pickedAt}" class="toast flex items-center" style="animation:toastin .25s ease-out ${(-tAge).toFixed(0)}ms,toastout .3s ${(2200 - tAge).toFixed(0)}ms forwards">
       ${icon(s.lastPick, 44)}<div><div style="font-size:17px">${c.name ?? ""}</div><div style="font-size:11px;opacity:.85;font-weight:400">${c.desc ?? ""}</div></div></div>`;
   }
 
