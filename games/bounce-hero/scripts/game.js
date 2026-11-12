@@ -689,7 +689,7 @@ function dmgNow(ctx) {
   const S = ctx.self.state;
   return T.baseDamage * (1 + T.damagePerRound * (S.round - 1)) * (1 + 0.25 * (S.skills?.power ?? 0));
 }
-function at(R, delay, fn) { R.q.push({ at: R.t + delay, fn }); }
+function at(R, delay, fn, fx) { R.q.push({ at: R.t + delay, fn, fx: !!fx }); }
 
 // ---------- aim ----------
 const HERO_ART = A("/cdn/value.0cb315f9ebacf5cbec3cddaaefa7608182b680fce150b0340fcd9c5d6b76b5e8.png"), HERO_SIZE = 3.0; // 1.45x after the blind review (he read too small); chibi gunner from behind, facing the board
@@ -1474,15 +1474,15 @@ function winLevel(ctx, R) {
     const p = { x: rnd(ctx, -3.2, 3.2), y: rnd(ctx, 2.6, 4.2), z: rnd(ctx, -6, 1) };
     out(ctx, "fx", { position: p, script: FIREWORK, params: fwHue(hues[i % hues.length]) });
     sound(ctx, "firework-pop-crackle", p, rnd(ctx, 0.85, 1.2), 0.55);
-  });
+  }, true);
   if (starsFor(S) >= 3) { // 完美通关: a second, bigger golden volley once the first dies down
     for (let i = 0; i < 8; i++) at(R, 2.9 + i * 0.18, () => {
       const p = { x: rnd(ctx, -3.4, 3.4), y: rnd(ctx, 3, 4.8), z: rnd(ctx, -6.5, 0.5) };
       out(ctx, "fx", { position: p, script: FIREWORK, params: fwHue(i % 2 ? 85 : 55) });
       out(ctx, "fx", { position: p, script: FIREWORK, params: fwHue(hues[(i * 2) % hues.length]) });
       sound(ctx, "firework-pop-crackle", p, rnd(ctx, 0.75, 1.1), 0.6);
-    });
-    at(R, 2.9, () => sound(ctx, "perfect-clear-cheer-fanfare", { x: 0, y: 1, z: 0 }, 1, 0.9));
+    }, true);
+    at(R, 2.9, () => sound(ctx, "perfect-clear-cheer-fanfare", { x: 0, y: 1, z: 0 }, 1, 0.9), true);
   }
 }
 // a hue in degrees -> bright HDR rgb params for the firework (fx colours take numbers, not a param inside oklch)
@@ -1563,7 +1563,16 @@ export function update(ctx, dt) {
   if (S.paused) return;
   const k = Math.min(dt, 0.05) * (S.speed || 1);
   R.t += k;
-  if (R.q.length) { const due = R.q.filter((e) => e.at <= R.t); R.q = R.q.filter((e) => e.at > R.t); for (const e of due) e.fn(); }
+  // Once the run is decided the world is frozen: queued ram/orb/round callbacks
+  // must not keep mutating the board under the result panel. Only entries marked
+  // fx (the win fireworks) still run; every other pending event is dropped so a
+  // revive does not fire a stale burst.
+  const terminal = S.phase === "over" || S.phase === "win";
+  if (R.q.length) {
+    const due = R.q.filter((e) => e.at <= R.t);
+    R.q = R.q.filter((e) => e.at > R.t && (!terminal || e.fx));
+    for (const e of due) { if ((S.phase === "over" || S.phase === "win") && !e.fx) continue; e.fn(); }
+  }
   // A scheduled ram/orb hit can zero hp after the round already advanced to a
   // player-facing phase. Settle it here — leaving it to nextRound let the
   // player pick cards and fire a full volley at 0 hp.
