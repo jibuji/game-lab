@@ -48,9 +48,11 @@ export function animate(ctx, target, props, opts = {}) {
 }
 
 export function stepTweens(ctx, dt) {
+  // tween 与游戏同钟：update() 每帧 R.t += dt*speed，at() 按此钟结算；墙钟 tween 会让 2x 时伤害先于飞行物落地
+  const sp = ctx.self?.state?.speed || 1;
   ctx._tweens = ctx._tweens.filter((tw) => {
     if (!ctx.objects.has(tw.target.id)) return false;
-    tw.t += dt;
+    tw.t += dt * sp;
     if (tw.t < 0) return true;
     const u = Math.min(1, tw.t / tw.dur);
     const e = (EASE[tw.easing] || EASE.linear)(u);
