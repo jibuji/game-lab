@@ -1,0 +1,717 @@
+{
+ "panyue": {
+  "s1": {
+   "heroId": "panyue",
+   "slot": "s1",
+   "name": "侧盾闯帐",
+   "cast": {
+    "type": "direction",
+    "range": 7.5,
+    "width": 2.2
+   },
+   "param": "dir",
+   "reach": 10.1,
+   "aoeRadius": 2.6,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "physical",
+    "base": "damage",
+    "hits": 1,
+    "interval": 0,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1,
+    "ad": "adRatio"
+   },
+   "cc": [
+    {
+     "kind": "knockup",
+     "duration": 0.75,
+     "value": 0
+    }
+   ],
+   "mobility": {
+    "kind": "dash",
+    "distance": 7.5,
+    "duration": 0.3409090909090909,
+    "wallBlocked": true,
+    "stopsAtHero": true,
+    "destination": "aim"
+   },
+   "delay": 0,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": true,
+   "duration": 0,
+   "lock": 0.3409090909090909,
+   "selfBuffs": [],
+   "immunity": null,
+   "dodgeable": true,
+   "roles": [
+    "engage",
+    "chase"
+   ]
+  },
+  "s2": {
+   "heroId": "panyue",
+   "slot": "s2",
+   "name": "拥盾怒目",
+   "cast": {
+    "type": "self",
+    "radius": 4.5
+   },
+   "param": "none",
+   "reach": 4.5,
+   "aoeRadius": 4.5,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "magic",
+    "base": "damage",
+    "hits": 1,
+    "interval": 0,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1
+   },
+   "cc": [
+    {
+     "kind": "slow",
+     "duration": 2,
+     "value": 0.35
+    }
+   ],
+   "mobility": null,
+   "delay": 0,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": true,
+   "duration": 4,
+   "lock": 0.2,
+   "selfBuffs": [
+    "shield",
+    "panyue_bulwark"
+   ],
+   "immunity": null,
+   "dodgeable": false,
+   "roles": [
+    "defense",
+    "engage"
+   ]
+  },
+  "ult": {
+   "heroId": "panyue",
+   "slot": "ult",
+   "name": "跃盾砸阵",
+   "cast": {
+    "type": "position",
+    "range": 9.5,
+    "radius": 4.5
+   },
+   "param": "pos",
+   "reach": 14,
+   "aoeRadius": 4.5,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "physical",
+    "base": "damage",
+    "hits": 1,
+    "interval": 0,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1,
+    "hp": "hpRatio"
+   },
+   "cc": [
+    {
+     "kind": "knockup",
+     "duration": 1,
+     "value": 0
+    },
+    {
+     "kind": "slow",
+     "duration": 3,
+     "value": 0.4
+    }
+   ],
+   "mobility": {
+    "kind": "leap",
+    "distance": 9.5,
+    "duration": 0.65,
+    "wallBlocked": false,
+    "stopsAtHero": false,
+    "destination": "aim"
+   },
+   "delay": 0.65,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": true,
+   "duration": 3,
+   "lock": 0.65,
+   "selfBuffs": [],
+   "immunity": "unstoppable",
+   "dodgeable": true,
+   "roles": [
+    "engage",
+    "zone"
+   ]
+  }
+ },
+ "chijin": {
+  "s1": {
+   "heroId": "chijin",
+   "slot": "s1",
+   "name": "拦腰一斧",
+   "cast": {
+    "type": "cone",
+    "range": 5.5,
+    "angle": 1.9198621771937625
+   },
+   "param": "dir",
+   "reach": 5.5,
+   "aoeRadius": 5.5,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "physical",
+    "base": "damage",
+    "hits": 1,
+    "interval": 0,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1,
+    "ad": "adRatio"
+   },
+   "cc": [
+    {
+     "kind": "slow",
+     "duration": 1.5,
+     "value": 0.3
+    }
+   ],
+   "mobility": null,
+   "delay": 0.1,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": true,
+   "duration": 0,
+   "lock": 0.25,
+   "selfBuffs": [],
+   "immunity": null,
+   "dodgeable": false,
+   "roles": [
+    "burst",
+    "waveclear"
+   ]
+  },
+  "s2": {
+   "heroId": "chijin",
+   "slot": "s2",
+   "name": "半路杀出",
+   "cast": {
+    "type": "direction",
+    "range": 5.5,
+    "width": 2
+   },
+   "param": "dir",
+   "reach": 6.5,
+   "aoeRadius": 0,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "physical",
+    "base": "damage",
+    "hits": 1,
+    "interval": 0,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1,
+    "ad": "adRatio"
+   },
+   "cc": [],
+   "mobility": {
+    "kind": "dash",
+    "distance": 5.5,
+    "duration": 0.22916666666666666,
+    "wallBlocked": true,
+    "stopsAtHero": false,
+    "destination": "aim"
+   },
+   "delay": 0,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": true,
+   "duration": 4,
+   "lock": 0.22916666666666666,
+   "selfBuffs": [
+    "chijin_blaze"
+   ],
+   "immunity": null,
+   "dodgeable": false,
+   "roles": [
+    "chase",
+    "escape",
+    "steroid"
+   ]
+  },
+  "ult": {
+   "heroId": "chijin",
+   "slot": "ult",
+   "name": "抡圆了砍",
+   "cast": {
+    "type": "self",
+    "radius": 4.2
+   },
+   "param": "none",
+   "reach": 4.2,
+   "aoeRadius": 4.2,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "physical",
+    "base": "damage",
+    "hits": 10,
+    "interval": 0.3,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1,
+    "ad": "adRatio"
+   },
+   "cc": [],
+   "mobility": null,
+   "delay": 0.1,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": true,
+   "duration": 3,
+   "lock": 0,
+   "selfBuffs": [
+    "chijin_spin",
+    "dmg_reduction"
+   ],
+   "immunity": null,
+   "dodgeable": true,
+   "roles": [
+    "burst",
+    "zone",
+    "waveclear"
+   ]
+  }
+ },
+ "xingli": {
+  "s1": {
+   "heroId": "xingli",
+   "slot": "s1",
+   "name": "一弦穿云",
+   "cast": {
+    "type": "direction",
+    "range": 12,
+    "width": 1.3
+   },
+   "param": "dir",
+   "reach": 12.65,
+   "aoeRadius": 0,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "magic",
+    "base": "damage",
+    "hits": 1,
+    "interval": 0,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1,
+    "ap": "apRatio"
+   },
+   "cc": [],
+   "mobility": null,
+   "delay": 0.08000000000000002,
+   "projectileSpeed": 26,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": true,
+   "duration": 0,
+   "lock": 0.2,
+   "selfBuffs": [],
+   "immunity": null,
+   "dodgeable": true,
+   "roles": [
+    "poke",
+    "waveclear"
+   ]
+  },
+  "s2": {
+   "heroId": "xingli",
+   "slot": "s2",
+   "name": "回环收弦",
+   "cast": {
+    "type": "position",
+    "range": 9,
+    "radius": 3.4
+   },
+   "param": "pos",
+   "reach": 12.4,
+   "aoeRadius": 3.4,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "magic",
+    "base": "damage",
+    "hits": 1,
+    "interval": 0,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1,
+    "ap": "apRatio"
+   },
+   "cc": [
+    {
+     "kind": "pull",
+     "duration": 0,
+     "value": 1.6
+    },
+    {
+     "kind": "slow",
+     "duration": 2,
+     "value": 0.45
+    }
+   ],
+   "mobility": null,
+   "delay": 0.6,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": true,
+   "duration": 0,
+   "lock": 0.25,
+   "selfBuffs": [],
+   "immunity": null,
+   "dodgeable": true,
+   "roles": [
+    "engage",
+    "zone",
+    "waveclear"
+   ]
+  },
+  "ult": {
+   "heroId": "xingli",
+   "slot": "ult",
+   "name": "雁落平沙",
+   "cast": {
+    "type": "position",
+    "range": 11,
+    "radius": 5.2
+   },
+   "param": "pos",
+   "reach": 16.2,
+   "aoeRadius": 5.2,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "magic",
+    "base": "damage",
+    "hits": 5,
+    "interval": 0.5,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1,
+    "ap": "apRatio"
+   },
+   "cc": [
+    {
+     "kind": "slow",
+     "duration": 1,
+     "value": 0.3
+    },
+    {
+     "kind": "stun",
+     "duration": 0.75,
+     "value": 0
+    }
+   ],
+   "mobility": null,
+   "delay": 0.5,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": true,
+   "duration": 2.5,
+   "lock": 0.4,
+   "selfBuffs": [],
+   "immunity": null,
+   "dodgeable": true,
+   "roles": [
+    "burst",
+    "zone",
+    "waveclear"
+   ]
+  }
+ },
+ "fengling": {
+  "s1": {
+   "heroId": "fengling",
+   "slot": "s1",
+   "name": "白羽没石",
+   "cast": {
+    "type": "direction",
+    "range": 14,
+    "width": 1.3
+   },
+   "param": "dir",
+   "reach": 14.65,
+   "aoeRadius": 0,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "physical",
+    "base": "damage",
+    "hits": 1,
+    "interval": 0,
+    "repeatRatio": 1,
+    "nonHeroRatio": 0.6,
+    "ad": "adRatio"
+   },
+   "cc": [
+    {
+     "kind": "slow",
+     "duration": 1.5,
+     "value": 0.3
+    }
+   ],
+   "mobility": null,
+   "delay": 0.12,
+   "projectileSpeed": 32,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": true,
+   "hitsNonHeroes": true,
+   "duration": 0,
+   "lock": 0.3,
+   "selfBuffs": [],
+   "immunity": null,
+   "dodgeable": true,
+   "roles": [
+    "poke",
+    "waveclear"
+   ]
+  },
+  "s2": {
+   "heroId": "fengling",
+   "slot": "s2",
+   "name": "飞将腾身",
+   "cast": {
+    "type": "direction",
+    "range": 5,
+    "width": 1.2
+   },
+   "param": "dir",
+   "reach": 5.6,
+   "aoeRadius": 0,
+   "autoAimsEnemy": false,
+   "damage": null,
+   "cc": [],
+   "mobility": {
+    "kind": "dash",
+    "distance": 5,
+    "duration": 0.19230769230769232,
+    "wallBlocked": true,
+    "stopsAtHero": false,
+    "destination": "aim"
+   },
+   "delay": 0,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": false,
+   "duration": 4,
+   "lock": 0.19230769230769232,
+   "selfBuffs": [
+    "haste",
+    "fengling_crit"
+   ],
+   "immunity": null,
+   "dodgeable": false,
+   "roles": [
+    "escape",
+    "steroid"
+   ]
+  },
+  "ult": {
+   "heroId": "fengling",
+   "slot": "ult",
+   "name": "箭锁阴山",
+   "cast": {
+    "type": "position",
+    "range": 11.5,
+    "radius": 5
+   },
+   "param": "pos",
+   "reach": 16.5,
+   "aoeRadius": 5,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "physical",
+    "base": "damage",
+    "hits": 6,
+    "interval": 0.5,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1,
+    "ad": "adRatio"
+   },
+   "cc": [
+    {
+     "kind": "slow",
+     "duration": 0.8,
+     "value": 0.35
+    }
+   ],
+   "mobility": null,
+   "delay": 0.5,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": true,
+   "duration": 3,
+   "lock": 0.4,
+   "selfBuffs": [],
+   "immunity": null,
+   "dodgeable": true,
+   "roles": [
+    "zone",
+    "waveclear",
+    "burst"
+   ]
+  }
+ },
+ "yeque": {
+  "s1": {
+   "heroId": "yeque",
+   "slot": "s1",
+   "name": "风萧易水",
+   "cast": {
+    "type": "direction",
+    "range": 6.5,
+    "width": 2
+   },
+   "param": "dir",
+   "reach": 7.5,
+   "aoeRadius": 0,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "physical",
+    "base": "damage",
+    "hits": 1,
+    "interval": 0,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1,
+    "ad": "adRatio"
+   },
+   "cc": [],
+   "mobility": {
+    "kind": "dash",
+    "distance": 6.5,
+    "duration": 0.21666666666666667,
+    "wallBlocked": true,
+    "stopsAtHero": false,
+    "destination": "aim"
+   },
+   "delay": 0,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": true,
+   "duration": 0,
+   "lock": 0.21666666666666667,
+   "selfBuffs": [],
+   "immunity": null,
+   "dodgeable": false,
+   "roles": [
+    "chase",
+    "burst",
+    "escape",
+    "waveclear"
+   ]
+  },
+  "s2": {
+   "heroId": "yeque",
+   "slot": "s2",
+   "name": "引匕一掷",
+   "cast": {
+    "type": "direction",
+    "range": 9,
+    "width": 1
+   },
+   "param": "dir",
+   "reach": 9.5,
+   "aoeRadius": 0,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "physical",
+    "base": "damage",
+    "hits": 3,
+    "interval": 0,
+    "repeatRatio": 0.5,
+    "nonHeroRatio": 1,
+    "ad": "adRatio"
+   },
+   "cc": [
+    {
+     "kind": "slow",
+     "duration": 1.5,
+     "value": 0.35
+    }
+   ],
+   "mobility": null,
+   "delay": 0.06,
+   "projectileSpeed": 26,
+   "blockedByMinions": true,
+   "stopsAtFirstHero": true,
+   "hitsNonHeroes": true,
+   "duration": 0,
+   "lock": 0.15,
+   "selfBuffs": [],
+   "immunity": null,
+   "dodgeable": true,
+   "roles": [
+    "poke",
+    "burst",
+    "waveclear"
+   ]
+  },
+  "ult": {
+   "heroId": "yeque",
+   "slot": "ult",
+   "name": "卷尽匕现",
+   "cast": {
+    "type": "target",
+    "range": 8
+   },
+   "param": "target",
+   "reach": 8,
+   "aoeRadius": 0,
+   "autoAimsEnemy": true,
+   "damage": {
+    "type": "physical",
+    "base": "damage",
+    "hits": 1,
+    "interval": 0,
+    "repeatRatio": 1,
+    "nonHeroRatio": 1,
+    "ad": "adRatio",
+    "missing": "missingRatio"
+   },
+   "cc": [],
+   "mobility": {
+    "kind": "blink",
+    "distance": 8,
+    "duration": 0.35,
+    "wallBlocked": false,
+    "stopsAtHero": false,
+    "destination": "behindTarget"
+   },
+   "delay": 0.35,
+   "projectileSpeed": 0,
+   "blockedByMinions": false,
+   "stopsAtFirstHero": false,
+   "hitsNonHeroes": false,
+   "duration": 0,
+   "lock": 0.35,
+   "selfBuffs": [],
+   "immunity": "untargetable",
+   "dodgeable": false,
+   "roles": [
+    "execute",
+    "chase",
+    "burst"
+   ]
+  }
+ }
+}

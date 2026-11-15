@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>星陨战纪 · Starfall</title>
+  <meta name="description" content="星陨战纪 Starfall：原创的网页 5v5 MOBA，一名玩家与九个 AI 的三路对决。樊哙、程咬金、王昭君、李广、荆轲同场竞技。" />
+  <meta name="theme-color" content="#070a14" />
+  <style>
+    html, body { margin: 0; height: 100%; background: #070a14; color: #dfe6f2;
+      font: 14px/1.6 "PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif; }
+    #app { position: absolute; inset: 0; overflow: hidden; background: #070a14; }
+    .sf-stage { position: absolute; inset: 0; overflow: hidden; }
+    .sf-boot { position: absolute; inset: 0; display: grid; place-items: center;
+      background: radial-gradient(120% 90% at 50% 8%, #10182e 0%, #070a14 58%); z-index: 10; }
+    .sf-boot__card { text-align: center; min-width: 300px; }
+    .sf-boot__logo { font-size: 30px; letter-spacing: .35em; text-indent: .35em; color: #e8ddc8;
+      text-shadow: 0 0 18px rgba(255, 200, 90, .35); }
+    .sf-boot__bar { margin: 18px auto 10px; width: 260px; height: 4px; border-radius: 2px;
+      background: rgba(255,255,255,.09); overflow: hidden; }
+    .sf-boot__fill { height: 100%; width: 0%; border-radius: 2px;
+      background: linear-gradient(90deg, #6fb7ff, #ffd98a); transition: width .25s ease; }
+    .sf-boot__label { color: #6b7690; font-size: 12px; letter-spacing: .12em; }
+  </style>
+</head>
+<body>
+  <!-- Back to the hub. Authored zh on purpose: site/build.mjs injects the en
+       swap for deployed pages (exact-text match on 返回 game-lab), and the
+       game's own i18n overlay carries the same string for dev servers. -->
+  <a href="https://tot.hk/" style="position:fixed;z-index:40;top:8px;left:8px;font:600 13px/1.3 sans-serif;color:#e8ddc8;background:rgba(3,6,16,.62);padding:6px 8px;border-radius:8px;text-decoration:none">返回 game-lab</a>
+  <div id="app"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
