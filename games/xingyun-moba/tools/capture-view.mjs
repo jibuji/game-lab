@@ -169,7 +169,10 @@ const keyEvent = (type, code, keyCode) =>
     key: code.replace("Key", "").replace("Arrow", ""),
   });
 
-const waitMatch = async (label, capMs = 240000) => {
+// 420s: cold swiftshader scene build + prewarm measured ~280s wall on the
+// bench machine (2026-11-15, .sim/probe-runb.log) — the old 240s cap aborted
+// a run that was slow, not stuck.
+const waitMatch = async (label, capMs = 420000) => {
   const t0 = Date.now();
   let last = "";
   while (Date.now() - t0 < capMs) {
