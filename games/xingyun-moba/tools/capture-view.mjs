@@ -144,8 +144,12 @@ const send = (method, params = {}) => new Promise((res) => {
 
 await send("Page.enable");
 await send("Runtime.enable");
+// --hud asserts the authored zh copy; headless default locale is en and the
+// i18n overlay would translate the screen out from under the assertions. The
+// pin runs per-navigation on the game origin, so it always lands.
 await send("Page.addScriptToEvaluateOnNewDocument", {
-  source: fs.readFileSync(path.join(HERE, "capture-inject.js"), "utf8"),
+  source: fs.readFileSync(path.join(HERE, "capture-inject.js"), "utf8") +
+    (hudMode ? `\ntry { localStorage.setItem("gl.locale", "zh"); } catch {}` : ""),
 });
 
 const evaluate = async (expression) => {
@@ -221,7 +225,12 @@ if (menuMode) {
   const menuUrl = (extra) =>
     `http://127.0.0.1:${servePort}/index.html?quality=${quality}${extra ?? ""}`;
   const nav = async (extra) => {
-    await evaluate(`try { localStorage.clear(); } catch {}`).catch(() => {});
+    // Land on the game origin BEFORE setting the locale: about:blank has an
+    // opaque origin and localStorage writes there fail silently, which left
+    // the first run on the en overlay while later runs got zh.
+    await send("Page.navigate", { url: menuUrl(extra) });
+    await sleep(600);
+    await evaluate(`try { localStorage.clear(); localStorage.setItem("gl.locale", "zh"); } catch {}`).catch(() => {});
     await send("Page.navigate", { url: menuUrl(extra) });
     await sleep(1200);
   };
