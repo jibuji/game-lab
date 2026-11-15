@@ -693,6 +693,8 @@ function boot(): void {
   Hf();
   installDomI18n();
   booted = true;
+  // Original's watchdog marker (__mobaBooted equivalent); boot-bench reads it.
+  (window as unknown as { __portReady: boolean }).__portReady = true;
   exposeDebugHandle();
   const prewarm = (): void => {
     try {
