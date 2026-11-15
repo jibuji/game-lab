@@ -64,6 +64,12 @@ rationale: `games/zombie-attack/src/i18n/index.js`.
   fetch) + a 中/EN toggle in its HUD + an `npm run i18n` static coverage
   check (key parity, zh≠en, no unwired user-visible strings). Run it after
   touching UI strings; a missing key returns the key itself by design.
+- xingyun-moba is the inverted case: its UI lives in generated modules that
+  write zh verbatim, so zh is the source of truth and `src/i18n/index.js`
+  applies en as a DOM overlay (exact + `{1}`-template patterns), with the
+  toggle chip injected into the settings footer. Data copy comes from
+  `src/i18n/generated-copy.js` (regenerate with `node tools/gen-i18n.mjs`
+  after touching `src/data`; en translations live in `tools/copy-en.json`).
 - Canvas-baked text must re-bake on `onLocaleChange` (see zombie-attack
   `src/render/fx.js`).
 - Hub `index.html`/`404.html` are plain HTML: inline script + `data-i18n`
@@ -90,7 +96,7 @@ with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`) and builds each game into
 
 | Games | Toolchain | Hub build treatment |
 |---|---|---|
-| spirehold, tank-rally, zombie-attack, bounce-hero (in `local/`) | Vite | `vite build --base=/games/<name>/` — base is mandatory or assets 404 |
+| spirehold, tank-rally, zombie-attack, xingyun-moba, bounce-hero (in `local/`) | Vite | `vite build --base=/games/<name>/` — base is mandatory or assets 404 |
 | pelican-bike, cargo-deck, drift-circuit | esbuild → single HTML | build, then copy `dist/index.html` verbatim |
 
 Special cases handled in the script:
@@ -149,7 +155,7 @@ Monetization is build-time injected; game sources never change.
 Players send feedback from inside any game; it lands as an issue in
 `jibuji/game-lab`. Two pieces, both shipped:
 
-- **Widget** `site/src/feedback/feedback.js`: one script for all seven games,
+- **Widget** `site/src/feedback/feedback.js`: one script for all eight games,
   copied to `/feedback/feedback.js` and injected before `</body>` of every
   built game page by `site/build.mjs` (same pattern as AdSense, idempotent).
   Shadow DOM, so game CSS cannot reach it. Dyes itself per game with the
