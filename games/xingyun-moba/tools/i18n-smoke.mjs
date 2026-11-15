@@ -1,0 +1,253 @@
+#!/usr/bin/env node
+/**
+ * i18n SMOKE — boot the BUILT game from the hub output tree
+ * (site/dist/games/xingyun-moba/, i.e. the real /games/xingyun-moba/ base)
+ * headless, with the locale forced before load, and assert programmatically:
+ *
+ *   en mode: the title screen and the battle HUD carry NO Chinese text
+ *            (sampled via a TreeWalker over visible text nodes; the gold
+ *            星陨战纪 logo is the one documented exception — a four-glyph
+ *            brand mark that cannot be translated per-character)
+ *   zh mode: Chinese is present again
+ *   the 中/EN chip in the settings footer switches locale live and persists
+ *
+ * Screenshots land in --out (default .sim/views-8).
+ *
+ *   node tools/i18n-smoke.mjs [--dist ../../site/dist] [--out .sim/views-8] [--quality low]
+ */
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import { join } from "node:path";
+import path from "node:path";
+import os from "node:os";
+import url from "node:url";
+
+const HERE = path.dirname(url.fileURLToPath(import.meta.url));
+const GAME = path.resolve(HERE, "..");
+const REPO = path.resolve(GAME, "..", "..");
+const CHROME = join(os.homedir(), "AppData/Local/ms-playwright/chromium-1148/chrome-win/chrome.exe");
+
+const args = {};
+for (let i = 2; i < process.argv.length; i++) {
+  if (!process.argv[i].startsWith("--")) continue;
+  const key = process.argv[i].slice(2);
+  const next = process.argv[i + 1];
+  if (next === undefined || next.startsWith("--")) args[key] = true;
+  else { args[key] = next; i++; }
+}
+const dist = path.resolve(GAME, args.dist ?? "../../site/dist");
+const outDir = path.resolve(GAME, args.out ?? ".sim/views-8");
+const quality = args.quality ?? "low";
+fs.mkdirSync(outDir, { recursive: true });
+
+if (!fs.existsSync(path.join(dist, "games", "xingyun-moba", "index.html"))) {
+  console.error(`no built game at ${dist}/games/xingyun-moba/ — run node site/build.mjs first`);
+  process.exit(1);
+}
+
+// serve the hub dist root so the game runs at its real /games/xingyun-moba/ path
+const server = http.createServer((req, res) => {
+  const rel = decodeURIComponent(req.url.split("?")[0]);
+  const file = path.join(dist, rel === "/" || rel.endsWith("/") ? path.join(rel, "index.html") : rel);
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404); res.end("nope"); return; }
+    const type = file.endsWith(".html") ? "text/html; charset=utf-8"
+      : file.endsWith(".css") ? "text/css" : file.endsWith(".json") ? "application/json"
+      : "application/javascript";
+    res.writeHead(200, { "Content-Type": type });
+    res.end(data);
+  });
+});
+const servePort = Number(args.port ?? 8952);
+await new Promise((r) => server.listen(servePort, "127.0.0.1", r));
+
+const PORT = 9960 + Math.floor(Math.random() * 200);
+const udd = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-smoke-"));
+const chrome = spawn(CHROME, [
+  "--headless=new", "--remote-debugging-port=" + PORT,
+  "--enable-unsafe-swiftshader", "--use-angle=swiftshader",
+  "--user-data-dir=" + udd, "--no-first-run", "--no-default-browser-check",
+  "--window-size=1400,900", "about:blank",
+], { stdio: "ignore" });
+const cleanup = () => { try { chrome.kill(); } catch {} server.close(); };
+process.on("exit", cleanup);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let ws = null;
+for (let i = 0; i < 80 && !ws; i++) {
+  await sleep(300);
+  try {
+    const r = await fetch(`http://127.0.0.1:${PORT}/json/list`);
+    if (!r.ok) continue;
+    const page = (await r.json()).find((t) => t.type === "page");
+    if (page) ws = new WebSocket(page.webSocketDebuggerUrl);
+  } catch {}
+}
+if (!ws) { console.error("devtools never came up"); process.exit(1); }
+await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+let mid = 0;
+const pending = new Map();
+const consoleLogs = [];
+ws.onmessage = (ev) => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); return; }
+  if (m.method === "Runtime.consoleAPICalled") {
+    consoleLogs.push((m.params.args ?? []).map((a) => a.value ?? a.description ?? "").join(" "));
+  } else if (m.method === "Runtime.exceptionThrown") {
+    consoleLogs.push(`[exception] ${m.params.exceptionDetails?.exception?.description ?? ""}`);
+  }
+};
+const send = (method, params = {}) => new Promise((res) => {
+  const id = ++mid; pending.set(id, res);
+  ws.send(JSON.stringify({ id, method, params }));
+});
+await send("Page.enable");
+await send("Runtime.enable");
+// headless swiftshader cannot create WebGL contexts with tuning attributes
+// (see AGENTS.md) — capture-inject.js strips them in the TEST env only
+await send("Page.addScriptToEvaluateOnNewDocument", {
+  source: fs.readFileSync(path.join(HERE, "capture-inject.js"), "utf8"),
+});
+
+const evaluate = async (expression) => {
+  const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+  if (r.result?.exceptionDetails) throw new Error("eval failed: " + (r.result.exceptionDetails.exception?.description ?? ""));
+  return r.result?.result?.value;
+};
+const shot = async (name) => {
+  const data = await send("Page.captureScreenshot", { format: "png" });
+  const file = path.join(outDir, name);
+  fs.writeFileSync(file, Buffer.from(data.result.data, "base64"));
+  console.log("saved", file);
+};
+const results = [];
+const gate = (name, ok, detail) => {
+  results.push({ name, ok });
+  console.log(`GATE ${ok ? "PASS" : "FAIL"} ${name}: ${detail}`);
+};
+const GAME_URL = `http://127.0.0.1:${servePort}/games/xingyun-moba/index.html`;
+
+// Locale is chosen through the SHARED storage key on the game's own origin:
+// load once, set the stored choice, reload — no script injection, so every
+// later navigation reads exactly what a real player's browser would.
+
+/** every visible text node under root, CJK only, excluding the brand logo */
+const CJK_PROBE = `(() => {
+  const cjk = /[\\u3000-\\u30ff\\u3400-\\u9fff\\uf900-\\ufaff\\ufe30-\\ufe4f\\uff00-\\uffef]/;
+  const roots = document.querySelectorAll(".sf-home, .sf-select, .sf-loading, .sf-hud, .sf-dialog, .sf-result, .sf-hud__coach");
+  const hits = [];
+  const walk = (el) => {
+    for (const node of el.childNodes) {
+      if (node.nodeType === 3) {
+        if (cjk.test(node.nodeValue)) hits.push(node.nodeValue.trim());
+      } else if (node.nodeType === 1 && !node.closest(".sf-logo__name") && !node.closest(".sf-lang-chip")) {
+        const cs = getComputedStyle(node);
+        if (cs.display !== "none" && cs.visibility !== "hidden") walk(node);
+      }
+    }
+  };
+  roots.forEach(walk);
+  return hits.slice(0, 12);
+})()`;
+
+const waitFor = async (label, expr, capMs = 120000) => {
+  const t0 = Date.now();
+  let last = null;
+  while (Date.now() - t0 < capMs) {
+    last = await evaluate(expr).catch(() => null);
+    if (last) return true;
+    await sleep(800);
+  }
+  console.error(`[${label}] timed out, last=${JSON.stringify(last)}`);
+  return false;
+};
+
+// ---- run A: en title screen -------------------------------------------------
+await send("Page.navigate", { url: GAME_URL + "?quality=" + quality });
+await sleep(2500);
+await evaluate(`try { localStorage.setItem("gl.locale", "en"); } catch {}`);
+await send("Page.navigate", { url: GAME_URL + "?quality=" + quality });
+await waitFor("en title", `!!document.querySelector(".sf-home") && document.querySelector(".sf-home .sf-btn__label")`);
+await sleep(1500);
+const titleEn = await evaluate(`(() => ({
+  locale: document.documentElement.dataset.locale,
+  lang: document.documentElement.lang,
+  labels: [...document.querySelectorAll(".sf-home .sf-btn__label")].map((e) => e.textContent.trim()),
+  guide: document.querySelector(".sf-home__guide")?.textContent.trim() ?? "",
+  footer: document.querySelector(".sf-home__foot")?.textContent.trim() ?? "",
+  cjk: ${CJK_PROBE},
+}))()`);
+gate("(a) en title screen",
+  titleEn.locale === "en" && titleEn.labels.includes("Start match") && titleEn.labels.includes("Settings")
+    && titleEn.guide.startsWith("Tutorial") && titleEn.footer.includes("1 player + 9 AI") && titleEn.cjk.length === 0,
+  `labels=${JSON.stringify(titleEn.labels)} guide=${titleEn.guide} footer=${titleEn.footer} cjk=${JSON.stringify(titleEn.cjk)}`);
+await shot("a-title-en.png");
+
+// ---- run B: en settings panel + chip, live toggle to zh ---------------------
+await evaluate(`[...document.querySelectorAll(".sf-home .sf-btn")].find((b) => b.textContent.includes("Settings")).click()`);
+await waitFor("en settings", `!!document.querySelector(".sf-dialog--settings .sf-settings")`);
+await sleep(800);
+const chipEn = await evaluate(`(() => {
+  const chip = document.querySelector(".sf-settings__foot .sf-lang-chip");
+  const pressed = chip?.querySelector('[data-l="en"]')?.getAttribute("aria-pressed");
+  const cjk = ${CJK_PROBE};
+  return { present: !!chip, pressed, cjk };
+})()`);
+gate("(b) en settings + chip pressed", chipEn.present && chipEn.pressed === "true" && chipEn.cjk.length === 0,
+  `chip=${chipEn.present} pressed=${chipEn.pressed} cjk=${JSON.stringify(chipEn.cjk)}`);
+await shot("b-settings-en.png");
+
+// flip to zh through the chip
+await evaluate(`document.querySelector('.sf-settings__foot .sf-lang-chip [data-l="zh"]').click()`);
+await sleep(900);
+const chipZh = await evaluate(`(() => ({
+  locale: document.documentElement.dataset.locale,
+  zhPressed: document.querySelector('.sf-settings__foot .sf-lang-chip [data-l="zh"]')?.getAttribute("aria-pressed"),
+  headings: [...document.querySelectorAll(".sf-dialog--settings .sf-heading")].map((e) => e.textContent.trim()),
+  stored: localStorage.getItem("gl.locale"),
+}))()`);
+gate("(c) chip flips to zh live + persists",
+  chipZh.locale === "zh" && chipZh.zhPressed === "true" && chipZh.stored === "zh"
+    && chipZh.headings.includes("对战辅助") && chipZh.headings.includes("画面") && chipZh.headings.includes("声音"),
+  `locale=${chipZh.locale} headings=${JSON.stringify(chipZh.headings)} stored=${chipZh.stored}`);
+await shot("c-settings-zh.png");
+
+// ---- run D: zh battle (stored choice zh from run C), then flip back to en ---
+await send("Page.navigate", { url: GAME_URL + `?quality=${quality}&skipmenu=1&seed=42` });
+if (!(await waitFor("zh battle", `window.__port && window.__port.phase === "match"`, 420000))) process.exit(2);
+await sleep(3000);
+const battleZh = await evaluate(`(() => ({ cjk: ${CJK_PROBE}, locale: document.documentElement.dataset.locale }))()`);
+gate("(d) zh battle shows Chinese", battleZh.locale === "zh" && battleZh.cjk.length > 0,
+  `locale=${battleZh.locale} cjkSample=${JSON.stringify(battleZh.cjk.slice(0, 4))}`);
+await shot("d-battle-zh.png");
+
+// stored choice is zh; a fresh page (no before-load script override beyond it) boots zh —
+// now flip the STORED choice back to en and reload to prove persistence end to end
+await evaluate(`try { localStorage.setItem("gl.locale", "en"); } catch {}`);
+await send("Page.navigate", { url: GAME_URL + `?quality=${quality}&skipmenu=1&seed=42` });
+if (!(await waitFor("en battle", `window.__port && window.__port.phase === "match"`, 420000))) process.exit(2);
+await sleep(3000);
+const battleEn = await evaluate(`(() => ({ cjk: ${CJK_PROBE}, locale: document.documentElement.dataset.locale }))()`);
+gate("(e) en battle fully English (persisted choice)", battleEn.locale === "en" && battleEn.cjk.length === 0,
+  `locale=${battleEn.locale} cjk=${JSON.stringify(battleEn.cjk)}`);
+await shot("e-battle-en.png");
+
+// known zh strings must be absent from the whole battle DOM
+const zhAbsent = await evaluate(`(() => {
+  const text = document.body.innerText;
+  return ["阵亡", "商店", "战况", "回城中", "秒后复活"].filter((s) => text.includes(s));
+})()`);
+gate("(f) known zh strings absent in en battle", zhAbsent.length === 0, JSON.stringify(zhAbsent));
+
+const benign = /WebGL|swiftshader|SwiftShader|GPU stall|Autofocus|Deprecation|GroupMarkerNotSet|downloadable font|throttling|Slow network|fontconfig|ERR_/i;
+let bad = 0;
+for (const line of consoleLogs) {
+  if (/^\[exception\]/.test(line) && !benign.test(line)) { bad++; console.log("  " + line.slice(0, 240)); }
+}
+gate("console exceptions (beyond known-benign)", bad === 0, `${bad} of ${consoleLogs.length} lines`);
+
+fs.writeFileSync(path.join(outDir, "i18n-smoke.json"), JSON.stringify(results, null, 1));
+console.log("results:", results.map((r) => `${r.ok ? "PASS" : "FAIL"} ${r.name}`).join(" | "));
+cleanup();
+process.exit(results.every((r) => r.ok) ? 0 : 2);

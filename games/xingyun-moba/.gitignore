@@ -1,0 +1,13 @@
+node_modules
+dist
+.vite-cache/
+.sim/
+
+# Original ground truth: the sanwan.ai single-file game + its beautified bundle.
+# Large, third-party-sourced, and not needed to build — tracked data lives in
+# src/data/*.json (regenerate with tools/extract-data.mjs against this file).
+recon/original/
+
+# Recorded trajectories are run artifacts; parity baselines get re-recorded
+# from the live original with tools/record-original.mjs.
+traj-*.jsonl

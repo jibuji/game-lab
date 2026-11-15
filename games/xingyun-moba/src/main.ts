@@ -1,0 +1,713 @@
+// App shell (original Xq 77534 + I 77744 + Uq 77073): the phase loop
+// title ⇄ hero select → loading → battle → result → again|title, with a
+// per-run token (run id) + AbortController guard against stale runs, the
+// staged view build with the original progress labels, and window.__port
+// mirroring __moba. Slice 6c adds the DOM menus ($H/BH/RH/XH/QH) and the
+// tutorial coach (q4/oG, generated coachUi). Slice 7 replaces the audio
+// stub with the real DT director (zT) — unlock on first gesture, volumes
+// from the settings store.
+import { createSim } from "./sim/sim";
+import type { Sim, SimEvent } from "./sim/types";
+// i18n first: resolves gl.locale / navigator.languages before any menu builds,
+// and installs the zh->en DOM overlay (slice 8).
+import { installDomI18n } from "./i18n/index.js";
+import { Hq, qq, debugFlags } from "./app/params";
+import { Sq, rafEnv } from "./app/loop";
+import { PI, type ModuleFactory } from "./view/modules";
+import { moduleFactories } from "./view/viewModules";
+import type { ViewContext } from "./view/context";
+import type { TerrainStateLike } from "./view/types";
+import { createSettings, type SettingsStore } from "./app/settings";
+import { createHud, type HudHost, type HudRoot } from "./ui/hud";
+import { Hf, Zn } from "./ui/generated/uiKit";
+import { pH } from "./ui/generated/icons";
+import { xB, F8, j1, c4, gB } from "./ui/generated/portraits3d";
+import { $H } from "./ui/generated/menuTitle";
+import { XH } from "./ui/generated/menuLoading";
+import { QH } from "./ui/generated/menuResult";
+import { zT, type DT, type AudioState } from "./audio/director";
+
+const appRoot = document.getElementById("app") ?? document.body;
+
+// Loading-screen handle (XH's return). The original's setProgress takes the
+// label optionally (Uq's staged progress callbacks pass only the fraction).
+interface LoadingHandle {
+  setProgress(p: number, label?: string): void;
+  close(): void;
+}
+
+// Sim state as the HUD/minimap see it: terrain shape plus the live scalars
+// the HUD top bar and death overlay read, plus the fields the audio director
+// consumes (config/areas).
+type HudStateLike = TerrainStateLike & {
+  time: number;
+  tick: number;
+  nextWaveIn: number;
+  wave: number;
+  over: boolean;
+  winner: number | null;
+  endTime?: number;
+  teams: { kills: number; towersDestroyed: number; gold: number }[];
+  config: { seed: number; playerHero: string };
+  areas: { id: number; team: number; pos: { x: number; y: number } }[];
+};
+
+interface Choice {
+  heroId: string;
+  difficulty: string;
+}
+
+// Audio director (DT 9062 via zT 9636): self-unlocks on the first gesture
+// (pointerdown/touchend/keydown), lazily builds ctx + Ny mixer + Ky music.
+const audio: DT = zT();
+
+// --script <path>: parity-harness command list {tick, id, cmd}; fetched
+// relative to the page so the capture rig can serve fixtures alongside dist.
+async function loadScriptRows(file: string | null): Promise<{ tick: number; id: number; cmd: { type: string } }[]> {
+  if (!file) return [];
+  try {
+    const res = await fetch(file);
+    const rows = (await res.json()) as { tick: number; id: number; cmd: { type: string } }[];
+    return rows
+      .map((row, order) => ({ row, order }))
+      .sort((a, b) => a.row.tick - b.row.tick || a.order - b.order)
+      .map((e) => e.row);
+  } catch (err) {
+    console.warn("[moba] script load failed", file, err);
+    return [];
+  }
+}
+
+// _y (76901): app shell CSS — the match stage wrapper. (The original block
+// also carries the app-layer error-dialog styles, not ported in this slice.)
+function injectAppStyle(): void {
+  Zn(
+    "sf-app-style",
+    `.sf-match { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #070a14; }
+.sf-stage { position: absolute; inset: 0; overflow: hidden; }`,
+  );
+}
+
+// R (77743) / X6 (77070): timed and frame-aligned yields.
+const R = (ms: number): Promise<void> => new Promise((resolve) => window.setTimeout(resolve, ms));
+function zc(): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (): void => {
+      if (!done) {
+        done = true;
+        resolve();
+      }
+    };
+    requestAnimationFrame(() => window.setTimeout(finish, 0));
+    window.setTimeout(finish, 160);
+  });
+}
+
+// Prewarm through the engine's staged generator (RI.prewarmStages 28850).
+async function prewarmAsync(view: ViewContext, onProgress: (p: number) => void): Promise<void> {
+  const gen = view.prewarmStages();
+  for (;;) {
+    const r = gen.next();
+    if (r.done) return;
+    onProgress(Math.max(0, Math.min(1, r.value)));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+}
+
+// dl (77051): staged load fractions + shell timing constants.
+const dl = { world: 0.05, scene: 0.2, warm: 0.5, hud: 0.92 };
+const Cq = 2600; // over → finished delay
+const Lq = 1200; // minimum loading-screen time
+const Pq = 1500; // portrait prewarm timeout
+
+interface OutcomeQuit {
+  kind: "quit";
+}
+interface OutcomeFinished {
+  kind: "finished";
+  state: unknown;
+  endTime: number;
+}
+
+interface Session {
+  config: { seed: number; playerHero: string; difficulty: string; autoPlay: boolean; autoBuy: boolean };
+  sim: Sim;
+  state: HudStateLike;
+  view: ViewContext;
+  loop: Sq;
+  hud: HudRoot | null;
+  stage: HTMLElement;
+  finished: Promise<OutcomeQuit | OutcomeFinished>;
+  disposeHud(): void;
+  halt(): void;
+  dispose(): void;
+}
+
+// App-shell state (Xq locals 77542-77552).
+const params = Hq(location.search, location.hash);
+const debug = debugFlags();
+let phase: "boot" | "menu" | "loading" | "match" | "result" = "boot";
+let runId = 0;
+let guard: { cancelled: boolean } = { cancelled: false };
+let abort = new AbortController();
+let session: Session | null = null;
+let matches = 0;
+let booted = false;
+let pendingDispose: (() => void) | null = null;
+
+const settings: SettingsStore = createSettings(params.quality ?? undefined);
+
+// Volumes follow the settings store (updateSettings -> DT.setVolumes, 77663):
+// apply once at boot so saved volumes reach the mixer even before the first
+// updateSettings, then on every change.
+const applyVolumes = (): void => {
+  const s = settings.getSettings();
+  audio.setVolumes({ master: s.masterVolume, sfx: s.sfxVolume, music: s.musicVolume });
+};
+applyVolumes();
+settings.subscribe(applyVolumes);
+
+// menuHost E (77682): what the menu surfaces + result screen may touch.
+const menuHost = {
+  getSettings: () => settings.getSettings(),
+  updateSettings: (partial: Record<string, unknown>) => settings.updateSettings(partial as never),
+  audio,
+  portrait: (id: string): string => {
+    try {
+      return xB(id);
+    } catch (err) {
+      console.warn(err);
+      return "";
+    }
+  },
+  createHeroPreview: gB,
+};
+
+function setPhase(p: "boot" | "menu" | "loading" | "match" | "result"): void {
+  phase = p;
+}
+
+// x (77557): deferred renderer disposal (idle callback after a 2-frame gap).
+function disposeSessionDeferred(s: Session): void {
+  let done = false;
+  const run = (): void => {
+    if (done) return;
+    done = true;
+    if (pendingDispose === run) pendingDispose = null;
+    try {
+      s.dispose();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+  pendingDispose = run;
+  const fire = (): void => {
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 1500 });
+    else window.setTimeout(run, 0);
+  };
+  window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(fire)), 1100);
+}
+
+function flushDeferredDispose(): void {
+  const run = pendingDispose;
+  pendingDispose = null;
+  run?.();
+}
+
+// Uq (77073): battle stage — sim + staged view + HUD + loop, resolving
+// `finished` on quit (hud settings panel) or 2.6 s after state.over.
+async function startMatch(
+  choice: Choice,
+  opts: { seed: number; autoPlay: boolean; speed: number; fastLoad: boolean },
+  runGuard: { cancelled: boolean },
+): Promise<Session | null> {
+  setPhase("loading");
+  const t0 = performance.now();
+  const loading = XH(appRoot, choice, menuHost) as unknown as LoadingHandle;
+  const matchRoot = document.createElement("div");
+  matchRoot.className = "sf-match";
+  const stage = document.createElement("div");
+  stage.className = "sf-stage";
+  matchRoot.appendChild(stage);
+
+  let hud: HudRoot | null = null;
+  let viewRef: ViewContext | null = null;
+  let matchGone = false;
+  const teardownMatch = (): void => {
+    if (matchGone) return;
+    matchGone = true;
+    try {
+      hud?.dispose();
+    } catch (err) {
+      console.error(err);
+    }
+    try {
+      viewRef?.dispose();
+    } catch (err) {
+      console.error(err);
+    }
+    matchRoot.remove();
+    loading.close();
+  };
+  const cancelled = (): boolean => {
+    if (runGuard.cancelled) {
+      teardownMatch();
+      return true;
+    }
+    return false;
+  };
+
+  try {
+    // --- sim (Mq) -----------------------------------------------------------
+    loading.setProgress(dl.world, "集结双方英雄…");
+    await zc();
+    if (cancelled()) return null;
+    const quality = settings.getSettings().quality;
+    const sim = createSim(
+      {
+        seed: opts.seed,
+        playerHero: choice.heroId,
+        difficulty: choice.difficulty,
+        autoPlay: opts.autoPlay,
+        autoBuy: settings.getSettings().autoBuy,
+      },
+      { noBots: !opts.autoPlay },
+    );
+    const state = sim.state as unknown as HudStateLike;
+    // The view consumes a plain-map view of the sim state (Lane objects → pts).
+    const lanes = state.map.lanes as unknown as { top: { pts: unknown[] }; mid: { pts: unknown[] }; bot: { pts: unknown[] } };
+    const flatMap = {
+      ...state.map,
+      lanes: { top: lanes.top.pts, mid: lanes.mid.pts, bot: lanes.bot.pts },
+    } as unknown as TerrainStateLike["map"];
+    // HUD/live-state mirror: same array references as sim.state (units/heroes/
+    // teams mutate in place), with map.lanes flattened for the minimap. Top
+    // level scalars are refreshed from sim.state each frame (below).
+    const hudState = { ...(state as unknown as HudStateLike), map: flatMap } as HudStateLike;
+    const refreshHudState = (): void => {
+      hudState.time = state.time;
+      hudState.tick = state.tick;
+      hudState.playerId = state.playerId;
+      hudState.nextWaveIn = state.nextWaveIn;
+      hudState.wave = state.wave;
+      hudState.over = state.over;
+      hudState.winner = state.winner;
+      hudState.endTime = state.endTime;
+    };
+    const viewState = { ...(state as unknown as TerrainStateLike), map: flatMap } as TerrainStateLike;
+    loading.setProgress(dl.scene, "铺展星陨高原…");
+    await zc();
+    if (cancelled()) return null;
+    appRoot.appendChild(matchRoot);
+
+    // --- staged view build (qM/PI) + prewarm with progress ------------------
+    const sceneStart = dl.scene;
+    const sceneEnd = dl.warm;
+    const warmEnd = dl.hud;
+    // ?only=units,fx — bisect lever for the headless capture rig.
+    const search = new URLSearchParams(location.search);
+    const only = search.get("only");
+    const onlySet = only ? new Set(only.split(",")) : null;
+    const factories: ModuleFactory[] = moduleFactories().filter((_, i) => {
+      if (!onlySet) return true;
+      return onlySet.has(["terrain", "units", "fx", "overlay"][i]);
+    });
+    const hudOn = !search.get("nohud");
+    viewRef = await PI(
+      stage,
+      viewState,
+      { quality, headless: debug.headless },
+      factories,
+      (p) => loading.setProgress(sceneStart + (sceneEnd - sceneStart) * Math.max(0, Math.min(1, p))),
+    );
+    const view = viewRef as ViewContext;
+    if (debug.topView) view.rig.setTopView(true);
+    loading.setProgress(dl.warm, "点亮星辉与光影…");
+    await zc();
+    if (cancelled()) return null;
+    view.update(0, 1, []);
+    await prewarmAsync(view, (p) => loading.setProgress(sceneEnd + (warmEnd - sceneEnd) * p, "点亮星辉与光影…"));
+    view.update(0, 1, []);
+    loading.setProgress(dl.hud, "布置战斗界面…");
+    await zc();
+    if (cancelled()) return null;
+
+    // --- scripted commands (parity harness --script) -------------------------
+    const scriptRows = await loadScriptRows(params.script);
+    let nextRow = 0;
+    const applyScript = (): void => {
+      while (nextRow < scriptRows.length && scriptRows[nextRow].tick <= state.tick) {
+        const row = scriptRows[nextRow++];
+        sim.command(row.id, row.cmd as never);
+      }
+    };
+
+    // --- HUD (FG 68927) ------------------------------------------------------
+    Hf();
+    const unitsModule = view.getModule("units") as
+      | { pickUnit(x: number, y: number, state: unknown): number }
+      | undefined;
+    const fxModule = view.getModule("fx") as { setAim(aim: unknown): void } | undefined;
+    const heroIds = (state.heroes as { heroId?: string }[]).map((h) => h.heroId as string);
+    // Prewarm the 3D portraits with the original 1.5 s timeout; xB falls back
+    // to the silhouette when WebGL is unavailable and F8 keeps going on idle.
+    await Promise.race([
+      pH({ portrait: (id: string) => xB(id) }, heroIds),
+      new Promise<void>((resolve) => window.setTimeout(resolve, Pq)),
+    ]);
+    await zc();
+    if (cancelled()) return null;
+
+    // finished promise (Uq 77132): quit via hud, finished via loop-over timer.
+    let resolveFinished: (o: OutcomeQuit | OutcomeFinished) => void = () => {};
+    const finished = new Promise<OutcomeQuit | OutcomeFinished>((resolve) => {
+      resolveFinished = resolve;
+    });
+    let finishedDone = false;
+    const finish = (o: OutcomeQuit | OutcomeFinished): void => {
+      if (!finishedDone) {
+        finishedDone = true;
+        resolveFinished(o);
+      }
+    };
+
+    // pause coordination (Uq 77147): keys "hud"/"context" in one set.
+    const pauseKeys = new Set<string>();
+    let inputOn = false;
+    let disposedHud = false;
+    const syncPause = (): void => {
+      const blocked = pauseKeys.size > 0;
+      loop.setPaused(blocked);
+      hud?.setInputEnabled(inputOn && !blocked);
+    };
+    const setPause = (key: string, paused: boolean): void => {
+      if (paused) pauseKeys.add(key);
+      else pauseKeys.delete(key);
+      syncPause();
+    };
+
+    let dead = false;
+    let deathFade = 0;
+
+    const host: HudHost = {
+      command: (cmd) => sim.command(state.playerId, cmd as never),
+      setAim: (aim) => fxModule?.setAim(aim),
+      screenToGround: (x, y) => view.screenToGround(x, y),
+      worldToScreen: (x, y, z) => {
+        const out = { x: 0, y: 0, visible: false };
+        view.worldToScreen(x, y, z, out);
+        return out;
+      },
+      pickUnit: (x, y) => (unitsModule ? unitsModule.pickUnit(x, y, state) : -1),
+      setCameraPeek: (pos) => view.rig.setPeek(pos ? pos.x : null, pos ? pos.y : 0),
+      setPaused: (paused) => setPause("hud", paused),
+      quit: () => finish({ kind: "quit" }),
+      getSettings: () => settings.getSettings(),
+      updateSettings: (partial) => settings.updateSettings(partial as never),
+      getFps: () => view.getStats().fps,
+      audio,
+      portrait: (id) => xB(id),
+    };
+    if (hudOn) {
+      hud = createHud(appRoot, host, hudState, {
+        dimTarget: stage,
+        inputEnabled: false,
+        onDeathChange: (d) => {
+          dead = d;
+        },
+      });
+    }
+    void F8;
+
+    // cameraShake setting → rig (Uq 77123/77268)
+    view.rig.shakeEnabled = settings.getSettings().cameraShake;
+    const unsubSettings = settings.subscribe((saved) => {
+      view.rig.shakeEnabled = saved.cameraShake;
+      if (saved.quality !== undefined && saved.quality !== quality) view.engine.setQuality(saved.quality);
+      if (!state.over) sim.command(state.playerId, { type: "autoBuy", enabled: saved.autoBuy } as never);
+    });
+
+    // --- loop (Sq 76807) with the original budgets ---------------------------
+    const fast = opts.speed > 1;
+    let overAt = -1;
+    const loop = new Sq(
+      {
+        step: () => {
+          sim.step();
+          applyScript();
+        },
+        drain: () => sim.drainEvents() as unknown as { type: string }[],
+        events: (events) => {
+          for (const m of view.modules) m.handleEvents?.(events as SimEvent[], viewState);
+          if (hud && !disposedHud) hud.handleEvents(events as unknown[], hudState);
+          audio.handleEvents(events as never, state as unknown as AudioState);
+        },
+        frame: (info) => {
+          view.frame.time = state.time;
+          refreshHudState();
+          // death grade fade (Iq = .6 s ramp toward dead && !over)
+          const target = dead && !state.over ? 1 : 0;
+          if (deathFade !== target) {
+            const step = info.dt / 0.6;
+            deathFade = deathFade < target ? Math.min(target, deathFade + step) : Math.max(target, deathFade - step);
+            view.engine.setDeathTint(deathFade);
+          }
+          view.update(info.dt, info.alpha, []);
+          if (hud && !disposedHud) hud.update(hudState, info.dt);
+          if (!info.paused) audio.update(state as unknown as AudioState, info.dt);
+          if (state.over) {
+            if (overAt < 0) {
+              overAt = info.now;
+              loop.speed = 1;
+            } else if (info.now - overAt >= Cq) {
+              finish({ kind: "finished", state: hudState, endTime: state.endTime ?? state.time });
+            }
+          }
+        },
+        error: (err) => {
+          // onLoopError contract: console.error for now; the dialog comes later.
+          console.error("[moba] loop error", err);
+        },
+      },
+      rafEnv(),
+      {
+        stepDt: 1 / 30,
+        maxFrameDt: fast ? 1.0 : 0.25,
+        maxSteps: fast ? 30 : 6,
+        speed: opts.speed,
+        gapResetSec: 5,
+        simBudgetMs: fast ? 240 : 80,
+      },
+    );
+
+    let halted = false;
+    const config = {
+      seed: opts.seed,
+      playerHero: choice.heroId,
+      difficulty: choice.difficulty,
+      autoPlay: opts.autoPlay,
+      autoBuy: settings.getSettings().autoBuy,
+    };
+    const s: Session = {
+      config,
+      sim,
+      state: hudState,
+      view,
+      loop,
+      hud,
+      stage,
+      finished,
+      disposeHud() {
+        if (disposedHud) return;
+        disposedHud = true;
+        try {
+          hud?.dispose();
+        } catch (err) {
+          console.error(err);
+        }
+        hud = null;
+      },
+      halt() {
+        if (halted) return;
+        halted = true;
+        loop.stop();
+        finish({ kind: "quit" });
+        unsubSettings();
+        s.disposeHud();
+        try {
+          audio.update(null, 0);
+        } catch (err) {
+          console.error(err);
+        }
+      },
+      dispose() {
+        s.halt();
+        teardownMatch();
+      },
+    };
+
+    refreshHudState();
+    hud?.update(hudState, 0);
+    loading.setProgress(1, "进入战场");
+    const minLoad = opts.fastLoad ? 0 : Lq - (performance.now() - t0);
+    if (minLoad > 0) await R(minLoad);
+    await zc();
+    if (cancelled()) return null;
+    audio.setMusic("battle");
+    loading.close();
+    setPhase("match");
+    inputOn = true;
+    syncPause();
+    loop.start();
+    exposeDebugHandle();
+    return s;
+  } catch (err) {
+    teardownMatch();
+    throw err;
+  }
+}
+
+// window.__port — port equivalent of the original's window.__moba surface.
+function exposeDebugHandle(): void {
+  (window as unknown as { __port: unknown }).__port = {
+    get phase() {
+      return phase;
+    },
+    get state() {
+      return session?.sim.state ?? null;
+    },
+    get world() {
+      return session?.sim ?? null;
+    },
+    get renderer() {
+      return session?.view.engine ?? null;
+    },
+    get view() {
+      return session?.view ?? null;
+    },
+    get loop() {
+      return session?.loop ?? null;
+    },
+    get hud() {
+      return session?.hud ?? null;
+    },
+    get session() {
+      return session;
+    },
+    get settings() {
+      return settings.getSettings();
+    },
+    get audio() {
+      return audio;
+    },
+    updateSettings: (partial: Record<string, unknown>) => settings.updateSettings(partial as never),
+    get stats() {
+      return session?.view.getStats() ?? { fps: 0, drawCalls: 0, triangles: 0 };
+    },
+    portrait: (id: string) => xB(id),
+    portraitStats: () => ({ cached: j1.size, webglFailed: c4 }),
+    get config() {
+      return session?.config ?? null;
+    },
+    get matches() {
+      return matches;
+    },
+    errors: [] as string[],
+    restart: p,
+  };
+}
+
+// p (77578): restart — tear the current run down and re-enter the title.
+function p(): void {
+  if (!booted) {
+    try {
+      location.reload();
+    } catch {
+      /* ignore */
+    }
+    return;
+  }
+  runId++;
+  guard.cancelled = true;
+  abort.abort();
+  flushDeferredDispose();
+  try {
+    session?.dispose();
+  } catch (err) {
+    console.error(err);
+  }
+  session = null;
+  appRoot.replaceChildren();
+  run("title");
+}
+
+// I (77744): the phase loop. Token (run id) + abort guard per bundle: a
+// stale run returns without touching fresh state.
+async function runPhaseLoop(start: "title" | "select" | "direct"): Promise<void> {
+  const id = ++runId;
+  guard = { cancelled: false };
+  const runGuard = guard;
+  abort = new AbortController();
+  const signal = abort.signal;
+  let next: "title" | "select" | "direct" = start;
+  for (;;) {
+    let choice: Choice;
+    if (next === "direct") {
+      choice = { heroId: params.hero ?? "chijin", difficulty: params.difficulty ?? "normal" };
+    } else {
+      setPhase("menu");
+      choice = (await $H(appRoot, menuHost, { start: next, signal })) as unknown as Choice;
+      if (id !== runId) return;
+    }
+    flushDeferredDispose();
+    matches++;
+    const s = await startMatch(
+      choice,
+      {
+        seed: params.seed ?? qq(),
+        autoPlay: params.auto,
+        speed: params.speed,
+        fastLoad: next === "direct",
+      },
+      runGuard,
+    );
+    if (id !== runId) {
+      s?.dispose();
+      return;
+    }
+    if (!s) return;
+    session = s;
+    const outcome = await s.finished;
+    if (id !== runId) return;
+    if (outcome.kind === "quit") {
+      disposeSessionDeferred(s);
+      session = null;
+      next = "title";
+      continue;
+    }
+    setPhase("result");
+    s.disposeHud();
+    // tutorial auto-off after the first completed match (77782)
+    if (settings.getSettings().tutorial && !s.config.autoPlay) settings.updateSettings({ tutorial: false });
+    const result = QH(appRoot, outcome.state, menuHost, { signal });
+    await R(650);
+    if (id !== runId) return;
+    disposeSessionDeferred(s);
+    session = null;
+    const action = (await result) as unknown as "again" | "menu";
+    if (id !== runId) return;
+    next = action === "again" ? "select" : "title";
+  }
+}
+
+function run(start: "title" | "select" | "direct"): void {
+  runPhaseLoop(start).catch((err) => {
+    console.error("[moba] loop crashed", err);
+  });
+}
+
+// F (77801): start the loop; idle-prewarm one portrait while the title shows.
+function boot(): void {
+  injectAppStyle();
+  Hf();
+  installDomI18n();
+  booted = true;
+  exposeDebugHandle();
+  const prewarm = (): void => {
+    try {
+      menuHost.portrait("chijin");
+    } catch {
+      /* portrait fallback is fine */
+    }
+  };
+  if (params.skipMenu) {
+    run("direct");
+    return;
+  }
+  run("title");
+  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(prewarm, { timeout: 3000 });
+  else window.setTimeout(prewarm, 1200);
+}
+
+boot();
