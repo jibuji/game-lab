@@ -80,12 +80,11 @@ export function qq(): number {
 }
 
 // Extra debug params used by the port's capture rig (not in the original).
-export function debugFlags(): { headless: boolean; topView: boolean; capture: boolean } {
+export function debugFlags(): { headless: boolean; topView: boolean } {
   const params = new URLSearchParams(location.search);
   const flag = (key: string): boolean => C1(params.get(key));
   return {
     headless: flag("headless") || (typeof navigator !== "undefined" && navigator.webdriver === true),
     topView: flag("topview"),
-    capture: flag("capture"),
   };
 }

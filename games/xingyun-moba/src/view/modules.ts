@@ -1,5 +1,4 @@
-// Module pipeline: staged builder PI (29094) with event-loop yielding Jc
-// (29046), plus the sync variant II (29088).
+// Module pipeline: staged builder PI (29094) with event-loop yielding Jc (29046).
 import { qM, type ViewContext, type ViewModule } from "./context";
 import type { TerrainStateLike } from "./types";
 import type { QualityName } from "./quality";
@@ -30,18 +29,6 @@ export function Jc(): Promise<void> {
 export type ModuleFactory = ((ctx: ViewContext) => ViewModule) & {
   staged?: (ctx: ViewContext) => Generator<number, ViewModule, void>;
 };
-
-// II (29088): synchronous build.
-export function II(
-  container: HTMLElement,
-  state: TerrainStateLike,
-  opts: { quality: QualityName; headless?: boolean },
-  factories: ModuleFactory[],
-): ViewContext {
-  const { ctx } = qM(container, state, opts);
-  for (const factory of factories) ctx.modules.push(factory(ctx));
-  return ctx;
-}
 
 // PI (29094): staged async build with progress callbacks.
 export async function PI(

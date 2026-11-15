@@ -109,7 +109,7 @@ await send("Page.addScriptToEvaluateOnNewDocument", {
           xp: h.xp, gold: h.gold, goldEarned: h.goldEarned, kills: h.kills, deaths: h.deaths,
           assists: h.assists, cs: h.cs, hp: h.hp, mana: h.mana, alive: h.alive,
           respawnIn: h.respawnIn, pos: h.pos ? [+h.pos.x.toFixed(3), +h.pos.y.toFixed(3)] : null,
-          targetId: h.targetId, items: h.items ? h.items.length : 0 })),
+          targetId: h.targetId, items: h.items ? [...h.items] : [] })),
         units: (s.units ?? []).filter(u => u && u.kind && String(u.kind).match(/tower|crystal|base|core/) !== null)
           .map(u => ({ kind: u.kind, team: u.team, hp: u.hp, maxHp: u.maxHp, id: u.id,
             pos: u.pos ? [+u.pos.x.toFixed(3), +u.pos.y.toFixed(3)] : null })),

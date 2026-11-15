@@ -98,12 +98,6 @@ export function heroHookSet(heroId: string | undefined): HeroHooks | undefined {
   return heroId ? heroHookSets.get(heroId) : undefined;
 }
 
-/** Rebuild a hero's hook list from the registry (original `rS` minus item passives). */
-export function rebuildHeroHooks(unit: Unit): void {
-  const set = heroHookSet(unit.heroId);
-  unit.h!.hooks = set ? [set] : [];
-}
-
 /** True when the slot is a summoner (original `em`). */
 export function isSummonerSlot(slot: string): boolean {
   return slot === "recall" || slot === "heal" || slot === "flash";
