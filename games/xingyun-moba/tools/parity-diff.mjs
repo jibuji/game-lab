@@ -6,7 +6,7 @@
  *   node tools/parity-diff.mjs --original traj-original-s42-nobots.jsonl \
  *        --port traj-port-s42.jsonl [--max-abs 2] [--rel-hp 0.01] [--quiet]
  *
- * Hard fields (exact): over, winner, wave, kills/deaths/assists, tower death.
+ * Hard fields (exact): over, winner, wave, kills/deaths/assists, items, entity counts, tower death.
  * Soft fields (tolerance): tower/core hp, hero hp/mana/gold, positions.
  * Exit 0 = pass, 1 = fail, 2 = usage error. Prints worst offenders per field.
  */
@@ -48,6 +48,7 @@ for (const p of port) {
   if ((p.winner ?? -1) !== (o.winner ?? -1)) fail.push(`tick ${p.tick}: winner ${p.winner} vs ${o.winner}`);
   if (p.wave !== o.wave) fail.push(`tick ${p.tick}: wave ${p.wave} vs ${o.wave}`);
 
+  if (p.heroes.length !== o.heroes.length) fail.push(`tick ${p.tick}: hero count ${p.heroes.length} vs ${o.heroes.length}`);
   const oH = new Map(o.heroes.map((h) => [h.id, h]));
   for (const h of p.heroes) {
     const b = oH.get(h.id);
@@ -55,6 +56,7 @@ for (const p of port) {
     for (const k of ["kills", "deaths", "assists", "level"]) {
       if (h[k] !== b[k]) fail.push(`tick ${p.tick}: hero ${h.id} ${k} ${h[k]} vs ${b[k]}`);
     }
+    if (JSON.stringify(h.items) !== JSON.stringify(b.items)) fail.push(`tick ${p.tick}: hero ${h.id} items ${JSON.stringify(h.items)} vs ${JSON.stringify(b.items)}`);
     if (Math.abs(h.gold - b.gold) > maxAbs) noteWorst(`hero${h.id}.gold`, Math.abs(h.gold - b.gold), p.tick, `${h.gold} vs ${b.gold}`);
     if (Math.abs(h.hp - b.hp) > Math.max(maxAbs, (b.maxHp ?? 4000) * relHp)) noteWorst(`hero${h.id}.hp`, Math.abs(h.hp - b.hp), p.tick, `${h.hp} vs ${b.hp}`);
     if (b.alive === h.alive) {
@@ -65,6 +67,7 @@ for (const p of port) {
     } else fail.push(`tick ${p.tick}: hero ${h.id} alive ${h.alive} vs ${b.alive}`);
   }
 
+  if ((p.units ?? []).length !== (o.units ?? []).length) fail.push(`tick ${p.tick}: unit count ${(p.units ?? []).length} vs ${(o.units ?? []).length}`);
   const oU = new Map((o.units ?? []).map((u) => [u.id, u]));
   for (const u of p.units ?? []) {
     const b = oU.get(u.id);
@@ -113,8 +116,8 @@ if (worst.size) {
     console.log(`  ${f.padEnd(18)} dev=${w.dev.toFixed(3)} @tick ${w.tick}  ${w.detail}`);
   }
 }
-if (fail.length) {
-  console.log(`HARD FAILURES: ${fail.length}`);
+if (fail.length || worst.size) {
+  console.log(`FAILURES: ${fail.length + worst.size}`);
   for (const l of fail.slice(0, 20)) console.log("  " + l);
   process.exit(1);
 }

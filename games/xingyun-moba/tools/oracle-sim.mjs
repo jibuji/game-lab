@@ -386,7 +386,7 @@ const sampleRow = (s) => ({
     xp: h.xp, gold: h.gold, goldEarned: h.goldEarned, kills: h.kills, deaths: h.deaths,
     assists: h.assists, cs: h.cs, hp: h.hp, mana: h.mana, alive: h.alive,
     respawnIn: h.respawnIn, pos: h.pos ? [round(h.pos.x, 3), round(h.pos.y, 3)] : null,
-    targetId: h.targetId, items: h.items ? h.items.length : 0 })),
+    targetId: h.targetId, items: h.items ? [...h.items] : [] })),
   units: (s.units ?? []).filter((u) => u && u.kind && /tower|crystal|base|core/.test(String(u.kind)))
     .map((u) => ({ kind: u.kind, team: u.team, hp: u.hp, maxHp: u.maxHp, id: u.id,
       pos: u.pos ? [round(u.pos.x, 3), round(u.pos.y, 3)] : null })),

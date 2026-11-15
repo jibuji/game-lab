@@ -422,10 +422,11 @@ async function startMatch(
 
     // cameraShake setting → rig (Uq 77123/77268)
     view.rig.shakeEnabled = settings.getSettings().cameraShake;
-    const unsubSettings = settings.subscribe((saved) => {
-      view.rig.shakeEnabled = saved.cameraShake;
-      if (saved.quality !== undefined && saved.quality !== quality) view.engine.setQuality(saved.quality);
-      if (!state.over) sim.command(state.playerId, { type: "autoBuy", enabled: saved.autoBuy } as never);
+    const unsubSettings = settings.subscribe(() => {
+      const current = settings.getSettings();
+      view.rig.shakeEnabled = current.cameraShake;
+      if (current.quality !== quality) view.engine.setQuality(current.quality);
+      if (!state.over) sim.command(state.playerId, { type: "autoBuy", enabled: current.autoBuy } as never);
     });
 
     // --- loop (Sq 76807) with the original budgets ---------------------------

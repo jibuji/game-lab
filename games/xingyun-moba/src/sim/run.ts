@@ -78,7 +78,7 @@ function sampleRow(sim: Sim): Record<string, unknown> {
     respawnIn: h.respawnIn,
     pos: h.pos ? [+h.pos.x.toFixed(3), +h.pos.y.toFixed(3)] : null,
     targetId: h.targetId,
-    items: h.items ? h.items.length : 0,
+    items: h.items ? [...h.items] : [],
   }));
   const units = s.units
     .filter((u) => u && u.kind && String(u.kind).match(/tower|crystal|base|core/) !== null)
