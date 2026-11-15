@@ -4059,7 +4059,6 @@ const tg = [p0, Uc, gl, d5],
         ui_buy: 1.414,
         ui_error: 1.03,
         ui_ready: .95,
-        ui_countdown: .828
     },
     WS = It(57),
     Kl = It(62),
@@ -6138,33 +6137,6 @@ const XS = {
             gap: .2,
             rev: .26
         }),
-        ui_countdown: At("界面", "倒计时", n => {
-            n.osc({
-                f: 880,
-                a: .001,
-                d: .07,
-                g: .6
-            }), n.osc({
-                w: "triangle",
-                f: 1760,
-                a: .001,
-                d: .03,
-                g: .2
-            }), n.noise({
-                flt: "bandpass",
-                fc: 2500,
-                q: 2,
-                a: .001,
-                d: .012,
-                g: .2
-            })
-        }, {
-            ...nr,
-            loud: -22,
-            len: .25,
-            gap: .2,
-            rev: .14
-        })
     },
     r1 = {
         ...FS,

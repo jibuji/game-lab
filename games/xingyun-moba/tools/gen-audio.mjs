@@ -20,7 +20,7 @@ import path from "node:path";
 import url from "node:url";
 
 const GAME = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), "..");
-const bundle = fs.readFileSync(path.join(GAME, "recon/original/bundle.pretty.js"), "utf8").split("\n");
+const bundle = fs.readFileSync(path.join(GAME, "recon/original/bundle.pretty.js"), "utf8").replace(/\r\n/g, "\n").split("\n");
 
 const DATA = "../../data";
 
@@ -55,6 +55,10 @@ const regions = [
       Se: { from: DATA, as: "heroes", re: /\bSe\b/ },
       yn: { from: DATA, as: "jungleConfig", re: /\byn\b/ },
     },
+    // Hillclimb H4: proven unreachable (tools/used-keys.mjs) — no .ui() call
+    // site and no data-sf-snd attribute emits them; dead in the upstream
+    // bundle itself (RB lists them but nothing assigns them).
+    deadKeys: ["ui_countdown"],
   },
   {
     out: "src/audio/generated/musicTracks.ts",
@@ -188,6 +192,33 @@ function topLevelNames(body) {
   return [...names];
 }
 
+// Remove `key: <entry>,` object-literal entries for audited-dead keys. Entry
+// end = same-depth comma, or the closer of the containing literal when last.
+function stripDeadKeys(body, keys) {
+  for (const key of keys) {
+    const pat = new RegExp(`\\n(\\s*)${key.replace(/\$/g, "\\$")}\\s*:`);
+    let m;
+    while ((m = pat.exec(body))) {
+      const lineStart = m.index;
+      const afterColon = lineStart + m[0].length;
+      const scan = maskCode(body);
+      let depth = 0, i = afterColon;
+      for (; i < scan.length; i++) {
+        const c = scan[i];
+        if (c === "{" || c === "[" || c === "(") depth++;
+        else if (c === "}" || c === "]" || c === ")") {
+          if (depth === 0) break;
+          depth--;
+        } else if (c === "," && depth === 0) { i++; break; }
+      }
+      let end = i;
+      while (end > afterColon && /\s/.test(body[end - 1])) end--;
+      body = body.slice(0, lineStart) + body.slice(end);
+    }
+  }
+  return body;
+}
+
 const KEYWORDS = new Set(["of", "in", "do", "if", "as"]);
 
 function wordHits(body, name) {
@@ -215,6 +246,7 @@ for (const region of regions) {
   let body = region.parts
     .map(([a, b]) => bundle.slice(a - 1, b).join("\n").replace(/,\s*$/, ";\n"))
     .join("\n");
+  if (region.deadKeys) body = stripDeadKeys(body, region.deadKeys);
   const scanBody = maskCode(body);
 
   const definedIn = new Set();
