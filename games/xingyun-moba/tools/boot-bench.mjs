@@ -161,7 +161,9 @@ const PORT_MARK = {
 
 const rows = [];
 const mode = args.mode ?? "battle";
-const q = mode === "title" ? "?seed=42&difficulty=normal" : "?skipmenu=1&auto=1&seed=42&difficulty=normal&speed=8";
+// --extra "&only=terrain&nohud=1": bisect levers passed through to the URL.
+const extra = args.extra ?? "";
+const q = (mode === "title" ? "?seed=42&difficulty=normal" : "?skipmenu=1&auto=1&seed=42&difficulty=normal&speed=8") + extra;
 const targets = [];
 if (only !== "port") {
   const p = await ensureOrigServer();
