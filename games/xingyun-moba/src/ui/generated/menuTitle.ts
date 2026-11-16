@@ -125,11 +125,15 @@ const NH = jx('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs
 
 function BH(n) {
     Zn("sf-menu-title", UH + OH);
-    const t = z("h1", "sf-logo__name", ..."星陨战纪".split("").map(h => z("span", null, h)));
-    t.setAttribute("aria-label", "星陨战纪");
+    // Rebrand: the port ships as 英雄崛起 / Heroes Rise (the cloned original
+    // is sanwan.ai's 星陨战纪 / Starfall). Four glyphs on purpose — the
+    // per-glyph logo layout and the i18n-smoke .sf-logo__name exemption
+    // assume a four-character brand mark.
+    const t = z("h1", "sf-logo__name", ..."英雄崛起".split("").map(h => z("span", null, h)));
+    t.setAttribute("aria-label", "英雄崛起");
     const e = z("div", "sf-logo__emblem");
     e.innerHTML = FH;
-    const s = z("div", "sf-logo", z("div", "sf-logo__streak"), e, t, z("div", "sf-logo__sub", z("i"), z("b", null, "STARFALL"), z("i")), z("p", "sf-logo__tag", "坠星召来历代英杰 · 5v5 对决")),
+    const s = z("div", "sf-logo", z("div", "sf-logo__streak"), e, t, z("div", "sf-logo__sub", z("i"), z("b", null, "HEROES RISE"), z("i")), z("p", "sf-logo__tag", "坠星召来历代英杰 · 5v5 对决")),
         i = po({
             label: "开始对战",
             variant: "primary",

@@ -6,7 +6,7 @@
  *
  *   en mode: the title screen and the battle HUD carry NO Chinese text
  *            (sampled via a TreeWalker over visible text nodes; the gold
- *            星陨战纪 logo is the one documented exception — a four-glyph
+ *            英雄崛起 logo is the one documented exception — a four-glyph
  *            brand mark that cannot be translated per-character)
  *   zh mode: Chinese is present again
  *   the 中/EN chip in the settings footer switches locale live and persists
