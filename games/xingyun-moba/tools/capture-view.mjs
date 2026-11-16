@@ -269,7 +269,7 @@ if (menuMode) {
       footer: txt(".sf-home__foot"),
     };
   })()`);
-  const titleOk = title.menuRoot && title.backdrop && title.logo === "星陨战纪" && title.emblem && title.tagline !== null
+  const titleOk = title.menuRoot && title.backdrop && title.logo === "英雄崛起" && title.emblem && title.tagline !== null
     && title.labels.includes("开始对战") && title.labels.includes("操作说明") && title.labels.includes("设置")
     && (title.guide ?? "").includes("新手引导") && (title.footer ?? "").includes("v0.1")
     && (title.footer ?? "").includes("1 名玩家 + 9 名 AI");

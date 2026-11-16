@@ -1,4 +1,6 @@
-# xingyun-moba (Starfall / 星陨战纪) — port design
+# xingyun-moba — port design
+
+Ship name: 英雄崛起 / Heroes Rise (rebrand, 2026-11-16). The cloned original is sanwan.ai 的 星陨战纪 / Starfall; bundle line numbers and parity notes below keep referring to that original. World nouns (星陨高原 / Starfall Plateau, star lore) are unchanged.
 
 Behavioral source port of the web MOBA at https://sanwan.ai/games/xingyun-moba/
 into game-lab. Goal: full parity first ("not worse than the original"), then a

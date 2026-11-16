@@ -25,8 +25,8 @@
  */
 export default {
   "meta.lang": "zh-CN",
-  "meta.title": "星陨战纪 · Starfall",
-  "meta.desc": "星陨战纪 Starfall：原创的网页 5v5 MOBA，一名玩家与九个 AI 的三路对决。樊哙、程咬金、王昭君、李广、荆轲同场竞技。",
+  "meta.title": "英雄崛起 · Heroes Rise",
+  "meta.desc": "英雄崛起 Heroes Rise：原创的网页 5v5 MOBA，一名玩家与九个 AI 的三路对决。樊哙、程咬金、王昭君、李广、荆轲同场竞技。",
   "meta.name": "中文",
   "meta.native": "中文",
 
@@ -191,7 +191,7 @@ export default {
   "kill.shutdown": "终结",
 
   /* ---- title screen ---- */
-  "title.logo": "星陨战纪",
+  "title.logo": "英雄崛起",
   "title.tagline": "坠星召来历代英杰 · 5v5 对决",
   "title.start": "开始对战",
   "title.guide": "新手引导",

@@ -1,6 +1,6 @@
 # xingyun-moba agent memory
 
-Port of the sanwan.ai web MOBA 星陨战纪 Starfall into game-lab. Read
+Port of the sanwan.ai web MOBA 星陨战纪 Starfall into game-lab. Ships as 英雄崛起 / Heroes Rise (rebrand 2026-11-16; world nouns like 星陨高原/Starfall Plateau unchanged). Read
 `design.md` first — it fixes the layer rules, the parity harness, and the
 slice order. Key facts that are not in the code:
 

@@ -13,8 +13,8 @@
  */
 export default {
   "meta.lang": "en",
-  "meta.title": "Starfall · 星陨战纪",
-  "meta.desc": "Starfall (星陨战纪): an original browser 5v5 MOBA — one player and nine AI bots on three lanes. Fan Kuai, Cheng Yaojin, Wang Zhaojun, Li Guang and Jing Ke share one battlefield.",
+  "meta.title": "Heroes Rise · 英雄崛起",
+  "meta.desc": "Heroes Rise (英雄崛起): an original browser 5v5 MOBA — one player and nine AI bots on three lanes. Fan Kuai, Cheng Yaojin, Wang Zhaojun, Li Guang and Jing Ke share one battlefield.",
   "meta.name": "English",
   "meta.native": "English",
 
@@ -177,7 +177,7 @@ export default {
   "kill.shutdown": "Shutdown",
 
   /* ---- title screen ---- */
-  "title.logo": "Starfall",
+  "title.logo": "Heroes Rise",
   "title.tagline": "Fallen stars call heroes of every age · 5v5",
   "title.start": "Start match",
   "title.guide": "Tutorial",
