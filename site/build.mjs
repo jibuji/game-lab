@@ -308,8 +308,8 @@ vite(path.join(ROOT, "games", "spirehold"), "spirehold");
 // resolves them onto the one vendored copy (see games/tank-rally/vite.config.js).
 vite(path.join(ROOT, "games", "tank-rally"), "tank-rally", { HUB_EXTERNALS: "1" });
 await tankRallyData(path.join(ROOT, "games", "tank-rally"), "tank-rally");
-// xingyun-moba: plain vite game (three.js bundled normally, no special env).
-vite(path.join(ROOT, "games", "xingyun-moba"), "xingyun-moba");
+// heroes-rise: plain vite game (three.js bundled normally, no special env).
+vite(path.join(ROOT, "games", "heroes-rise"), "heroes-rise");
 // zombie-attack wraps vite in tools/build.mjs (workspace-local TEMP/TMP for
 // esbuild scratch files on this machine). Extra argv is passed through to
 // `vite build`, so the base/outDir flags reach vite untouched.

@@ -64,7 +64,7 @@ rationale: `games/zombie-attack/src/i18n/index.js`.
   fetch) + a 中/EN toggle in its HUD + an `npm run i18n` static coverage
   check (key parity, zh≠en, no unwired user-visible strings). Run it after
   touching UI strings; a missing key returns the key itself by design.
-- xingyun-moba is the inverted case: its UI lives in generated modules that
+- heroes-rise is the inverted case: its UI lives in generated modules that
   write zh verbatim, so zh is the source of truth and `src/i18n/index.js`
   applies en as a DOM overlay (exact + `{1}`-template patterns), with the
   toggle chip injected into the settings footer. Data copy comes from
@@ -96,7 +96,7 @@ with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`) and builds each game into
 
 | Games | Toolchain | Hub build treatment |
 |---|---|---|
-| spirehold, tank-rally, zombie-attack, xingyun-moba, bounce-hero (in `local/`) | Vite | `vite build --base=/games/<name>/` — base is mandatory or assets 404 |
+| spirehold, tank-rally, zombie-attack, heroes-rise, bounce-hero (in `local/`) | Vite | `vite build --base=/games/<name>/` — base is mandatory or assets 404 |
 | pelican-bike, cargo-deck, drift-circuit | esbuild → single HTML | build, then copy `dist/index.html` verbatim |
 
 Special cases handled in the script:
