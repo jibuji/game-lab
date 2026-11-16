@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * i18n SMOKE — boot the BUILT game from the hub output tree
- * (site/dist/games/xingyun-moba/, i.e. the real /games/xingyun-moba/ base)
+ * (site/dist/games/heroes-rise/, i.e. the real /games/heroes-rise/ base)
  * headless, with the locale forced before load, and assert programmatically:
  *
  *   en mode: the title screen and the battle HUD carry NO Chinese text
@@ -41,12 +41,12 @@ const outDir = path.resolve(GAME, args.out ?? ".sim/views-8");
 const quality = args.quality ?? "low";
 fs.mkdirSync(outDir, { recursive: true });
 
-if (!fs.existsSync(path.join(dist, "games", "xingyun-moba", "index.html"))) {
-  console.error(`no built game at ${dist}/games/xingyun-moba/ — run node site/build.mjs first`);
+if (!fs.existsSync(path.join(dist, "games", "heroes-rise", "index.html"))) {
+  console.error(`no built game at ${dist}/games/heroes-rise/ — run node site/build.mjs first`);
   process.exit(1);
 }
 
-// serve the hub dist root so the game runs at its real /games/xingyun-moba/ path
+// serve the hub dist root so the game runs at its real /games/heroes-rise/ path
 const server = http.createServer((req, res) => {
   const rel = decodeURIComponent(req.url.split("?")[0]);
   const file = path.join(dist, rel === "/" || rel.endsWith("/") ? path.join(rel, "index.html") : rel);
@@ -126,7 +126,7 @@ const gate = (name, ok, detail) => {
   results.push({ name, ok });
   console.log(`GATE ${ok ? "PASS" : "FAIL"} ${name}: ${detail}`);
 };
-const GAME_URL = `http://127.0.0.1:${servePort}/games/xingyun-moba/index.html`;
+const GAME_URL = `http://127.0.0.1:${servePort}/games/heroes-rise/index.html`;
 
 // Locale is chosen through the SHARED storage key on the game's own origin:
 // load once, set the stored choice, reload — no script injection, so every
