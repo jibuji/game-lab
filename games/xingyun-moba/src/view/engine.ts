@@ -8,7 +8,7 @@ import {
   Raycaster,
   Scene,
   SRGBColorSpace,
-  VSMShadowMap,
+  PCFShadowMap,
   PCFSoftShadowMap,
   HalfFloatType,
   Vector3,
@@ -297,7 +297,10 @@ export class RI {
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = rL;
     renderer.toneMappingExposure = 1;
-    renderer.shadowMap.type = VSMShadowMap;
+    // Original P1 (28756): the init type is PCFSoft (2), never VSM — VSM
+    // defines blow up the compile time of every shadow-receiving shader
+    // (3.4s of getProgramInfoLog on the first frame, measured 2026-11-15).
+    renderer.shadowMap.type = PCFSoftShadowMap;
     renderer.shadowMap.needsUpdate = true;
     renderer.info.reset();
     renderer.setClearColor(Yt.env.fog, 1);
@@ -351,7 +354,9 @@ export class RI {
     const q = (this.settings = this.effective(this.quality));
     const renderer = this.renderer;
     renderer.shadowMap.enabled = q.shadows;
-    const shadowType = q.shadowType === "pcf" ? PCFSoftShadowMap : VSMShadowMap;
+    // Original 28788: "pcf" -> V3 = 1 (PCFShadowMap), anything else -> P1 = 2
+    // (PCFSoftShadowMap). The quality tables only carry "pcfsoft" and "pcf".
+    const shadowType = q.shadowType === "pcf" ? PCFShadowMap : PCFSoftShadowMap;
     if (renderer.shadowMap.type !== shadowType) {
       renderer.shadowMap.type = shadowType;
       renderer.shadowMap.needsUpdate = true;
