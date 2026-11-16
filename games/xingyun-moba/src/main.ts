@@ -326,7 +326,12 @@ async function startMatch(
     loading.setProgress(dl.warm, "点亮星辉与光影…");
     await zc();
     if (cancelled()) return null;
-    view.update(0, 1, []);
+    // No full render before prewarm: the original's first render comes after
+    // its staged prewarm (bundle 29316 s.render(0,!0)), so every program is
+    // compiled by then. A pre-prewarm view.update first-uses the ground/unit
+    // programs mid-build and forces a ~3.6s synchronous getProgramInfoLog
+    // block before the loading bar can move (measured 2026-11-15, headful).
+    // prewarmStages already ticks each module once before compiling.
     await prewarmAsync(view, (p) => loading.setProgress(sceneEnd + (warmEnd - sceneEnd) * p, "点亮星辉与光影…"));
     view.update(0, 1, []);
     loading.setProgress(dl.hud, "布置战斗界面…");

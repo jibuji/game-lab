@@ -81,14 +81,31 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function benchOnce({ kind, url, marker }) {
   const PORT = 9700 + Math.floor(Math.random() * 250);
   const udd = fs.mkdtempSync(path.join(os.tmpdir(), "bootbench-"));
-  const chrome = spawn(CHROME, [
-    "--headless=new", "--remote-debugging-port=" + PORT,
+  // t0 covers chrome startup in both modes so the paired delta stays honest;
+  // headful APP windows start loading before the CDP handshake completes.
+  const t0 = Date.now();
+  const chrome = spawn(process.env.CHROME_BIN ?? CHROME, [
+    // HEADFUL=1 measures with a real OS window (the user-representative path);
+    // default stays headless for CI-class runs. Headful windows throttle rAF
+    // when occluded, which freezes the paint-driven milestones, so the mode
+    // also disables the backgrounding throttles. The page opens through an
+    // --app window, which grabs the foreground: document stays visible, and
+    // the original's sim (it pauses on document.hidden) keeps running. The
+    // playwright headful build also fails GL program validation (1282) and
+    // loses the context — set CHROME_BIN to the system Chrome for HEADFUL=1.
+    ...(process.env.HEADFUL ? [
+      "--disable-backgrounding-occluded-windows",
+      "--disable-renderer-backgrounding",
+      "--disable-background-timer-throttling",
+    ] : []),
+    ...(process.env.HEADFUL ? [] : ["--headless=new"]), "--remote-debugging-port=" + PORT,
     // --gl flags omitted: use the machine's real GPU (ANGLE) by default;
     // SWIFTSHADER=1 env switches to software GL for the legacy rig.
     ...(process.env.SWIFTSHADER ? ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] : []),
     "--autoplay-policy=no-user-gesture-required",
     "--user-data-dir=" + udd, "--no-first-run", "--no-default-browser-check",
-    "--window-size=1400,900", "about:blank",
+    "--window-size=1400,900", "--window-position=60,60",
+    ...(process.env.HEADFUL ? [`--app=${url}`] : ["about:blank"]),
   ], { stdio: "ignore" });
   const cleanup = () => {
     try { chrome.kill(); } catch {}
@@ -123,8 +140,7 @@ async function benchOnce({ kind, url, marker }) {
           if (a && typeof a === "object") { const { powerPreference, ...rest } = a; return o.call(this, t, rest); }
           return o.call(this, t, a); }; })()`,
     });
-    const t0 = Date.now();
-    await send("Page.navigate", { url });
+    if (!process.env.HEADFUL) await send("Page.navigate", { url });
     // poll milestones
     const poll = async (expr) => {
       const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true }).catch(() => null);
