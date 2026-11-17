@@ -9,6 +9,7 @@
  *   (3) rejection -> dialog reopens with the new detail; then a crashed render
  *       loop (fatal) appends its detail and HIDES 继续游戏 (restart-only)
  *   (4) 重新开始 -> dialog closes, app returns to the title screen
+ *   (5) async view-init failure -> fatal dialog with visible detail + restart
  *
  * Usage: node tools/error-dialog-probe.mjs [--quality low]
  */
@@ -18,6 +19,7 @@ import http from "node:http";
 import path from "node:path";
 import os from "node:os";
 import url from "node:url";
+import { createCdpRequest } from "./cdp-request.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "..");
@@ -67,16 +69,7 @@ async function listTargets() {
 const page = (await listTargets()).find((t) => t.type === "page");
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-let mid = 0;
-const pending = new Map();
-ws.onmessage = (ev) => {
-  const m = JSON.parse(ev.data);
-  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
-};
-const send = (method, params = {}) => new Promise((res) => {
-  const id = ++mid; pending.set(id, res);
-  ws.send(JSON.stringify({ id, method, params }));
-});
+const send = createCdpRequest(ws);
 const evaluate = async (expression) => {
   const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
   if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text);
@@ -89,6 +82,10 @@ await send("Page.addScriptToEvaluateOnNewDocument", {
     try { localStorage.setItem("gl.locale", "zh"); } catch {}
     const orig = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+      if (type === "webgl2" && window.__probeFailViewInit) {
+        window.__probeViewInitCalls = (window.__probeViewInitCalls ?? 0) + 1;
+        if (window.__probeViewInitCalls > 1) throw new Error("probe-async-view-init");
+      }
       if (attrs && typeof attrs === "object") { const { powerPreference, ...rest } = attrs; return orig.call(this, type, rest); }
       return orig.call(this, type, attrs);
     };
@@ -138,6 +135,9 @@ gate("(1b) __port.errors received the entry",
   `errors=${JSON.stringify(await evaluate("window.__port.errors"))}`);
 gate("(1c) game paused while the dialog is open",
   await waitFor(paused, 5000), "loop.paused === true");
+gate("(1d) thrown error detail is visible",
+  await evaluate(`[...document.querySelectorAll(".sf-dialog--error .sf-err-detail")].some(e => e.textContent.includes("probe-error"))`),
+  "visible .sf-err-detail contains probe-error");
 
 const clickedResume = await clickCenter('.sf-dialog--error [data-err-btn="resume"]');
 gate("(2a) 继续游戏 button present and clicked", clickedResume, "CDP click on [data-err-btn=resume]");
@@ -156,16 +156,22 @@ gate("(3b) __port.errors received the rejection",
   `errors=${JSON.stringify(await evaluate("window.__port.errors"))}`);
 gate("(3c) game paused again",
   await waitFor(paused, 5000), "loop.paused === true");
+gate("(3d) rejection detail is visible",
+  await evaluate(`[...document.querySelectorAll(".sf-dialog--error .sf-err-detail")].some(e => e.textContent.includes("probe-reject"))`),
+  "visible .sf-err-detail contains probe-reject");
 
 // Fatal path: crash the render loop while the dialog is open. frame runs even
 // when paused, so the loop's error hook fires, the detail appends, and the
 // resume button must disappear (restart is then the only way out).
 await evaluate(`window.__port.loop.hooks.frame = () => { throw new Error("probe-fatal") }`);
-gate("(3d) fatal loop crash appends detail and hides 继续游戏",
+gate("(3e) fatal loop crash appends detail and hides 继续游戏",
   (await waitFor(`!!document.querySelector('.sf-dialog--error [data-err-btn="restart"]') && !document.querySelector('.sf-dialog--error [data-err-btn="resume"]')`, 5000)) &&
   (await waitFor(`window.__port.errors.some(e => e.includes("probe-fatal"))`, 5000)) &&
   (await evaluate(`!window.__port.loop.running`)),
   `errors=${JSON.stringify(await evaluate("window.__port.errors"))}`);
+gate("(3f) fatal detail is visible after appending",
+  await evaluate(`[...document.querySelectorAll(".sf-dialog--error .sf-err-detail")].some(e => e.textContent.includes("probe-fatal"))`),
+  "visible .sf-err-detail contains probe-fatal");
 
 const clickedRestart = await clickCenter('.sf-dialog--error [data-err-btn="restart"]');
 gate("(4a) 重新开始 button present and clicked", clickedRestart, "CDP click on [data-err-btn=restart]");
@@ -174,6 +180,20 @@ gate("(4b) dialog closed after 重新开始",
 gate("(4c) app returned to the title screen",
   await waitFor(`window.__port.phase === "menu" && window.__port.session == null`, 30000),
   `phase=${await evaluate("window.__port.phase")}`);
+
+await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__probeFailViewInit = true` });
+await send("Page.navigate", { url: `http://127.0.0.1:${port}/index.html?quality=${quality}&skipmenu=1&seed=42` });
+gate("(5a) async view-init failure opens the fatal error dialog with detail",
+  await waitFor(`(() => ${dialogTitleOk} && [...document.querySelectorAll(".sf-dialog--error .sf-err-detail")].some(e => e.textContent.includes("probe-async-view-init")))()`, 60000),
+  `phase=${await evaluate("window.__port && window.__port.phase")} dialog=${await evaluate(dialogOpen)} title=${JSON.stringify(await evaluate("document.querySelector('.sf-dialog--error .sf-dialog__title')?.textContent ?? null"))} details=${JSON.stringify(await evaluate("[...document.querySelectorAll('.sf-dialog--error .sf-err-detail')].map(e => e.textContent)"))} condition=${await evaluate(`(() => ${dialogTitleOk} && [...document.querySelectorAll(".sf-dialog--error .sf-err-detail")].some(e => e.textContent.includes("probe-async-view-init")))()`)})`);
+gate("(5b) async view-init failure is logged and restart-only",
+  (await evaluate(`window.__port.errors.some(e => e.includes("probe-async-view-init"))`)) &&
+  (await evaluate(`!!document.querySelector('.sf-dialog--error [data-err-btn="restart"]') && !document.querySelector('.sf-dialog--error [data-err-btn="resume"]')`)),
+  `errors=${JSON.stringify(await evaluate("window.__port.errors"))}`);
+const clickedAsyncRestart = await clickCenter('.sf-dialog--error [data-err-btn="restart"]');
+gate("(5c) restart recovers from async view-init failure",
+  clickedAsyncRestart && (await waitFor(`window.__port.phase === "menu" && window.__port.session == null`, 30000)),
+  `phase=${await evaluate("window.__port && window.__port.phase")}`);
 
 console.log(failed ? "RESULT: FAIL" : "RESULT: PASS (error dialog gate)");
 cleanup();

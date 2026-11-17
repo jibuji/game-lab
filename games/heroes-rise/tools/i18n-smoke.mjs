@@ -22,6 +22,7 @@ import { join } from "node:path";
 import path from "node:path";
 import os from "node:os";
 import url from "node:url";
+import { createCdpRequest } from "./cdp-request.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "..");
@@ -86,22 +87,16 @@ for (let i = 0; i < 80 && !ws; i++) {
 }
 if (!ws) { console.error("devtools never came up"); process.exit(1); }
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-let mid = 0;
-const pending = new Map();
 const consoleLogs = [];
 ws.onmessage = (ev) => {
   const m = JSON.parse(ev.data);
-  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); return; }
   if (m.method === "Runtime.consoleAPICalled") {
     consoleLogs.push((m.params.args ?? []).map((a) => a.value ?? a.description ?? "").join(" "));
   } else if (m.method === "Runtime.exceptionThrown") {
     consoleLogs.push(`[exception] ${m.params.exceptionDetails?.exception?.description ?? ""}`);
   }
 };
-const send = (method, params = {}) => new Promise((res) => {
-  const id = ++mid; pending.set(id, res);
-  ws.send(JSON.stringify({ id, method, params }));
-});
+const send = createCdpRequest(ws);
 await send("Page.enable");
 await send("Runtime.enable");
 // headless swiftshader cannot create WebGL contexts with tuning attributes
