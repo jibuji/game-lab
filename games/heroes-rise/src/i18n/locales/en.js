@@ -504,6 +504,12 @@ export default {
   "err.title": "Something went wrong",
   "err.restart": "Restart",
 
+  /* ---- WebGL context-loss dialog (quit button reuses set.backToMenu) ---- */
+  "ctx.title": "Display interrupted",
+  "ctx.line1": "The graphics device was taken back by the system (often after staying in the background too long, or when video memory runs out).",
+  "ctx.line2": "The match is paused. Your progress is safe.",
+  "ctx.recover": "Restore display",
+
   /* ---- coach ---- */
   "coach.stepMove": "Move",
   "coach.stepLastHit": "Last-hit minions",
