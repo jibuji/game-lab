@@ -85,7 +85,8 @@ function injectAppStyle(): void {
     "sf-app-style",
     `.sf-match { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #070a14; }
 .sf-stage { position: absolute; inset: 0; overflow: hidden; }
-.sf-err-detail { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 156, 156, 0.08); color: #ff9c9c; font: 12px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }`,
+.sf-err-detail { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 156, 156, 0.08); color: #ff9c9c; font: 12px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
+.sf-ctx-line { margin: 0 0 8px; color: var(--sf-c-text-2); }`,
   );
 }
 
@@ -424,10 +425,6 @@ async function startMatch(
 
     // --- HUD (FG 68927) ------------------------------------------------------
     Hf();
-    const unitsModule = view.getModule("units") as
-      | { pickUnit(x: number, y: number, state: unknown): number }
-      | undefined;
-    const fxModule = view.getModule("fx") as { setAim(aim: unknown): void } | undefined;
     const heroIds = (state.heroes as { heroId?: string }[]).map((h) => h.heroId as string);
     // Prewarm the 3D portraits with the original 1.5 s timeout; xB falls back
     // to the silhouette when WebGL is unavailable and F8 keeps going on idle.
@@ -469,22 +466,32 @@ async function startMatch(
     let dead = false;
     let deathFade = 0;
 
+    // The host reads viewRef (not the captured build-time `view`) at call
+    // time: after a context-loss rebuild the captured view would be disposed.
     const host: HudHost = {
       command: (cmd) => sim.command(state.playerId, cmd as never),
-      setAim: (aim) => fxModule?.setAim(aim),
-      screenToGround: (x, y) => view.screenToGround(x, y),
+      setAim: (aim) => {
+        const fx = viewRef?.getModule("fx") as { setAim(aim: unknown): void } | undefined;
+        fx?.setAim(aim);
+      },
+      screenToGround: (x, y) => (viewRef ? viewRef.screenToGround(x, y) : null),
       worldToScreen: (x, y, z) => {
         const out = { x: 0, y: 0, visible: false };
-        view.worldToScreen(x, y, z, out);
+        viewRef?.worldToScreen(x, y, z, out);
         return out;
       },
-      pickUnit: (x, y) => (unitsModule ? unitsModule.pickUnit(x, y, state) : -1),
-      setCameraPeek: (pos) => view.rig.setPeek(pos ? pos.x : null, pos ? pos.y : 0),
+      pickUnit: (x, y) => {
+        const units = viewRef?.getModule("units") as
+          | { pickUnit(x: number, y: number, state: unknown): number }
+          | undefined;
+        return units ? units.pickUnit(x, y, state) : -1;
+      },
+      setCameraPeek: (pos) => viewRef?.rig.setPeek(pos ? pos.x : null, pos ? pos.y : 0),
       setPaused: (paused) => setPause("hud", paused),
       quit: () => finish({ kind: "quit" }),
       getSettings: () => settings.getSettings(),
       updateSettings: (partial) => settings.updateSettings(partial as never),
-      getFps: () => view.getStats().fps,
+      getFps: () => (viewRef ? viewRef.getStats().fps : 0),
       audio,
       portrait: (id) => xB(id),
     };
@@ -503,8 +510,9 @@ async function startMatch(
     view.rig.shakeEnabled = settings.getSettings().cameraShake;
     const unsubSettings = settings.subscribe(() => {
       const current = settings.getSettings();
-      view.rig.shakeEnabled = current.cameraShake;
-      if (current.quality !== quality) view.engine.setQuality(current.quality);
+      const v = viewRef;
+      if (v) v.rig.shakeEnabled = current.cameraShake;
+      if (v && current.quality !== quality) v.engine.setQuality(current.quality);
       if (!state.over) sim.command(state.playerId, { type: "autoBuy", enabled: current.autoBuy } as never);
     });
 
@@ -519,21 +527,31 @@ async function startMatch(
         },
         drain: () => sim.drainEvents() as unknown as { type: string }[],
         events: (events) => {
-          for (const m of view.modules) m.handleEvents?.(events as SimEvent[], viewState);
+          const v = viewRef;
+          if (v) for (const m of v.modules) m.handleEvents?.(events as SimEvent[], viewState);
           if (hud && !disposedHud) hud.handleEvents(events as unknown[], hudState);
           audio.handleEvents(events as never, state as unknown as AudioState);
         },
         frame: (info) => {
-          view.frame.time = state.time;
+          // viewRef is null only while a context-loss rebuild is in flight
+          // (the "context" pause holds the sim; the HUD sits behind the dialog).
+          const v = viewRef;
+          if (!v) return;
+          // A rAF frame can land after the context died but before the
+          // contextlost event dispatches; three's own lost-guard is still off
+          // then, and a pending program compile would throw (shaderSource on
+          // a null shader) and kill the loop. Ask the context itself.
+          if (v.engine.renderer.getContext().isContextLost()) return;
+          v.frame.time = state.time;
           refreshHudState();
           // death grade fade (Iq = .6 s ramp toward dead && !over)
           const target = dead && !state.over ? 1 : 0;
           if (deathFade !== target) {
             const step = info.dt / 0.6;
             deathFade = deathFade < target ? Math.min(target, deathFade + step) : Math.max(target, deathFade - step);
-            view.engine.setDeathTint(deathFade);
+            v.engine.setDeathTint(deathFade);
           }
-          view.update(info.dt, info.alpha, []);
+          v.update(info.dt, info.alpha, []);
           if (hud && !disposedHud) hud.update(hudState, info.dt);
           if (!info.paused) audio.update(state as unknown as AudioState, info.dt);
           if (state.over) {
@@ -607,6 +625,103 @@ async function startMatch(
         teardownMatch();
       },
     };
+
+    // Context loss (Xq 77272-77294): lost → preventDefault + "context" pause +
+    // dialog mounted on the match root (the match stays visible behind it);
+    // 恢复画面 rebuilds the view from the live sim state; restored → auto-close.
+    // The original rebuilds synchronously (ot()); PI is async, so viewRef is
+    // null for the duration and every view reader above/below dereferences it
+    // at call time instead of holding the build-time `view`.
+    let ctxDialog: { close(): void } | null = null;
+    const rebuildView = async (): Promise<void> => {
+      const old = viewRef;
+      viewRef = null;
+      try {
+        old?.dispose();
+      } catch (err) {
+        console.error(err);
+      }
+      stage.replaceChildren();
+      const next = await PI(
+        stage,
+        viewState,
+        { quality: settings.getSettings().quality, headless: debug.headless },
+        factories,
+      );
+      if (matchGone) {
+        next.dispose();
+        return;
+      }
+      viewRef = next;
+      if (debug.topView) next.rig.setTopView(true);
+      next.rig.shakeEnabled = settings.getSettings().cameraShake;
+      // Fresh engine starts at tint 0; re-assert the live death fade (the
+      // original resets its applied-tint tracker P in ot()).
+      next.engine.setDeathTint(deathFade);
+      next.update(0, 1, []);
+      s.view = next;
+    };
+    stage.addEventListener(
+      "webglcontextlost",
+      (ev) => {
+        // Own-handle guard only (original checks Z, not "any dialog"): a loss
+        // while the pause/settings dialog is open must still open this dialog,
+        // or closing that dialog would leave a lost context with no recovery
+        // UI once the frame guard stops rendering.
+        if (matchGone || !viewRef || ctxDialog) return;
+        ev.preventDefault();
+        setPause("context", true);
+        const recoverBtn = po({
+          label: t("ctx.recover"),
+          variant: "primary",
+          sound: "confirm",
+          onClick: () => {
+            ctxDialog?.close();
+            ctxDialog = null;
+            if (matchGone) return;
+            rebuildView()
+              .then(() => setPause("context", false))
+              .catch((err) => reportRuntimeError(err, true));
+          },
+        });
+        recoverBtn.setAttribute("data-ctx-btn", "recover");
+        const quitBtn = po({
+          label: t("set.backToMenu"),
+          sound: "confirm",
+          onClick: () => {
+            ctxDialog?.close();
+            ctxDialog = null;
+            finish({ kind: "quit" });
+          },
+        });
+        quitBtn.setAttribute("data-ctx-btn", "quit");
+        ctxDialog = X8(matchRoot, {
+          title: t("ctx.title"),
+          content: [z("p", "sf-ctx-line", t("ctx.line1")), z("p", "sf-ctx-line", t("ctx.line2"))],
+          footer: [recoverBtn, quitBtn],
+          width: G8(520),
+          cls: "sf-dialog--context",
+          closable: false,
+          onClose: () => {
+            ctxDialog = null;
+          },
+        });
+      },
+      true,
+    );
+    stage.addEventListener(
+      "webglcontextrestored",
+      () => {
+        if (matchGone || !ctxDialog) return;
+        ctxDialog.close();
+        ctxDialog = null;
+        // The original sets its resize-dirty flag (at(): it = !0); three.js
+        // already re-uploaded its resources, so one explicit resize suffices.
+        viewRef?.engine.resize();
+        setPause("context", false);
+      },
+      true,
+    );
 
     refreshHudState();
     hud?.update(hudState, 0);

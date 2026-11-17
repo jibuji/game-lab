@@ -518,6 +518,12 @@ export default {
   "err.title": "出了点状况",
   "err.restart": "重新开始",
 
+  /* ---- WebGL context-loss dialog (quit button reuses set.backToMenu) ---- */
+  "ctx.title": "画面已中断",
+  "ctx.line1": "图形设备被系统收回(常见于切到后台过久或显存不足)。",
+  "ctx.line2": "对局已暂停，战况完好无损。",
+  "ctx.recover": "恢复画面",
+
   /* ---- coach (tutorial) ---- */
   "coach.stepMove": "移动",
   "coach.stepLastHit": "普攻补兵",
