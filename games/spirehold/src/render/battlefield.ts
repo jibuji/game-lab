@@ -318,6 +318,9 @@ export class Battlefield {
       material: sprite?.material ?? null,
       contour: sprite?.contourMaterial ?? null,
       pulse: 0, level: 1,
+      // The range the ring geometry was built from, so an upgrade event can
+      // tell "range moved" from a re-announce that redraws nothing.
+      ringRange: t.spec.range,
     };
   }
 
@@ -325,6 +328,26 @@ export class Battlefield {
     for (const [id, node] of this.towerNodes) {
       (node.ring.material as THREE.MeshBasicMaterial).opacity = id === towerId ? 0.35 : 0;
     }
+  }
+
+  /**
+   * `towerPlaced` announces a placement and an upgrade alike. A placement
+   * builds its own node in `placeTower` — the controller emits during that
+   * call, before a node exists, so the missing-node guard turns this into a
+   * no-op there. What reaches this with a live node is an upgrade: the spec
+   * changed under an already-built tower, and the ring is the one spec-derived
+   * thing the node draws — rebuild it here, or the board keeps showing the
+   * range the player just paid to move past (issue #132).
+   */
+  onTowerPlaced(towerId: string): void {
+    const node = this.towerNodes.get(towerId);
+    const tower = this.run.combat.towers.get(towerId);
+    if (!node || !tower || node.ringRange === tower.spec.range) return;
+    // Same dispose-then-replace as the preview ring: replacing the geometry
+    // without disposing the old one leaks its vertex buffers to the GPU.
+    node.ringRange = tower.spec.range;
+    node.ring.geometry.dispose();
+    node.ring.geometry = new THREE.RingGeometry(tower.spec.range - 0.06, tower.spec.range, 48);
   }
 
   /* ================================================================ *
@@ -790,6 +813,8 @@ interface TowerNode {
   /** Accent ring on the plinth rim. */
   band: THREE.Mesh;
   ring: THREE.Mesh;
+  /** The range the ring geometry was built from; tracks the spec on upgrade. */
+  ringRange: number;
   /** Painted turret material — tinted per status. Null when the art is absent. */
   material: THREE.MeshStandardMaterial | null;
   /** The turret's contour line. Null when the art is absent. */
