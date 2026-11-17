@@ -524,6 +524,17 @@ export default {
   "ctx.line2": "对局已暂停，战况完好无损。",
   "ctx.recover": "恢复画面",
 
+  /* ---- boot pages: init-fail + WebGL2-unsupported (title reuses title.logo) ---- */
+  "boot.failTitle": "启动失败",
+  "boot.failLine": "游戏初始化时出错，无法继续。请重新载入页面；若问题依旧，换用新版浏览器再试。",
+  "boot.reload": "重新载入",
+  "boot.noWebglTitle": "无法启动{name}",
+  "boot.noWebglLine": "游戏需要 WebGL2 图形加速，但当前浏览器或设备没有提供。",
+  "boot.webgl1": "把浏览器更新到最新版本(Chrome、Edge、Safari 15 以上、Firefox 均可)",
+  "boot.webgl2": "在浏览器设置里开启「硬件加速」后重启浏览器",
+  "boot.webgl3": "关闭省电模式，或换一台设备再试",
+  "boot.recheck": "重新检测",
+
   /* ---- coach (tutorial) ---- */
   "coach.stepMove": "移动",
   "coach.stepLastHit": "普攻补兵",

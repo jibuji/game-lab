@@ -59,7 +59,10 @@ interface Choice {
 
 // Audio director (DT 9062 via zT 9636): self-unlocks on the first gesture
 // (pointerdown/touchend/keydown), lazily builds ctx + Ny mixer + Ky music.
-const audio: DT = zT();
+// Created inside boot()'s init try (original Xq 77631-77648 wraps theme +
+// settings + audio there), so a throwing init reaches the init-fail page
+// instead of a blank screen.
+let audio: DT;
 
 // --script <path>: parity-harness command list {tick, id, cmd}; fetched
 // relative to the page so the capture rig can serve fixtures alongside dist.
@@ -86,7 +89,8 @@ function injectAppStyle(): void {
     `.sf-match { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #070a14; }
 .sf-stage { position: absolute; inset: 0; overflow: hidden; }
 .sf-err-detail { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 156, 156, 0.08); color: #ff9c9c; font: 12px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
-.sf-ctx-line { margin: 0 0 8px; color: var(--sf-c-text-2); }`,
+.sf-ctx-line { margin: 0 0 8px; color: var(--sf-c-text-2); }
+.sf-boot-list { margin: 0 0 8px; padding-left: 20px; color: var(--sf-c-text-2); display: grid; gap: 6px; }`,
   );
 }
 
@@ -147,10 +151,12 @@ interface Session {
   dispose(): void;
 }
 
-// App-shell state (Xq locals 77542-77552).
+// App-shell state (Xq locals 77542-77552). "unsupported" is the pre-loop
+// WebGL2-gate phase (F 77803).
+type Phase = "boot" | "menu" | "loading" | "match" | "result" | "unsupported";
 const params = Hq(location.search, location.hash);
 const debug = debugFlags();
-let phase: "boot" | "menu" | "loading" | "match" | "result" = "boot";
+let phase: Phase = "boot";
 let runId = 0;
 let guard: { cancelled: boolean } = { cancelled: false };
 let abort = new AbortController();
@@ -159,23 +165,26 @@ let matches = 0;
 let booted = false;
 let pendingDispose: (() => void) | null = null;
 
-const settings: SettingsStore = createSettings(params.quality ?? undefined);
+// Created inside boot()'s init try (see the audio note above).
+let settings: SettingsStore;
 
 // Volumes follow the settings store (updateSettings -> DT.setVolumes, 77663):
-// apply once at boot so saved volumes reach the mixer even before the first
-// updateSettings, then on every change.
+// applied once after a successful init (Xq 77653) so saved volumes reach the
+// mixer even before the first updateSettings, then on every change.
 const applyVolumes = (): void => {
   const s = settings.getSettings();
   audio.setVolumes({ master: s.masterVolume, sfx: s.sfxVolume, music: s.musicVolume });
 };
-applyVolumes();
-settings.subscribe(applyVolumes);
 
 // menuHost E (77682): what the menu surfaces + result screen may touch.
 const menuHost = {
   getSettings: () => settings.getSettings(),
   updateSettings: (partial: Record<string, unknown>) => settings.updateSettings(partial as never),
-  audio,
+  // Getter, not shorthand: audio/settings are assigned by boot(), which runs
+  // after this object literal is evaluated.
+  get audio(): DT {
+    return audio;
+  },
   portrait: (id: string): string => {
     try {
       return xB(id);
@@ -187,7 +196,7 @@ const menuHost = {
   createHeroPreview: gB,
 };
 
-function setPhase(p: "boot" | "menu" | "loading" | "match" | "result"): void {
+function setPhase(p: Phase): void {
   phase = p;
 }
 
@@ -883,16 +892,87 @@ function run(start: "title" | "select" | "direct"): void {
   });
 }
 
-// F (77801): start the loop; idle-prewarm one portrait while the title shows.
-function boot(): void {
-  injectAppStyle();
-  Hf();
-  installDomI18n();
-  installErrorHandlers();
-  booted = true;
-  // Original's watchdog marker (__mobaBooted equivalent); boot-bench reads it.
-  (window as unknown as { __portReady: boolean }).__portReady = true;
-  exposeDebugHandle();
+// Rq (76957): the WebGL2 gate. One throwaway context; released at once via
+// WEBGL_lose_context so the probe canvas never holds a GPU context slot
+// (deliberate in the original).
+function Rq(): boolean {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Init-fail page (Xq catch 77637-77650): a theme/settings/audio init error
+// lands on a page-level card whose only exit reloads the page.
+function showInitFailPage(detail: string): void {
+  const reloadBtn = po({
+    label: t("boot.reload"),
+    variant: "primary",
+    sound: "confirm",
+    onClick: () => {
+      try {
+        location.reload();
+      } catch {
+        /* ignore */
+      }
+    },
+  });
+  reloadBtn.setAttribute("data-boot-btn", "reload");
+  X8(appRoot, {
+    title: t("boot.failTitle"),
+    content: [z("p", "sf-ctx-line", t("boot.failLine")), z("pre", "sf-err-detail", detail)],
+    footer: [reloadBtn],
+    width: G8(520),
+    cls: "sf-dialog--boot",
+    closable: false,
+  });
+}
+
+// Unsupported page (F 77803-77814): no WebGL2 → page-level card with the
+// three remedies. 重新检测 re-runs F; on a pass the loop starts exactly like
+// a fresh boot (the original's button onClick is F itself, and its dialog
+// buttons close before invoking it).
+let unsupportedDialog: { close(): void } | null = null;
+function showUnsupportedPage(): void {
+  const list = z("ul", "sf-boot-list");
+  for (const key of ["boot.webgl1", "boot.webgl2", "boot.webgl3"]) {
+    list.appendChild(z("li", "", t(key)));
+  }
+  const recheckBtn = po({
+    label: t("boot.recheck"),
+    variant: "primary",
+    sound: "confirm",
+    onClick: () => {
+      unsupportedDialog?.close();
+      unsupportedDialog = null;
+      F();
+    },
+  });
+  recheckBtn.setAttribute("data-boot-btn", "recheck");
+  unsupportedDialog = X8(appRoot, {
+    title: t("boot.noWebglTitle", { name: t("title.logo") }),
+    content: [z("p", "sf-ctx-line", t("boot.noWebglLine")), list],
+    footer: [recheckBtn],
+    width: G8(520),
+    cls: "sf-dialog--boot",
+    closable: false,
+  });
+}
+
+// F (77801): WebGL2 gate, then start the loop; idle-prewarm one portrait
+// while the title shows.
+function F(): void {
+  if (!Rq()) {
+    setPhase("unsupported");
+    showUnsupportedPage();
+    return;
+  }
+  run(params.skipMenu ? "direct" : "title");
+  if (params.skipMenu) return;
   const prewarm = (): void => {
     try {
       menuHost.portrait("chijin");
@@ -900,13 +980,37 @@ function boot(): void {
       /* portrait fallback is fine */
     }
   };
-  if (params.skipMenu) {
-    run("direct");
-    return;
-  }
-  run("title");
   if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(prewarm, { timeout: 3000 });
   else window.setTimeout(prewarm, 1200);
+}
+
+// Boot (Xq 77534): init (theme → settings → audio) inside a try so a throwing
+// init reaches the init-fail page; then the WebGL2 gate before any loop starts.
+function boot(): void {
+  injectAppStyle();
+  installErrorHandlers();
+  try {
+    Hf();
+    installDomI18n();
+    settings = createSettings(params.quality ?? undefined);
+    audio = zT();
+  } catch (err) {
+    console.error("[moba] init failed", err);
+    const text = formatError(err);
+    errorLog.push(text);
+    // s1-equivalent: the original sets its boot marker on the failure page
+    // too (catch runs i.push + s1 + the page dialog).
+    (window as unknown as { __portReady: boolean }).__portReady = true;
+    showInitFailPage(text);
+    return;
+  }
+  applyVolumes();
+  settings.subscribe(applyVolumes);
+  booted = true;
+  // Original's watchdog marker (__mobaBooted equivalent); boot-bench reads it.
+  (window as unknown as { __portReady: boolean }).__portReady = true;
+  exposeDebugHandle();
+  F();
 }
 
 boot();
