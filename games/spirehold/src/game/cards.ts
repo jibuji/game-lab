@@ -308,6 +308,9 @@ const Rust: CardSpec = {
   target: 'none',
   playable: () => false,
   resolve: () => {},
+  // The hook is what makes the text above true (issue #131) — without it the
+  // card promised damage nothing ever dealt.
+  onTurnEnd: () => 2,
 };
 
 /* ------------------------------------------------------------------ *

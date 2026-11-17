@@ -968,6 +968,10 @@ export function playRun(seed: number, policy: BotPolicy = DEFAULT_POLICY): RunRe
 
     if (s.run.combat.elapsed >= nextTurn) {
       nextTurn = s.run.combat.elapsed + policy.turnSeconds;
+      // Full turn cycle: end-of-turn card damage first, then the refill/draw
+      // half. The bot's deck carries no onTurnEnd cards, so this is a no-op for
+      // the balance gate — it exists so probes can drive the whole cycle.
+      s.controller.endTurn();
       s.run.turn++;
       s.controller.startTurn(5);
       spendGold();
