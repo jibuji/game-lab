@@ -10,7 +10,7 @@ import { createSim } from "./sim/sim";
 import type { Sim, SimEvent } from "./sim/types";
 // i18n first: resolves gl.locale / navigator.languages before any menu builds,
 // and installs the zh->en DOM overlay (slice 8).
-import { installDomI18n } from "./i18n/index.js";
+import { installDomI18n, t } from "./i18n/index.js";
 import { Hq, qq, debugFlags } from "./app/params";
 import { Sq, rafEnv } from "./app/loop";
 import { PI, type ModuleFactory } from "./view/modules";
@@ -19,7 +19,7 @@ import type { ViewContext } from "./view/context";
 import type { TerrainStateLike } from "./view/types";
 import { createSettings, type SettingsStore } from "./app/settings";
 import { createHud, type HudHost, type HudRoot } from "./ui/hud";
-import { Hf, Zn } from "./ui/generated/uiKit";
+import { Hf, Zn, X8, po, z, G8 } from "./ui/generated/uiKit";
 import { pH } from "./ui/generated/icons";
 import { xB, F8, j1, c4, gB } from "./ui/generated/portraits3d";
 import { $H } from "./ui/generated/menuTitle";
@@ -78,13 +78,14 @@ async function loadScriptRows(file: string | null): Promise<{ tick: number; id: 
   }
 }
 
-// _y (76901): app shell CSS — the match stage wrapper. (The original block
-// also carries the app-layer error-dialog styles, not ported in this slice.)
+// _y (76901): app shell CSS — the match stage wrapper, plus the app-layer
+// error-dialog detail styles (minimal port of the original's block).
 function injectAppStyle(): void {
   Zn(
     "sf-app-style",
     `.sf-match { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #070a14; }
-.sf-stage { position: absolute; inset: 0; overflow: hidden; }`,
+.sf-stage { position: absolute; inset: 0; overflow: hidden; }
+.sf-err-detail { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: rgba(255, 156, 156, 0.08); color: #ff9c9c; font: 12px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }`,
   );
 }
 
@@ -141,6 +142,7 @@ interface Session {
   finished: Promise<OutcomeQuit | OutcomeFinished>;
   disposeHud(): void;
   halt(): void;
+  setPause(key: string, paused: boolean): void;
   dispose(): void;
 }
 
@@ -213,6 +215,78 @@ function flushDeferredDispose(): void {
   const run = pendingDispose;
   pendingDispose = null;
   run?.();
+}
+
+// Runtime error dialog (original b:77617-77631 + error log R1): an uncaught
+// error/rejection, or a crashed match loop, pauses the run with pause key
+// "error" and opens 出了点状况 with 继续游戏 / 重新开始. A fatal (loop) error
+// hides 继续游戏 — the loop is already dead, so resume would be a lie.
+// ResizeObserver-loop noise is dropped; every kept entry lands in the
+// __port.errors log (cap 50). A second error while the dialog is open only
+// appends its detail.
+const ERROR_LOG_CAP = 50;
+const errorLog: string[] = [];
+let errorDialog: { body: HTMLElement; close(): void } | null = null;
+let errorResumeBtn: HTMLElement | null = null;
+
+function formatError(err: unknown): string {
+  return err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+}
+
+function reportRuntimeError(err: unknown, fatal: boolean): void {
+  const text = formatError(err);
+  if (/ResizeObserver loop/i.test(text)) return;
+  errorLog.push(text);
+  if (errorLog.length > ERROR_LOG_CAP) errorLog.shift();
+  if (errorDialog?.body.isConnected) {
+    errorDialog.body.appendChild(z("pre", "sf-err-detail", text));
+    if (fatal && errorResumeBtn) {
+      errorResumeBtn.remove();
+      errorResumeBtn = null;
+    }
+    return;
+  }
+  session?.setPause("error", true);
+  errorResumeBtn =
+    !fatal && (!session || session.loop.running)
+      ? po({ label: t("set.resume"), sound: "confirm", onClick: () => errorDialog?.close() })
+      : null;
+  errorResumeBtn?.setAttribute("data-err-btn", "resume");
+  const restartBtn = po({
+    label: t("err.restart"),
+    variant: "primary",
+    sound: "confirm",
+    onClick: () => {
+      errorDialog?.close();
+      p();
+    },
+  });
+  restartBtn.setAttribute("data-err-btn", "restart");
+  // Not closable: both exits are actions, and a silent close (Escape/scrim)
+  // would leave a fatal crash parked behind no dialog.
+  errorDialog = X8(appRoot, {
+    title: t("err.title"),
+    content: z("pre", "sf-err-detail", text),
+    footer: [errorResumeBtn, restartBtn],
+    width: G8(520),
+    cls: "sf-dialog--error",
+    closable: false,
+    onClose: () => {
+      session?.setPause("error", false);
+      errorDialog = null;
+      errorResumeBtn = null;
+    },
+  });
+}
+
+function installErrorHandlers(): void {
+  window.addEventListener("error", (ev) => {
+    // Original guard: an error event with neither .error nor .message is
+    // not a script error (resource load path); drop it.
+    if (!ev.error && !ev.message) return;
+    reportRuntimeError(ev.error ?? ev.message, false);
+  });
+  window.addEventListener("unhandledrejection", (ev) => reportRuntimeError(ev.reason, false));
 }
 
 // Uq (77073): battle stage — sim + staged view + HUD + loop, resolving
@@ -472,8 +546,8 @@ async function startMatch(
           }
         },
         error: (err) => {
-          // onLoopError contract: console.error for now; the dialog comes later.
           console.error("[moba] loop error", err);
+          reportRuntimeError(err, true);
         },
       },
       rafEnv(),
@@ -527,6 +601,7 @@ async function startMatch(
           console.error(err);
         }
       },
+      setPause,
       dispose() {
         s.halt();
         teardownMatch();
@@ -599,7 +674,7 @@ function exposeDebugHandle(): void {
     get matches() {
       return matches;
     },
-    errors: [] as string[],
+    errors: errorLog,
     restart: p,
   };
 }
@@ -698,6 +773,7 @@ function boot(): void {
   injectAppStyle();
   Hf();
   installDomI18n();
+  installErrorHandlers();
   booted = true;
   // Original's watchdog marker (__mobaBooted equivalent); boot-bench reads it.
   (window as unknown as { __portReady: boolean }).__portReady = true;

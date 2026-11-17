@@ -500,6 +500,10 @@ export default {
   "set.done": "Done",
   "set.pausedTitle": "Paused",
 
+  /* ---- runtime error dialog ---- */
+  "err.title": "Something went wrong",
+  "err.restart": "Restart",
+
   /* ---- coach ---- */
   "coach.stepMove": "Move",
   "coach.stepLastHit": "Last-hit minions",

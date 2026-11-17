@@ -514,6 +514,10 @@ export default {
   "set.done": "完成",
   "set.pausedTitle": "游戏暂停",
 
+  /* ---- runtime error dialog ---- */
+  "err.title": "出了点状况",
+  "err.restart": "重新开始",
+
   /* ---- coach (tutorial) ---- */
   "coach.stepMove": "移动",
   "coach.stepLastHit": "普攻补兵",
