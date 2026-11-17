@@ -27,6 +27,7 @@ interface Args {
   out: string;
   script: string | null;
   trace: string | null;
+  autobuy: boolean;
 }
 
 function parseArgs(): Args {
@@ -45,6 +46,7 @@ function parseArgs(): Args {
     out: get("out") ?? ".sim/traj.jsonl",
     script: get("script") ?? null,
     trace: get("trace") ?? null,
+    autobuy: get("autobuy") === "1",
   };
 }
 
@@ -130,7 +132,7 @@ function hasBadNumber(value: unknown, seen = new Set<unknown>()): boolean {
 function main(): void {
   const args = parseArgs();
   const sim = createSim(
-    { seed: args.seed, playerHero: args.hero, difficulty: args.difficulty, autoPlay: !args.noBots, autoBuy: false },
+    { seed: args.seed, playerHero: args.hero, difficulty: args.difficulty, autoPlay: !args.noBots, autoBuy: args.autobuy },
     { noBots: args.noBots, noCamps: false, noWaves: false },
   );
   const scriptRows = loadScript(args.script);

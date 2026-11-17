@@ -375,7 +375,7 @@ function applyCommands(sim) {
   }
 }
 
-const config = { seed, playerHero: hero, difficulty, autoPlay: !noBots, autoBuy: false };
+const config = { seed, playerHero: hero, difficulty, autoPlay: !noBots, autoBuy: args.autobuy === "1" };
 const opts = { noBots };
 
 const round = (v, n) => (v == null ? null : Number(v.toFixed(n)));
