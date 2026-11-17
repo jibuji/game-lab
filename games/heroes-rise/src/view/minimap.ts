@@ -94,15 +94,11 @@ export function mG(n: MinimapHost): {
   const e = n.state.map;
   const s = e.bound + 3;
   const i = document.createElement("canvas");
-  i.style.cssText = "display:block;width:100%;height:100%;border-radius:6px;";
   const a = document.createElement("div");
-  // Positioning/size/chrome come from the sf-hud__mini class (hudB CSS) so
-  // the box tracks --hud-l/--hud-t/--hud-mini; standalone fallback styles
-  // keep the old fixed box when the class is absent.
-  a.style.cssText =
-    "position:absolute;left:12px;top:12px;width:172px;height:172px;padding:4px;border-radius:9px;" +
-    "background:linear-gradient(180deg, rgba(20,33,72,0.94), rgba(7,12,30,0.96));" +
-    "box-shadow:0 6px 18px rgba(2,4,12,0.55);touch-action:none;cursor:crosshair;z-index:3;";
+  a.className = "sf-hud__mini";
+  a.setAttribute("data-hud-hit", "");
+  a.setAttribute("role", "img");
+  a.setAttribute("aria-label", "小地图：按住拖动可观察战场");
   a.appendChild(i);
   const o = i.getContext("2d") as CanvasRenderingContext2D;
   const r = document.createElement("canvas");
