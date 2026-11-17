@@ -362,16 +362,15 @@ async function startMatch(
     await zc();
     if (cancelled()) return null;
     const quality = settings.getSettings().quality;
-    const sim = createSim(
-      {
-        seed: opts.seed,
-        playerHero: choice.heroId,
-        difficulty: choice.difficulty,
-        autoPlay: opts.autoPlay,
-        autoBuy: settings.getSettings().autoBuy,
-      },
-      { noBots: !opts.autoPlay },
-    );
+    // Do not pass SimOpts.noBots here. It is the headless rig's AI-off switch
+    // (sim/run.ts), and a real match needs the 9 AI heroes bot-driven.
+    const sim = createSim({
+      seed: opts.seed,
+      playerHero: choice.heroId,
+      difficulty: choice.difficulty,
+      autoPlay: opts.autoPlay,
+      autoBuy: settings.getSettings().autoBuy,
+    });
     const state = sim.state as unknown as HudStateLike;
     // The view consumes a plain-map view of the sim state (Lane objects → pts).
     const lanes = state.map.lanes as unknown as { top: { pts: unknown[] }; mid: { pts: unknown[] }; bot: { pts: unknown[] } };
