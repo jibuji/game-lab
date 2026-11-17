@@ -11,6 +11,13 @@ import type { HeroBot } from "./heroBot";
 const Bt: Vec = { x: 0, y: 0 };
 const lf: Vec = { x: 0, y: 0 };
 const Q2: Vec = { x: 0, y: 0 };
+// The original reuses Bt as both the cluster helpers' out buffer and
+// countInCluster's p argument, so countInCluster clobbers p mid-scan and
+// every distance reads 0 — clusters always count every foe and the aim point
+// is whatever foe was scanned last (bundle 70176-70197). Registered
+// intentional divergence (issue #139): the port keeps a dedicated scratch so
+// `p`/`out` are never clobbered.
+const lp: Vec = { x: 0, y: 0 };
 
 /** Skill ready and outside the combo gap (original `wn`, bundle 70145). */
 export function castReady(n: HeroBot, slot: string, ignore = false): boolean {
@@ -65,8 +72,8 @@ export function castPosJitter(n: HeroBot, slot: string, p: Vec): void {
 export function countInCluster(n: HeroBot, p: Vec, radius: number, delay: number): number {
   let count = 0;
   for (const foe of n.foes) {
-    leadPoint(n, foe, delay, 0, Bt);
-    if (Math.hypot(Bt.x - p.x, Bt.y - p.y) <= radius + foe.radius * 0.5) count++;
+    leadPoint(n, foe, delay, 0, lp);
+    if (Math.hypot(lp.x - p.x, lp.y - p.y) <= radius + foe.radius * 0.5) count++;
   }
   return count;
 }
@@ -80,9 +87,9 @@ export function bestCluster(n: HeroBot, target: Unit, radius: number, maxDist: n
   const by = out.y;
   for (const foe of n.foes) {
     if (foe === target) continue;
-    leadPoint(n, foe, delay, 0, Bt);
-    const mx = (bx + Bt.x) * 0.5;
-    const my = (by + Bt.y) * 0.5;
+    leadPoint(n, foe, delay, 0, lp);
+    const mx = (bx + lp.x) * 0.5;
+    const my = (by + lp.y) * 0.5;
     if (Math.hypot(mx - bx, my - by) > radius * 0.8 || Math.hypot(mx - me.pos.x, my - me.pos.y) > maxDist) continue;
     lf.x = mx;
     lf.y = my;
