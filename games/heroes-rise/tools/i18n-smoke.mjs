@@ -227,10 +227,36 @@ await shot("d-battle-zh.png");
 await evaluate(`try { localStorage.setItem("gl.locale", "en"); } catch {}`);
 await send("Page.navigate", { url: GAME_URL + `?quality=${quality}&skipmenu=1&seed=42` });
 if (!(await waitFor("en battle", `window.__port && window.__port.phase === "match"`, 420000))) process.exit(2);
-await sleep(3000);
-const battleEn = await evaluate(`(() => ({ cjk: ${CJK_PROBE}, locale: document.documentElement.dataset.locale }))()`);
-gate("(e) en battle fully English (persisted choice)", battleEn.locale === "en" && battleEn.cjk.length === 0,
-  `locale=${battleEn.locale} cjk=${JSON.stringify(battleEn.cjk)}`);
+// The battle banner mounts zh and the overlay's rAF pass swaps it to English
+// (banner-probe: mount tick 6, swap tick 12). Under swiftshader (~1 fps) that
+// swap lands seconds late, so a single time-sample reads the transient. Poll
+// for the settled state instead: a banner seen in zh must later be seen in
+// English or the gate fails; a pass with no banner at all needs tick >= 20.
+const CJK_ANY = /[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]/;
+const t0 = Date.now();
+let battleEn = null;
+let bannerZh = false;
+let bannerEn = false;
+while (Date.now() - t0 < 15000) {
+  battleEn = await evaluate(`(() => ({
+    cjk: ${CJK_PROBE},
+    locale: document.documentElement.dataset.locale,
+    tick: window.__port.state?.tick ?? -1,
+    banner: [...document.querySelectorAll(".sf-hud__banner-title, .sf-hud__banner-sub")].map((e) => e.textContent).join(" "),
+  }))()`).catch(() => null);
+  if (!battleEn) continue;
+  if (battleEn.banner) {
+    if (CJK_ANY.test(battleEn.banner)) bannerZh = true;
+    else bannerEn = true;
+  }
+  const settled = bannerEn || (!bannerZh && battleEn.tick >= 20);
+  if (battleEn.locale === "en" && battleEn.cjk.length === 0 && settled) break;
+  await sleep(500);
+}
+battleEn ??= { cjk: ["<evaluate-failed>"], locale: "n/a", tick: -1 };
+gate("(e) en battle fully English (persisted choice)",
+  battleEn.locale === "en" && battleEn.cjk.length === 0 && (bannerEn || (!bannerZh && battleEn.tick >= 20)),
+  `locale=${battleEn.locale} waitedMs=${Date.now() - t0} bannerEn=${bannerEn} bannerZh=${bannerZh} tick=${battleEn.tick} cjk=${JSON.stringify(battleEn.cjk)}`);
 await shot("e-battle-en.png");
 
 // known zh strings must be absent from the whole battle DOM
