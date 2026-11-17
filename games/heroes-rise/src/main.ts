@@ -675,33 +675,88 @@ async function startMatch(
     // null for the duration and every view reader above/below dereferences it
     // at call time instead of holding the build-time `view`.
     let ctxDialog: { close(): void } | null = null;
-    const rebuildView = async (): Promise<void> => {
+    let rebuilding = false;
+    const openContextDialog = (): void => {
+      if (matchGone || ctxDialog) return;
+      const recoverBtn = po({
+        label: t("ctx.recover"),
+        variant: "primary",
+        sound: "confirm",
+        onClick: () => {
+          ctxDialog?.close();
+          ctxDialog = null;
+          if (matchGone) return;
+          rebuildView()
+            .then((healthy) => {
+              if (healthy && !matchGone) setPause("context", false);
+            })
+            .catch((err) => reportRuntimeError(err, true));
+        },
+      });
+      recoverBtn.setAttribute("data-ctx-btn", "recover");
+      const quitBtn = po({
+        label: t("set.backToMenu"),
+        sound: "confirm",
+        onClick: () => {
+          ctxDialog?.close();
+          ctxDialog = null;
+          finish({ kind: "quit" });
+        },
+      });
+      quitBtn.setAttribute("data-ctx-btn", "quit");
+      ctxDialog = X8(matchRoot, {
+        title: t("ctx.title"),
+        content: [z("p", "sf-ctx-line", t("ctx.line1")), z("p", "sf-ctx-line", t("ctx.line2"))],
+        footer: [recoverBtn, quitBtn],
+        width: G8(520),
+        cls: "sf-dialog--context",
+        closable: false,
+        onClose: () => {
+          ctxDialog = null;
+        },
+      });
+    };
+    const rebuildView = async (): Promise<boolean> => {
+      if (rebuilding || matchGone) return false;
+      rebuilding = true;
+      setPause("context", true);
       const old = viewRef;
       viewRef = null;
       try {
-        old?.dispose();
-      } catch (err) {
-        console.error(err);
+        try {
+          old?.dispose();
+        } catch (err) {
+          console.error(err);
+        }
+        stage.replaceChildren();
+        const next = await PI(
+          stage,
+          viewState,
+          { quality: settings.getSettings().quality, headless: debug.headless },
+          factories,
+        );
+        if (matchGone) {
+          next.dispose();
+          return false;
+        }
+        viewRef = next;
+        resizeDirty = true;
+        s.view = next;
+        if (debug.topView) next.rig.setTopView(true);
+        next.rig.shakeEnabled = settings.getSettings().cameraShake;
+        // Fresh engine starts at tint 0; re-assert the live death fade (the
+        // original resets its applied-tint tracker P in ot()).
+        next.engine.setDeathTint(deathFade);
+        if (next.engine.renderer.getContext().isContextLost()) {
+          // Keep the lost canvas installed for automatic context restoration.
+          openContextDialog();
+          return false;
+        }
+        next.update(0, 1, []);
+        return true;
+      } finally {
+        rebuilding = false;
       }
-      stage.replaceChildren();
-      const next = await PI(
-        stage,
-        viewState,
-        { quality: settings.getSettings().quality, headless: debug.headless },
-        factories,
-      );
-      if (matchGone) {
-        next.dispose();
-        return;
-      }
-      viewRef = next;
-      if (debug.topView) next.rig.setTopView(true);
-      next.rig.shakeEnabled = settings.getSettings().cameraShake;
-      // Fresh engine starts at tint 0; re-assert the live death fade (the
-      // original resets its applied-tint tracker P in ot()).
-      next.engine.setDeathTint(deathFade);
-      next.update(0, 1, []);
-      s.view = next;
     };
     stage.addEventListener(
       "webglcontextlost",
@@ -710,44 +765,11 @@ async function startMatch(
         // while the pause/settings dialog is open must still open this dialog,
         // or closing that dialog would leave a lost context with no recovery
         // UI once the frame guard stops rendering.
-        if (matchGone || !viewRef || ctxDialog) return;
+        if (matchGone) return;
         ev.preventDefault();
         setPause("context", true);
-        const recoverBtn = po({
-          label: t("ctx.recover"),
-          variant: "primary",
-          sound: "confirm",
-          onClick: () => {
-            ctxDialog?.close();
-            ctxDialog = null;
-            if (matchGone) return;
-            rebuildView()
-              .then(() => setPause("context", false))
-              .catch((err) => reportRuntimeError(err, true));
-          },
-        });
-        recoverBtn.setAttribute("data-ctx-btn", "recover");
-        const quitBtn = po({
-          label: t("set.backToMenu"),
-          sound: "confirm",
-          onClick: () => {
-            ctxDialog?.close();
-            ctxDialog = null;
-            finish({ kind: "quit" });
-          },
-        });
-        quitBtn.setAttribute("data-ctx-btn", "quit");
-        ctxDialog = X8(matchRoot, {
-          title: t("ctx.title"),
-          content: [z("p", "sf-ctx-line", t("ctx.line1")), z("p", "sf-ctx-line", t("ctx.line2"))],
-          footer: [recoverBtn, quitBtn],
-          width: G8(520),
-          cls: "sf-dialog--context",
-          closable: false,
-          onClose: () => {
-            ctxDialog = null;
-          },
-        });
+        if (rebuilding || ctxDialog) return;
+        openContextDialog();
       },
       true,
     );
@@ -922,6 +944,7 @@ async function runPhaseLoop(start: "title" | "select" | "direct"): Promise<void>
 function run(start: "title" | "select" | "direct"): void {
   runPhaseLoop(start).catch((err) => {
     console.error("[moba] loop crashed", err);
+    reportRuntimeError(err, true);
   });
 }
 

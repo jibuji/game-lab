@@ -931,7 +931,10 @@ function X8(n, t) {
             p.key !== "Escape" || !e || (p.stopPropagation(), p.preventDefault(), u())
         },
         x = p => {
-            s || !d.isConnected || d.nextElementSibling?.classList.contains("sf-dialog-scrim") || p.target instanceof Node && !d.contains(p.target) && f.focus({
+            if (s || !d.isConnected || !(p.target instanceof Node) || d.contains(p.target)) return;
+            let y = null;
+            for (const n of q1) n.scrim.isConnected && (y = n);
+            y === h && f.focus({
                 preventScroll: !0
             })
         };
