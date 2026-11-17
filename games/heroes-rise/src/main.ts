@@ -318,6 +318,14 @@ async function startMatch(
   let hud: HudRoot | null = null;
   let viewRef: ViewContext | null = null;
   let matchGone = false;
+  // Resize-dirty flag (Uq 77253-77255): events only mark it; the loop's frame
+  // callback consumes it at frame start, before rendering.
+  let resizeDirty = false;
+  const markResize = (): void => {
+    resizeDirty = true;
+  };
+  let resizeObserver: ResizeObserver | null = null;
+  let onVisChange: (() => void) | null = null;
   const teardownMatch = (): void => {
     if (matchGone) return;
     matchGone = true;
@@ -331,6 +339,12 @@ async function startMatch(
     } catch (err) {
       console.error(err);
     }
+    resizeObserver?.disconnect();
+    resizeObserver = null;
+    window.removeEventListener("resize", markResize);
+    window.removeEventListener("orientationchange", markResize);
+    if (onVisChange) document.removeEventListener("visibilitychange", onVisChange);
+    onVisChange = null;
     matchRoot.remove();
     loading.close();
   };
@@ -542,6 +556,13 @@ async function startMatch(
           audio.handleEvents(events as never, state as unknown as AudioState);
         },
         frame: (info) => {
+          // Consume the resize flag first, before rendering (original:
+          // it && (it = !1, d?.resize())). viewRef is null mid context-loss
+          // rebuild — the flag still clears, like the original's d?.
+          if (resizeDirty) {
+            resizeDirty = false;
+            viewRef?.engine.resize();
+          }
           // viewRef is null only while a context-loss rebuild is in flight
           // (the "context" pause holds the sim; the HUD sits behind the dialog).
           const v = viewRef;
@@ -587,6 +608,18 @@ async function startMatch(
         simBudgetMs: fast ? 240 : 80,
       },
     );
+
+    // Resize + tab-visible wiring (Uq 77253-77255): ResizeObserver on the
+    // stage plus window resize/orientationchange mark the dirty flag the
+    // frame callback consumes; visibilitychange resets the loop clock so
+    // returning to a visible tab does not fast-forward the sim through the
+    // away time. teardownMatch removes all of it.
+    resizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(markResize) : null;
+    resizeObserver?.observe(stage);
+    window.addEventListener("resize", markResize);
+    window.addEventListener("orientationchange", markResize);
+    onVisChange = () => loop.resetClock();
+    document.addEventListener("visibilitychange", onVisChange);
 
     let halted = false;
     const config = {
@@ -724,9 +757,9 @@ async function startMatch(
         if (matchGone || !ctxDialog) return;
         ctxDialog.close();
         ctxDialog = null;
-        // The original sets its resize-dirty flag (at(): it = !0); three.js
-        // already re-uploaded its resources, so one explicit resize suffices.
-        viewRef?.engine.resize();
+        // One mechanism with the resize wiring: mark dirty and let the next
+        // frame consume it (original at(): it = !0).
+        resizeDirty = true;
         setPause("context", false);
       },
       true,
