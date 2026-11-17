@@ -16,10 +16,10 @@ Legend for coverage shorthand: `CV-menu (a)` = capture-view --menu gate (a); `CV
 | back-hub-link | index.html fixed top-left | click 返回 game-lab | navigates to `https://tot.hk/` | index.html:21 | none | host-page addition, not in original |
 | boot-ready-flag | window | (programmatic) boot completes | `window.__portReady = true` (orig `__mobaBooted`) | src/main.ts:703 | boot-bench (booted) | watchdog marker only |
 | boot-shell-progress | boot shell | none (display) | staged progress bar/logo — `.sf-boot` styles exist in index.html but no element is created by src (vestigial, LOW) | index.html:13-24 | none | display-only |
-| initfail-reload | — | — | **NOT implemented**: original's 启动失败 page + 重新载入 button (b:77636) has no port equivalent; boot throw only console.errors | src/main.ts:475-476 ("the dialog comes later") | none | PARITY GAP |
-| webgl-unsupported-recheck | — | — | **NOT implemented**: original 无法启动 page + 重新检测 button (b:77801); port requires WebGL2 via three.js with no recheck UI (LOW — failure mode untested) | src/view/engine.ts (no probe UI) | none | PARITY GAP |
-| error-resume / error-restart | — | — | **NOT implemented**: original 出了点状况 dialog 继续/重新开始 (b:77617-77631); port loop error just stops the loop + console | src/main.ts:472-476 | none | PARITY GAP |
-| contextlost-recover / contextlost-quit | — | — | **NOT implemented**: original 画面已中断 dialog 恢复画面/返回主菜单 (b:77283-77305); port only has a silent `webglcontextrestored` listener | src/view/engine.ts:318 | none | PARITY GAP |
+| initfail-reload | boot page | init throw (theme/settings/audio) | 启动失败 page with detail + 重新载入 → `location.reload()`; settings/audio created inside boot()'s try | src/main.ts showInitFailPage + boot (Xq 77636) | boot-fail-probe A1-A3 | implemented 2026-11-17 (hr-interaction-parity 6f12efd) |
+| webgl-unsupported-recheck | boot page | Rq WebGL2 probe fail at boot | phase "unsupported" + 无法启动{英雄崛起} page with 3-item list + 重新检测 re-runs F (fresh-boot path, same document) | src/main.ts Rq/F/showUnsupportedPage (F 77801) | boot-fail-probe B1-B2 | implemented 2026-11-17 (hr-interaction-parity 6f12efd) |
+| error-resume / error-restart | runtime error dialog | window error/unhandledrejection, loop crash (fatal) | pause key "error" + 出了点状况 dialog; 重新开始 → restart p(); 继续游戏 only when not fatal and loop running; error while open appends detail; log cap 50 in `__port.errors` | src/main.ts reportRuntimeError (b:77617-77631) | error-dialog-probe 13 gates | implemented 2026-11-17 (hr-interaction-parity 1ebd96c) |
+| contextlost-recover / contextlost-quit | WebGL context-loss dialog | `webglcontextlost` on stage (capture) | pause key "context" + 画面已中断 dialog; 恢复画面 → dispose + PI rebuild from live sim (viewRef cell reroute) + tint/shake re-assert; 返回主菜单 → quit; `webglcontextrestored` closes + resize dirty + clears pause | src/main.ts rebuildView + stage listeners (Xq 77272-77294) | context-loss-probe 11 gates | implemented 2026-11-17 (hr-interaction-parity 4c348df) |
 
 ## 2. Title screen (`BH`, src/ui/generated/menuTitle.ts)
 
@@ -249,7 +249,7 @@ Binding: root div `.sf-hud__mini[data-hud-hit]` (minimap.ts:96-102); all listene
 | ui-sound-unlock | window | first pointerdown/touchend/keydown | AudioContext unlocked, mixer+music start | audio/director.ts:30, 141-173; uiKit.ts:855-875 | CV-audio (a1) injected keydown unlock | |
 | audio-visibility-mute | document | tab hidden/visible | fade+`ctx.suspend()` / resume | audio/director.ts:141, 194-208 | none | |
 | loop-gap-reset | loop | frame gap > 5 s | dt zeroed (no spiral) | app/loop.ts:157-162 | none | |
-| resize-rebuild | window | resize/orientation change | minimap + menus/coach react; **match renderer has no window-resize listener** (MEDIUM — engine.resize only on quality/adaptive) | minimap.ts:685; view/engine.ts:406-423, 686 | none | orig had resize flag (b:77253) — possible gap |
+| resize-rebuild | window/stage | resize/orientationchange/ResizeObserver | dirty flag consumed at frame start → engine.resize(); visibilitychange → loop.resetClock(); teardown removes all | src/main.ts markResize + frame callback (Uq 77253-77255) | resize-probe (viewport/backing-store/dt assertions) | implemented 2026-11-17 (hr-interaction-parity baf00f8) |
 
 ## 19. URL / hash test rig (src/app/params.ts `Hq`/`Bq`)
 
