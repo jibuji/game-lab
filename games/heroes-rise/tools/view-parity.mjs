@@ -15,7 +15,7 @@
  *   node tools/view-parity.mjs --side port --mode battle --times 20 --speed 1
  *   node tools/view-parity.mjs --side orig --mode result  (full auto match -> result screen)
  *   node tools/view-parity.mjs --side port --mode shop --times 1200 (P key at tick)
- *   node tools/view-parity.mjs --side orig --mode touch   (mobile emu, first battle frame)
+ *   node tools/view-parity.mjs --side orig --mode touch   (mobile emu, first target sim time)
  *
  * Writes <out>/<side>-<mode>[-tNNN].png + <side>-<mode>.json evidence rows.
  * API: original -> __moba (session.setPause), port -> __port (loop.setPaused).
@@ -28,6 +28,7 @@ import http from "node:http";
 import path from "node:path";
 import os from "node:os";
 import url from "node:url";
+import { createCdpRequest } from "./cdp-request.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "..");
@@ -48,6 +49,11 @@ if (side !== "orig" && side !== "port") {
   process.exit(2);
 }
 const mode = args.mode ?? "battle";
+const modes = new Set(["title", "select", "battle", "shop", "touch", "death", "result"]);
+if (!modes.has(mode)) {
+  console.error(`unsupported mode: ${mode}`);
+  process.exit(2);
+}
 const mobile = mode === "touch";
 const times = String(args.times ?? "20,75,150,300").split(",").map(Number);
 const seed = args.seed ?? "42";
@@ -82,8 +88,24 @@ const chrome = spawn(CHROME, [
   "--user-data-dir=" + udd, "--no-first-run", "--no-default-browser-check",
   "--window-size=1400,900", "--hide-scrollbars", "about:blank",
 ], { stdio: "ignore" });
-const cleanup = () => { try { chrome.kill(); } catch {} server.close(); };
-process.on("exit", cleanup);
+const killChrome = () => { try { chrome.kill(); } catch {} server.close(); };
+const removeProfile = () => { try { fs.rmSync(udd, { recursive: true, force: true }); } catch {} };
+const cleanup = async (exitCode) => {
+  killChrome();
+  if (chrome.exitCode === null && chrome.signalCode === null) {
+    await Promise.race([
+      new Promise((resolve) => chrome.once("exit", resolve)),
+      sleep(5000),
+    ]);
+  }
+  removeProfile();
+  if (exitCode !== undefined) process.exit(exitCode);
+};
+process.on("exit", () => { killChrome(); removeProfile(); });
+const die = async (message) => {
+  console.error(message);
+  await cleanup(1);
+};
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function listTargets() {
@@ -96,16 +118,7 @@ async function listTargets() {
 const page = (await listTargets()).find((t) => t.type === "page");
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-let mid = 0;
-const pending = new Map();
-ws.onmessage = (ev) => {
-  const m = JSON.parse(ev.data);
-  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
-};
-const send = (method, params = {}) => new Promise((res) => {
-  const id = ++mid; pending.set(id, res);
-  ws.send(JSON.stringify({ id, method, params }));
-});
+const send = createCdpRequest(ws);
 const evaluate = async (expression) => {
   const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
   if (r.result?.exceptionDetails) return { __err: r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text };
@@ -136,15 +149,50 @@ const A = side === "orig"
   ? {
       ready: `(() => { const m = window.__moba; if (!m) return "boot"; if (m.phase === "match" && m.state && m.state.heroes) return "match"; return m.phase || "boot"; })()`,
       simT: `(() => { const m = window.__moba; if (!m || !m.state) return null; const h = m.state.heroes.find(x => x.id === m.state.playerId) || m.state.heroes[0]; return { t: m.state.time, tick: m.state.tick, over: !!m.state.over, alive: h && h.alive, gold: h && h.gold, goldE: h && h.goldEarned, items: h && h.items }; })()`,
-      pause: `(() => { const s = window.__moba && window.__moba.session; if (s && s.setPause) { s.setPause("probe", true); return true; } return false; })()`,
+      pause: `(() => { const m = window.__moba; const w = m && m.world; if (w && w.__vpOriginalStep) { w.step = w.__vpOriginalStep; delete w.__vpOriginalStep; } const s = m && m.session; if (s && s.setPause) { s.setPause("probe", true); return true; } return false; })()`,
       resume: `(() => { const s = window.__moba && window.__moba.session; if (s && s.setPause) { s.setPause("probe", false); return true; } return false; })()`,
     }
   : {
       ready: `(() => { const m = window.__port; if (!m) return "boot"; if (m.phase === "match" && m.state && m.state.heroes) return "match"; return m.phase || "boot"; })()`,
       simT: `(() => { const m = window.__port; if (!m || !m.state) return null; const h = m.state.heroes.find(x => x.id === m.state.playerId) || m.state.heroes[0]; return { t: m.state.time, tick: m.state.tick, over: !!m.state.over, alive: h && h.alive, gold: h && h.gold, goldE: h && h.goldEarned, items: h && h.items }; })()`,
-      pause: `(() => { const l = window.__port && window.__port.loop; if (l && l.setPaused) { l.setPaused(true); return true; } return false; })()`,
+      pause: `(() => { const m = window.__port; const w = m && m.world; if (w && w.__vpOriginalStep) { w.step = w.__vpOriginalStep; delete w.__vpOriginalStep; } const l = m && m.loop; if (l && l.setPaused) { l.setPaused(true); return true; } return false; })()`,
       resume: `(() => { const l = window.__port && window.__port.loop; if (l && l.setPaused) { l.setPaused(false); return true; } return false; })()`,
     };
+
+const armTick = (target) => `(() => {
+  const m = window.__moba ?? window.__port;
+  if (!m || !m.world || !m.state) return "missing";
+  const w = m.world;
+  if (m.state.tick > ${target}) return "overshot";
+  if (w.__vpOriginalStep) return "busy";
+  const original = w.step.bind(w);
+  w.__vpOriginalStep = original;
+  w.step = () => {
+    if (m.state.tick >= ${target} || m.state.over) return;
+    original();
+  };
+  return "armed";
+})()`;
+
+async function pauseAtTarget(T) {
+  const target = Math.round(T * 30);
+  const armed = await evaluate(armTick(target));
+  if (armed === "overshot") await die(`sim already passed target tick ${target}`);
+  if (armed !== "armed") await die(`cannot arm target tick ${target}: ${armed}`);
+  const deadline = Date.now() + Math.max(120000, T * 4000);
+  for (;;) {
+    const st = await evaluate(A.simT);
+    if (st && !st.__err && (st.tick === target || st.over)) {
+      if (!(await evaluate(A.pause))) await die(`cannot pause at target tick ${target}`);
+      const aligned = await evaluate(A.simT);
+      if (!aligned || (!aligned.over && aligned.tick !== target)) await die(`capture alignment failed at target tick ${target}`);
+      return aligned;
+    }
+    if (st && !st.__err && st.tick > target) await die(`sim passed target tick ${target} to ${st.tick}`);
+    if (Date.now() > deadline) await die(`sim never reached target tick ${target}`);
+    await sleep(300);
+  }
+}
 
 // Present a fresh frame synchronously so the capture never lands in the
 // cleared-buffer window (no preserveDrawingBuffer; ~1fps under swiftshader).
@@ -176,7 +224,7 @@ if (mode === "title") {
   for (;;) {
     const ok = await evaluate(`(() => /开始对战|START/i.test(document.body.innerText))()`);
     if (ok === true) break;
-    if (Date.now() > deadline) { console.error("title never appeared"); break; }
+    if (Date.now() > deadline) await die("title never appeared");
     await sleep(700);
   }
   await sleep(2500); // let the backdrop/portrait idle work settle
@@ -221,21 +269,14 @@ if (mode === "title") {
     for (;;) {
       const has = await evaluate(`!!document.querySelector(".sf-result")`);
       if (has === true) break;
-      if (Date.now() > resDeadline) { console.error("result screen never appeared"); break; }
+      if (Date.now() > resDeadline) await die("result screen never appeared");
       await sleep(1500);
     }
     await sleep(3000);
     await shotAt("result");
   } else if (mode === "shop") {
     const T = times[0] ?? 1200;
-    const waitDeadline = Date.now() + Math.max(120000, T * 4000);
-    for (;;) {
-      const st = await evaluate(A.simT);
-      if (st && !st.__err && (st.t >= T || st.over)) break;
-      if (Date.now() > waitDeadline) { console.error("sim never reached t=" + T); break; }
-      await sleep(300);
-    }
-    await evaluate(A.pause);
+    await pauseAtTarget(T);
     await sleep(800);
     // open the shop with the P key (both games bind it)
     for (const type of ["keyDown", "keyUp"]) {
@@ -257,26 +298,12 @@ if (mode === "title") {
     await shotAt("death");
   } else if (mode === "touch") {
     const T = times[0] ?? 40;
-    const waitDeadline = Date.now() + Math.max(120000, T * 4000);
-    for (;;) {
-      const st = await evaluate(A.simT);
-      if (st && !st.__err && (st.t >= T || st.over)) break;
-      if (Date.now() > waitDeadline) { console.error("sim never reached t=" + T); break; }
-      await sleep(300);
-    }
-    await evaluate(A.pause);
+    await pauseAtTarget(T);
     await sleep(1200);
     await shotAt(`touch-t${T}`);
   } else {
     for (const T of times) {
-      const waitDeadline = Date.now() + Math.max(120000, T * 4000);
-      for (;;) {
-        const st = await evaluate(A.simT);
-        if (st && !st.__err && (st.t >= T || st.over)) break;
-        if (Date.now() > waitDeadline) { console.error("sim never reached t=" + T); break; }
-        await sleep(300);
-      }
-      await evaluate(A.pause);
+      await pauseAtTarget(T);
       await sleep(1200); // one quiet frame + HUD settle
       await shotAt(`t${T}`);
       await evaluate(A.resume);
@@ -287,5 +314,4 @@ if (mode === "title") {
 }
 
 fs.writeFileSync(path.join(outDir, `${side}-${mode}.json`), JSON.stringify(evidence, null, 1));
-cleanup();
-process.exit(0);
+await cleanup(0);

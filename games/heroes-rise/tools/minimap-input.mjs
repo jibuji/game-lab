@@ -22,6 +22,7 @@ import http from "node:http";
 import path from "node:path";
 import os from "node:os";
 import url from "node:url";
+import { createCdpRequest } from "./cdp-request.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "..");
@@ -71,16 +72,7 @@ async function listTargets() {
 const page = (await listTargets()).find((t) => t.type === "page");
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-let mid = 0;
-const pending = new Map();
-ws.onmessage = (ev) => {
-  const m = JSON.parse(ev.data);
-  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
-};
-const send = (method, params = {}) => new Promise((res) => {
-  const id = ++mid; pending.set(id, res);
-  ws.send(JSON.stringify({ id, method, params }));
-});
+const send = createCdpRequest(ws);
 const evaluate = async (expression) => {
   const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
   if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text);

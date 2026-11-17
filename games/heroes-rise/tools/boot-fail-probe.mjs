@@ -27,6 +27,7 @@ import http from "node:http";
 import path from "node:path";
 import os from "node:os";
 import url from "node:url";
+import { createCdpRequest } from "./cdp-request.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "..");
@@ -71,22 +72,16 @@ async function listTargets() {
 const page = (await listTargets()).find((t) => t.type === "page");
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-let mid = 0;
-const pending = new Map();
 const consoleErrors = [];
 ws.addEventListener("message", (ev) => {
   try {
     const m = JSON.parse(ev.data);
-    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
     if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") {
       consoleErrors.push(m.params.args.map((a) => a.value ?? a.description ?? "").join(" "));
     }
   } catch {}
 });
-const send = (method, params = {}) => new Promise((res) => {
-  const id = ++mid; pending.set(id, res);
-  ws.send(JSON.stringify({ id, method, params }));
-});
+const send = createCdpRequest(ws);
 const evaluate = async (expression) => {
   const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
   if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text);

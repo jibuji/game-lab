@@ -12,6 +12,7 @@
  *   (4) visibilitychange resets the loop clock, observable as a frame with
  *       dt === 0 right after the dispatch (steady-state dt > 0)
  *   (5) match still healthy afterwards
+ *   (6) resize consumed during async view rebuild reaches the replacement view
  *
  * Usage: node tools/resize-probe.mjs
  */
@@ -21,6 +22,7 @@ import http from "node:http";
 import path from "node:path";
 import os from "node:os";
 import url from "node:url";
+import { createCdpRequest } from "./cdp-request.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "..");
@@ -65,22 +67,16 @@ async function listTargets() {
 const page = (await listTargets()).find((t) => t.type === "page");
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
-let mid = 0;
-const pending = new Map();
 const consoleErrors = [];
 ws.addEventListener("message", (ev) => {
   try {
     const m = JSON.parse(ev.data);
-    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
     if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") {
       consoleErrors.push(m.params.args.map((a) => a.value ?? a.description ?? "").join(" "));
     }
   } catch {}
 });
-const send = (method, params = {}) => new Promise((res) => {
-  const id = ++mid; pending.set(id, res);
-  ws.send(JSON.stringify({ id, method, params }));
-});
+const send = createCdpRequest(ws);
 const evaluate = async (expression) => {
   const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
   if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text);
@@ -93,6 +89,7 @@ await send("Runtime.enable");
 // only strips it when it knows it is headless (?headless / webdriver).
 await send("Page.addScriptToEvaluateOnNewDocument", {
   source: `(() => {
+    Object.defineProperty(navigator, "webdriver", { get: () => true });
     const orig = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, attrs) {
       if (attrs && typeof attrs === "object") { const { powerPreference, ...rest } = attrs; return orig.call(this, type, rest); }
@@ -122,6 +119,22 @@ const waitFor = async (expression, timeoutMs) => {
   }
 };
 
+const clickCenter = async (selector) => {
+  const r = await evaluate(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) }; })()`);
+  if (!r) return false;
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: r.x, y: r.y, button: "left", buttons: 1, clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: r.x, y: r.y, button: "left", buttons: 0, clickCount: 1 });
+  return true;
+};
+
+const loseContext = `(() => {
+  const c = document.querySelector(".sf-stage canvas");
+  const gl = c && c.getContext("webgl2");
+  const ext = gl && gl.getExtension("WEBGL_lose_context");
+  if (!ext) throw new Error("stage canvas has no loss extension");
+  ext.loseContext();
+})()`;
+
 const snapshot = `(() => {
   const c = document.querySelector(".sf-stage canvas");
   const vp = window.__port.renderer.viewport;
@@ -129,6 +142,7 @@ const snapshot = `(() => {
   return { canvasW: c.width, canvasH: c.height, cssW: Math.round(r.width), cssH: Math.round(r.height),
            vpW: vp.width, vpH: vp.height, dpr: vp.dpr,
            frames: window.__port.loop.frames, renderFrames: window.__port.view.frame.frame,
+           engineFrames: window.__port.renderer.frame,
            drawCalls: window.__port.stats.drawCalls, innerW: window.innerWidth, innerH: window.innerHeight };
 })()`;
 
@@ -148,7 +162,8 @@ gate("(1a) baseline viewport covers the window content area",
 const frames0 = await evaluate(`window.__port.loop.frames`);
 await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 700, deviceScaleFactor: 1, mobile: false });
 await waitFor(`(() => { const vp = window.__port.renderer && window.__port.renderer.viewport; return !!vp && vp.width === 1000 && vp.height === 700; })()`, 15000);
-await sleep(400);
+const resized = await evaluate(snapshot);
+const renderedAfterResize = await waitFor(`window.__port.view.frame.frame > ${resized.renderFrames} && window.__port.renderer.frame > ${resized.engineFrames}`, 15000);
 const small = await evaluate(snapshot);
 gate("(2a) viewport followed the resize to 1000x700",
   small.vpW === 1000 && small.vpH === 700 && small.innerW === 1000,
@@ -158,8 +173,9 @@ gate("(2b) canvas backing store === new CSS size x dpr",
   small.cssW === 1000 && small.cssH === 700 && small.canvasW !== base.canvasW,
   `backing ${small.canvasW}x${small.canvasH} = ${Math.round(small.vpW * small.dpr)}x${Math.round(small.vpH * small.dpr)}, css ${small.cssW}x${small.cssH}, dpr ${small.dpr}`);
 gate("(2c) the resize re-rendered (frames advanced, draw calls live)",
-  small.frames > frames0 && small.renderFrames > 0 && small.drawCalls > 0,
-  `loop.frames ${frames0} -> ${small.frames}, renderFrames ${small.renderFrames}, drawCalls ${small.drawCalls}`);
+  small.frames > frames0 && renderedAfterResize &&
+  small.renderFrames > resized.renderFrames && small.engineFrames > resized.engineFrames && small.drawCalls > 0,
+  `loop.frames ${frames0} -> ${small.frames}, renderFrames ${resized.renderFrames} -> ${small.renderFrames}, engineFrames ${resized.engineFrames} -> ${small.engineFrames}, drawCalls ${small.drawCalls}`);
 
 /* ---------------- (3) clear the override ---------------- */
 await send("Emulation.clearDeviceMetricsOverride");
@@ -192,6 +208,33 @@ const health = await evaluate(`(() => ({ phase: window.__port.phase, running: wi
 gate("(5) match still healthy after the resize cycle",
   health.phase === "match" && health.running === true && health.errors === 0,
   JSON.stringify(health) + (consoleErrors.length ? ` consoleErrors=${JSON.stringify(consoleErrors.slice(0, 3))}` : " (no console errors)"));
+
+await send("Page.navigate", { url: `http://127.0.0.1:${port}/index.html?quality=low&skipmenu=1&seed=42&only=terrain` });
+if (!(await waitFor(`window.__port && window.__port.phase === "match"`, 420000))) die("rebuild boot", "never reached match phase");
+await evaluate(loseContext);
+if (!(await waitFor(`!!document.querySelector(".sf-dialog--context")`, 15000))) die("rebuild loss", "context dialog did not open");
+await evaluate(`(() => { window.__resizeRebuild = { view: window.__port.view, canvas: document.querySelector(".sf-stage canvas") }; return true; })()`);
+if (!(await clickCenter('.sf-dialog--context [data-ctx-btn="recover"]'))) die("rebuild recover", "recover button was not clicked");
+const rebuildCanvas = await waitFor(`(() => { const c = document.querySelector(".sf-stage canvas"); return !!c && c !== window.__resizeRebuild.canvas; })()`, 15000);
+if (!rebuildCanvas) die("rebuild canvas", "replacement canvas never appeared");
+const rebuildFrames0 = await evaluate(`window.__port.loop.frames`);
+await send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 700, deviceScaleFactor: 1, mobile: false });
+const consumed = await waitFor(`window.__port.loop.frames >= ${rebuildFrames0 + 2} && window.__port.view === window.__resizeRebuild.view`, 15000);
+gate("(6a) resize is consumed while the rebuild has no installed view", consumed, `loop.frames ${rebuildFrames0} -> ${await evaluate("window.__port.loop.frames")}`);
+if (!consumed) {
+  console.log("RESULT: FAIL");
+  cleanup();
+  process.exit(1);
+}
+const rebuilt = await waitFor(`window.__port.view !== window.__resizeRebuild.view && !window.__port.loop.paused`, 240000);
+gate("(6b) replacement view installs after the consumed resize", rebuilt, `paused=${await evaluate("window.__port.loop.paused")}`);
+const resizedRebuild = await waitFor(`window.__port.renderer.viewport.width === 1000 && window.__port.renderer.viewport.height === 700`, 15000);
+const rebuildSmall = await evaluate(snapshot);
+gate("(6c) consumed resize reaches the replacement viewport", resizedRebuild, JSON.stringify(rebuildSmall));
+gate("(6d) replacement backing store matches the consumed resize and DPR",
+  rebuildSmall.canvasW === Math.round(rebuildSmall.vpW * rebuildSmall.dpr) && rebuildSmall.canvasH === Math.round(rebuildSmall.vpH * rebuildSmall.dpr) &&
+  rebuildSmall.cssW === 1000 && rebuildSmall.cssH === 700,
+  JSON.stringify(rebuildSmall));
 
 console.log(failed ? "RESULT: FAIL" : "RESULT: PASS (resize gate)");
 cleanup();
