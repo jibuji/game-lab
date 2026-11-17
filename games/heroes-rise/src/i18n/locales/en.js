@@ -510,6 +510,17 @@ export default {
   "ctx.line2": "The match is paused. Your progress is safe.",
   "ctx.recover": "Restore display",
 
+  /* ---- boot pages: init-fail + WebGL2-unsupported (title reuses title.logo) ---- */
+  "boot.failTitle": "Startup failed",
+  "boot.failLine": "Something went wrong while initializing the game and it cannot continue. Reload the page; if it keeps happening, try a newer browser.",
+  "boot.reload": "Reload",
+  "boot.noWebglTitle": "Unable to start {name}",
+  "boot.noWebglLine": "The game needs WebGL2 graphics acceleration, but this browser or device does not provide it.",
+  "boot.webgl1": "Update your browser to the latest version (Chrome, Edge, Safari 15+, and Firefox all work).",
+  "boot.webgl2": "Turn on \"Hardware acceleration\" in your browser settings, then restart the browser.",
+  "boot.webgl3": "Turn off power-saving mode, or try another device.",
+  "boot.recheck": "Check again",
+
   /* ---- coach ---- */
   "coach.stepMove": "Move",
   "coach.stepLastHit": "Last-hit minions",
