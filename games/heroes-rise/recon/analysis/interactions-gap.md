@@ -7,7 +7,7 @@ Source documents:
 Method: match by slug first, then by trigger + surface semantics. No source code was re-checked.
 Note on counts: the task brief said 134 original rows / 6 strip rows. The file actually holds
 155 table rows, of which 5 are section 22 strip rows (out of scope by project ruling, ignored
-here) -> 150 in-scope rows.
+here) -> 150 in-scope rows. Counts below are the original analysis baseline; current status is in §2.
 
 ## 1. Summary counts
 
@@ -63,19 +63,11 @@ Partial divergences (slug matched, behavior differs):
 
 ## 3. Stubs / no-ops / missing API flagged by the port inventory itself
 
-1. `initfail-reload` - NOT implemented (src/main.ts:475-476).
-2. `webgl-unsupported-recheck` - NOT implemented (src/view/engine.ts, no probe UI).
-3. `error-resume / error-restart` - NOT implemented (src/main.ts:472-476).
-4. `contextlost-recover / contextlost-quit` - NOT implemented (src/view/engine.ts:318).
-5. `minimap-guide-dot` - `setGuide` stubbed no-op (src/view/minimap.ts:711-713).
-6. `minimap-frustum-rect` - dead code, `v.on` never set true (src/view/minimap.ts:131, 627, 708).
-7. `api-errors` - `__port.errors` never populated (src/main.ts:602).
-8. `api-params` - `__moba.params` equivalent not exposed.
-9. `api-perf` - `__moba.perf` sampler not exposed (only `stats`).
-10. `api-phase` - no `"unsupported"` value.
-11. `resize-rebuild` - match renderer never listens for window resize (src/view/engine.ts:406-423, 686).
-12. `boot-shell-progress` - vestigial: CSS exists, no element created by src (index.html:13-24).
-13. `tab-visible-clock` - no explicit port row (verify `loop-gap-reset` covers it).
+1. `minimap-guide-dot` - `setGuide` stubbed no-op (src/view/minimap.ts:711-713).
+2. `minimap-frustum-rect` - dead code, `v.on` never set true (src/view/minimap.ts:131, 627, 708).
+3. `api-params` - `__moba.params` equivalent not exposed.
+4. `api-perf` - `__moba.perf` sampler not exposed (only `stats`).
+5. `boot-shell-progress` - vestigial: CSS exists, no element created by src (index.html:13-24).
 
 ## 4. Port-extra rows (41 slugs not in the original inventory)
 
@@ -122,5 +114,4 @@ game-over close + tower/wave tooltips).
 10. Expose a perf sampler (or document `stats` as the replacement), plus the two MINOR
     display fixes: game-over closes shop/scoreboard, `title` tooltips on tower/wave chips.
 
-Coverage reminder (from port section 22, not part of this diff): 132 of 183 port rows have no
-test coverage; the minimap pointer surface and touch skill buttons are the riskiest.
+Current coverage counts and remaining risk areas are maintained in `interactions-port.md` §22.

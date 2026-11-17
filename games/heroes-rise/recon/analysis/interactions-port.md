@@ -2,7 +2,7 @@
 
 Scope: every player-triggered interaction the **port** implements that changes observable state, in the same spirit/slug scheme as `interactions-original.md` (original = sanwan.ai 星陨战纪, evidence prefix `b:` there).
 Evidence prefix here: file paths relative to `games/heroes-rise/`. Line numbers verified by reading source (key rows spot-checked against the files).
-Test coverage column uses these tools (all under `tools/`): `capture-view --menu|--hud|--audio` (named gate), `view-parity --mode title|select|battle|shop|touch|death|result` (visual capture, no assertion), `i18n-smoke`, `portrait-probe`, `boot-bench`, `fps-probe`, `parity-diff` (sim trajectory only), `cdp-probe` (generic click/key harness, not a suite).
+Test coverage column uses these tools (all under `tools/`): `capture-view --menu|--hud|--audio` (named gate), `view-parity --mode title|select|battle|shop|touch|death|result` (visual capture, no assertion), `i18n-smoke`, `portrait-probe`, `boot-bench`, `fps-probe`, `parity-diff` (sim trajectory only), `error-dialog-probe`, `context-loss-probe`, `boot-fail-probe`, `resize-probe`, `minimap-input`, `cdp-probe` (generic click/key harness, not a suite).
 `none` = no tool drives or asserts this interaction. `LOW` = low confidence.
 
 Legend for coverage shorthand: `CV-menu (a)` = capture-view --menu gate (a); `CV-hud (b)` = capture-view --hud gate (b); `CV-audio (b1)` = capture-view --audio gate b1; `VP` = view-parity (screenshot evidence only).
@@ -18,8 +18,8 @@ Legend for coverage shorthand: `CV-menu (a)` = capture-view --menu gate (a); `CV
 | boot-shell-progress | boot shell | none (display) | staged progress bar/logo — `.sf-boot` styles exist in index.html but no element is created by src (vestigial, LOW) | index.html:13-24 | none | display-only |
 | initfail-reload | boot page | init throw (theme/settings/audio) | 启动失败 page with detail + 重新载入 → `location.reload()`; settings/audio created inside boot()'s try | src/main.ts showInitFailPage + boot (Xq 77636) | boot-fail-probe A1-A3 | implemented 2026-11-17 (hr-interaction-parity 6f12efd) |
 | webgl-unsupported-recheck | boot page | Rq WebGL2 probe fail at boot | phase "unsupported" + 无法启动{英雄崛起} page with 3-item list + 重新检测 re-runs F (fresh-boot path, same document) | src/main.ts Rq/F/showUnsupportedPage (F 77801) | boot-fail-probe B1-B2 | implemented 2026-11-17 (hr-interaction-parity 6f12efd) |
-| error-resume / error-restart | runtime error dialog | window error/unhandledrejection, loop crash (fatal) | pause key "error" + 出了点状况 dialog; 重新开始 → restart p(); 继续游戏 only when not fatal and loop running; error while open appends detail; log cap 50 in `__port.errors` | src/main.ts reportRuntimeError (b:77617-77631) | error-dialog-probe 13 gates | implemented 2026-11-17 (hr-interaction-parity 1ebd96c) |
-| contextlost-recover / contextlost-quit | WebGL context-loss dialog | `webglcontextlost` on stage (capture) | pause key "context" + 画面已中断 dialog; 恢复画面 → dispose + PI rebuild from live sim (viewRef cell reroute) + tint/shake re-assert; 返回主菜单 → quit; `webglcontextrestored` closes + resize dirty + clears pause | src/main.ts rebuildView + stage listeners (Xq 77272-77294) | context-loss-probe 11 gates | implemented 2026-11-17 (hr-interaction-parity 4c348df) |
+| error-resume / error-restart | runtime error dialog | window error/unhandledrejection, loop crash (fatal) | pause key "error" + 出了点状况 dialog; 重新开始 → restart p(); 继续游戏 only when not fatal and loop running; error while open appends detail; log cap 50 in `__port.errors` | src/main.ts reportRuntimeError (b:77617-77631) | error-dialog-probe 19 gates | implemented 2026-11-17 (hr-interaction-parity 1ebd96c) |
+| contextlost-recover / contextlost-quit | WebGL context-loss dialog | `webglcontextlost` on stage (capture) | pause key "context" + 画面已中断 dialog; 恢复画面 → dispose + PI rebuild from live sim (viewRef cell reroute) + tint/shake re-assert; 返回主菜单 → quit; `webglcontextrestored` closes + resize dirty + clears pause | src/main.ts rebuildView + stage listeners (Xq 77272-77294) | context-loss-probe 16 gates | implemented 2026-11-17 (hr-interaction-parity 4c348df) |
 
 ## 2. Title screen (`BH`, src/ui/generated/menuTitle.ts)
 
@@ -157,11 +157,11 @@ Binding: root div `.sf-hud__mini[data-hud-hit]` (minimap.ts:96-102); all listene
 
 | id | surface | trigger | expected observable effect | evidence | test coverage | notes |
 |---|---|---|---|---|---|---|
-| minimap-hold-peek | minimap | left button (or touch/pen) pointerdown + hold | `setCameraPeek(point)` → camera pans; `is-peek` glow; pointer capture | minimap.ts:654-667, 675; miniAdapter.ts:41; main.ts:408; camera.ts:173-176 | none | THE past-bug surface — still untested |
-| minimap-drag-peek | minimap | pointermove while peek held | camera follows drag | minimap.ts:669-671 | none | |
-| minimap-peek-release | minimap | pointerup/cancel/lostpointercapture | `setCameraPeek(null)` → camera returns to hero | minimap.ts:647-652, 672-681 | none | |
-| minimap-rightclick-move | minimap | right button pointerdown (mouse) | `{type:"moveTo",pos}` at map coords (guarded by `inputBlocked`) | minimap.ts:654-658; main.ts:401 | none | |
-| minimap-coords | minimap | any pointer pos | canvas rect → world coords clamped to map bound | minimap.ts:639-646, 84 | none | |
+| minimap-hold-peek | minimap | left button (or touch/pen) pointerdown + hold | `setCameraPeek(point)` → camera pans; `is-peek` glow; pointer capture | minimap.ts:654-667, 675; miniAdapter.ts:41; main.ts HudHost; camera.ts:173-176 | minimap-input (a)+(c1) | mouse path covered; touch/pen not covered |
+| minimap-drag-peek | minimap | pointermove while peek held | camera follows drag | minimap.ts:669-671 | minimap-input (c2) | |
+| minimap-peek-release | minimap | pointerup/cancel/lostpointercapture | `setCameraPeek(null)` → camera returns to hero | minimap.ts:647-652, 672-681 | minimap-input (c3) | only pointerup covered |
+| minimap-rightclick-move | minimap | right button pointerdown (mouse) | `{type:"moveTo",pos}` at map coords (guarded by `inputBlocked`) | minimap.ts:654-658; main.ts HudHost | minimap-input (b) | |
+| minimap-coords | minimap | any pointer pos | canvas rect → world coords clamped to map bound | minimap.ts:639-646, 84 | minimap-input (b)+(c) | |
 | minimap-resize | minimap | window resize / ResizeObserver | canvas recompute + static redraw (30 fps peek vs 12 fps idle) | minimap.ts:682-694, 704-714 | none | |
 | minimap-pings | minimap | (system) kill/tower/epic events | transient markers/ripples | minimap.ts:716-744 | none | visual only |
 | minimap-guide-dot | minimap | (system) coach | **stubbed no-op** `setGuide` (orig draws pulsing guide, b:67248) | minimap.ts:711-713 | none | divergence from original (LOW: may be intentional) |
@@ -275,19 +275,19 @@ Parser: search first, hash fallback; `C1` truthy = not null/"0"/"false"/"off" (p
 | param-minidebug | URL | `?miniDebug=0..6` | minimap draw-level bisect | view/minimap.ts:585 | CV supports `--miniDebug` | port-only debug |
 | gpuTimings | URL | `?gpuTimings=1` | read by three.js perf (orig also honors it, b:27780) | (three.js internal) | fps-probe passes it | shared with orig |
 
-## 20. `window.__port` API surface (src/main.ts:557-605; orig `window.__moba` b:77694-77724)
+## 20. `window.__port` API surface (src/main.ts exposeDebugHandle; orig `window.__moba` b:77694-77724)
 
 | id | surface | trigger | expected observable effect | evidence | test coverage | notes |
 |---|---|---|---|---|---|---|
 | api-ready | API | read `window.__portReady` | `true` after boot | main.ts:703 | boot-bench | orig `__mobaBooted` |
-| api-phase | API | read `__port.phase` | boot/menu/loading/match/result | main.ts:558-561 | CV-menu/waitMatch, i18n-smoke | orig also has `unsupported` (missing here) |
+| api-phase | API | read `__port.phase` | boot/menu/loading/match/result/unsupported | main.ts Phase + exposeDebugHandle | CV-menu/waitMatch, i18n-smoke, boot-fail-probe (B1) | implemented 2026-11-17 (hr-interaction-parity 6f12efd) |
 | api-state | API | read `__port.state` | live sim state (null outside match) | main.ts:562-564 | CV-hud (a), VP, boot-bench, fps-probe | |
 | api-world | API | read `__port.world` | sim instance (command/drainEvents/step) | main.ts:565-567 | none | orig tests inject commands via world |
 | api-renderer | API | read `__port.renderer` | view engine | main.ts:568-570 | fps-probe (renderer.stats/gl) | |
 | api-view | API | read `__port.view` | ViewContext (rig, engine, getStats) | main.ts:571-573 | CV default mode `setTopView` eval | port-only getter |
 | api-loop | API | read `__port.loop` | loop (`setPaused`) | main.ts:574-576 | VP pause/resume eval | orig used `session.setPause` |
 | api-hud | API | read `__port.hud` | HUD root (setShopOpen/announce/getInputMode/setInputEnabled/setProfiling/coach/getProfile) | main.ts:577-579; hudC.ts:1933-1971 | none | orig api-hud same set |
-| api-session | API | read `__port.session` | session object | main.ts:580-582 | none | port session lacks `setPause` (uses loop.setPaused) |
+| api-session | API | read `__port.session` | session object with `setPause(key, bool)` | main.ts Session + exposeDebugHandle | error-dialog-probe, context-loss-probe | implemented 2026-11-17 (hr-interaction-parity 1ebd96c) |
 | api-settings | API | read `__port.settings` | settings snapshot | main.ts:583-585 | CV-menu (g) `settings.tutorial` | |
 | api-updateSettings | API | call `__port.updateSettings(partial)` | writes settings + notifies subscribers | main.ts:590 | none | orig exposed only via menuHost |
 | api-audio | API | read `__port.audio` | director (setVolumes/setMusic/ui/debug) | main.ts:586-588 | CV-audio (c1/c2, d) | |
@@ -295,7 +295,7 @@ Parser: search first, hash fallback; `C1` truthy = not null/"0"/"false"/"off" (p
 | api-portrait / api-portraitStats | API | call | portrait dataURL + cache stats | main.ts:594-595 | portrait-probe, CV-menu (f), CV-hud (f) | port-only |
 | api-config | API | read `__port.config` | `{seed,playerHero,difficulty,autoPlay,autoBuy}` | main.ts:596-598 | none | |
 | api-matches | API | read `__port.matches` | battles started this page load | main.ts:599-601 | none | |
-| api-errors | API | read `__port.errors` | **dead**: array never pushed to (orig cap-50 error log) | main.ts:602 | none | divergence (LOW: maybe wired later) |
+| api-errors | API | read `__port.errors` | live error log, cap 50, ResizeObserver-loop noise filtered | main.ts reportRuntimeError + exposeDebugHandle | error-dialog-probe | implemented 2026-11-17 (hr-interaction-parity 1ebd96c) |
 | api-restart | API | call `__port.restart()` | teardown + re-enter title (reload if not booted) | main.ts:603, 607-625 | none | orig same code path as error-restart dialog |
 | api-params | API | — | **MISSING**: orig `__moba.params` (b:77715) not exposed | — | — | PARITY GAP (LOW impact) |
 | api-perf | API | — | **MISSING**: orig `__moba.perf` fps/snapshot/reset sampler (b:77437-77494) not exposed | — | — | PARITY GAP; port has `stats` instead |
@@ -306,12 +306,11 @@ Parser: search first, hash fallback; `C1` truthy = not null/"0"/"false"/"off" (p
 - No player ping command, no chat, no surrender, no manual skill level-up, no mute button, no in-match speed button — same as original.
 - Touch field: taps outside joystick do nothing (same as orig, MEDIUM).
 - `stop` command exists in sim (src/sim/sim.ts:455) but no player-UI path issues it (bots only) — same as original.
-- No runtime/boot/context-loss error dialogs — **diverges from original** (see §1).
 - No `__moba`-style `params`/`perf` getters — diverges (see §20).
 
 ## 22. Coverage summary
 
-- Total interaction rows: **183** (including 4 not-implemented rows and 2 missing-API rows).
-- Rows with **no** test coverage: **132** (130 marked `none` + 2 missing-API `—`). Only ~51 rows have any coverage, and much of it is screenshot-only (VP) or presence-only assertions.
-- Covered ones are concentrated on: menu mount/start flow, P/Tab/Esc/WASD/Q keys, shop open + tabs, scoreboard hold, death/result screenshots, quit two-step, locale chip, boot/perf probes, and URL-param plumbing used by the rigs.
-- Riskiest gaps (all `none`): ① entire minimap pointer surface (`minimap-hold-peek`/`drag-peek`/`rightclick-move`) — the exact area of the past dead-pointer CSS bug; ② touch skill buttons + joystick (all touch gestures); ③ shop buy/sell/quickbuy/autobuy/Enter-buy (only open+tabs asserted); ④ settings dialog option toggles + `starfall.settings.v1` persistence; ⑤ field right-click move/attack + aim cancel chain steps ①–③.
+- Total interaction rows: **183** (including 2 missing-API rows).
+- Rows with **no** test coverage: **119** (117 marked `none` + 2 missing-API `—`). About 64 rows have some coverage, and much of it is screenshot-only (VP) or presence-only assertions.
+- Covered ones are concentrated on: menu mount/start flow, P/Tab/Esc/WASD/Q keys, shop open + tabs, scoreboard hold, death/result screenshots, quit two-step, locale chip, boot/error/context-loss/resize probes, minimap mouse input, and URL-param plumbing used by the rigs.
+- Riskiest gaps (all `none`): ① touch skill buttons + joystick (all touch gestures); ② shop buy/sell/quickbuy/autobuy/Enter-buy (only open+tabs asserted); ③ settings dialog option toggles + `starfall.settings.v1` persistence; ④ field right-click move/attack + aim cancel chain steps ①–③.
