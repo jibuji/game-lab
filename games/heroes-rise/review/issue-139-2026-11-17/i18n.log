@@ -1,0 +1,8 @@
+npm notice run heroes-rise@0.1.0 i18n
+npm notice run node tools/i18n-check.mjs
+i18n-check PASS — 652/652 chrome key pairs
+  chrome dictionary: 549 exact + 103 template keys
+  generated copy:    159 pairs from src/data (+ tools/copy-en.json)
+  runtime dictionary total: 811 keys, 680 exact zh values + 103 templates
+  scanned 24 source files; 111 templates + 585 fragments resolved against the dictionary
+  out of scope by design: src/audio (announcer TTS is en in the original), src/view, src/sim, src/app (error/console/canvas strings)
