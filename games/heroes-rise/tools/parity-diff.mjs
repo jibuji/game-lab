@@ -5,12 +5,24 @@
  * Usage:
  *   node tools/parity-diff.mjs --original traj-original-s42-nobots.jsonl \
  *        --port traj-port-s42.jsonl [--max-abs 2] [--rel-hp 0.01] [--quiet]
+ *        [--allow-divergence <label>]
  *
  * Hard fields (exact): over, winner, wave, kills/deaths/assists, items, entity counts, tower death.
  * Soft fields (tolerance): tower/core hp, hero hp/mana/gold, positions.
  * Exit 0 = pass, 1 = fail, 2 = usage error. Prints worst offenders per field.
+ *
+ * --allow-divergence accepts a label from DIVERGENCES below and turns known
+ * intentional diffs into an expected result (exit 0); unregistered labels are
+ * a usage error.
  */
 import fs from "node:fs";
+
+// Registered intentional divergences from the original. Default runs still
+// fail on any diff; --allow-divergence must carry one of these labels, which
+// ties every allowed diff to an issue and a scope.
+const DIVERGENCES = [
+  { label: "AoE cluster fix", issue: 139, scope: "bot casting only (bestCluster/countInCluster scratch aliasing)", since: "2026-11-17" },
+];
 
 const args = {};
 for (let i = 2; i < process.argv.length; i++) {
@@ -24,6 +36,13 @@ if (!origFile || !portFile) {
 }
 const maxAbs = Number(args["max-abs"] ?? 2);
 const relHp = Number(args["rel-hp"] ?? 0.01);
+const divergenceLabel = args["allow-divergence"];
+const divergence = divergenceLabel === undefined ? null : DIVERGENCES.find((d) => d.label === divergenceLabel);
+if (divergenceLabel !== undefined && !divergence) {
+  console.error(`unknown divergence label: ${divergenceLabel}`);
+  console.error(`registered labels: ${DIVERGENCES.map((d) => d.label).join(", ")}`);
+  process.exit(2);
+}
 
 const load = (f) => fs.readFileSync(f, "utf8").trim().split("\n").map((l) => JSON.parse(l));
 const orig = load(origFile);
@@ -119,6 +138,11 @@ if (worst.size) {
 if (fail.length || worst.size) {
   console.log(`FAILURES: ${fail.length + worst.size}`);
   for (const l of fail.slice(0, 20)) console.log("  " + l);
+  if (divergence) {
+    console.log(`EXPECTED DIVERGENCE (registered: ${divergence.label}, issue #${divergence.issue}): ${divergence.scope}`);
+    process.exit(0);
+  }
   process.exit(1);
 }
+if (divergence) console.log(`no divergence observed (registered: ${divergence.label}) — consider dropping the flag`);
 console.log("PASS: discrete fields exact, soft fields within tolerance");

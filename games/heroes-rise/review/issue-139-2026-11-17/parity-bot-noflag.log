@@ -1,0 +1,35 @@
+compared 300 samples (ticks 30..9000)
+worst deviations:
+  minion.pos         dev=Infinity @tick 5370  0|ranged|mid @-3.66,4.16
+  hero2.hp           dev=4970.000 @tick 8760  4970 vs 0
+  hero6.hp           dev=4129.544 @tick 7620  0 vs 4129.5441737913325
+  hero3.hp           dev=4000.000 @tick 5730  0 vs 4000
+  hero1.hp           dev=3516.314 @tick 6540  1483.6856064098754 vs 5000
+  hero8.hp           dev=3362.453 @tick 7050  3362.452823906948 vs 0
+  hero4.hp           dev=2785.302 @tick 6480  3711.6133347818545 vs 926.311744320474
+  hero7.hp           dev=2591.545 @tick 7320  2754.524289400606 vs 5346.0695639410305
+  hero10.hp          dev=2321.776 @tick 9000  2218.114504651633 vs 4539.890953583802
+  hero8.gold         dev=1980.000 @tick 6360  1996 vs 16
+  hero10.gold        dev=1943.000 @tick 6780  68 vs 2011
+  hero4.gold         dev=1886.000 @tick 7890  1890 vs 4
+FAILURES: 1602
+  tick 5310: hero 3 deaths 0 vs 1
+  tick 5310: hero 3 alive true vs false
+  tick 5310: hero 8 assists 0 vs 1
+  tick 5310: hero 10 kills 0 vs 1
+  tick 5310: hero 10 level 5 vs 6
+  tick 5340: hero 3 deaths 0 vs 1
+  tick 5340: hero 3 alive true vs false
+  tick 5340: hero 8 assists 0 vs 1
+  tick 5340: hero 10 kills 0 vs 1
+  tick 5340: hero 10 level 5 vs 6
+  tick 5370: hero 4 level 5 vs 4
+  tick 5640: hero 2 level 5 vs 4
+  tick 5730: hero 3 alive false vs true
+  tick 5760: hero 7 level 4 vs 5
+  tick 5760: hero 8 level 6 vs 7
+  tick 5760: hero 9 level 5 vs 6
+  tick 5790: hero 7 level 4 vs 5
+  tick 5790: hero 8 level 6 vs 7
+  tick 5790: hero 9 level 5 vs 6
+  tick 5820: hero 7 level 4 vs 5

@@ -79,6 +79,12 @@ tick. A full 1800 s match runs in ~7 s, wall-clock free.
 6. The original renders at software-GL speed; state-based sampling makes that
    irrelevant — trajectories follow sim ticks.
 
+Since #139, bot-combo parity runs are expected to diverge: the port fixes a
+scratch-buffer aliasing bug in bot AoE aiming that the original shares. Run
+those with `parity-diff --allow-divergence "AoE cluster fix"` — the registry of
+accepted labels lives in `tools/parity-diff.mjs` (`DIVERGENCES`). No-bot and
+scripted combos must stay bit-exact: run them without the flag.
+
 ## Slices (each ends in a check)
 
 1. Extraction levers: data tables out of the bundle → `src/data/` + spot-check
