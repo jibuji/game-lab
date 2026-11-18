@@ -1,0 +1,10 @@
+{"match":"normal","url":"http://127.0.0.1:62382/index.html?skipmenu=1&seed=42&difficulty=normal&speed=2&quality=low","tick0":58,"tick1":364,"wallMs":8219,"heroes0":10}
+{"assert":"A1 normal: exactly one player hero","pass":true,"detail":"players=1"}
+{"assert":"A2 normal: all 9 non-player heroes bot-driven","pass":false,"detail":"bots=9 drivenT0=0 drivenT1=0"}
+{"assert":"A3 normal: player hero not bot-driven","pass":true,"detail":"player botT0=false botT1=false"}
+{"assert":"A4 normal: every AI hero left spawn (displacement > 1)","pass":false,"detail":"min=0 moves=[{\"id\":2,\"d\":0},{\"id\":3,\"d\":0},{\"id\":4,\"d\":0},{\"id\":5,\"d\":0},{\"id\":6,\"d\":0},{\"id\":7,\"d\":0},{\"id\":8,\"d\":0},{\"id\":9,\"d\":0},{\"id\":10,\"d\":0}]"}
+{"assert":"A5 normal: player idle displacement (evidence only)","pass":true,"detail":"playerDisp=0"}
+{"match":"auto","url":"http://127.0.0.1:62382/index.html?skipmenu=1&seed=42&difficulty=normal&speed=2&quality=low&auto=1","tick0":79,"tick1":465,"wallMs":7012,"heroes0":10}
+{"assert":"B1 auto: all 10 heroes bot-driven","pass":true,"detail":"heroes=10 drivenT0=10 drivenT1=10"}
+{"assert":"B2 auto: every hero left spawn (displacement > 1)","pass":true,"detail":"min=26.9 moves=[{\"id\":1,\"d\":66.15},{\"id\":2,\"d\":64.47},{\"id\":3,\"d\":49.57},{\"id\":4,\"d\":65.79},{\"id\":5,\"d\":26.9},{\"id\":6,\"d\":66.14},{\"id\":7,\"d\":65.58},{\"id\":8,\"d\":49.56},{\"id\":9,\"d\":65.69},{\"id\":10,\"d\":26.9}]"}
+{"tag":"red","servePort":62382,"cdpPort":9921,"verdict":"FAIL","failing":2}

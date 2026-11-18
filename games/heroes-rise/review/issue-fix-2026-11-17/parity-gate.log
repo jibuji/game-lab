@@ -1,0 +1,11 @@
+== oracle (original, 300s, no-bots) ==
+wrote .sim/issue140/oracle-300.jsonl 301 samples, 9000 ticks in 2.9s
+over false winner null commands 0
+== port (sim-run 300s) ==
+summary {"ticks":9000,"heroes":10,"kills":[0,0],"towersStanding":18,"gold":[7155,7155],"wave":10,"nextWaveIn":10,"over":false,"winner":null,"minionsAlive":{"top":[4,4],"mid":[4,4],"bot":[4,4]},"t2State":[[{"alive":true,"invulnerable":true,"t1Standing":true},{"alive":true,"invulnerable":true,"t1Standing":true},{"alive":true,"invulnerable":true,"t1Standing":true}],[{"alive":true,"invulnerable":true,"t1Standing":true},{"alive":true,"invulnerable":true,"t1Standing":true},{"alive":true,"invulnerable":true,"t1Standing":true}]],"heroKillsZero":true,"heroHpFull":true,"nanInfInLastRow":false,"seed":42,"out":".sim/issue140/port-300.jsonl","rows":300,"commandsApplied":0}
+== parity-diff ==
+compared 300 samples (ticks 30..9000)
+PASS: discrete fields exact, soft fields within tolerance
+== byte-compare vs pre-fix artifacts ==
+port bit-identical to pre-fix port-300.jsonl
+oracle bit-identical to pre-fix oracle-300.jsonl
