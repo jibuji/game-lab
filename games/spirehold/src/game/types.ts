@@ -222,6 +222,13 @@ export interface CardSpec {
   playable?: (ctx: PlayContext) => boolean;
   /** Resolve the card. Mutate state via the passed controller. */
   resolve: (ctx: PlayContext) => void;
+  /**
+   * Runs at the end of the turn for every copy still in hand. Returns the
+   * PLAYER damage that copy deals; the controller resolves the sum through
+   * the same pipeline a leak uses (block first, then lives), so card text
+   * that promises end-of-turn damage cannot become a second damage rule.
+   */
+  onTurnEnd?: (state: RunState) => number;
 }
 
 export interface PlayContext {
@@ -452,8 +459,9 @@ export interface RunState {
   discardCount: number;
 
   /**
-   * Block accumulated this turn, spent automatically when a leak lands.
-   * Reset at the start of every turn by RunController.
+   * Block accumulated this turn, spent automatically when a leak lands or
+   * end-of-turn card damage resolves. Reset at the start of every turn by
+   * RunController.
    */
   block?: number;
 

@@ -127,27 +127,9 @@ export class RunController {
 
   private _onCombatEvent = (ev: CombatEvent): void => {
     switch (ev.t) {
-      case 'leak': {
-        // Block is spent first, then lives. Before this, `run.block` was written
-        // by four cards and read by nothing, so every skill in the deck was a
-        // no-op and a leak cost a life no matter what the player had banked.
-        let remaining = ev.livesLost;
-        const block = this.run.block ?? 0;
-        if (block > 0) {
-          const spent = Math.min(block, remaining);
-          this.run.block = block - spent;
-          remaining -= spent;
-        }
-        this.run.lives = Math.max(0, this.run.lives - remaining);
-        if (this.run.lives <= 0) {
-          this.combat.state.phase = 'defeat';
-          // Defeat has to reach the bus, not only the optional callback —
-          // the end screen listens for `combatEnd` and lives were the only
-          // end state the bus never announced.
-          this.combat.emit({ t: 'combatEnd', result: 'defeat' });
-        }
+      case 'leak':
+        this._damagePlayer(ev.livesLost);
         break;
-      }
       case 'phase': {
         // A boss phase can pay out. Gold has exactly one authority and it is
         // here, so a phase bonus does not become a second source of money.
@@ -177,8 +159,15 @@ export class RunController {
         // that is over. startTurn deliberately does not bump the turn counter
         // (the bot bumps its own before calling), so this branch bumps here.
         if (this.turnsOnWaveEnd && !this.combatOver) {
-          this.run.turn++;
-          this.startTurn();
+          // The real turn boundary: end-of-turn card damage resolves first —
+          // block banked during the wave absorbs it through the one damage
+          // pipeline — and a defeat here ends the run before a next turn can
+          // start.
+          this.endTurn();
+          if (!this.combatOver) {
+            this.run.turn++;
+            this.startTurn();
+          }
         }
         break;
       }
@@ -277,7 +266,8 @@ export class RunController {
    * This is the whole turn cycle and it is deliberately one method, because
    * every part of it is a rule that has to be right together. Splitting them is
    * how you end up with energy refilling before the draw, or block surviving a
-   * turn it shouldn't.
+   * turn it shouldn't. `endTurn` is the other half of that cycle and answers to
+   * the same rule.
    */
   startTurn(drawCount = 5): void {
     this.run.energy = this.run.maxEnergy;
@@ -285,6 +275,44 @@ export class RunController {
     for (const t of this.run.combat.towers.values()) t.damageBonus = 1;
     for (const relic of this.run.relics) this._relicHook(() => relic.onTurnStart?.(this.run));
     this.draw(drawCount);
+  }
+
+  /**
+   * End the current turn: resolve end-of-turn damage from cards still in hand.
+   *
+   * The caller owns the turn counter and the start-of-turn half, exactly as
+   * with `startTurn`. The sum is applied as one packet so banked block absorbs
+   * the whole turn's curse damage, not the first copy's share of it.
+   */
+  endTurn(): void {
+    let damage = 0;
+    for (const c of this.run.hand) damage += c.spec.onTurnEnd?.(this.run) ?? 0;
+    if (damage > 0) this._damagePlayer(damage);
+  }
+
+  /**
+   * The one damage pipeline into the player: block is spent first, then lives.
+   * Before this, `run.block` was written by four cards and read by nothing, so
+   * every skill in the deck was a no-op and a leak cost a life no matter what
+   * the player had banked. Leaks and end-of-turn card damage both route through
+   * here — a second pipeline would be a second rule to keep true.
+   */
+  private _damagePlayer(amount: number): void {
+    let remaining = amount;
+    const block = this.run.block ?? 0;
+    if (block > 0) {
+      const spent = Math.min(block, remaining);
+      this.run.block = block - spent;
+      remaining -= spent;
+    }
+    this.run.lives = Math.max(0, this.run.lives - remaining);
+    if (this.run.lives <= 0) {
+      this.combat.state.phase = 'defeat';
+      // Defeat has to reach the bus, not only the optional callback —
+      // the end screen listens for `combatEnd` and lives were the only
+      // end state the bus never announced.
+      this.combat.emit({ t: 'combatEnd', result: 'defeat' });
+    }
   }
 
   draw(n: number): CardInstance[] {

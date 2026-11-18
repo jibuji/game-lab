@@ -464,9 +464,11 @@ export interface CombatReward {
   relicId: string | null;
 }
 
+// No 'rust': an unplayable curse must not burn a reward pick (issue #131).
+// The spec stays in the registry as content; it is just never offered.
 const REWARD_POOL = [
   'strike', 'bolt', 'fireball', 'grenade', 'defend',
-  'frostguard', 'siphon', 'reinforce', 'rust',
+  'frostguard', 'siphon', 'reinforce',
 ];
 
 /**
@@ -540,9 +542,10 @@ export interface ShopStock {
   removalUsed: boolean;
 }
 
+// Same rule as REWARD_POOL: no 'rust' (issue #131).
 const SHOP_POOL = [
   'strike', 'bolt', 'fireball', 'grenade', 'defend',
-  'frostguard', 'siphon', 'reinforce', 'rust',
+  'frostguard', 'siphon', 'reinforce',
 ];
 
 /** Five cards, one relic, one removal. Prices scale with the floor. */
