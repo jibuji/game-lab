@@ -269,6 +269,10 @@ function boot(seed = 12345, act = 1, carry?: CarryOver) {
   // with no case for it, taking damage was completely silent on screen.
   combat.bus.on('e', (ev) => {
     switch (ev.t) {
+      // Upgrades re-announce `towerPlaced` after mutating the spec. Placement
+      // emits before its node exists, so there this is a no-op; on an upgrade
+      // it is what rebuilds the ring from the range the player paid for.
+      case 'towerPlaced': battlefield.onTowerPlaced(ev.towerId); break;
       case 'towerFire': battlefield.pulseTower(ev.towerId); break;
       case 'damage':   battlefield.flashEnemy(ev.enemyId, ev.crit); break;
       case 'death':   battlefield.onDeath(ev.enemyId, ev.x, ev.z, ev.bounty); break;
@@ -989,6 +993,10 @@ function setChrome(visible: boolean): void {
     get combat(): Combat { return combat; },
     get hand(): Hand { return hand; },
     get hud(): Hud { return hud; },
+    // Getters, not values, for the same reason as `stage` above: this literal
+    // is built at module load and neither exists until boot() runs.
+    get battlefield(): Battlefield { return battlefield; },
+    get controller(): RunController { return controller; },
     towerAt: (clientX: number, clientY: number) => {
       const t = towerUnderPointer({ clientX, clientY } as PointerEvent);
       return t ? { id: t.id, c: t.c, r: t.r } : null;
