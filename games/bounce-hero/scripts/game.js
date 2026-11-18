@@ -1502,7 +1502,7 @@ function startLevel(ctx, n) {
 function revive(ctx, R) {
   const S = ctx.self.state;
   if (S.phase !== "over" || S.revived || (S.overAge ?? 0) >= T.reviveWindow) return;
-  S.revived = true; S.revives = (S.revives ?? 0) + 1; S.hp = S.maxHp; S.result = null; ctx.self.vignette = 0;
+  S.revived = true; S.revives = (S.revives ?? 0) + 1; S.hp = S.maxHp; S.result = null; ctx.self.vignette = 0; S.paused = false; // a revive from under the pause overlay (the panel stacks above it) returns to a live run, so the overlay must go
   // clear the three rows closest to the hero
   for (const b of [...R.blocks]) if (b.row >= B.rows - 3) { out(ctx, "fx", { position: { x: b.x, y: 0.5, z: b.z }, script: BOOM }); b.dead = true; ctx.destroy(b.id); }
   R.blocks = R.blocks.filter((b) => !b.dead); if (!R.blocks.some((b) => b.boss)) S.boss = null;
