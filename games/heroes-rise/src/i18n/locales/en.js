@@ -324,6 +324,7 @@ export default {
   "hud.missing": "Still need ",
   "hud.soldBack": "Sells back for ",
   "hud.goldUnitAfter": " gold",
+  "hud.minimapAria": "Minimap: hold and drag to inspect the map",
   "hud.buffStacks": "DoT",
 
   /* ---- feed + banners ---- */
@@ -691,8 +692,11 @@ export default {
   "t.passiveColon": "Passive: {1}",
   "t.regenSec": "{1}/s",
   "t.boughtN": "Bought {1}",
+  "t.autoBought": "Auto-bought {1}",
+  "t.autoUpgraded": "Auto-upgraded {1}",
   "t.soldRefund": "Sold {1}, refunded {2} gold",
   "t.levelN": "Level {1}",
+  "t.levelUp": "Lv.{1}",
   "t.loadingYourHero": "Your hero: {1}",
   "t.loadingDifficulty": "Opponent difficulty: {1}",
   "t.loadingEnemyAI": "Enemies · AI {1}",

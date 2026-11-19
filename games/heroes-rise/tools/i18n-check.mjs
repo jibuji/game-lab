@@ -27,10 +27,9 @@
  *     spoken English by design; the audio recipe labels are engine debug
  *     names, never rendered.
  *   - src/view/**, src/sim/**, src/app/loop.ts: error/console strings and
- *     canvas VFX internals, not UI. The one canvas-baked UI string (升级
- *     Lv.{1} in src/view/overlayGen.ts) is routed through tr() and covered by
- *     the template dictionary; a miss there is visible in a capture, not in
- *     this scan.
+ *     canvas VFX internals, not UI — except the two user-visible surfaces the
+ *     scan does pull from src/view: tr() calls (canvas text) and aria-label /
+ *     title attributes.
  *   - "dead key" check: in a key-rewired game (zombie-attack) an unused key is
  *     a leftover; in an overlay dictionary the KEY is just the pair's name —
  *     the VALUE is what the runtime consumes, and Q2 above is the coverage
@@ -505,6 +504,20 @@ const files = [
   join(ROOT, "index.html"),
 ];
 
+/** src/view is out of the general scan (VFX/console internals are not UI),
+ *  but two of its surfaces ARE user-visible: strings passed to tr() (canvas
+ *  text like the level-up floater) and aria-label/title attributes. Pull just
+ *  those literals and check them against the same dictionary sets. */
+const viewSurface = []; // [relPath, literal]
+for (const file of walk(join(ROOT, "src/view"), [".ts"])) {
+  const rel = file.slice(ROOT.length + 1);
+  const src = readFileSync(file, "utf8");
+  for (const m of src.matchAll(/\btr\(\s*(['"`])((?:\\.|(?!\1)[\s\S])*?)\1/g))
+    viewSurface.push([rel, m[2]]);
+  for (const m of src.matchAll(/setAttribute\(\s*['"](?:aria-label|title)['"]\s*,\s*(['"`])((?:\\.|(?!\1)[\s\S])*?)\1/g))
+    viewSurface.push([rel, m[2]]);
+}
+
 let tplChecked = 0;
 let fragmentsChecked = 0;
 for (const file of files) {
@@ -544,6 +557,13 @@ for (const file of files) {
   }
 }
 
+for (const [rel, lit] of viewSurface) {
+  const t = trim(stripTags(lit));
+  if (!t || !hasZh(t)) continue;
+  if (exactValues.has(t) || templateValues.has(t) || templateSegments.has(t)) continue;
+  fail(`${rel}: view-surface zh string not in the zh dictionary: ${JSON.stringify(t)}`);
+}
+
 /* ------------------------------------------------------------------ */
 /* report                                                              */
 /* ------------------------------------------------------------------ */
@@ -562,5 +582,6 @@ console.log("  generated copy:    " + Object.keys(COPY_ZH).length + " pairs from
 console.log("  runtime dictionary total: " + (enKeys.length + Object.keys(COPY_ZH).length) + " keys, "
   + exactValues.size + " exact zh values + " + templateValues.size + " templates");
 console.log("  scanned " + files.length + " source files; " + tplChecked + " templates + " + fragmentsChecked + " fragments resolved against the dictionary");
-console.log("  out of scope by design: src/audio (announcer TTS is en in the original), src/view, src/sim, src/app (error/console/canvas strings)");
+console.log("  src/view surface strings (tr() + aria/title): " + viewSurface.length + " checked");
+console.log("  out of scope by design: src/audio (announcer TTS is en in the original), src/sim, src/app (error/console/canvas strings)");
 for (const n2 of notes) console.log("  note: " + n2);

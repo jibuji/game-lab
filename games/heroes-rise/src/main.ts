@@ -18,7 +18,7 @@ import { moduleFactories } from "./view/viewModules";
 import type { ViewContext } from "./view/context";
 import type { TerrainStateLike } from "./view/types";
 import { createSettings, type SettingsStore } from "./app/settings";
-import { createHud, type HudHost, type HudRoot } from "./ui/hud";
+import { createHud, type HudAvoidRect, type HudHost, type HudRoot } from "./ui/hud";
 import { Hf, Zn, X8, po, z, G8 } from "./ui/generated/uiKit";
 import { pH } from "./ui/generated/icons";
 import { xB, F8, j1, c4, gB } from "./ui/generated/portraits3d";
@@ -407,7 +407,20 @@ async function startMatch(
       hudState.winner = state.winner;
       hudState.endTime = state.endTime;
     };
-    const viewState = { ...(state as unknown as TerrainStateLike), map: flatMap } as TerrainStateLike;
+    const viewState = { ...(state as unknown as HudStateLike), map: flatMap } as HudStateLike;
+    // frame.state is this same snapshot — refresh its scalars like
+    // refreshHudState (the original re-binds l.state = L on every update;
+    // units.ts anim/flash/death timing reads state.time).
+    const refreshViewState = (): void => {
+      viewState.time = state.time;
+      viewState.tick = state.tick;
+      viewState.playerId = state.playerId;
+      viewState.nextWaveIn = state.nextWaveIn;
+      viewState.wave = state.wave;
+      viewState.over = state.over;
+      viewState.winner = state.winner;
+      viewState.endTime = state.endTime;
+    };
     loading.setProgress(dl.scene, "铺展星陨高原…");
     await zc();
     if (cancelled()) return null;
@@ -490,9 +503,13 @@ async function startMatch(
     let inputOn = false;
     let disposedHud = false;
     const syncPause = (): void => {
-      const blocked = pauseKeys.size > 0;
-      loop.setPaused(blocked);
-      hud?.setInputEnabled(inputOn && !blocked);
+      loop.setPaused(pauseKeys.size > 0);
+      // HUD input is locked only by non-"hud" pause owners: the HUD must
+      // stay interactive while its own pause (Esc menu) is what froze the
+      // loop (original A 77142).
+      let hudLocked = false;
+      for (const key of pauseKeys) if (key !== "hud") hudLocked = true;
+      if (!disposedHud) hud?.setInputEnabled(inputOn && !hudLocked);
     };
     const setPause = (key: string, paused: boolean): void => {
       if (paused) pauseKeys.add(key);
@@ -502,6 +519,13 @@ async function startMatch(
 
     let dead = false;
     let deathFade = 0;
+    // Last HUD overlay-avoid rects (original's `et`): cached so a
+    // context-loss rebuild can re-push them to the fresh overlay module.
+    let overlayAvoidRects: HudAvoidRect[] | null = null;
+    const pushOverlayAvoid = (): void => {
+      const ov = viewRef?.getModule("overlay") as { setAvoid?: (r: HudAvoidRect[] | null) => void } | undefined;
+      ov?.setAvoid?.(overlayAvoidRects);
+    };
 
     // The host reads viewRef (not the captured build-time `view`) at call
     // time: after a context-loss rebuild the captured view would be disposed.
@@ -512,9 +536,11 @@ async function startMatch(
         fx?.setAim(aim);
       },
       screenToGround: (x, y) => (viewRef ? viewRef.screenToGround(x, y) : null),
-      worldToScreen: (x, y, z) => {
+      // Original ct.worldToScreen(pos, height=0): takes the ground pos object
+      // and forwards s.worldToScreen(pos.x, height, pos.y).
+      worldToScreen: (pos, height = 0) => {
         const out = { x: 0, y: 0, visible: false };
-        viewRef?.worldToScreen(x, y, z, out);
+        if (pos) viewRef?.worldToScreen(pos.x, height, pos.y, out);
         return out;
       },
       pickUnit: (x, y) => {
@@ -531,6 +557,10 @@ async function startMatch(
       getFps: () => (viewRef ? viewRef.getStats().fps : 0),
       audio,
       portrait: (id) => xB(id),
+      setOverlayAvoid: (rects) => {
+        overlayAvoidRects = rects;
+        pushOverlayAvoid();
+      },
     };
     if (hudOn) {
       hud = createHud(appRoot, host, hudState, {
@@ -545,12 +575,14 @@ async function startMatch(
 
     // cameraShake setting → rig (Uq 77123/77268)
     view.rig.shakeEnabled = settings.getSettings().cameraShake;
-    const unsubSettings = settings.subscribe(() => {
-      const current = settings.getSettings();
+    // Per-key gates like the original (77264-77268): an unrelated update
+    // (volume, hints) must not re-issue autoBuy — the sim flips it off when
+    // the player sells a recommended item, and re-pushing would undo that.
+    const unsubSettings = settings.subscribe((lt) => {
+      if (lt.autoBuy !== undefined && !state.over) sim.command(state.playerId, { type: "autoBuy", enabled: lt.autoBuy } as never);
       const v = viewRef;
-      if (v) v.rig.shakeEnabled = current.cameraShake;
-      if (v && current.quality !== quality) v.engine.setQuality(current.quality);
-      if (!state.over) sim.command(state.playerId, { type: "autoBuy", enabled: current.autoBuy } as never);
+      if (v && lt.quality !== undefined) v.engine.setQuality(lt.quality);
+      if (v && lt.cameraShake !== undefined) v.rig.shakeEnabled = lt.cameraShake;
     });
 
     // --- loop (Sq 76807) with the original budgets ---------------------------
@@ -564,6 +596,7 @@ async function startMatch(
         },
         drain: () => sim.drainEvents() as unknown as { type: string }[],
         events: (events, steps, prevCount) => {
+          refreshViewState();
           const gt = steps > Dq ? Nq(events, prevCount) : events;
           const v = viewRef;
           if (v) for (const m of v.modules) m.handleEvents?.(gt as SimEvent[], viewState);
@@ -589,6 +622,7 @@ async function startMatch(
           if (v.engine.renderer.getContext().isContextLost()) return;
           v.frame.time = state.time;
           refreshHudState();
+          refreshViewState();
           // death grade fade (Iq = .6 s ramp toward dead && !over)
           const target = dead && !state.over ? 1 : 0;
           if (deathFade !== target) {
@@ -619,7 +653,7 @@ async function startMatch(
         maxFrameDt: fast ? 1.0 : 0.25,
         maxSteps: fast ? 30 : 6,
         speed: opts.speed,
-        gapResetSec: 5,
+        gapResetSec: fast ? Infinity : 5,
         simBudgetMs: fast ? 240 : 80,
       },
     );
@@ -768,6 +802,8 @@ async function startMatch(
           return false;
         }
         next.update(0, 1, []);
+        // Replay the cached avoid rects (original ot(): `et && d.setOverlayAvoid(et)`).
+        if (overlayAvoidRects) pushOverlayAvoid();
         return true;
       } finally {
         rebuilding = false;
