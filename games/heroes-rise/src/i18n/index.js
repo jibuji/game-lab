@@ -116,9 +116,9 @@ export function tr(zh, ...subs) {
   if (current !== "en") {
     return zh.replace(/\{(\d+)\}/g, (m, i) => String(subs[Number(i) - 1] ?? m));
   }
-  const enTemplate = templateEn.get(zh);
+  const enTemplate = templateEn.get(zh.trim());
   if (enTemplate === undefined) {
-    const exact = exactZh2En.get(zh);
+    const exact = exactZh2En.get(zh.trim());
     return exact ?? zh.replace(/\{(\d+)\}/g, (m, i) => String(subs[Number(i) - 1] ?? m));
   }
   let i = 0;
@@ -173,11 +173,14 @@ function buildMaps() {
     if (enV === undefined) continue;
     if (/\{\d+\}/.test(zh) || /\{\d+\}/.test(enV)) {
       tplZh.push([zh, enV]);
-      templateEn.set(zh, enV);
+      templateEn.set(zh.trim(), enV.trim());
       continue;
     }
-    if (!exactZh2En.has(zh)) exactZh2En.set(zh, enV);
-    if (!exactEn2Zh.has(enV)) exactEn2Zh.set(enV, zh);
+    // Lookups always see the trimmed node body (walkText/walkAttrs), so the
+    // maps must be keyed trimmed or a value with edge whitespace is a dead key.
+    const zhT = zh.trim(), enT = enV.trim();
+    if (!exactZh2En.has(zhT)) exactZh2En.set(zhT, enT);
+    if (!exactEn2Zh.has(enT)) exactEn2Zh.set(enT, zhT);
   }
   const compile = (tpl) => {
     // mask {n} slots so the escape pass cannot touch their braces
@@ -187,11 +190,11 @@ function buildMaps() {
   };
   patternsZh = tplZh
     .filter(([zh]) => /\{\d+\}/.test(zh))
-    .map(([zh, enV]) => ({ re: compile(zh), en: enV, zh }))
+    .map(([zh, enV]) => ({ re: compile(zh.trim()), en: enV.trim(), zh }))
     .sort((a, b) => b.zh.length - a.zh.length);
   patternsEn = tplZh
     .filter(([zh, enV]) => /\{\d+\}/.test(enV))
-    .map(([zh, enV]) => ({ re: compile(enV), zh, en: enV }))
+    .map(([zh, enV]) => ({ re: compile(enV.trim()), zh: zh.trim(), en: enV }))
     .sort((a, b) => b.en.length - a.en.length);
 }
 
