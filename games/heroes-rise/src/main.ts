@@ -392,7 +392,20 @@ async function startMatch(
       hudState.winner = state.winner;
       hudState.endTime = state.endTime;
     };
-    const viewState = { ...(state as unknown as TerrainStateLike), map: flatMap } as TerrainStateLike;
+    const viewState = { ...(state as unknown as HudStateLike), map: flatMap } as HudStateLike;
+    // frame.state is this same snapshot — refresh its scalars like
+    // refreshHudState (the original re-binds l.state = L on every update;
+    // units.ts anim/flash/death timing reads state.time).
+    const refreshViewState = (): void => {
+      viewState.time = state.time;
+      viewState.tick = state.tick;
+      viewState.playerId = state.playerId;
+      viewState.nextWaveIn = state.nextWaveIn;
+      viewState.wave = state.wave;
+      viewState.over = state.over;
+      viewState.winner = state.winner;
+      viewState.endTime = state.endTime;
+    };
     loading.setProgress(dl.scene, "铺展星陨高原…");
     await zc();
     if (cancelled()) return null;
@@ -549,6 +562,7 @@ async function startMatch(
         },
         drain: () => sim.drainEvents() as unknown as { type: string }[],
         events: (events) => {
+          refreshViewState();
           const v = viewRef;
           if (v) for (const m of v.modules) m.handleEvents?.(events as SimEvent[], viewState);
           if (hud && !disposedHud) hud.handleEvents(events as unknown[], hudState);
@@ -573,6 +587,7 @@ async function startMatch(
           if (v.engine.renderer.getContext().isContextLost()) return;
           v.frame.time = state.time;
           refreshHudState();
+          refreshViewState();
           // death grade fade (Iq = .6 s ramp toward dead && !over)
           const target = dead && !state.over ? 1 : 0;
           if (deathFade !== target) {
