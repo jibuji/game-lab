@@ -599,7 +599,6 @@ export function coneEscape(
   const d = Math.hypot(dx, dy);
   const r = radius + 0.4;
   if (d > cone.radius + r) return false;
-  if (d <= r) return true;
   if (Math.atan2(Math.abs(dy * cone.dir.x - dx * cone.dir.y), dx * cone.dir.x + dy * cone.dir.y) > cone.angle * 0.5 + Math.asin(r / d)) return false;
   const cross = dy * cone.dir.x - dx * cone.dir.y;
   const side = Math.atan2(Math.abs(cross), dx * cone.dir.x + dy * cone.dir.y);

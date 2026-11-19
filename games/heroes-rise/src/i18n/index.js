@@ -171,7 +171,7 @@ function buildMaps() {
     const zh = CHROME_ZH[key];
     const enV = CHROME_EN[key];
     if (enV === undefined) continue;
-    if (/\{\d+\}/.test(zh) || /\{\d+\}/.test(enV)) {
+    if (/\{[^{}]+\}/.test(zh) || /\{[^{}]+\}/.test(enV)) {
       tplZh.push([zh, enV]);
       templateEn.set(zh.trim(), enV);
       continue;
@@ -182,19 +182,23 @@ function buildMaps() {
     if (!exactZh2En.has(zhT)) exactZh2En.set(zhT, enV);
     if (!exactEn2Zh.has(enT)) exactEn2Zh.set(enT, zh);
   }
+  // Slots are named captures: {1}..{9} and the skill-desc names
+  // ({damage}, {adRatio%}, …) compile alike; captures are labelled by the
+  // zh slot names so en slots resolve by name, not by position.
+  const slotNames = (tpl) => [...tpl.matchAll(/\{([^{}]+)\}/g)].map((m) => m[1]);
   const compile = (tpl) => {
-    // mask {n} slots so the escape pass cannot touch their braces
-    const masked = tpl.replace(/\{(\d+)\}/g, "\u0000$1\u0000");
+    // mask {name} slots so the escape pass cannot touch their braces
+    const masked = tpl.replace(/\{([^{}]+)\}/g, "\u0000$1\u0000");
     const esc = masked.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp("^" + esc.replace(/\u0000(\d+)\u0000/g, "([\\s\\S]*?)") + "$");
+    return new RegExp("^" + esc.replace(/\u0000([^\u0000]+)\u0000/g, "([\\s\\S]*?)") + "$");
   };
   patternsZh = tplZh
-    .filter(([zh]) => /\{\d+\}/.test(zh))
-    .map(([zh, enV]) => ({ re: compile(zh.trim()), en: enV, zh }))
+    .filter(([zh]) => /\{[^{}]+\}/.test(zh))
+    .map(([zh, enV]) => ({ re: compile(zh.trim()), slots: slotNames(zh), en: enV, zh }))
     .sort((a, b) => b.zh.length - a.zh.length);
   patternsEn = tplZh
-    .filter(([zh, enV]) => /\{\d+\}/.test(enV))
-    .map(([zh, enV]) => ({ re: compile(enV.trim()), zh, en: enV }))
+    .filter(([zh, enV]) => /\{[^{}]+\}/.test(enV))
+    .map(([zh, enV]) => ({ re: compile(enV.trim()), slots: slotNames(enV), zh, en: enV }))
     .sort((a, b) => b.en.length - a.en.length);
 }
 
@@ -209,9 +213,11 @@ function xlate(text, depth = 0) {
   for (const p of patternsZh) {
     const m = text.match(p.re);
     if (!m) continue;
-    const subs = m.slice(1).map((cap) => xlate(cap.trim(), depth + 1) ?? cap);
-    let i = 0;
-    return p.en.replace(/\{(\d+)\}/g, () => subs[i++] ?? "");
+    const subs = {};
+    m.slice(1).forEach((cap, i) => {
+      subs[p.slots[i]] = xlate(cap.trim(), depth + 1) ?? cap;
+    });
+    return p.en.replace(/\{([^{}]+)\}/g, (tok, name) => subs[name] ?? tok);
   }
   return null;
 }
@@ -224,9 +230,11 @@ function xlateBack(text, depth = 0) {
   for (const p of patternsEn) {
     const m = text.match(p.re);
     if (!m) continue;
-    const subs = m.slice(1).map((cap) => xlateBack(cap.trim(), depth + 1) ?? cap);
-    let i = 0;
-    return p.zh.replace(/\{(\d+)\}/g, () => subs[i++] ?? "");
+    const subs = {};
+    m.slice(1).forEach((cap, i) => {
+      subs[p.slots[i]] = xlateBack(cap.trim(), depth + 1) ?? cap;
+    });
+    return p.zh.replace(/\{([^{}]+)\}/g, (tok, name) => subs[name] ?? tok);
   }
   return null;
 }

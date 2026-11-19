@@ -60,7 +60,7 @@ function $q(n: Settings, t: SettingsOverride, e: (saved: Settings) => void): {
 export interface SettingsStore {
   getSettings(): Settings;
   updateSettings(partial: SettingsOverride): void;
-  subscribe(fn: (saved: Settings) => void): () => void;
+  subscribe(fn: (partial: SettingsOverride) => void): () => void;
   store: ReturnType<typeof $q>;
 }
 
@@ -75,12 +75,14 @@ export function createSettings(qualityOverride?: QualityName): SettingsStore {
   if (params.tutorial !== null) overrides.tutorial = params.tutorial;
   if (params.objectiveHints !== null) overrides.objectiveHints = params.objectiveHints;
   const store = $q(yH({ quality: qualityOverride ?? MI() }), overrides, vH);
-  const subscribers = new Set<(saved: Settings) => void>();
+  // Subscribers get the update partial (original onSettings fans `lt` out),
+  // so each side effect can gate on `lt.key !== void 0`.
+  const subscribers = new Set<(partial: SettingsOverride) => void>();
   return {
     getSettings: () => store.current,
     updateSettings(partial) {
       store.update(partial);
-      for (const fn of subscribers) fn({ ...store.saved });
+      for (const fn of subscribers) fn(partial);
     },
     subscribe(fn) {
       subscribers.add(fn);

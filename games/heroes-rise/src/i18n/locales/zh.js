@@ -338,6 +338,7 @@ export default {
   "hud.missing": "还差 ",
   "hud.soldBack": "出售后返还 ",
   "hud.goldUnitAfter": " 金币",
+  "hud.minimapAria": "小地图：按住拖动可观察战场",
   "hud.buffStacks": "持续",
 
   /* ---- feed + banners ---- */
@@ -709,8 +710,11 @@ export default {
   "t.passiveColon": "被动：{1}",
   "t.regenSec": "{1}/秒",
   "t.boughtN": "已购买 {1}",
+  "t.autoBought": "已自动购买 {1}",
+  "t.autoUpgraded": "已自动升级 {1}",
   "t.soldRefund": "已出售 {1}，返还 {2} 金币",
   "t.levelN": "等级 {1}",
+  "t.levelUp": "升级 Lv.{1}",
   "t.loadingYourHero": "你的英雄：{1}",
   "t.loadingDifficulty": "对手难度：{1}",
   "t.loadingEnemyAI": "敌方 · AI {1}",

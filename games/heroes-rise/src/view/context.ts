@@ -242,14 +242,38 @@ export function qM(
   followPlayer(state, 1);
   engine.rig.update(0);
 
+  // Tall-focus scan E (29235): pull the camera up while a large monster is
+  // near the player. Once engaged the scan radius widens (9.5 → 11.5) so
+  // the focus does not flicker at the boundary.
+  let tallOn = false;
+  const scanTallFocus = (s: TerrainStateLike): void => {
+    const B = findPlayer(s);
+    let G = 0;
+    if (B && B.alive) {
+      const q = tallOn ? 11.5 : 9.5;
+      for (const et of s.units) {
+        if (et.kind !== "monster" || !et.alive || et.radius < 1.8 || !et.visible[frame.playerTeam]) continue;
+        const ct = et.pos.y - B.pos.y;
+        if (ct < 3 && Math.hypot(et.pos.x - B.pos.x, ct) < q)
+          G = Math.max(G, et.radius >= 2.3 ? 1.5 : 1);
+      }
+    }
+    tallOn = G > 0;
+    engine.rig.setTallFocus(G);
+  };
+
   // update entry P (29240): tick modules then render.
   ctx.update = (dt, alpha, events) => {
     if (disposed) return;
+    // Original P() clamps the view dt to [0, .1] before any use (29322).
+    dt = Math.min(Math.max(dt, 0), 0.1);
     frame.alpha = alpha;
     frame.dt = dt;
     frame.time += dt;
     frame.frame++;
+    frame.playerTeam = findPlayer(frame.state)?.team ?? 0;
     followPlayer(frame.state, alpha);
+    scanTallFocus(frame.state);
     engine.updateCamera(dt);
     for (const m of modules) m.update?.(frame);
     engine.render(dt);
