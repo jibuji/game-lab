@@ -696,8 +696,24 @@ export function mG(n: MinimapHost): {
   ut?.observe(i);
   return {
     el: a,
-    setGuide(_N: { x: number; y: number } | null): void {
-      // tutorial guide: coach slice
+    // Coach guide ping (original 67248): null clears; a new target restarts
+    // the ring animation (t0) and forces an immediate compose so the ping
+    // does not wait for the next 1/12 s cadence.
+    setGuide(N: { x: number; y: number } | null): void {
+      if (N === null) {
+        if (v.on) m = -1;
+        v.on = false;
+        return;
+      }
+      const J = !v.on;
+      if (J) v.t0 = n.now;
+      v.on = true;
+      v.x = N.x;
+      v.y = N.y;
+      if (J && c > 0) {
+        m = n.now;
+        mt(n.now);
+      }
     },
     update(N: number): void {
       const J = N;
