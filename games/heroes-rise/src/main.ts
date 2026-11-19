@@ -545,12 +545,14 @@ async function startMatch(
 
     // cameraShake setting → rig (Uq 77123/77268)
     view.rig.shakeEnabled = settings.getSettings().cameraShake;
-    const unsubSettings = settings.subscribe(() => {
-      const current = settings.getSettings();
+    // Per-key gates like the original (77264-77268): an unrelated update
+    // (volume, hints) must not re-issue autoBuy — the sim flips it off when
+    // the player sells a recommended item, and re-pushing would undo that.
+    const unsubSettings = settings.subscribe((lt) => {
+      if (lt.autoBuy !== undefined && !state.over) sim.command(state.playerId, { type: "autoBuy", enabled: lt.autoBuy } as never);
       const v = viewRef;
-      if (v) v.rig.shakeEnabled = current.cameraShake;
-      if (v && current.quality !== quality) v.engine.setQuality(current.quality);
-      if (!state.over) sim.command(state.playerId, { type: "autoBuy", enabled: current.autoBuy } as never);
+      if (v && lt.quality !== undefined) v.engine.setQuality(lt.quality);
+      if (v && lt.cameraShake !== undefined) v.rig.shakeEnabled = lt.cameraShake;
     });
 
     // --- loop (Sq 76807) with the original budgets ---------------------------
