@@ -18,7 +18,7 @@ import { moduleFactories } from "./view/viewModules";
 import type { ViewContext } from "./view/context";
 import type { TerrainStateLike } from "./view/types";
 import { createSettings, type SettingsStore } from "./app/settings";
-import { createHud, type HudHost, type HudRoot } from "./ui/hud";
+import { createHud, type HudAvoidRect, type HudHost, type HudRoot } from "./ui/hud";
 import { Hf, Zn, X8, po, z, G8 } from "./ui/generated/uiKit";
 import { pH } from "./ui/generated/icons";
 import { xB, F8, j1, c4, gB } from "./ui/generated/portraits3d";
@@ -487,6 +487,13 @@ async function startMatch(
 
     let dead = false;
     let deathFade = 0;
+    // Last HUD overlay-avoid rects (original's `et`): cached so a
+    // context-loss rebuild can re-push them to the fresh overlay module.
+    let overlayAvoidRects: HudAvoidRect[] | null = null;
+    const pushOverlayAvoid = (): void => {
+      const ov = viewRef?.getModule("overlay") as { setAvoid?: (r: HudAvoidRect[] | null) => void } | undefined;
+      ov?.setAvoid?.(overlayAvoidRects);
+    };
 
     // The host reads viewRef (not the captured build-time `view`) at call
     // time: after a context-loss rebuild the captured view would be disposed.
@@ -516,6 +523,10 @@ async function startMatch(
       getFps: () => (viewRef ? viewRef.getStats().fps : 0),
       audio,
       portrait: (id) => xB(id),
+      setOverlayAvoid: (rects) => {
+        overlayAvoidRects = rects;
+        pushOverlayAvoid();
+      },
     };
     if (hudOn) {
       hud = createHud(appRoot, host, hudState, {
@@ -752,6 +763,8 @@ async function startMatch(
           return false;
         }
         next.update(0, 1, []);
+        // Replay the cached avoid rects (original ot(): `et && d.setOverlayAvoid(et)`).
+        if (overlayAvoidRects) pushOverlayAvoid();
         return true;
       } finally {
         rebuilding = false;
