@@ -633,7 +633,7 @@ async function startMatch(
         maxFrameDt: fast ? 1.0 : 0.25,
         maxSteps: fast ? 30 : 6,
         speed: opts.speed,
-        gapResetSec: 5,
+        gapResetSec: fast ? Infinity : 5,
         simBudgetMs: fast ? 240 : 80,
       },
     );
