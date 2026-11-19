@@ -15,7 +15,7 @@ export interface HudHost {
   command(cmd: { type: string } & Record<string, unknown>): void;
   setAim(aim: unknown): void;
   screenToGround(x: number, y: number): { x: number; y: number } | null;
-  worldToScreen(x: number, y: number, z: number): { x: number; y: number; visible: boolean };
+  worldToScreen(pos: { x: number; y: number }, height?: number): { x: number; y: number; visible: boolean };
   pickUnit(x: number, y: number): number;
   setCameraPeek(pos: { x: number; y: number } | null): void;
   setPaused(paused: boolean): void;
