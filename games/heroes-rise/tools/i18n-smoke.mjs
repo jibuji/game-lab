@@ -190,6 +190,38 @@ gate("(a2) en how-to preserves target-language whitespace",
   howtoEn.move.includes("W A S D or the arrow keys; right-click the ground to move")
     && howtoEn.attack.includes("Space / J auto-selects a target; left- or right-click an enemy to attack it"),
   `move=${JSON.stringify(howtoEn.move)} attack=${JSON.stringify(howtoEn.attack)}`);
+// win tab: monster spawn rows must keep a separator between "at" and the time
+// (issue #176: "first spawn at2:00" when the en value lacks its trailing space)
+// NOTE: these two reads go through raw `send` on purpose — the evaluate()
+// wrapper above resolves some mid-suite calls as undefined on this chrome
+// build (root cause not chased; raw send is deterministic).
+const clickedRaw = await send("Runtime.evaluate", { expression: `(() => { const b = [...document.querySelectorAll(".sf-tab")].find((e) => ["How to win", "怎么赢"].includes(e.textContent.trim())); if (!b) return "no-tab"; b.click(); return "clicked"; })()`, returnByValue: true });
+const clicked = { v: clickedRaw?.result?.result?.value };
+await sleep(1000);
+const spawnEn = await send("Runtime.evaluate", { expression: `(() => { const lis = [...document.querySelectorAll(".sf-howto .sf-howto__list li")].map((e) => e.textContent); return JSON.stringify(lis.filter((t) => t.includes("first spawn at"))); })()`, returnByValue: true });
+const spawnRows = (() => { try { return JSON.parse(spawnEn?.result?.result?.value ?? "[]"); } catch { return []; } })();
+gate("(a3) en how-to win tab keeps the spawn-time separator",
+  spawnRows.length === 2 && spawnRows.every((t) => /first spawn at \d/.test(t)),
+  `click=${JSON.stringify(clicked.v)} spawn=${JSON.stringify(spawnRows)}`);
+// whole pane must be free of zh residue in en (catches dead-key drift: node
+// texts the dictionary misses stay zh — issue #176's real root cause class)
+const cjkPane = await send("Runtime.evaluate", { expression: `(() => {
+  const cjk = /[\\u3000-\\u30ff\\u3400-\\u9fff\\uf900-\\ufaff\\ufe30-\\ufe4f\\uff00-\\uffef]/;
+  const root = document.querySelector(".sf-howto");
+  if (!root) return "no-pane";
+  const hits = [];
+  const walk = (el) => { for (const n of el.childNodes) {
+    if (n.nodeType === 3 && cjk.test(n.nodeValue ?? "")) hits.push(n.nodeValue.trim().slice(0, 40));
+    else if (n.nodeType === 1 && !["SCRIPT", "STYLE", "CODE", "PRE"].includes(n.nodeName)) walk(n);
+  } };
+  walk(root);
+  return JSON.stringify(hits.slice(0, 6));
+})()`, returnByValue: true });
+const cjkParsed = JSON.parse((cjkPane?.result?.result?.value ?? "[]"));
+const cjkHits = Array.isArray(cjkParsed) ? cjkParsed : [String(cjkParsed)];
+gate("(a4) en how-to pane has no zh residue",
+  cjkHits.length === 0,
+  `cjk=${JSON.stringify(cjkHits)}`);
 if (args["howto-only"]) {
   console.log("results:", results.map((r) => `${r.ok ? "PASS" : "FAIL"} ${r.name}`).join(" | "));
   cleanup();
