@@ -475,9 +475,13 @@ async function startMatch(
     let inputOn = false;
     let disposedHud = false;
     const syncPause = (): void => {
-      const blocked = pauseKeys.size > 0;
-      loop.setPaused(blocked);
-      hud?.setInputEnabled(inputOn && !blocked);
+      loop.setPaused(pauseKeys.size > 0);
+      // HUD input is locked only by non-"hud" pause owners: the HUD must
+      // stay interactive while its own pause (Esc menu) is what froze the
+      // loop (original A 77142).
+      let hudLocked = false;
+      for (const key of pauseKeys) if (key !== "hud") hudLocked = true;
+      if (!disposedHud) hud?.setInputEnabled(inputOn && !hudLocked);
     };
     const setPause = (key: string, paused: boolean): void => {
       if (paused) pauseKeys.add(key);
