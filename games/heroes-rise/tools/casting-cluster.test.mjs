@@ -108,3 +108,13 @@ test("panyue ult fires on a 2-foe cluster at the best point", async () => {
   assert.equal(fullCombo(n, n.foes[0]), true);
   assert.deepEqual(casts, [{ slot: "ult", x: 9, y: 0 }]);
 });
+
+// #155: a point inside the cone apex (d <= radius + 0.4) still needs an
+// escape dir written into `out`; the original JG has no early return there.
+test("coneEscape writes out for a point inside the cone apex", async () => {
+  const { coneEscape } = await loadCasting();
+  const out = { x: 999, y: 999 };
+  const cone = { pos: { x: 0, y: 0 }, dir: { x: 1, y: 0 }, radius: 10, angle: 0.5 };
+  assert.equal(coneEscape({ x: 0.2, y: 0.1 }, 0.6, cone, { x: 0, y: 0 }, () => true, out), true);
+  assert.ok(Math.abs(Math.hypot(out.x, out.y) - 1) < 1e-9);
+});
