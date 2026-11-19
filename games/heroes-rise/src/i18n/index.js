@@ -116,9 +116,9 @@ export function tr(zh, ...subs) {
   if (current !== "en") {
     return zh.replace(/\{(\d+)\}/g, (m, i) => String(subs[Number(i) - 1] ?? m));
   }
-  const enTemplate = templateEn.get(zh);
+  const enTemplate = templateEn.get(zh.trim());
   if (enTemplate === undefined) {
-    const exact = exactZh2En.get(zh);
+    const exact = exactZh2En.get(zh.trim());
     return exact ?? zh.replace(/\{(\d+)\}/g, (m, i) => String(subs[Number(i) - 1] ?? m));
   }
   let i = 0;
@@ -173,11 +173,14 @@ function buildMaps() {
     if (enV === undefined) continue;
     if (/\{[^{}]+\}/.test(zh) || /\{[^{}]+\}/.test(enV)) {
       tplZh.push([zh, enV]);
-      templateEn.set(zh, enV);
+      templateEn.set(zh.trim(), enV);
       continue;
     }
-    if (!exactZh2En.has(zh)) exactZh2En.set(zh, enV);
-    if (!exactEn2Zh.has(enV)) exactEn2Zh.set(enV, zh);
+    // Lookups always see the trimmed node body (walkText/walkAttrs), so the
+    // maps must be keyed trimmed or a value with edge whitespace is a dead key.
+    const zhT = zh.trim(), enT = enV.trim();
+    if (!exactZh2En.has(zhT)) exactZh2En.set(zhT, enV);
+    if (!exactEn2Zh.has(enT)) exactEn2Zh.set(enT, zh);
   }
   // Slots are named captures: {1}..{9} and the skill-desc names
   // ({damage}, {adRatio%}, …) compile alike; captures are labelled by the
@@ -191,11 +194,11 @@ function buildMaps() {
   };
   patternsZh = tplZh
     .filter(([zh]) => /\{[^{}]+\}/.test(zh))
-    .map(([zh, enV]) => ({ re: compile(zh), slots: slotNames(zh), en: enV, zh }))
+    .map(([zh, enV]) => ({ re: compile(zh.trim()), slots: slotNames(zh), en: enV, zh }))
     .sort((a, b) => b.zh.length - a.zh.length);
   patternsEn = tplZh
     .filter(([zh, enV]) => /\{[^{}]+\}/.test(enV))
-    .map(([zh, enV]) => ({ re: compile(enV), slots: slotNames(enV), zh, en: enV }))
+    .map(([zh, enV]) => ({ re: compile(enV.trim()), slots: slotNames(enV), zh, en: enV }))
     .sort((a, b) => b.en.length - a.en.length);
 }
 
@@ -261,7 +264,11 @@ function walkText(root, dir) {
     const body = original.slice(lead.length, original.length - trail.length);
     if (!body) continue;
     const swap = x(body);
-    if (swap !== null && swap !== body) node.nodeValue = lead + swap + trail;
+    if (swap !== null && swap !== body) {
+      const targetLead = swap.match(/^\s*/)[0];
+      const targetTrail = swap.match(/\s*$/)[0];
+      node.nodeValue = (targetLead || lead) + swap.trim() + (targetTrail || trail);
+    }
   }
 }
 

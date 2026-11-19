@@ -13,7 +13,7 @@
  *
  * Screenshots land in --out (default .sim/views-8).
  *
- *   node tools/i18n-smoke.mjs [--dist ../../site/dist] [--out .sim/views-8] [--quality low]
+ *   node tools/i18n-smoke.mjs [--dist ../../site/dist] [--out .sim/views-8] [--quality low] [--howto-only]
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -178,6 +178,25 @@ gate("(a) en title screen",
     && titleEn.guide.startsWith("Tutorial") && titleEn.footer.includes("1 player + 9 AI") && titleEn.cjk.length === 0,
   `labels=${JSON.stringify(titleEn.labels)} guide=${titleEn.guide} footer=${titleEn.footer} cjk=${JSON.stringify(titleEn.cjk)}`);
 await shot("a-title-en.png");
+
+await evaluate(`[...document.querySelectorAll(".sf-home .sf-btn")].find((b) => b.textContent.includes("How to play")).click()`);
+await waitFor("en how-to", `!!document.querySelector(".sf-howto .sf-howto__list")`);
+await sleep(800);
+const howtoEn = await evaluate(`(() => {
+  const row = (tone) => document.querySelector('.sf-howto__dot[data-tone="' + tone + '"]')?.closest("li")?.textContent ?? "";
+  return { move: row("move"), attack: row("atk") };
+})()`);
+gate("(a2) en how-to preserves target-language whitespace",
+  howtoEn.move.includes("W A S D or the arrow keys; right-click the ground to move")
+    && howtoEn.attack.includes("Space / J auto-selects a target; left- or right-click an enemy to attack it"),
+  `move=${JSON.stringify(howtoEn.move)} attack=${JSON.stringify(howtoEn.attack)}`);
+if (args["howto-only"]) {
+  console.log("results:", results.map((r) => `${r.ok ? "PASS" : "FAIL"} ${r.name}`).join(" | "));
+  cleanup();
+  process.exit(results.every((r) => r.ok) ? 0 : 2);
+}
+await evaluate(`document.querySelector(".sf-dialog-scrim .sf-iconbtn")?.click()`);
+await sleep(300);
 
 // ---- run B: en settings panel + chip, live toggle to zh ---------------------
 await evaluate(`[...document.querySelectorAll(".sf-home .sf-btn")].find((b) => b.textContent.includes("Settings")).click()`);
