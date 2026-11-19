@@ -127,6 +127,21 @@ const Cq = 2600; // over → finished delay
 const Lq = 1200; // minimum loading-screen time
 const Pq = 1500; // portrait prewarm timeout
 
+// Event decimation (zq/Dq 77041-77042 + Nq 77044): at ?speed>1 a frame can
+// carry hundreds of steps; the noisy types below are kept only for the
+// last step's share. View and audio get the filtered list, the HUD still
+// gets the raw one (original rt.handleEvents(lt, v)).
+const Dq = 8;
+const zq = new Set(["attack", "damage", "heal", "fx", "skillCast", "projectileHit", "gold", "itemBought", "reject"]);
+const Nq = (list: { type: string }[], prevCount: number): { type: string }[] => {
+  const out: { type: string }[] = [];
+  for (let s = 0; s < list.length; s++) {
+    const ev = list[s];
+    if (s >= prevCount || !zq.has(ev.type)) out.push(ev);
+  }
+  return out;
+};
+
 interface OutcomeQuit {
   kind: "quit";
 }
@@ -548,11 +563,12 @@ async function startMatch(
           applyScript();
         },
         drain: () => sim.drainEvents() as unknown as { type: string }[],
-        events: (events) => {
+        events: (events, steps, prevCount) => {
+          const gt = steps > Dq ? Nq(events, prevCount) : events;
           const v = viewRef;
-          if (v) for (const m of v.modules) m.handleEvents?.(events as SimEvent[], viewState);
+          if (v) for (const m of v.modules) m.handleEvents?.(gt as SimEvent[], viewState);
           if (hud && !disposedHud) hud.handleEvents(events as unknown[], hudState);
-          audio.handleEvents(events as never, state as unknown as AudioState);
+          audio.handleEvents(gt as never, state as unknown as AudioState);
         },
         frame: (info) => {
           // Consume the resize flag first, before rendering (original:
