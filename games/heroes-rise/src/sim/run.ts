@@ -41,7 +41,9 @@ function parseArgs(): Args {
     hero: get("hero") ?? "chijin",
     difficulty: get("difficulty") ?? "normal",
     seconds: Number(get("seconds") ?? 150),
-    noBots: get("no-bots") !== "0" && get("no-bots") !== "false",
+    // Opt-in like the oracle/recorder (oracle-sim.mjs:335, record-original.mjs:37):
+    // a bare `npm run sim` drives a live bot match so default-vs-default parity runs align.
+    noBots: get("no-bots") === "1" || get("no-bots") === "true",
     sampleTicks: Number(get("sample-ticks") ?? 30),
     out: get("out") ?? ".sim/traj.jsonl",
     script: get("script") ?? null,
