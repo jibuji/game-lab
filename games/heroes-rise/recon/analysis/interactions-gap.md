@@ -33,7 +33,8 @@ error dialog 1ebd96c, context-loss 4c348df, init-fail + unsupported + api-phase 
 resize-rebuild + tab-visible-clock baf00f8 — each gated by a CDP probe
 (tools/{error-dialog,context-loss,boot-fail,resize}-probe.mjs). api-errors wired too
 (cap-50 log aliased to `__port.errors`); api-session setPause now exposed. Rows kept for
-history; still open: minimap-guide-dot, death-overlay close, topbar-tooltips, api-params, api-perf.
+history; still open: api-params, api-perf (minimap-guide-dot, death-overlay close and
+topbar-tooltips verified present 2026-11-19, rows corrected below).
 
 Full gaps (no working port row):
 
@@ -52,9 +53,9 @@ Partial divergences (slug matched, behavior differs):
 | original slug | surface | original behavior | port status | severity | port pointer |
 |---|---|---|---|---|---|
 | resize-rebuild | window | resize/orientationchange sets renderer resize flag; minimap redraws | CLOSED 2026-11-17 (baf00f8): dirty flag + ResizeObserver/window/orientationchange, consumed at frame start | ~~MAJOR~~ CLOSED | interactions-port.md:252; src/view/engine.ts:406-423, 686 |
-| minimap-guide-dot | minimap | coach draws pulsing guide marker + dashed line | `setGuide` is a stubbed no-op | MINOR | interactions-port.md:167; src/view/minimap.ts:711-713 |
-| death-overlay (sub-effect) | system | game-over closes shop + scoreboard | not mentioned in port inventory | MINOR | interactions-port.md:215; src/ui/hudA.ts:288-345 |
-| topbar-tooltips | topbar chips | native `title` tooltips on tower counts / wave / KDA / gold | only KDA + gold chips have titles | MINOR | interactions-port.md:96; src/ui/hudC.ts:1618-1625 |
+| minimap-guide-dot | minimap | coach draws pulsing guide marker + dashed line | CLOSED (#151/#166): setGuide implemented | ~~MINOR~~ CLOSED | interactions-port.md:167; src/view/minimap.ts |
+| death-overlay (sub-effect) | system | game-over closes shop + scoreboard | already present (verified 2026-11-19): hudC.ts:1908 over watcher closes shop/scoreboard + aim reset, matches b:69146 | ~~MINOR~~ CLOSED | src/ui/generated/hudC.ts:1908 |
+| topbar-tooltips | topbar chips | native `title` tooltips on tower counts / wave / KDA / gold | already present (verified 2026-11-19): all four chip classes carry titles | ~~MINOR~~ CLOSED | src/ui/generated/hudC.ts:1612-1625 |
 | api-phase | API | phase includes `"unsupported"` | CLOSED 2026-11-17 (6f12efd): Phase type includes "unsupported" | ~~MINOR~~ CLOSED | interactions-port.md:283; src/main.ts:558-561 |
 | api-params | API | `__moba.params` exposes parsed URL params | MISSING | MINOR (test-rig impact) | interactions-port.md:300 |
 | api-perf | API | `__moba.perf` fps / snapshot / reset sampler | MISSING; port has `stats` instead | MINOR (test-rig impact) | interactions-port.md:301 |
