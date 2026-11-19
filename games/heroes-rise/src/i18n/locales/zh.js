@@ -68,6 +68,7 @@ export default {
   "term.kdaShort": "杀 / 亡 / 助",
   "term.kdaCs": "击杀 / 阵亡 / 助攻 · 补兵",
   "term.assists": "助攻",
+  "term.roleSuffix": "· {1}",
   "term.kill": "击杀",
   "term.killer": "击杀者",
   "term.s1": "一技能",
