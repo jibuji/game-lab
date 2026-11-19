@@ -497,9 +497,11 @@ async function startMatch(
         fx?.setAim(aim);
       },
       screenToGround: (x, y) => (viewRef ? viewRef.screenToGround(x, y) : null),
-      worldToScreen: (x, y, z) => {
+      // Original ct.worldToScreen(pos, height=0): takes the ground pos object
+      // and forwards s.worldToScreen(pos.x, height, pos.y).
+      worldToScreen: (pos, height = 0) => {
         const out = { x: 0, y: 0, visible: false };
-        viewRef?.worldToScreen(x, y, z, out);
+        if (pos) viewRef?.worldToScreen(pos.x, height, pos.y, out);
         return out;
       },
       pickUnit: (x, y) => {
