@@ -245,6 +245,8 @@ export function qM(
   // update entry P (29240): tick modules then render.
   ctx.update = (dt, alpha, events) => {
     if (disposed) return;
+    // Original P() clamps the view dt to [0, .1] before any use (29322).
+    dt = Math.min(Math.max(dt, 0), 0.1);
     frame.alpha = alpha;
     frame.dt = dt;
     frame.time += dt;
