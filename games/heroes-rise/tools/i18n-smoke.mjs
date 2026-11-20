@@ -254,7 +254,10 @@ await sleep(300);
 // ---- run B: en settings panel + chip, live toggle to zh ---------------------
 await evaluate(`[...document.querySelectorAll(".sf-home .sf-btn")].find((b) => b.textContent.includes("Settings")).click()`);
 await waitFor("en settings", `!!document.querySelector(".sf-dialog--settings .sf-settings")`);
-await sleep(800);
+// the chip injects on the same rAF pass that translates the fresh dialog;
+// under swiftshader one frame can take ~1s, so poll instead of a fixed sleep
+await waitFor("en chip", `!!document.querySelector(".sf-settings__foot .sf-lang-chip [data-l='en']")`);
+await sleep(300);
 const chipEn = await evaluate(`(() => {
   const chip = document.querySelector(".sf-settings__foot .sf-lang-chip");
   const pressed = chip?.querySelector('[data-l="en"]')?.getAttribute("aria-pressed");
@@ -264,6 +267,24 @@ const chipEn = await evaluate(`(() => {
 gate("(b) en settings + chip pressed", chipEn.present && chipEn.pressed === "true" && chipEn.cjk.length === 0,
   `chip=${chipEn.present} pressed=${chipEn.pressed} cjk=${JSON.stringify(chipEn.cjk)}`);
 await shot("b-settings-en.png");
+
+// issue #187 probes: a latin key-cap attr ("R") and a single-letter unit ("s")
+// must survive the en -> zh flip untouched (an en->zh reverse map turns them
+// into 右 / 秒), and a real dialog attr must roundtrip zh -> en -> zh verbatim.
+const probeEnRaw = await send("Runtime.evaluate", { expression: `(() => {
+  let p = document.getElementById("sf-i18n-attr-probe");
+  if (!p) {
+    p = document.createElement("div");
+    p.id = "sf-i18n-attr-probe";
+    p.style.display = "none";
+    p.title = "R";
+    p.setAttribute("aria-label", "s");
+    document.body.appendChild(p);
+  }
+  const close = document.querySelector('.sf-dialog--settings [aria-label="Close"]');
+  return JSON.stringify({ close: close?.getAttribute("aria-label") ?? "no-close-btn" });
+})()`, returnByValue: true });
+const probeEn = (() => { try { return JSON.parse(probeEnRaw?.result?.result?.value ?? "{}"); } catch { return {}; } })();
 
 // flip to zh through the chip
 await evaluate(`document.querySelector('.sf-settings__foot .sf-lang-chip [data-l="zh"]').click()`);
@@ -279,6 +300,23 @@ gate("(c) chip flips to zh live + persists",
     && chipZh.headings.includes("对战辅助") && chipZh.headings.includes("画面") && chipZh.headings.includes("声音"),
   `locale=${chipZh.locale} headings=${JSON.stringify(chipZh.headings)} stored=${chipZh.stored}`);
 await shot("c-settings-zh.png");
+
+const probeZhRaw = await send("Runtime.evaluate", { expression: `(() => {
+  const p = document.getElementById("sf-i18n-attr-probe");
+  const close = document.querySelector('.sf-dialog--settings [aria-label="关闭"]');
+  return JSON.stringify({
+    title: p?.getAttribute("title") ?? "gone",
+    aria: p?.getAttribute("aria-label") ?? "gone",
+    close: close?.getAttribute("aria-label") ?? "no-close-btn",
+  });
+})()`, returnByValue: true });
+const probeZh = (() => { try { return JSON.parse(probeZhRaw?.result?.result?.value ?? "{}"); } catch { return {}; } })();
+gate("(c2) latin attrs survive the zh flip (no en->zh reverse poison)",
+  probeZh.title === "R" && probeZh.aria === "s",
+  `title=${JSON.stringify(probeZh.title)} aria=${JSON.stringify(probeZh.aria)}`);
+gate("(c3) dialog attr roundtrips zh -> en -> zh",
+  probeEn.close === "Close" && probeZh.close === "关闭",
+  `en=${JSON.stringify(probeEn.close)} zh=${JSON.stringify(probeZh.close)}`);
 
 // ---- run D: zh battle (stored choice zh from run C), then flip back to en ---
 await send("Page.navigate", { url: GAME_URL + `?quality=${quality}&skipmenu=1&seed=42` });
