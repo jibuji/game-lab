@@ -318,13 +318,19 @@ gate("(c3) dialog attr roundtrips zh -> en -> zh",
   probeEn.close === "Close" && probeZh.close === "关闭",
   `en=${JSON.stringify(probeEn.close)} zh=${JSON.stringify(probeZh.close)}`);
 
-// ---- run D: zh battle (stored choice zh from run C), then flip back to en ---
+const BATTLE_ARIA_PROBE = `(() => ({
+  attack: document.querySelector('[data-btn="attack"]')?.getAttribute("aria-label") ?? null,
+  heal: document.querySelector('[data-btn="heal"]')?.getAttribute("aria-label") ?? null,
+}))()`;
+
+// ---- run D: zh battle, en reload, then live chip restore to zh ---------------
 await send("Page.navigate", { url: GAME_URL + `?quality=${quality}&skipmenu=1&seed=42` });
 if (!(await waitFor("zh battle", `window.__port && window.__port.phase === "match"`, 420000))) process.exit(2);
 await sleep(3000);
 const battleZh = await evaluate(`(() => ({ cjk: ${CJK_PROBE}, locale: document.documentElement.dataset.locale }))()`);
 gate("(d) zh battle shows Chinese", battleZh.locale === "zh" && battleZh.cjk.length > 0,
   `locale=${battleZh.locale} cjkSample=${JSON.stringify(battleZh.cjk.slice(0, 4))}`);
+const battleAriaZh = await evaluate(BATTLE_ARIA_PROBE);
 await shot("d-battle-zh.png");
 
 // stored choice is zh; a fresh page (no before-load script override beyond it) boots zh —
@@ -362,6 +368,7 @@ battleEn ??= { cjk: ["<evaluate-failed>"], locale: "n/a", tick: -1 };
 gate("(e) en battle fully English (persisted choice)",
   battleEn.locale === "en" && battleEn.cjk.length === 0 && (bannerEn || (!bannerZh && battleEn.tick >= 20)),
   `locale=${battleEn.locale} waitedMs=${Date.now() - t0} bannerEn=${bannerEn} bannerZh=${bannerZh} tick=${battleEn.tick} cjk=${JSON.stringify(battleEn.cjk)}`);
+const battleAriaEn = await evaluate(BATTLE_ARIA_PROBE);
 await shot("e-battle-en.png");
 
 // known zh strings must be absent from the whole battle DOM
@@ -370,6 +377,19 @@ const zhAbsent = await evaluate(`(() => {
   return ["阵亡", "商店", "战况", "回城中", "秒后复活"].filter((s) => text.includes(s));
 })()`);
 gate("(f) known zh strings absent in en battle", zhAbsent.length === 0, JSON.stringify(zhAbsent));
+
+await evaluate(`document.querySelector(".sf-hud__tr .sf-iconbtn:last-child")?.click()`);
+await waitFor("en battle settings", `!!document.querySelector(".sf-settings__foot .sf-lang-chip [data-l='zh']")`);
+await evaluate(`document.querySelector('.sf-settings__foot .sf-lang-chip [data-l="zh"]').click()`);
+await sleep(900);
+await evaluate(`document.querySelector(".sf-dialog-scrim .sf-iconbtn")?.click()`);
+await sleep(300);
+const battleAriaZhAfter = await evaluate(BATTLE_ARIA_PROBE);
+gate("(g) real HUD aria labels roundtrip zh -> en -> zh",
+  battleAriaZh?.attack === "普通攻击" && battleAriaZh?.heal === "疗伤"
+    && battleAriaEn?.attack === "Basic attack" && battleAriaEn?.heal === "Heal"
+    && battleAriaZhAfter?.attack === "普通攻击" && battleAriaZhAfter?.heal === "疗伤",
+  `zh=${JSON.stringify(battleAriaZh)} en=${JSON.stringify(battleAriaEn)} zhAfter=${JSON.stringify(battleAriaZhAfter)}`);
 
 const benign = /WebGL|swiftshader|SwiftShader|GPU stall|Autofocus|Deprecation|GroupMarkerNotSet|downloadable font|throttling|Slow network|fontconfig|ERR_/i;
 let bad = 0;
