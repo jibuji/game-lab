@@ -21,7 +21,10 @@
     .sf-boot__fill { height: 100%; width: 0%; border-radius: 2px;
       background: linear-gradient(90deg, #6fb7ff, #ffd98a); transition: width .25s ease; }
     .sf-boot__label { color: #6b7690; font-size: 12px; letter-spacing: .12em; }
-    body:has(.sf-select, .sf-hud) > a { display: none; }
+    /* home/result presence wins over the stale .sf-hud that lingers until
+       disposeSessionDeferred fires (issue #186): the link must show the
+       moment the title or result screen mounts */
+    body:has(.sf-select) > a, body:has(.sf-hud):not(:has(.sf-home, .sf-result)) > a { display: none; }
   </style>
 </head>
 <body>
