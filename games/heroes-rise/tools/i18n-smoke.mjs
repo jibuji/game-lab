@@ -254,7 +254,10 @@ await sleep(300);
 // ---- run B: en settings panel + chip, live toggle to zh ---------------------
 await evaluate(`[...document.querySelectorAll(".sf-home .sf-btn")].find((b) => b.textContent.includes("Settings")).click()`);
 await waitFor("en settings", `!!document.querySelector(".sf-dialog--settings .sf-settings")`);
-await sleep(800);
+// the chip injects on the same rAF pass that translates the fresh dialog;
+// under swiftshader one frame can take ~1s, so poll instead of a fixed sleep
+await waitFor("en chip", `!!document.querySelector(".sf-settings__foot .sf-lang-chip [data-l='en']")`);
+await sleep(300);
 const chipEn = await evaluate(`(() => {
   const chip = document.querySelector(".sf-settings__foot .sf-lang-chip");
   const pressed = chip?.querySelector('[data-l="en"]')?.getAttribute("aria-pressed");
@@ -264,6 +267,24 @@ const chipEn = await evaluate(`(() => {
 gate("(b) en settings + chip pressed", chipEn.present && chipEn.pressed === "true" && chipEn.cjk.length === 0,
   `chip=${chipEn.present} pressed=${chipEn.pressed} cjk=${JSON.stringify(chipEn.cjk)}`);
 await shot("b-settings-en.png");
+
+// issue #187 probes: a latin key-cap attr ("R") and a single-letter unit ("s")
+// must survive the en -> zh flip untouched (an en->zh reverse map turns them
+// into 右 / 秒), and a real dialog attr must roundtrip zh -> en -> zh verbatim.
+const probeEnRaw = await send("Runtime.evaluate", { expression: `(() => {
+  let p = document.getElementById("sf-i18n-attr-probe");
+  if (!p) {
+    p = document.createElement("div");
+    p.id = "sf-i18n-attr-probe";
+    p.style.display = "none";
+    p.title = "R";
+    p.setAttribute("aria-label", "s");
+    document.body.appendChild(p);
+  }
+  const close = document.querySelector('.sf-dialog--settings [aria-label="Close"]');
+  return JSON.stringify({ close: close?.getAttribute("aria-label") ?? "no-close-btn" });
+})()`, returnByValue: true });
+const probeEn = (() => { try { return JSON.parse(probeEnRaw?.result?.result?.value ?? "{}"); } catch { return {}; } })();
 
 // flip to zh through the chip
 await evaluate(`document.querySelector('.sf-settings__foot .sf-lang-chip [data-l="zh"]').click()`);
@@ -280,13 +301,36 @@ gate("(c) chip flips to zh live + persists",
   `locale=${chipZh.locale} headings=${JSON.stringify(chipZh.headings)} stored=${chipZh.stored}`);
 await shot("c-settings-zh.png");
 
-// ---- run D: zh battle (stored choice zh from run C), then flip back to en ---
+const probeZhRaw = await send("Runtime.evaluate", { expression: `(() => {
+  const p = document.getElementById("sf-i18n-attr-probe");
+  const close = document.querySelector('.sf-dialog--settings [aria-label="关闭"]');
+  return JSON.stringify({
+    title: p?.getAttribute("title") ?? "gone",
+    aria: p?.getAttribute("aria-label") ?? "gone",
+    close: close?.getAttribute("aria-label") ?? "no-close-btn",
+  });
+})()`, returnByValue: true });
+const probeZh = (() => { try { return JSON.parse(probeZhRaw?.result?.result?.value ?? "{}"); } catch { return {}; } })();
+gate("(c2) latin attrs survive the zh flip (no en->zh reverse poison)",
+  probeZh.title === "R" && probeZh.aria === "s",
+  `title=${JSON.stringify(probeZh.title)} aria=${JSON.stringify(probeZh.aria)}`);
+gate("(c3) dialog attr roundtrips zh -> en -> zh",
+  probeEn.close === "Close" && probeZh.close === "关闭",
+  `en=${JSON.stringify(probeEn.close)} zh=${JSON.stringify(probeZh.close)}`);
+
+const BATTLE_ARIA_PROBE = `(() => ({
+  attack: document.querySelector('[data-btn="attack"]')?.getAttribute("aria-label") ?? null,
+  heal: document.querySelector('[data-btn="heal"]')?.getAttribute("aria-label") ?? null,
+}))()`;
+
+// ---- run D: zh battle, en reload, then live chip restore to zh ---------------
 await send("Page.navigate", { url: GAME_URL + `?quality=${quality}&skipmenu=1&seed=42` });
 if (!(await waitFor("zh battle", `window.__port && window.__port.phase === "match"`, 420000))) process.exit(2);
 await sleep(3000);
 const battleZh = await evaluate(`(() => ({ cjk: ${CJK_PROBE}, locale: document.documentElement.dataset.locale }))()`);
 gate("(d) zh battle shows Chinese", battleZh.locale === "zh" && battleZh.cjk.length > 0,
   `locale=${battleZh.locale} cjkSample=${JSON.stringify(battleZh.cjk.slice(0, 4))}`);
+const battleAriaZh = await evaluate(BATTLE_ARIA_PROBE);
 await shot("d-battle-zh.png");
 
 // stored choice is zh; a fresh page (no before-load script override beyond it) boots zh —
@@ -324,6 +368,7 @@ battleEn ??= { cjk: ["<evaluate-failed>"], locale: "n/a", tick: -1 };
 gate("(e) en battle fully English (persisted choice)",
   battleEn.locale === "en" && battleEn.cjk.length === 0 && (bannerEn || (!bannerZh && battleEn.tick >= 20)),
   `locale=${battleEn.locale} waitedMs=${Date.now() - t0} bannerEn=${bannerEn} bannerZh=${bannerZh} tick=${battleEn.tick} cjk=${JSON.stringify(battleEn.cjk)}`);
+const battleAriaEn = await evaluate(BATTLE_ARIA_PROBE);
 await shot("e-battle-en.png");
 
 // known zh strings must be absent from the whole battle DOM
@@ -332,6 +377,19 @@ const zhAbsent = await evaluate(`(() => {
   return ["阵亡", "商店", "战况", "回城中", "秒后复活"].filter((s) => text.includes(s));
 })()`);
 gate("(f) known zh strings absent in en battle", zhAbsent.length === 0, JSON.stringify(zhAbsent));
+
+await evaluate(`document.querySelector(".sf-hud__tr .sf-iconbtn:last-child")?.click()`);
+await waitFor("en battle settings", `!!document.querySelector(".sf-settings__foot .sf-lang-chip [data-l='zh']")`);
+await evaluate(`document.querySelector('.sf-settings__foot .sf-lang-chip [data-l="zh"]').click()`);
+await sleep(900);
+await evaluate(`document.querySelector(".sf-dialog-scrim .sf-iconbtn")?.click()`);
+await sleep(300);
+const battleAriaZhAfter = await evaluate(BATTLE_ARIA_PROBE);
+gate("(g) real HUD aria labels roundtrip zh -> en -> zh",
+  battleAriaZh?.attack === "普通攻击" && battleAriaZh?.heal === "疗伤"
+    && battleAriaEn?.attack === "Basic attack" && battleAriaEn?.heal === "Heal"
+    && battleAriaZhAfter?.attack === "普通攻击" && battleAriaZhAfter?.heal === "疗伤",
+  `zh=${JSON.stringify(battleAriaZh)} en=${JSON.stringify(battleAriaEn)} zhAfter=${JSON.stringify(battleAriaZhAfter)}`);
 
 const benign = /WebGL|swiftshader|SwiftShader|GPU stall|Autofocus|Deprecation|GroupMarkerNotSet|downloadable font|throttling|Slow network|fontconfig|ERR_/i;
 let bad = 0;
