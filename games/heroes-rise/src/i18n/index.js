@@ -149,22 +149,18 @@ export function setLocale(code, { persist = true } = {}) {
 }
 
 /* ------------------------------------------------------------------ */
-/* the overlay: zh <-> en pair maps                                    */
+/* the overlay: zh -> en pair maps                                     */
 /* ------------------------------------------------------------------ */
 
 /** zh -> en for full-node text. */
 const exactZh2En = new Map();
-/** en -> zh for restoring when the player switches back. */
-const exactEn2Zh = new Map();
 /** zh template -> en template. */
 const templateEn = new Map();
 /** compiled patterns, longest zh first so "已有{1} · 稍后升级" wins over "已有{1}". */
 let patternsZh = [];
-let patternsEn = [];
 
 function buildMaps() {
   exactZh2En.clear();
-  exactEn2Zh.clear();
   templateEn.clear();
   const tplZh = [];
   for (const key of Object.keys(CHROME_ZH)) {
@@ -176,11 +172,10 @@ function buildMaps() {
       templateEn.set(zh.trim(), enV);
       continue;
     }
-    // Lookups always see the trimmed node body (walkText/walkAttrs), so the
-    // maps must be keyed trimmed or a value with edge whitespace is a dead key.
-    const zhT = zh.trim(), enT = enV.trim();
+    // Lookups always see the trimmed node body (walkText), so the map must
+    // be keyed trimmed or a value with edge whitespace is a dead key.
+    const zhT = zh.trim();
     if (!exactZh2En.has(zhT)) exactZh2En.set(zhT, enV);
-    if (!exactEn2Zh.has(enT)) exactEn2Zh.set(enT, zh);
   }
   // Slots are named captures: {1}..{9} and the skill-desc names
   // ({damage}, {adRatio%}, …) compile alike; captures are labelled by the
@@ -196,10 +191,6 @@ function buildMaps() {
     .filter(([zh]) => /\{[^{}]+\}/.test(zh))
     .map(([zh, enV]) => ({ re: compile(zh.trim()), slots: slotNames(zh), en: enV, zh }))
     .sort((a, b) => b.zh.length - a.zh.length);
-  patternsEn = tplZh
-    .filter(([zh, enV]) => /\{[^{}]+\}/.test(enV))
-    .map(([zh, enV]) => ({ re: compile(enV.trim()), slots: slotNames(enV), zh, en: enV }))
-    .sort((a, b) => b.en.length - a.en.length);
 }
 
 const CJK = /[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]/;
@@ -222,25 +213,10 @@ function xlate(text, depth = 0) {
   return null;
 }
 
-/** Reverse: en -> zh (for switching back). Depth 2 mirrors xlate. */
-function xlateBack(text, depth = 0) {
-  const exact = exactEn2Zh.get(text);
-  if (exact !== undefined) return exact;
-  if (depth >= 2) return null;
-  for (const p of patternsEn) {
-    const m = text.match(p.re);
-    if (!m) continue;
-    const subs = {};
-    m.slice(1).forEach((cap, i) => {
-      subs[p.slots[i]] = xlateBack(cap.trim(), depth + 1) ?? cap;
-    });
-    return p.zh.replace(/\{([^{}]+)\}/g, (tok, name) => subs[name] ?? tok);
-  }
-  return null;
-}
-
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "TEXTAREA", "NOSCRIPT"]);
 const zhTextByNode = new WeakMap();
+/** aria-label/title zh originals recorded by the en pass, for verbatim restore. */
+const zhAttrByNode = new WeakMap();
 
 function walkText(root, dir) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -279,15 +255,34 @@ function walkText(root, dir) {
 }
 
 function walkAttrs(root, dir) {
-  const x = dir === "en" ? xlate : xlateBack;
+  if (dir !== "en") {
+    // aria-label/title restore verbatim from what the en pass recorded — the
+    // same per-node rule as text. A reverse lookup map would poison any
+    // attribute whose whole value collides with a short en string
+    // (issue #187: a title of "R" flipped to 右).
+    for (const el of root.querySelectorAll("[aria-label],[title]")) {
+      const saved = zhAttrByNode.get(el);
+      if (!saved) continue;
+      for (const attr of ["aria-label", "title"]) {
+        const v = saved.get(attr);
+        if (v !== undefined && el.getAttribute(attr) !== v) el.setAttribute(attr, v);
+      }
+    }
+    return;
+  }
   for (const el of root.querySelectorAll("[aria-label],[title]")) {
     for (const attr of ["aria-label", "title"]) {
       const v = el.getAttribute(attr);
       if (!v) continue;
       const body = v.trim();
       if (!body) continue;
-      const swap = x(body);
-      if (swap !== null && swap !== body) el.setAttribute(attr, v.replace(body, swap));
+      const swap = xlate(body);
+      if (swap !== null && swap !== body) {
+        let saved = zhAttrByNode.get(el);
+        if (!saved) zhAttrByNode.set(el, (saved = new Map()));
+        saved.set(attr, v);
+        el.setAttribute(attr, v.replace(body, swap));
+      }
     }
   }
 }
