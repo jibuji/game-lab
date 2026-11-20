@@ -240,9 +240,9 @@ function xlateBack(text, depth = 0) {
 }
 
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "TEXTAREA", "NOSCRIPT"]);
+const zhTextByNode = new WeakMap();
 
 function walkText(root, dir) {
-  const x = dir === "en" ? xlate : xlateBack;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const parent = node.parentNode;
@@ -259,14 +259,20 @@ function walkText(root, dir) {
   while (walker.nextNode()) targets.push(walker.currentNode);
   for (const node of targets) {
     const original = node.nodeValue;
+    if (dir === "zh") {
+      const zh = zhTextByNode.get(node);
+      if (zh !== undefined && zh !== original) node.nodeValue = zh;
+      continue;
+    }
     const lead = original.match(/^\s*/)[0];
     const trail = original.match(/\s*$/)[0];
     const body = original.slice(lead.length, original.length - trail.length);
     if (!body) continue;
-    const swap = x(body);
+    const swap = xlate(body);
     if (swap !== null && swap !== body) {
       const targetLead = swap.match(/^\s*/)[0];
       const targetTrail = swap.match(/\s*$/)[0];
+      zhTextByNode.set(node, original);
       node.nodeValue = (targetLead || lead) + swap.trim() + (targetTrail || trail);
     }
   }

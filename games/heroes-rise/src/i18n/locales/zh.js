@@ -438,7 +438,7 @@ export default {
   "shop.alreadyOwned": "已经在装备栏里了",
   "shop.sell": "出售",
   "shop.buy": "购买",
-  "shop.enterKey": "回车",
+  "shop.enterKey": "Enter",
   "shop.sellRecommendedWarn": "这是推荐装备：卖掉后本局自动出装会关闭",
   "shop.inventoryFullSell": "装备栏已满，先卖掉一件再买",
   "shop.bootsUpgradeHint": "已经有鞋了，可以直接买进阶鞋替换",

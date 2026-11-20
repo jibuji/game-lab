@@ -1007,7 +1007,7 @@ function AG(n) {
             block: !0,
             sound: "none",
             onClick: () => n.actions.buy(be)
-        }), Ie.style.pointerEvents = "auto", Ie.appendChild(z("span", "sf-hud__key", "回车"));
+        }), Ie.style.pointerEvents = "auto", Ie.appendChild(z("span", "sf-hud__key", "Enter"));
         xt = Ie.querySelector(".sf-btn__label"), at.appendChild(Ie)
     }
 
