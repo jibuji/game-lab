@@ -14,7 +14,8 @@
  *   (a) link hidden during a match (skipmenu boot)
  *   (b) link visible at the FIRST .sf-home observation after quit-to-menu,
  *       measured by a page-side MutationObserver timeline, not by polling
- *   (c) link hidden on the hero-select screen (walked to from the title)
+ *   (c) link hidden at the FIRST .sf-select observation after leaving title
+ *   (d) link hidden on the settled hero-select screen
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -151,6 +152,7 @@ await evalRaw(`(() => {
       t: Math.round(performance.now()),
       home: !!document.querySelector(".sf-home"),
       hud: !!document.querySelector(".sf-hud"),
+      select: !!document.querySelector(".sf-select"),
       link: link ? getComputedStyle(link).display : "gone",
     });
   };
@@ -192,12 +194,16 @@ await evalRaw(`try { localStorage.removeItem("gl.locale"); } catch {}`);
 // ---- (c) link hidden on the hero-select screen -----------------------------
 await evalRaw(`[...document.querySelectorAll(".sf-home .sf-btn")].find((b) => b.textContent.includes("Start match"))?.click()`);
 if (!(await waitFor("select", `!!document.querySelector(".sf-select")`))) process.exit(2);
+const firstSelect = await evalRaw(`window.__hubLog?.find((e) => e.select)`);
+gate("(c) hub link hidden at the first .sf-select",
+  !!firstSelect && firstSelect.link === "none",
+  `firstSelect=${JSON.stringify(firstSelect)}`);
 await sleep(1200);
 const inSelect = await evalRaw(`(() => {
   const link = document.body.querySelector(":scope > a");
   return { link: link ? getComputedStyle(link).display : "gone", select: !!document.querySelector(".sf-select"), hud: !!document.querySelector(".sf-hud") };
 })()`);
-gate("(c) hub link hidden on the hero-select screen",
+gate("(d) hub link hidden on the settled hero-select screen",
   inSelect.select && inSelect.link === "none",
   `select=${inSelect.select} hud=${inSelect.hud} link=${JSON.stringify(inSelect.link)}`);
 
