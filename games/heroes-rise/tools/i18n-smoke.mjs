@@ -222,6 +222,27 @@ const cjkHits = Array.isArray(cjkParsed) ? cjkParsed : [String(cjkParsed)];
 gate("(a4) en how-to pane has no zh residue",
   cjkHits.length === 0,
   `cjk=${JSON.stringify(cjkHits)}`);
+const instructionEn = await send("Runtime.evaluate", { expression: `(async () => {
+  const click = async (label) => {
+    [...document.querySelectorAll(".sf-tab")].find((e) => e.textContent.trim() === label)?.click();
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  };
+  const skillRow = () => document.querySelector('.sf-howto__dot[data-tone="skill"]')?.closest("li")?.textContent ?? "";
+  await click("Mouse & keyboard");
+  const keys = skillRow();
+  await click("Touch");
+  const touch = skillRow();
+  await click("How to win");
+  const win = [...document.querySelectorAll(".sf-howto .sf-howto__list li")].find((e) => e.textContent.includes("Three lanes"))?.textContent ?? "";
+  return JSON.stringify({ keys, touch, win });
+})()`, returnByValue: true, awaitPromise: true });
+const instructionRows = (() => { try { return JSON.parse(instructionEn?.result?.result?.value ?? "{}"); } catch { return {}; } })();
+gate("(a5) en how-to instruction fragments join cleanly",
+  instructionRows.keys?.includes("Esc / right-click Cancel")
+    && instructionRows.touch?.includes("Hold in place for the skill description")
+    && instructionRows.win?.includes("base turret in order; a base turret")
+    && !instructionRows.win?.includes("base turret ;"),
+  `keys=${JSON.stringify(instructionRows.keys)} touch=${JSON.stringify(instructionRows.touch)} win=${JSON.stringify(instructionRows.win)}`);
 if (args["howto-only"]) {
   console.log("results:", results.map((r) => `${r.ok ? "PASS" : "FAIL"} ${r.name}`).join(" | "));
   cleanup();
