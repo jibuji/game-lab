@@ -24,7 +24,7 @@
     /* home/result presence wins over the stale .sf-hud that lingers until
        disposeSessionDeferred fires (issue #186): the link must show the
        moment the title or result screen mounts */
-    body:has(.sf-select, .sf-hud):not(:has(.sf-home, .sf-result)) > a { display: none; }
+    body:has(.sf-select) > a, body:has(.sf-hud):not(:has(.sf-home, .sf-result)) > a { display: none; }
   </style>
 </head>
 <body>
