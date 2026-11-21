@@ -518,13 +518,25 @@ for (const file of walk(join(ROOT, "src/view"), [".ts"])) {
     viewSurface.push([rel, m[2]]);
 }
 
+const htmlScanSource = (src) => {
+  const cleaned = src
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+  const chunks = [];
+  for (const match of cleaned.matchAll(/<[^>]+>|[^<]+/g)) {
+    const token = match[0];
+    if (token.startsWith("<")) chunks.push(...quotedChunks(token));
+    else chunks.push(token);
+  }
+  return chunks.map((chunk) => JSON.stringify(chunk)).join(";\n");
+};
+
 let tplChecked = 0;
 let fragmentsChecked = 0;
 for (const file of files) {
   const rel = file.slice(ROOT.length + 1);
   const src = readFileSync(file, "utf8");
-  // HTML comments carry prose, never rendered content
-  const cleaned = rel.endsWith(".html") ? src.replace(/<!--[\s\S]*?-->/g, "") : src;
+  const cleaned = rel.endsWith(".html") ? htmlScanSource(src) : src;
   for (const tok of scanFile(cleaned)) {
     if (tok.kind === "plain") {
       if (!hasZh(tok.value)) continue;

@@ -139,7 +139,7 @@ binding for every deploy path.
 Monetization is build-time injected; game sources never change.
 
 - Config: `site/src/ads.config.json` — `enabled` + `adsenseClient` (`ca-pub-XXXXXXXXXXXXXXXX`). This is the single source of truth.
-- `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` in every deployed page: hub `index.html`, `404.html`, and all seven `games/*/index.html`. The script query stays `client=ca-pub-XXXXXXXXXXXXXXXX`.
+- `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` in the hub and every deployed game page. `404.html` and `privacy.html` carry no ad code. The script query stays `client=ca-pub-XXXXXXXXXXXXXXXX`.
 - The same step writes `ads.txt` at the deploy root. That file lists the account publisher ID **without** the product prefix: `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`. Google's checker treats a present file that only contains `ca-pub-…` (or `ca-video-pub-…`) as not listing the account, which shows up as Ads.txt status **Unauthorized**. The generator strips a leading `ca-` or `ca-video-` from `adsenseClient` and does not hardcode a second id. See [Ads.txt guide](https://support.google.com/adsense/answer/12171612) and [Ads.txt FAQs](https://support.google.com/adsense/answer/9785052) ("Only include the `pub-` prefix… Delete the product-specific prefix").
 - Safety: the client ID must match `ca-pub-\d{16}` or nothing is injected at all — a placeholder can never half-ship. Injection is idempotent (skips pages already containing `adsbygoogle.js`).
 - Console side (one-time, in the AdSense account): add the site **tot.hk**

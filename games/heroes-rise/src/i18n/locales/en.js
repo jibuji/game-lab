@@ -21,6 +21,11 @@ export default {
   /* ---- back-to-hub chip. Keep EQUAL to zombie-attack's seo.hub en string —
    * site/build.mjs injects that exact label into every deployed game page. ---- */
   "seo.hub": "Back to game-lab",
+  "seo.about": "About this game",
+  "seo.pitch": "A free browser game with no install and no account. First time here? Open the controls and the tutorial. Mouse and keyboard or phone touch both work.",
+  "seo.playh": "Push and win",
+  "seo.sib1": "Tank Rally",
+  "seo.sib2": "Lawn Defense",
 
   /* The 中/EN chip is hardcoded bilingual; see locales/zh.js. */
 
