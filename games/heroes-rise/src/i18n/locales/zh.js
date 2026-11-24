@@ -33,6 +33,11 @@ export default {
   /* ---- back-to-hub chip (index.html; en label must stay equal to the one
    * site/build.mjs injects, or deployed pages show a visible double-swap) ---- */
   "seo.hub": "返回 game-lab",
+  "seo.about": "游戏介绍",
+  "seo.pitch": "免费浏览器游戏，免安装、无需账号。第一次玩可先开操作说明和新手教程；电脑键鼠与手机触屏都支持。",
+  "seo.playh": "推塔与胜利",
+  "seo.sib1": "坦克拉力",
+  "seo.sib2": "草坪防守",
 
   /* The 中/EN chip in the settings footer is hardcoded bilingual ("中 / EN")
    * on purpose — it must read the same in both locales to stay legible, so it

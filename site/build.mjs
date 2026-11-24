@@ -382,10 +382,6 @@ vite(path.join(ROOT, "games", "bounce-hero", "local"), "bounce-hero");
 }
 
 // --- Google AdSense (see DEPLOY.md § AdSense) ---
-// site/src/ads.config.json is the single source of truth. When enabled with a
-// format-valid client ID, the loader script is injected into every page
-// (hub, 404, all seven games) and ads.txt is written to the deploy root.
-// Anything else ships zero ad code, so a placeholder can never half-deploy.
 //
 // The script `client=` param keeps the product prefix (`ca-pub-…`). ads.txt
 // must list the same account with that prefix removed (`pub-…`). Google's
@@ -409,7 +405,6 @@ const injectAdSense = () => {
   const snippet = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}" crossorigin="anonymous" fetchpriority="low"></script>`;
   const targets = [
     path.join(OUT, "index.html"),
-    path.join(OUT, "404.html"),
     ...fs.readdirSync(path.join(OUT, "games"))
       .map((n) => path.join(OUT, "games", n, "index.html")),
   ];
