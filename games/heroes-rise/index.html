@@ -21,7 +21,7 @@
   <meta name="twitter:image" content="https://tot.hk/media/heroes-rise.jpg" />
   <meta name="theme-color" content="#070a14" />
   <style>
-    html, body { margin: 0; height: 100%; background: #070a14; color: #dfe6f2;
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #070a14; color: #dfe6f2;
       font: 14px/1.6 "PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif; }
     #app { position: absolute; inset: 0; overflow: hidden; background: #070a14; }
     .sf-stage { position: absolute; inset: 0; overflow: hidden; }
@@ -37,7 +37,12 @@
     .sf-boot__label { color: #6b7690; font-size: 12px; letter-spacing: .12em; }
     body:has(.sf-select) > :is(a, #seo-about),
     body:has(.sf-hud):not(:has(.sf-home, .sf-result)) > :is(a, #seo-about) { display: none; }
-    .crawl-card { width: min(45rem, 92%); margin: 100vh auto 0; padding: 32px 20px 48px;
+    /* the loading screen mounts neither .sf-select nor .sf-hud, so the rules
+       above leave the button up there */
+    body:has(.sf-loading) > #seo-about { display: none; }
+    /* an open guide must keep its close control: touch has no Escape key */
+    body:has(#game-guide.open) > #seo-about { display: inline-block; }
+    .crawl-card { width: min(45rem, 92%); margin: 0 auto; padding: 32px 20px 48px;
       color: #dfe6f2; background: #070a14; font-size: 15px; line-height: 1.75; }
     .crawl-card h1 { margin: 0 0 10px; color: #e8ddc8; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; }
     .crawl-card h2 { margin: 1.5rem 0 0.4rem; color: #f3cf85; font-size: 1.15rem; line-height: 1.3; }
