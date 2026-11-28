@@ -23,10 +23,11 @@ import path from "node:path";
 import os from "node:os";
 import url from "node:url";
 import { createCdpRequest } from "./cdp-request.mjs";
+import { findChromium } from "./find-chrome.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "..");
-const CHROME = path.join(os.homedir(), "AppData/Local/ms-playwright/chromium-1148/chrome-win/chrome.exe");
+const CHROME = findChromium();
 
 const root = path.join(GAME, "dist");
 if (!fs.existsSync(path.join(root, "index.html"))) {
@@ -84,9 +85,9 @@ const evaluate = async (expression) => {
 };
 await send("Page.enable");
 await send("Runtime.enable");
-// Same shim as the other match-booting probes: under headless swiftshader a
-// getContext carrying powerPreference fails on this machine, and the page
-// only strips it when it knows it is headless (?headless / webdriver).
+// Same shim as the other match-booting probes: on some headless software-GL
+// builds a getContext carrying powerPreference fails (AGENTS.md), and the
+// page only strips it when it knows it is headless (?headless / webdriver).
 await send("Page.addScriptToEvaluateOnNewDocument", {
   source: `(() => {
     Object.defineProperty(navigator, "webdriver", { get: () => true });

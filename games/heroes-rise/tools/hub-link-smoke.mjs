@@ -7,15 +7,15 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
-import { join } from "node:path";
 import path from "node:path";
 import os from "node:os";
 import url from "node:url";
 import { createCdpRequest } from "./cdp-request.mjs";
+import { findChromium } from "./find-chrome.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "..");
-const CHROME = join(os.homedir(), "AppData/Local/ms-playwright/chromium-1148/chrome-win/chrome.exe");
+const CHROME = findChromium();
 
 const args = {};
 for (let i = 2; i < process.argv.length; i++) {
@@ -77,8 +77,9 @@ await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
 const send = createCdpRequest(ws);
 await send("Page.enable");
 await send("Runtime.enable");
-// headless swiftshader cannot create WebGL contexts with tuning attributes
-// (see AGENTS.md) — capture-inject.js strips them in the TEST env only
+// Some headless software-GL builds fail to create a WebGL context that
+// carries tuning attributes (AGENTS.md); capture-inject.js strips them in
+// the TEST env only
 await send("Page.addScriptToEvaluateOnNewDocument", {
   source: fs.readFileSync(path.join(HERE, "capture-inject.js"), "utf8"),
 });

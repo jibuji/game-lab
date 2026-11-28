@@ -11,8 +11,9 @@
  *        [--sample-ticks 30] [--port 9777]
  *
  * Notes:
- * - Headless software GL cannot create WebGL contexts with powerPreference
- *   set; the probe injects a getContext wrapper stripping it. Test-only.
+ * - On some headless software-GL builds WebGL context creation fails with
+ *   powerPreference set (AGENTS.md); the probe injects a getContext wrapper
+ *   stripping it. Test-only.
  * - The sample cadence follows SIM TICKS (state.tick), not wall time, so
  *   software-GL slowdown does not distort the trajectory.
  */
@@ -22,10 +23,11 @@ import http from "node:http";
 import path from "node:path";
 import os from "node:os";
 import url from "node:url";
+import { findChromium } from "./find-chrome.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "..");
-const CHROME = path.join(os.homedir(), "AppData/Local/ms-playwright/chromium-1148/chrome-win/chrome.exe");
+const CHROME = findChromium();
 
 const args = {};
 for (let i = 2; i < process.argv.length; i++) {

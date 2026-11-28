@@ -73,9 +73,10 @@ tick. A full 1800 s match runs in ~7 s, wall-clock free.
 4. `--script` feeds the same `{tick, id, cmd}` command list to both sides for
    ability/bot/item slices (scripted duels, ganks, shop use).
 5. The CDP recorder (`tools/record-original.mjs`) stays for slice 6+ only:
-   visual/HUD parity against a real render. Headless software GL needs a
-   getContext patch stripping `powerPreference` (test env only). Browser
-   boot is load-sensitive; run recordings serially.
+   visual/HUD parity against a real render. The recorder patches getContext
+   to strip `powerPreference`, which some headless software-GL builds reject
+   (AGENTS.md; test env only). Browser boot is load-sensitive; run
+   recordings serially.
 6. The original renders at software-GL speed; state-based sampling makes that
    irrelevant — trajectories follow sim ticks.
 

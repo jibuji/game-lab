@@ -12,10 +12,12 @@ slice order. Key facts that are not in the code:
 - Sim is pure TS: no DOM, no three, no audio imports in `src/sim/`. The view
   consumes sim events. This keeps the headless runner (`npm run sim`) and the
   parity diff possible.
-- Headless software-GL chromium cannot create WebGL contexts with
-  `powerPreference` set; the CDP probe patches getContext in the TEST
-  environment only. Real users' GPUs are unaffected; do not "fix" the game
-  for the harness.
+- Headless software-GL chromium can fail to create a WebGL context when the
+  renderer passes `powerPreference`. Measured 2026-11-27: it failed only
+  for the full Chrome 131 that puppeteer keeps; the Playwright 1200/1255
+  builds and the headless shells created the context. The CDP probe patches
+  getContext in the TEST environment only. Real users' GPUs are unaffected;
+  do not "fix" the game for the harness.
 - Slices land one at a time, each gated by `npm run parity` (or the slice's
   own check). Never stack two slices' logic before measuring the first.
 - i18n (slice 8) is an OVERLAY, not a key-rewire: the generated UI writes zh
