@@ -43,15 +43,24 @@ const run = (cmd, args, cwd, envExtra = {}) => {
   }
 };
 
-/** Install locked deps only when node_modules is absent (fast repeat runs). */
-const npmCi = (dir) => {
-  if (fs.existsSync(path.join(dir, "node_modules"))) return;
-  run("npm", ["ci", "--no-audit", "--no-fund"], dir);
+/**
+ * Make a game ready for its build: install locked deps when node_modules is
+ * absent (fast repeat runs), then run the i18n coverage check when
+ * package.json has an `i18n` script. Some checks load game modules, so they
+ * need the deps. The check runs on every build; a gap stops the build here.
+ */
+const prepareGame = (dir) => {
+  if (!fs.existsSync(path.join(dir, "node_modules"))) {
+    run("npm", ["ci", "--no-audit", "--no-fund"], dir);
+  }
+  const pkg = path.join(dir, "package.json");
+  const scripts = fs.existsSync(pkg) ? JSON.parse(fs.readFileSync(pkg, "utf8")).scripts : undefined;
+  if (scripts?.i18n) run("npm", ["run", "i18n"], dir);
 };
 
 /** Vite game: build straight into the hub output tree with the right base. */
 const vite = (dir, name, envExtra = {}) => {
-  npmCi(dir);
+  prepareGame(dir);
   const outDir = path.join(OUT, "games", name);
   run("npx", [
     "vite", "build",
@@ -63,7 +72,7 @@ const vite = (dir, name, envExtra = {}) => {
 
 /** esbuild single-file game: npm build, then copy dist/index.html over. */
 const singleFile = (dir, name) => {
-  npmCi(dir);
+  prepareGame(dir);
   run("node", ["build.mjs"], dir);
   const dest = path.join(OUT, "games", name);
   fs.mkdirSync(dest, { recursive: true });
@@ -315,7 +324,7 @@ vite(path.join(ROOT, "games", "heroes-rise"), "heroes-rise");
 // `vite build`, so the base/outDir flags reach vite untouched.
 {
   const dir = path.join(ROOT, "games", "zombie-attack");
-  npmCi(dir);
+  prepareGame(dir);
   run("node", [
     path.join("tools", "build.mjs"),
     `--base=/games/zombie-attack/`,
