@@ -77,8 +77,9 @@ await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
 const send = createCdpRequest(ws);
 await send("Page.enable");
 await send("Runtime.enable");
-// headless swiftshader cannot create WebGL contexts with tuning attributes
-// (see AGENTS.md) — capture-inject.js strips them in the TEST env only
+// Some headless software-GL builds fail to create a WebGL context that
+// carries tuning attributes (AGENTS.md); capture-inject.js strips them in
+// the TEST env only
 await send("Page.addScriptToEvaluateOnNewDocument", {
   source: fs.readFileSync(path.join(HERE, "capture-inject.js"), "utf8"),
 });

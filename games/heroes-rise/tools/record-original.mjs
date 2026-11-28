@@ -11,8 +11,9 @@
  *        [--sample-ticks 30] [--port 9777]
  *
  * Notes:
- * - Headless software GL cannot create WebGL contexts with powerPreference
- *   set; the probe injects a getContext wrapper stripping it. Test-only.
+ * - On some headless software-GL builds WebGL context creation fails with
+ *   powerPreference set (AGENTS.md); the probe injects a getContext wrapper
+ *   stripping it. Test-only.
  * - The sample cadence follows SIM TICKS (state.tick), not wall time, so
  *   software-GL slowdown does not distort the trajectory.
  */

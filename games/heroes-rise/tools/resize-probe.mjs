@@ -85,9 +85,9 @@ const evaluate = async (expression) => {
 };
 await send("Page.enable");
 await send("Runtime.enable");
-// Same shim as the other match-booting probes: under headless swiftshader a
-// getContext carrying powerPreference fails on this machine, and the page
-// only strips it when it knows it is headless (?headless / webdriver).
+// Same shim as the other match-booting probes: on some headless software-GL
+// builds a getContext carrying powerPreference fails (AGENTS.md), and the
+// page only strips it when it knows it is headless (?headless / webdriver).
 await send("Page.addScriptToEvaluateOnNewDocument", {
   source: `(() => {
     Object.defineProperty(navigator, "webdriver", { get: () => true });
