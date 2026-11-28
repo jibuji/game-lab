@@ -1,19 +1,10 @@
 #!/usr/bin/env node
 /**
- * i18n SMOKE — boot the BUILT game from the hub output tree
- * (site/dist/games/heroes-rise/, i.e. the real /games/heroes-rise/ base)
- * headless, with the locale forced before load, and assert programmatically:
+ * i18n SMOKE
  *
- *   en mode: the title screen and the battle HUD carry NO Chinese text
- *            (sampled via a TreeWalker over visible text nodes; the gold
- *            英雄崛起 logo is the one documented exception — a four-glyph
- *            brand mark that cannot be translated per-character)
- *   zh mode: Chinese is present again
- *   the 中/EN chip in the settings footer switches locale live and persists
+ *   node tools/i18n-smoke.mjs [--dist ../../site/dist] [--out .sim/views-8] [--quality low] [--howto-only] [--port 8952]
  *
- * Screenshots land in --out (default .sim/views-8).
- *
- *   node tools/i18n-smoke.mjs [--dist ../../site/dist] [--out .sim/views-8] [--quality low] [--howto-only]
+ * Exit 0 when every gate passes, 2 when a gate fails, 1 when the smoke cannot start.
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -48,7 +39,6 @@ if (!fs.existsSync(path.join(dist, "games", "heroes-rise", "index.html"))) {
   process.exit(1);
 }
 
-// serve the hub dist root so the game runs at its real /games/heroes-rise/ path
 const server = http.createServer((req, res) => {
   const rel = decodeURIComponent(req.url.split("?")[0]);
   const file = path.join(dist, rel === "/" || rel.endsWith("/") ? path.join(rel, "index.html") : rel);
@@ -130,11 +120,8 @@ const gate = (name, ok, detail) => {
 };
 const GAME_URL = `http://127.0.0.1:${servePort}/games/heroes-rise/index.html`;
 
-// Locale is chosen through the SHARED storage key on the game's own origin:
-// load once, set the stored choice, reload — no script injection, so every
-// later navigation reads exactly what a real player's browser would.
-
-/** every visible text node under root, CJK only, excluding the brand logo */
+const BRAND_LOGO = ".sf-logo__name";
+const LANG_CHIP = ".sf-lang-chip";
 const CJK_PROBE = `(() => {
   const cjk = /[\\u3000-\\u30ff\\u3400-\\u9fff\\uf900-\\ufaff\\ufe30-\\ufe4f\\uff00-\\uffef]/;
   const roots = document.querySelectorAll(".sf-home, .sf-select, .sf-loading, .sf-hud, .sf-dialog, .sf-result, .sf-hud__coach");
@@ -143,7 +130,7 @@ const CJK_PROBE = `(() => {
     for (const node of el.childNodes) {
       if (node.nodeType === 3) {
         if (cjk.test(node.nodeValue)) hits.push(node.nodeValue.trim());
-      } else if (node.nodeType === 1 && !node.closest(".sf-logo__name") && !node.closest(".sf-lang-chip")) {
+      } else if (node.nodeType === 1 && !node.closest(${JSON.stringify(BRAND_LOGO)}) && !node.closest(${JSON.stringify(LANG_CHIP)})) {
         const cs = getComputedStyle(node);
         if (cs.display !== "none" && cs.visibility !== "hidden") walk(node);
       }
@@ -165,7 +152,6 @@ const waitFor = async (label, expr, capMs = 120000) => {
   return false;
 };
 
-// ---- run A: en title screen -------------------------------------------------
 await send("Page.navigate", { url: GAME_URL + "?quality=" + quality });
 await sleep(2500);
 await evaluate(`try { localStorage.setItem("gl.locale", "en"); } catch {}`);
@@ -247,7 +233,6 @@ if (args["howto-only"]) {
 await evaluate(`document.querySelector(".sf-dialog-scrim .sf-iconbtn")?.click()`);
 await sleep(300);
 
-// ---- run B: en settings panel + chip, live toggle to zh ---------------------
 await evaluate(`[...document.querySelectorAll(".sf-home .sf-btn")].find((b) => b.textContent.includes("Settings")).click()`);
 await waitFor("en settings", `!!document.querySelector(".sf-dialog--settings .sf-settings")`);
 // the chip injects on the same rAF pass that translates the fresh dialog;
@@ -279,7 +264,6 @@ const probeEn = await evaluateJson(`(() => {
   return JSON.stringify({ close: close?.getAttribute("aria-label") ?? "no-close-btn" });
 })()`);
 
-// flip to zh through the chip
 await evaluate(`document.querySelector('.sf-settings__foot .sf-lang-chip [data-l="zh"]').click()`);
 await sleep(900);
 const chipZh = await evaluate(`(() => ({
@@ -324,8 +308,6 @@ gate("(d) zh battle shows Chinese", battleZh.locale === "zh" && battleZh.cjk.len
 const battleAriaZh = await evaluate(BATTLE_ARIA_PROBE);
 await shot("d-battle-zh.png");
 
-// stored choice is zh; a fresh page (no before-load script override beyond it) boots zh —
-// now flip the STORED choice back to en and reload to prove persistence end to end
 await evaluate(`try { localStorage.setItem("gl.locale", "en"); } catch {}`);
 await send("Page.navigate", { url: GAME_URL + `?quality=${quality}&skipmenu=1&seed=42` });
 if (!(await waitFor("en battle", `window.__port && window.__port.phase === "match"`, 420000))) process.exit(2);
@@ -362,7 +344,6 @@ gate("(e) en battle fully English (persisted choice)",
 const battleAriaEn = await evaluate(BATTLE_ARIA_PROBE);
 await shot("e-battle-en.png");
 
-// known zh strings must be absent from the whole battle DOM
 const zhAbsent = await evaluate(`(() => {
   const text = document.body.innerText;
   return ["阵亡", "商店", "战况", "回城中", "秒后复活"].filter((s) => text.includes(s));
