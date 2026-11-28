@@ -12,7 +12,8 @@
  *      (chrome dictionary or generated copy)? Scanned: src/ui/** (generated
  *      modules ARE user-visible, so their literals are required here),
  *      src/main.ts, index.html. Comments never count; CSS/HTML markup is
- *      unwrapped down to its text and quoted chunks first.
+ *      unwrapped down to its text and quoted chunks first, and an inline
+ *      script is scanned as source.
  *   3. is any zh value byte-identical to its en value? (a paste-across is a
  *      FAILURE — unless the zh value carries no Chinese at all, which is only
  *      possible for structural templates like "{1} · {2}").
@@ -518,26 +519,31 @@ for (const file of walk(join(ROOT, "src/view"), [".ts"])) {
     viewSurface.push([rel, m[2]]);
 }
 
-const htmlScanSource = (src) => {
-  const cleaned = src
+/** index.html down to the tokens the dictionary must cover: text runs,
+ *  attribute values, the quoted strings of a style block, and the literals of
+ *  an inline script. Comments never count. */
+function htmlTokens(src) {
+  const tokens = [];
+  const markup = src
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
-  const chunks = [];
-  for (const match of cleaned.matchAll(/<[^>]+>|[^<]+/g)) {
-    const token = match[0];
-    if (token.startsWith("<")) chunks.push(...quotedChunks(token));
-    else chunks.push(token);
+    .replace(/<(script|style)\b[^>]*>([\s\S]*?)<\/\1>/gi, (block, tag, body) => {
+      if (tag.toLowerCase() === "script") tokens.push(...scanFile(body));
+      else for (const quoted of quotedChunks(stripCssComments(body))) tokens.push({ kind: "plain", value: quoted });
+      return "";
+    });
+  for (const match of markup.matchAll(/<[^>]+>|[^<]+/g)) {
+    const values = match[0].startsWith("<") ? quotedChunks(match[0]) : [match[0]];
+    for (const value of values) tokens.push({ kind: "plain", value });
   }
-  return chunks.map((chunk) => JSON.stringify(chunk)).join(";\n");
-};
+  return tokens;
+}
 
 let tplChecked = 0;
 let fragmentsChecked = 0;
 for (const file of files) {
   const rel = file.slice(ROOT.length + 1);
   const src = readFileSync(file, "utf8");
-  const cleaned = rel.endsWith(".html") ? htmlScanSource(src) : src;
-  for (const tok of scanFile(cleaned)) {
+  for (const tok of rel.endsWith(".html") ? htmlTokens(src) : scanFile(src)) {
     if (tok.kind === "plain") {
       if (!hasZh(tok.value)) continue;
       const frags = fragments(tok.value);
