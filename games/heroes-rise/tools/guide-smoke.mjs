@@ -316,9 +316,6 @@ const aboutChipTimeline = () => ev(`JSON.stringify(window.__aboutChipTimeline ??
   const g = await guide();
   gate("desktop match: about button and hub link are hidden", g.about === "none" && g.hub === "none", { about: g.about, hub: g.hub });
   await pageLocked("desktop match");
-  const afters = [];
-  for (const [x, y] of [[400, 300], [640, 360], [900, 500], [200, 650]]) afters.push((await scrollWheel(x, y, 300)).after);
-  gate("desktop match: the page does not scroll by wheel at four points", afters.every((v) => v === 0), { afters });
   noException("desktop match", e0);
 }
 
@@ -353,9 +350,7 @@ for (const loc of ["zh", "en"]) {
   await openGame("skipmenu=1&seed=42", "zh");
   if (await waitFor("mobile match", IN_MATCH, 300000)) {
     await sleep(MATCH_INTRO_MS);
-    await touchDrag(195, 500, 200);
-    const matchSwipeY = await pageScrollY();
-    gate("mobile match: the page does not scroll by touch", matchSwipeY === 0, { scrollY: matchSwipeY });
+    await pageLocked("mobile match");
     noException("mobile match", e0);
   } else gate("mobile: reached a match", false, {});
 }

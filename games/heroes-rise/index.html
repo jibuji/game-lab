@@ -35,8 +35,8 @@
     .sf-boot__fill { height: 100%; width: 0%; border-radius: 2px;
       background: linear-gradient(90deg, #6fb7ff, #ffd98a); transition: width .25s ease; }
     .sf-boot__label { color: #6b7690; font-size: 12px; letter-spacing: .12em; }
-    body:has(.sf-select) > a,
-    body:has(.sf-hud):not(:has(.sf-home, .sf-result)) > a { display: none; }
+    body > a { display: none; }
+    body:has(#app:empty, .sf-home:not(.is-leaving), .sf-result) > a { display: inline; }
     #seo-about { display: none; }
     body:has(#app:empty, .sf-home:not(.is-leaving), .sf-result, #game-guide.open) > #seo-about { display: inline-block; }
     .crawl-card { width: min(45rem, 92%); margin: 0 auto; padding: 32px 20px 48px;

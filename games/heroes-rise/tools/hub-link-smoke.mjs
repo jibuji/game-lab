@@ -136,6 +136,7 @@ await evalRaw(`(() => {
       home: !!document.querySelector(".sf-home"),
       hud: !!document.querySelector(".sf-hud"),
       select: !!document.querySelector(".sf-select"),
+      loading: !!document.querySelector(".sf-loading"),
       link: link ? getComputedStyle(link).display : "gone",
     });
   };
@@ -185,6 +186,22 @@ const inSelect = await evalRaw(`(() => {
 gate("(d) hub link hidden on the settled hero-select screen",
   inSelect.select && inSelect.link === "none",
   `select=${inSelect.select} hud=${inSelect.hud} link=${JSON.stringify(inSelect.link)}`);
+
+const mark = await evalRaw("window.__hubLog.length");
+await evalRaw(`[...document.querySelectorAll(".sf-select button, .sf-select [role=button]")].find((b) => /Start match|开始对战/.test(b.textContent || ""))?.click()`);
+const reachedLoading = await waitFor("loading", `!!document.querySelector(".sf-loading")`, 30000);
+const onLoading = await evalRaw(`(() => {
+  const link = document.body.querySelector(":scope > a");
+  return { loading: !!document.querySelector(".sf-loading"), link: link ? getComputedStyle(link).display : "gone" };
+})()`);
+gate("(e) hub link hidden on the loading screen",
+  reachedLoading && onLoading.loading && onLoading.link === "none",
+  `loading=${onLoading.loading} link=${JSON.stringify(onLoading.link)}`);
+const sinceMark = await evalRaw(`JSON.stringify(window.__hubLog.slice(${mark}))`).then((s) => { try { return JSON.parse(s); } catch { return []; } });
+const shown = sinceMark.filter((e) => (e.select || e.loading) && e.link !== "none").length;
+gate("(f) hub link never shows while hero select or the loading screen is mounted",
+  shown === 0,
+  `entries=${sinceMark.length} shownWhileSelectOrLoading=${shown}`);
 
 fs.writeFileSync(path.join(outDir, "hub-link-smoke.json"), JSON.stringify(results, null, 1));
 console.log("results:", results.map((r) => `${r.ok ? "PASS" : "FAIL"} ${r.name}`).join(" | "));
