@@ -116,9 +116,9 @@ export function tr(zh, ...subs) {
   if (current !== "en") {
     return zh.replace(/\{(\d+)\}/g, (m, i) => String(subs[Number(i) - 1] ?? m));
   }
-  const enTemplate = templateEn.get(zh.trim());
+  const enTemplate = templateEn.get(keyOf(zh));
   if (enTemplate === undefined) {
-    const exact = exactZh2En.get(zh.trim());
+    const exact = exactZh2En.get(keyOf(zh));
     return exact ?? zh.replace(/\{(\d+)\}/g, (m, i) => String(subs[Number(i) - 1] ?? m));
   }
   let i = 0;
@@ -148,9 +148,7 @@ export function setLocale(code, { persist = true } = {}) {
   return true;
 }
 
-/* ------------------------------------------------------------------ */
-/* the overlay: zh -> en pair maps                                     */
-/* ------------------------------------------------------------------ */
+const keyOf = (text) => text.trim();
 
 /** zh -> en for full-node text. */
 const exactZh2En = new Map();
@@ -169,12 +167,10 @@ function buildMaps() {
     if (enV === undefined) continue;
     if (/\{[^{}]+\}/.test(zh) || /\{[^{}]+\}/.test(enV)) {
       tplZh.push([zh, enV]);
-      templateEn.set(zh.trim(), enV);
+      templateEn.set(keyOf(zh), enV);
       continue;
     }
-    // Lookups always see the trimmed node body (walkText), so the map must
-    // be keyed trimmed or a value with edge whitespace is a dead key.
-    const zhT = zh.trim();
+    const zhT = keyOf(zh);
     if (!exactZh2En.has(zhT)) exactZh2En.set(zhT, enV);
   }
   // Slots are named captures: {1}..{9} and the skill-desc names
@@ -189,7 +185,7 @@ function buildMaps() {
   };
   patternsZh = tplZh
     .filter(([zh]) => /\{[^{}]+\}/.test(zh))
-    .map(([zh, enV]) => ({ re: compile(zh.trim()), slots: slotNames(zh), en: enV, zh }))
+    .map(([zh, enV]) => ({ re: compile(keyOf(zh)), slots: slotNames(zh), en: enV, zh }))
     .sort((a, b) => b.zh.length - a.zh.length);
 }
 
@@ -206,7 +202,7 @@ function xlate(text, depth = 0) {
     if (!m) continue;
     const subs = {};
     m.slice(1).forEach((cap, i) => {
-      subs[p.slots[i]] = xlate(cap.trim(), depth + 1) ?? cap;
+      subs[p.slots[i]] = xlate(keyOf(cap), depth + 1) ?? cap;
     });
     return p.en.replace(/\{([^{}]+)\}/g, (tok, name) => subs[name] ?? tok);
   }
@@ -215,34 +211,29 @@ function xlate(text, depth = 0) {
 
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "TEXTAREA", "NOSCRIPT"]);
 const zhTextByNode = new WeakMap();
-/** aria-label/title zh originals recorded by the en pass, for verbatim restore. */
 const zhAttrByNode = new WeakMap();
 
-function walkText(root, dir) {
+function textNodes(root, isCandidate) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const parent = node.parentNode;
       if (!parent || SKIP_TAGS.has(parent.nodeName)) return NodeFilter.FILTER_REJECT;
       // our own chip must never be walked
       if (parent.closest?.(".sf-lang-chip")) return NodeFilter.FILTER_REJECT;
-      const text = node.nodeValue ?? "";
-      return CJK.test(text) || (dir === "zh" && /[A-Za-z]/.test(text))
-        ? NodeFilter.FILTER_ACCEPT
-        : NodeFilter.FILTER_REJECT;
+      return isCandidate(node.nodeValue ?? "") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     },
   });
   const targets = [];
   while (walker.nextNode()) targets.push(walker.currentNode);
-  for (const node of targets) {
+  return targets;
+}
+
+function toEn(root) {
+  for (const node of textNodes(root, (text) => CJK.test(text))) {
     const original = node.nodeValue;
-    if (dir === "zh") {
-      const zh = zhTextByNode.get(node);
-      if (zh !== undefined && zh !== original) node.nodeValue = zh;
-      continue;
-    }
     const lead = original.match(/^\s*/)[0];
     const trail = original.match(/\s*$/)[0];
-    const body = original.slice(lead.length, original.length - trail.length);
+    const body = keyOf(original);
     if (!body) continue;
     const swap = xlate(body);
     if (swap !== null && swap !== body) {
@@ -252,29 +243,11 @@ function walkText(root, dir) {
       node.nodeValue = (targetLead || lead) + swap.trim() + (targetTrail || trail);
     }
   }
-}
-
-function walkAttrs(root, dir) {
-  if (dir !== "en") {
-    // aria-label/title restore verbatim from what the en pass recorded — the
-    // same per-node rule as text. A reverse lookup map would poison any
-    // attribute whose whole value collides with a short en string
-    // (issue #187: a title of "R" flipped to 右).
-    for (const el of root.querySelectorAll("[aria-label],[title]")) {
-      const saved = zhAttrByNode.get(el);
-      if (!saved) continue;
-      for (const attr of ["aria-label", "title"]) {
-        const v = saved.get(attr);
-        if (v !== undefined && el.getAttribute(attr) !== v) el.setAttribute(attr, v);
-      }
-    }
-    return;
-  }
   for (const el of root.querySelectorAll("[aria-label],[title]")) {
     for (const attr of ["aria-label", "title"]) {
       const v = el.getAttribute(attr);
       if (!v) continue;
-      const body = v.trim();
+      const body = keyOf(v);
       if (!body) continue;
       const swap = xlate(body);
       if (swap !== null && swap !== body) {
@@ -287,14 +260,24 @@ function walkAttrs(root, dir) {
   }
 }
 
-function translateIn(root, dir) {
-  if (!root || root.nodeType !== 1) return;
-  walkText(root, dir);
-  walkAttrs(root, dir);
+function restoreZh(root) {
+  for (const node of textNodes(root, (text) => CJK.test(text) || /[A-Za-z]/.test(text))) {
+    const zh = zhTextByNode.get(node);
+    if (zh !== undefined && zh !== node.nodeValue) node.nodeValue = zh;
+  }
+  for (const el of root.querySelectorAll("[aria-label],[title]")) {
+    const saved = zhAttrByNode.get(el);
+    if (!saved) continue;
+    for (const attr of ["aria-label", "title"]) {
+      const v = saved.get(attr);
+      if (v !== undefined && el.getAttribute(attr) !== v) el.setAttribute(attr, v);
+    }
+  }
 }
 
 function translateDocument() {
-  translateIn(document.body, current === "en" ? "en" : "zh");
+  if (!document.body) return;
+  (current === "en" ? toEn : restoreZh)(document.body);
 }
 
 /* ------------------------------------------------------------------ */

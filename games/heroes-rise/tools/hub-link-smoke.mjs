@@ -1,21 +1,8 @@
 #!/usr/bin/env node
 /**
- * hub-link SMOKE — the 返回 game-lab anchor in index.html must be hidden on
- * the hero-select screen and during a match, and visible the moment the
- * title screen mounts after quit-to-menu (issue #186: the deferred session
- * dispose keeps .sf-hud in the DOM for seconds after quit, and the
- * body:has(.sf-select,.sf-hud) rule kept the link hidden through that
- * window; on master before #183 the stale .sf-hud was harmless, so the
- * window is newly user-visible).
+ * hub-link SMOKE — issue #186
  *
  *   node tools/hub-link-smoke.mjs [--dist ../../site/dist] [--out .sim/views-186] [--quality low]
- *
- * Gates:
- *   (a) link hidden during a match (skipmenu boot)
- *   (b) link visible at the FIRST .sf-home observation after quit-to-menu,
- *       measured by a page-side MutationObserver timeline, not by polling
- *   (c) link hidden at the FIRST .sf-select observation after leaving title
- *   (d) link hidden on the settled hero-select screen
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -48,7 +35,6 @@ if (!fs.existsSync(path.join(dist, "games", "heroes-rise", "index.html"))) {
   process.exit(1);
 }
 
-// serve the hub dist root so the game runs at its real /games/heroes-rise/ path
 const server = http.createServer((req, res) => {
   const rel = decodeURIComponent(req.url.split("?")[0]);
   const file = path.join(dist, rel === "/" || rel.endsWith("/") ? path.join(rel, "index.html") : rel);
@@ -122,14 +108,14 @@ const evalRaw = async (expression) => {
   return r.result?.result?.value;
 };
 
-// en locale so button labels are stable English (shared storage key, set
-// before the first navigation like a real player's browser)
-await send("Page.navigate", { url: GAME_URL + "?quality=" + quality });
-await sleep(2500);
-await evalRaw(`try { localStorage.setItem("gl.locale", "en"); } catch {}`);
+const openGame = async (query, loc) => {
+  await send("Page.navigate", { url: GAME_URL + "?quality=" + quality });
+  await sleep(2500);
+  await evalRaw(`try { localStorage.setItem("gl.locale", ${JSON.stringify(loc)}); } catch {}`);
+  await send("Page.navigate", { url: GAME_URL + "?quality=" + quality + (query ? "&" + query : "") });
+};
 
-// ---- (a) link hidden during a match ---------------------------------------
-await send("Page.navigate", { url: GAME_URL + `?quality=${quality}&skipmenu=1&seed=42` });
+await openGame("skipmenu=1&seed=42", "en");
 if (!(await waitFor("match", `window.__port && window.__port.phase === "match" && !!document.querySelector(".sf-hud")`))) process.exit(2);
 await sleep(2000);
 const inMatch = await evalRaw(`(() => {
@@ -140,10 +126,6 @@ gate("(a) hub link hidden during a match",
   inMatch.hud && inMatch.link === "none",
   `hud=${inMatch.hud} link=${JSON.stringify(inMatch.link)}`);
 
-// ---- (b) link visible at the first .sf-home after quit-to-menu -------------
-// page-side timeline: record {t, home, hud, link} on every #app childList
-// mutation, so the first title observation carries the link state at that
-// exact moment (polling from node would miss the mount instant)
 await evalRaw(`(() => {
   window.__hubLog = [];
   const rec = () => {
@@ -161,11 +143,7 @@ await evalRaw(`(() => {
   rec();
   return "installed";
 })()`);
-// quit through the REAL player path: hud settings -> back-to-menu button
-// (two-step confirm) -> finish({kind:"quit"}). Calling session.halt() here
-// would short-circuit the bug: halt disposes the hud synchronously, while
-// the button path leaves .sf-hud mounted until disposeSessionDeferred fires.
-await evalRaw(`(() => {
+const quitThroughHudSettingsConfirm = () => evalRaw(`(() => {
   window.__port.session.hud.openSettings();
   const btn = [...document.querySelectorAll("button")].find((b) => {
     const t = b.textContent ?? "";
@@ -176,6 +154,7 @@ await evalRaw(`(() => {
   btn.click();
   return "quit-clicked";
 })()`);
+await quitThroughHudSettingsConfirm();
 // dispose fires at 1.1s + 2 rAF + idle(timeout 1.5s); swiftshader stretches
 // the rAF legs, so allow plenty before reading the timeline
 await sleep(8000);
@@ -191,7 +170,6 @@ gate("(b) hub link visible at the first .sf-home after quit",
 console.log(`  timeline: firstHome.t=${firstHome?.t} hudLast.t=${hudGoneAt?.t} window=${firstHome && hudGoneAt ? Math.max(0, (hudGoneAt.t ?? 0) - (firstHome.t ?? 0)) : "?"}ms`);
 await evalRaw(`try { localStorage.removeItem("gl.locale"); } catch {}`);
 
-// ---- (c) link hidden on the hero-select screen -----------------------------
 await evalRaw(`[...document.querySelectorAll(".sf-home .sf-btn")].find((b) => b.textContent.includes("Start match"))?.click()`);
 if (!(await waitFor("select", `!!document.querySelector(".sf-select")`))) process.exit(2);
 const firstSelect = await evalRaw(`window.__hubLog?.find((e) => e.select)`);
