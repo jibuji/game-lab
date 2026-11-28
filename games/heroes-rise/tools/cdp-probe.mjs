@@ -4,9 +4,10 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { findChromium } from "./find-chrome.mjs";
 
 const [, , url, prefix = "shot", waitMs = "6000", clicksJson = "[]", evalJs = "", keysJson = "[]"] = process.argv;
-const CHROME = path.join(os.homedir(), "AppData/Local/ms-playwright/chromium-1148/chrome-win/chrome.exe");
+const CHROME = findChromium();
 const PORT = 9321 + Math.floor(Math.random() * 500);
 const udd = fs.mkdtempSync(path.join(os.tmpdir(), "cdp-"));
 

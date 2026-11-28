@@ -7,11 +7,11 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
-import { join } from "node:path";
 import path from "node:path";
 import os from "node:os";
 import url from "node:url";
 import { createCdpRequest } from "./cdp-request.mjs";
+import { findChrome } from "./find-chrome.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "..");
@@ -34,38 +34,7 @@ if (!fs.existsSync(path.join(dist, "games", "heroes-rise", "index.html"))) {
   process.exit(1);
 }
 
-/** A pinned build number stops working when the package updates, so the lookup
- *  is by pattern. */
-function findChrome() {
-  if (process.env.CHROME_BIN) return process.env.CHROME_BIN;
-  const home = os.homedir();
-  const patterns = [
-    [join(home, "AppData", "Local", "ms-playwright"), "chromium_headless_shell-*", "chrome-headless-shell-win64", "chrome-headless-shell.exe"],
-    [join(home, ".cache", "puppeteer"), "chrome-headless-shell", "*", "chrome-headless-shell-win64", "chrome-headless-shell.exe"],
-    [join(home, "AppData", "Local", "ms-playwright"), "chromium-*", "chrome-win*", "chrome.exe"],
-  ];
-  const segment = (pattern) => new RegExp("^" + pattern.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
-  const versionKey = (file) => (file.match(/\d+(?:\.\d+)*/g) ?? []).slice(0, 3).map(Number);
-  const byVersion = (a, b) => {
-    const va = versionKey(a), vb = versionKey(b);
-    for (let i = 0; i < 3; i++) { const d = (vb[i] ?? 0) - (va[i] ?? 0); if (d) return d; }
-    return 0;
-  };
-  for (const pattern of patterns) {
-    let paths = [pattern[0]];
-    for (const seg of pattern.slice(1)) {
-      paths = paths.flatMap((dir) => {
-        if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return [];
-        return fs.readdirSync(dir).filter((name) => seg.includes("*") ? segment(seg).test(name) : name === seg).map((name) => join(dir, name));
-      });
-    }
-    const found = paths.filter((file) => fs.existsSync(file)).sort(byVersion);
-    if (found.length) return found[0];
-  }
-  return null;
-}
 const CHROME = findChrome();
-if (!CHROME) { console.error("no headless Chromium found — set CHROME_BIN"); process.exit(1); }
 console.log(`guide-smoke on ${dist}\n            with ${CHROME}`);
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",

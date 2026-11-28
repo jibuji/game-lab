@@ -23,11 +23,12 @@ import path from "node:path";
 import os from "node:os";
 import url from "node:url";
 import { createCdpRequest } from "./cdp-request.mjs";
+import { findChromium } from "./find-chrome.mjs";
 
 const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const GAME = path.resolve(HERE, "..");
 const REPO = path.resolve(GAME, "..", "..");
-const CHROME = join(os.homedir(), "AppData/Local/ms-playwright/chromium-1148/chrome-win/chrome.exe");
+const CHROME = findChromium();
 
 const args = {};
 for (let i = 2; i < process.argv.length; i++) {

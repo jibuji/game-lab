@@ -1,7 +1,8 @@
 // Injected into every page by tools/capture-view.mjs (headless test env
 // ONLY). It must never reach real users.
-//  - Drops ALL canvas context attributes: headless swiftshader cannot create
-//    a WebGL2 context when the renderer passes tuning attributes.
+//  - Drops ALL canvas context attributes: on some headless software-GL builds
+//    (measured: the full Chrome 131 that puppeteer keeps) WebGL2 context
+//    creation fails when the renderer passes tuning attributes.
 //  - Counts WebGL draw calls per canvas class into window.__sfCapture so the
 //    gate suite can prove the preview/battle canvases really drew.
 (() => {
