@@ -25,5 +25,5 @@ slice order. Key facts that are not in the code:
   `src/i18n/generated-copy.js`; regenerate with `node tools/gen-i18n.mjs`
   after touching `src/data` (en side: `tools/copy-en.json`). `npm run i18n`
   fails on any uncovered zh literal — the generated files are user-visible,
-  so their literals ARE in scope. The only canvas-baked string (level-up
-  floater) goes through `tr()` in `src/view/overlayGen.ts`.
+  so their literals ARE in scope. The canvas strings in
+  `src/view/overlayGen.ts` go through `tr()`.
