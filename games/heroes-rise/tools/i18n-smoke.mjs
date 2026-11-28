@@ -110,6 +110,11 @@ const evaluate = async (expression) => {
   if (r.result?.exceptionDetails) throw new Error("eval failed: " + (r.result.exceptionDetails.exception?.description ?? ""));
   return r.result?.result?.value;
 };
+const evaluateJson = async (expression) => {
+  const raw = await evaluate(expression);
+  if (typeof raw !== "string") throw new Error(`evaluateJson: expected a JSON string, got ${JSON.stringify(raw)}`);
+  return JSON.parse(raw);
+};
 const shot = async (name) => {
   const data = await send("Page.captureScreenshot", { format: "png" });
   const file = path.join(outDir, name);
@@ -190,25 +195,17 @@ gate("(a2) en how-to preserves target-language whitespace",
   howtoEn.move.includes("W A S D or the arrow keys; right-click the ground to move")
     && howtoEn.attack.includes("Space / J auto-selects a target; left- or right-click an enemy to attack it"),
   `move=${JSON.stringify(howtoEn.move)} attack=${JSON.stringify(howtoEn.attack)}`);
-// win tab: monster spawn rows must keep a separator between "at" and the time
-// (issue #176: "first spawn at2:00" when the en value lacks its trailing space)
-// NOTE: these two reads go through raw `send` on purpose — the evaluate()
-// wrapper above resolves some mid-suite calls as undefined on this chrome
-// build (root cause not chased; raw send is deterministic).
-const clickedRaw = await send("Runtime.evaluate", { expression: `(() => { const b = [...document.querySelectorAll(".sf-tab")].find((e) => ["How to win", "怎么赢"].includes(e.textContent.trim())); if (!b) return "no-tab"; b.click(); return "clicked"; })()`, returnByValue: true });
-const clicked = { v: clickedRaw?.result?.result?.value };
+// issue #176
+const clicked = await evaluate(`(() => { const b = [...document.querySelectorAll(".sf-tab")].find((e) => ["How to win", "怎么赢"].includes(e.textContent.trim())); if (!b) return "no-tab"; b.click(); return "clicked"; })()`);
 await sleep(1000);
-const spawnEn = await send("Runtime.evaluate", { expression: `(() => { const lis = [...document.querySelectorAll(".sf-howto .sf-howto__list li")].map((e) => e.textContent); return JSON.stringify(lis.filter((t) => t.includes("first spawn at"))); })()`, returnByValue: true });
-const spawnRows = (() => { try { return JSON.parse(spawnEn?.result?.result?.value ?? "[]"); } catch { return []; } })();
+const spawnRows = await evaluateJson(`(() => { const lis = [...document.querySelectorAll(".sf-howto .sf-howto__list li")].map((e) => e.textContent); return JSON.stringify(lis.filter((t) => t.includes("first spawn at"))); })()`);
 gate("(a3) en how-to win tab keeps the spawn-time separator",
   spawnRows.length === 2 && spawnRows.every((t) => /first spawn at \d/.test(t)),
-  `click=${JSON.stringify(clicked.v)} spawn=${JSON.stringify(spawnRows)}`);
-// whole pane must be free of zh residue in en (catches dead-key drift: node
-// texts the dictionary misses stay zh — issue #176's real root cause class)
-const cjkPane = await send("Runtime.evaluate", { expression: `(() => {
+  `click=${JSON.stringify(clicked)} spawn=${JSON.stringify(spawnRows)}`);
+const cjkHits = await evaluateJson(`(() => {
   const cjk = /[\\u3000-\\u30ff\\u3400-\\u9fff\\uf900-\\ufaff\\ufe30-\\ufe4f\\uff00-\\uffef]/;
   const root = document.querySelector(".sf-howto");
-  if (!root) return "no-pane";
+  if (!root) return JSON.stringify(["no-pane"]);
   const hits = [];
   const walk = (el) => { for (const n of el.childNodes) {
     if (n.nodeType === 3 && cjk.test(n.nodeValue ?? "")) hits.push(n.nodeValue.trim().slice(0, 40));
@@ -216,13 +213,11 @@ const cjkPane = await send("Runtime.evaluate", { expression: `(() => {
   } };
   walk(root);
   return JSON.stringify(hits.slice(0, 6));
-})()`, returnByValue: true });
-const cjkParsed = JSON.parse((cjkPane?.result?.result?.value ?? "[]"));
-const cjkHits = Array.isArray(cjkParsed) ? cjkParsed : [String(cjkParsed)];
+})()`);
 gate("(a4) en how-to pane has no zh residue",
   cjkHits.length === 0,
   `cjk=${JSON.stringify(cjkHits)}`);
-const instructionEn = await send("Runtime.evaluate", { expression: `(async () => {
+const instructionRows = await evaluateJson(`(async () => {
   const click = async (label) => {
     [...document.querySelectorAll(".sf-tab")].find((e) => e.textContent.trim() === label)?.click();
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -235,8 +230,7 @@ const instructionEn = await send("Runtime.evaluate", { expression: `(async () =>
   await click("How to win");
   const win = [...document.querySelectorAll(".sf-howto .sf-howto__list li")].find((e) => e.textContent.includes("Three lanes"))?.textContent ?? "";
   return JSON.stringify({ keys, touch, win });
-})()`, returnByValue: true, awaitPromise: true });
-const instructionRows = (() => { try { return JSON.parse(instructionEn?.result?.result?.value ?? "{}"); } catch { return {}; } })();
+})()`);
 gate("(a5) en how-to instruction fragments join cleanly",
   instructionRows.keys?.includes("Esc / right-click Cancel")
     && instructionRows.touch?.includes("Hold in place for the skill description")
@@ -268,10 +262,8 @@ gate("(b) en settings + chip pressed", chipEn.present && chipEn.pressed === "tru
   `chip=${chipEn.present} pressed=${chipEn.pressed} cjk=${JSON.stringify(chipEn.cjk)}`);
 await shot("b-settings-en.png");
 
-// issue #187 probes: a latin key-cap attr ("R") and a single-letter unit ("s")
-// must survive the en -> zh flip untouched (an en->zh reverse map turns them
-// into 右 / 秒), and a real dialog attr must roundtrip zh -> en -> zh verbatim.
-const probeEnRaw = await send("Runtime.evaluate", { expression: `(() => {
+// issue #187
+const probeEn = await evaluateJson(`(() => {
   let p = document.getElementById("sf-i18n-attr-probe");
   if (!p) {
     p = document.createElement("div");
@@ -283,8 +275,7 @@ const probeEnRaw = await send("Runtime.evaluate", { expression: `(() => {
   }
   const close = document.querySelector('.sf-dialog--settings [aria-label="Close"]');
   return JSON.stringify({ close: close?.getAttribute("aria-label") ?? "no-close-btn" });
-})()`, returnByValue: true });
-const probeEn = (() => { try { return JSON.parse(probeEnRaw?.result?.result?.value ?? "{}"); } catch { return {}; } })();
+})()`);
 
 // flip to zh through the chip
 await evaluate(`document.querySelector('.sf-settings__foot .sf-lang-chip [data-l="zh"]').click()`);
@@ -301,7 +292,7 @@ gate("(c) chip flips to zh live + persists",
   `locale=${chipZh.locale} headings=${JSON.stringify(chipZh.headings)} stored=${chipZh.stored}`);
 await shot("c-settings-zh.png");
 
-const probeZhRaw = await send("Runtime.evaluate", { expression: `(() => {
+const probeZh = await evaluateJson(`(() => {
   const p = document.getElementById("sf-i18n-attr-probe");
   const close = document.querySelector('.sf-dialog--settings [aria-label="关闭"]');
   return JSON.stringify({
@@ -309,8 +300,7 @@ const probeZhRaw = await send("Runtime.evaluate", { expression: `(() => {
     aria: p?.getAttribute("aria-label") ?? "gone",
     close: close?.getAttribute("aria-label") ?? "no-close-btn",
   });
-})()`, returnByValue: true });
-const probeZh = (() => { try { return JSON.parse(probeZhRaw?.result?.result?.value ?? "{}"); } catch { return {}; } })();
+})()`);
 gate("(c2) latin attrs survive the zh flip (no en->zh reverse poison)",
   probeZh.title === "R" && probeZh.aria === "s",
   `title=${JSON.stringify(probeZh.title)} aria=${JSON.stringify(probeZh.aria)}`);
@@ -323,7 +313,6 @@ const BATTLE_ARIA_PROBE = `(() => ({
   heal: document.querySelector('[data-btn="heal"]')?.getAttribute("aria-label") ?? null,
 }))()`;
 
-// ---- run D: zh battle, en reload, then live chip restore to zh ---------------
 await send("Page.navigate", { url: GAME_URL + `?quality=${quality}&skipmenu=1&seed=42` });
 if (!(await waitFor("zh battle", `window.__port && window.__port.phase === "match"`, 420000))) process.exit(2);
 await sleep(3000);

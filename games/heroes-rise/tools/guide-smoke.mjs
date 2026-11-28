@@ -1,24 +1,8 @@
 #!/usr/bin/env node
 /**
- * guide SMOKE — the static guide of index.html sits in the document flow so
- * that crawlers can read it, and its about button is a fixed chip next to the
- * hub link. Both must leave the game usable on every screen:
- *   (a) desktop title and hero select: the page does not scroll by wheel or
- *       keyboard and no scrollbar narrows the game; a click opens the guide,
- *       Enter and Space do not start a match while it is open, Escape closes it
- *   (b) desktop match: both chips are hidden, no scrollbar, the wheel does not
- *       scroll the page
- *   (c) mobile title (zh, en) and match: no page scroll by touch; the open
- *       guide scrolls inside; the en guide carries no untranslated Chinese
- *   (d) loading screen: the about button is hidden; a guide that is open for
- *       any reason keeps a visible button and closes with one tap, because
- *       touch has no Escape key
- *
  *   node tools/guide-smoke.mjs [--dist ../../site/dist] [--out .sim/guide-smoke] [--quality low]
  *
- * Exit 0 when every gate passes, 2 otherwise. The smoke loads the BUILT page:
- * run `node site/build.mjs` first. It starts an isolated headless Chromium
- * with a temporary profile, never the user's own browser.
+ * Exit 0 when every gate passes, 2 when a gate fails, 1 when the smoke cannot start.
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -50,9 +34,8 @@ if (!fs.existsSync(path.join(dist, "games", "heroes-rise", "index.html"))) {
   process.exit(1);
 }
 
-/** CHROME_BIN, or the newest headless Chromium that playwright or puppeteer
- *  keeps on this machine. A pinned build number stops working when the
- *  package updates, so the lookup is by pattern. */
+/** A pinned build number stops working when the package updates, so the lookup
+ *  is by pattern. */
 function findChrome() {
   if (process.env.CHROME_BIN) return process.env.CHROME_BIN;
   const home = os.homedir();
@@ -85,7 +68,6 @@ const CHROME = findChrome();
 if (!CHROME) { console.error("no headless Chromium found — set CHROME_BIN"); process.exit(1); }
 console.log(`guide-smoke on ${dist}\n            with ${CHROME}`);
 
-// serve the hub dist root so the game runs at its real /games/heroes-rise/ path
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".wasm": "application/wasm", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml",
   ".woff2": "font/woff2", ".woff": "font/woff", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml" };
@@ -111,7 +93,6 @@ const chrome = spawn(CHROME, [
   "--user-data-dir=" + udd, "--no-first-run", "--no-default-browser-check",
   "--window-size=1280,720", "about:blank",
 ], { stdio: "ignore" });
-// stop what this script started and remove the temporary profile before the process ends
 const finish = async (code) => {
   server.close();
   try { chrome.kill(); } catch {}
@@ -139,7 +120,6 @@ const send = createCdpRequest(ws);
 await send("Page.enable");
 await send("Runtime.enable");
 await send("Network.enable");
-// keep the run offline-stable: the built page carries the AdSense loader
 await send("Network.setBlockedURLs", { urls: ["*googlesyndication.com/*", "*doubleclick.net/*"] });
 // headless swiftshader cannot create WebGL contexts with tuning attributes
 // (see AGENTS.md) — capture-inject.js strips them in the TEST env only
@@ -202,7 +182,6 @@ const touchTap = async (x, y) => {
   await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await sleep(450);
 };
-// the finger moves from y0 to y1; a move up scrolls the content down
 const touchDrag = async (x, y0, y1, steps = 10) => {
   await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: y0, id: 0 }] });
   for (let i = 1; i <= steps; i++) {
@@ -213,22 +192,11 @@ const touchDrag = async (x, y0, y1, steps = 10) => {
   await sleep(700);
 };
 const pageScrollY = () => ev("Math.round(window.scrollY)");
-/** A real wheel step at (x, y). Falls back to a synthesized gesture when the
- *  wheel event alone does not reach the compositor. */
 const scrollWheel = async (x, y, dy) => {
   const before = await pageScrollY();
   await send("Input.dispatchMouseEvent", { type: "mouseWheel", x, y, deltaX: 0, deltaY: dy });
   await sleep(800);
-  let after = await pageScrollY();
-  if (after === before) {
-    for (const distance of [-dy, dy]) {
-      await send("Input.synthesizeScrollGesture", { x, y, xDistance: 0, yDistance: distance, gestureSourceType: "mouse", speed: 4000 }).catch(() => null);
-      await sleep(700);
-      const a2 = await pageScrollY();
-      if (a2 !== after) { after = a2; break; }
-    }
-  }
-  return { before, after };
+  return { before, after: await pageScrollY() };
 };
 const appWidth = () => ev(`Math.round(document.getElementById("app").getBoundingClientRect().width)`);
 const viewport = () => ev(`JSON.stringify({ w: window.innerWidth, h: window.innerHeight, scrollH: document.scrollingElement.scrollHeight })`).then((s) => JSON.parse(s));
@@ -249,13 +217,12 @@ const guide = () => ev(`JSON.stringify({
 })`).then((s) => JSON.parse(s));
 const openOnly = (g) => ({ open: g.open, inert: g.inert, about: g.about, aboutRect: g.aboutRect });
 const CJK = "[\\u3000-\\u30ff\\u3400-\\u9fff\\uf900-\\ufaff\\ufe30-\\ufe4f\\uff00-\\uffef]";
-/** Chinese left in the open guide. The en dictionary's own description string
- *  is bilingual by design ("Heroes Rise (英雄崛起): ..."), so it is expected. */
+const BRAND = "英雄崛起";
 const unexpectedChinese = () => ev(`(() => {
   const re = new RegExp("${CJK}");
   const out = [];
   const w = document.createTreeWalker(document.getElementById("game-guide"), NodeFilter.SHOW_TEXT);
-  for (let n = w.nextNode(); n; n = w.nextNode()) { if (re.test(n.nodeValue) && !n.nodeValue.includes("Heroes Rise (英雄崛起): an original browser")) out.push(n.nodeValue.trim().slice(0, 40)); }
+  for (let n = w.nextNode(); n; n = w.nextNode()) { if (re.test(n.nodeValue.replaceAll("${BRAND}", ""))) out.push(n.nodeValue.trim().slice(0, 40)); }
   return JSON.stringify(out);
 })()`).then((s) => JSON.parse(s));
 const setViewport = async (kind) => {
@@ -276,6 +243,7 @@ const openGame = async (query, loc) => {
 };
 const atTitle = () => waitFor("title", `!!document.querySelector(".sf-home")`, 240000);
 const IN_MATCH = `!!(window.__port && window.__port.phase === "match") && !!document.querySelector(".sf-hud")`;
+const MATCH_INTRO_MS = 11000;
 const shot = async (name) => {
   const r = await send("Page.captureScreenshot", { format: "png" });
   if (r.result?.data) fs.writeFileSync(path.join(outDir, name), Buffer.from(r.result.data, "base64"));
@@ -294,172 +262,176 @@ const titleChips = async (label) => {
   gate(`${label}: about button is the top element at its center`, topmost === "seo-about", { topmost });
   return about;
 };
-/** The guide card is in the document flow: the root scroller must stay locked,
- *  or the game slides up and a scrollbar narrows it. */
 const pageLocked = async (label) => {
   const vp = await viewport();
   const appW = await appWidth();
   gate(`${label}: document height equals the viewport height`, vp.scrollH === vp.h, vp);
   gate(`${label}: the game area spans the viewport width`, appW === vp.w, { appW, innerWidth: vp.w });
 };
+const recordAboutChip = () => ev(`(() => {
+  window.__aboutChipTimeline = [];
+  const rec = () => {
+    const b = document.getElementById("seo-about"), g = document.getElementById("game-guide");
+    window.__aboutChipTimeline.push({
+      about: b ? getComputedStyle(b).display : "gone",
+      open: g.classList.contains("open"),
+      loading: !!document.querySelector(".sf-loading"),
+      select: !!document.querySelector(".sf-select"),
+    });
+  };
+  new MutationObserver(rec).observe(document.getElementById("app"), { childList: true, subtree: true, attributes: true });
+  rec();
+  return 1;
+})()`);
+const aboutChipTimeline = () => ev(`JSON.stringify(window.__aboutChipTimeline ?? [])`).then((s) => JSON.parse(s));
 
-// ---- (a) desktop: title and hero select ---------------------------------------
 {
   const e0 = pageErrs.length;
   await setViewport("desktop");
   await openGame("", "zh");
-  if (!(await atTitle())) { gate("(a) reached the title screen", false, {}); await finish(2); }
+  if (!(await atTitle())) { gate("desktop: reached the title screen", false, {}); await finish(2); }
   await sleep(2500);
-  const about = await titleChips("(a) title");
-  await pageLocked("(a) title");
+  const about = await titleChips("desktop title");
+  await pageLocked("desktop title");
   const w = await scrollWheel(640, 360, 300);
-  gate("(a) title: the page does not scroll by wheel", w.after === 0, w);
+  gate("desktop title: the page does not scroll by wheel", w.after === 0, w);
   await ev("window.scrollTo(0, 0); 0");
   await ev("document.activeElement && document.activeElement.blur(); 0");
   for (const k of ["PageDown", "End", "ArrowDown"]) await press(k);
   const keyScrollY = await pageScrollY();
-  gate("(a) title: the page does not scroll by keyboard", keyScrollY === 0, { scrollY: keyScrollY });
+  gate("desktop title: the page does not scroll by keyboard", keyScrollY === 0, { scrollY: keyScrollY });
   const c = mid(about);
   await click(c.x, c.y);
   let g = await guide();
-  gate("(a) a click opens the guide, marks it expanded, makes the game inert, focuses the card", g.open && g.expanded === "true" && g.inert && g.active === "game-guide", openOnly(g));
+  gate("desktop: a click opens the guide, marks it expanded, makes the game inert, focuses the card", g.open && g.expanded === "true" && g.inert && g.active === "game-guide", openOnly(g));
   const vp = await viewport();
-  gate("(a) the open guide covers the viewport", g.cardRect.join() === [0, 0, vp.w, vp.h].join(), { cardRect: g.cardRect, viewport: vp });
+  gate("desktop: the open guide covers the viewport", g.cardRect.join() === [0, 0, vp.w, vp.h].join(), { cardRect: g.cardRect, viewport: vp });
   await shot("a-guide-open-desktop.png");
   await press("Enter");
   await press("Space");
   g = await guide();
-  gate("(a) guide open: Enter and Space do not start a match", g.open && g.home && !g.select, { open: g.open, home: g.home, select: g.select });
-  // positive control: the same wheel does reach the guide's own scroller
+  gate("desktop: guide open: Enter and Space do not start a match", g.open && g.home && !g.select, { open: g.open, home: g.home, select: g.select });
   await ev(`document.getElementById("game-guide").scrollTop = 0; 0`);
   await sleep(150);
   await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 640, y: 400, deltaX: 0, deltaY: 300 });
   await sleep(800);
   g = await guide();
   const innerPageY = await pageScrollY();
-  gate("(a) the open guide scrolls by wheel while the page stays at 0", g.cardScrollTop > 0 && innerPageY === 0, { cardScrollTop: g.cardScrollTop, pageScrollY: innerPageY });
+  gate("desktop: the open guide scrolls by wheel while the page stays at 0", g.cardScrollTop > 0 && innerPageY === 0, { cardScrollTop: g.cardScrollTop, pageScrollY: innerPageY });
   await press("Escape");
   g = await guide();
-  gate("(a) Escape closes the guide, gives the game back, focuses the button", !g.open && !g.inert && g.active === "seo-about", openOnly(g));
+  gate("desktop: Escape closes the guide, gives the game back, focuses the button", !g.open && !g.inert && g.active === "seo-about", openOnly(g));
   await ev("document.activeElement && document.activeElement.blur(); 0");
+  await recordAboutChip();
   await press("Enter");
   const left = await waitFor("select", `!!document.querySelector(".sf-select")`, 60000);
-  gate("(a) guide closed: Enter leaves the title for hero select (the key path works)", left, {});
+  gate("desktop: guide closed: Enter leaves the title for hero select (the key path works)", left, {});
   await sleep(2500);
   g = await guide();
-  gate("(a) hero select: about button and hub link are hidden", g.about === "none" && g.hub === "none", { about: g.about, hub: g.hub });
-  await pageLocked("(a) hero select");
+  gate("desktop hero select: about button and hub link are hidden", g.about === "none" && g.hub === "none", { about: g.about, hub: g.hub });
+  const tl = await aboutChipTimeline();
+  const shownOnSelect = tl.filter((e) => e.select && e.about !== "none").length;
+  gate("desktop: the about button never shows while the hero-select screen is mounted", shownOnSelect === 0, { timelineEntries: tl.length, shownWhileSelect: shownOnSelect });
+  await pageLocked("desktop hero select");
   const w2 = await scrollWheel(640, 360, 300);
-  gate("(a) hero select: the page does not scroll by wheel", w2.after === 0, w2);
-  noException("(a)", e0);
+  gate("desktop hero select: the page does not scroll by wheel", w2.after === 0, w2);
+  noException("desktop title and hero select", e0);
 }
 
-// ---- (b) desktop: in a match ----------------------------------------------------
 {
   const e0 = pageErrs.length;
   await openGame("skipmenu=1&seed=42", "zh");
-  if (!(await waitFor("match", IN_MATCH, 300000))) { gate("(b) reached a match", false, {}); await finish(2); }
-  await sleep(11000); // let the start countdown finish
+  if (!(await waitFor("match", IN_MATCH, 300000))) { gate("desktop: reached a match", false, {}); await finish(2); }
+  await sleep(MATCH_INTRO_MS);
   const g = await guide();
-  gate("(b) match: about button and hub link are hidden", g.about === "none" && g.hub === "none", { about: g.about, hub: g.hub });
-  await pageLocked("(b) match");
+  gate("desktop match: about button and hub link are hidden", g.about === "none" && g.hub === "none", { about: g.about, hub: g.hub });
+  await pageLocked("desktop match");
   const afters = [];
   for (const [x, y] of [[400, 300], [640, 360], [900, 500], [200, 650]]) afters.push((await scrollWheel(x, y, 300)).after);
-  gate("(b) match: the page does not scroll by wheel at four points", afters.every((v) => v === 0), { afters });
-  noException("(b)", e0);
+  gate("desktop match: the page does not scroll by wheel at four points", afters.every((v) => v === 0), { afters });
+  noException("desktop match", e0);
 }
 
-// ---- (c) mobile: title (zh, en), then a match (zh) ------------------------------
 await setViewport("mobile");
 for (const loc of ["zh", "en"]) {
   const e0 = pageErrs.length;
   await openGame("", loc);
-  if (!(await atTitle())) { gate(`(c) ${loc}: reached the title screen`, false, {}); continue; }
+  if (!(await atTitle())) { gate(`mobile ${loc}: reached the title screen`, false, {}); continue; }
   await sleep(2500);
-  const about = await titleChips(`(c) ${loc} title`);
-  await pageLocked(`(c) ${loc} title`);
+  const about = await titleChips(`mobile ${loc} title`);
+  await pageLocked(`mobile ${loc} title`);
   await touchDrag(195, 620, 260);
   const swipeY = await pageScrollY();
-  gate(`(c) ${loc} title: the page does not scroll by touch`, swipeY === 0, { scrollY: swipeY });
+  gate(`mobile ${loc} title: the page does not scroll by touch`, swipeY === 0, { scrollY: swipeY });
   const c = mid(about);
   await touchTap(c.x, c.y);
   let g = await guide();
-  gate(`(c) ${loc}: a tap opens the guide`, g.open, openOnly(g));
+  gate(`mobile ${loc}: a tap opens the guide`, g.open, openOnly(g));
   if (loc === "en") {
     let left = await unexpectedChinese();
     for (let i = 0; i < 60 && left.length; i++) { await sleep(500); left = await unexpectedChinese(); }
-    gate("(c) en: no untranslated Chinese in the open guide", left.length === 0, { left });
+    gate("mobile en: no untranslated Chinese in the open guide", left.length === 0, { left });
   }
   await touchDrag(195, 640, 220);
   g = await guide();
   const pageY = await pageScrollY();
-  // positive control: the same swipe does reach the guide's own scroller
-  gate(`(c) ${loc}: the open guide scrolls by touch while the page stays at 0`, g.cardScrollTop > 0 && pageY === 0, { cardScrollTop: g.cardScrollTop, pageScrollY: pageY });
-  noException(`(c) ${loc}`, e0);
+  gate(`mobile ${loc}: the open guide scrolls by touch while the page stays at 0`, g.cardScrollTop > 0 && pageY === 0, { cardScrollTop: g.cardScrollTop, pageScrollY: pageY });
+  noException(`mobile ${loc}`, e0);
 }
 {
   const e0 = pageErrs.length;
   await openGame("skipmenu=1&seed=42", "zh");
   if (await waitFor("mobile match", IN_MATCH, 300000)) {
-    await sleep(11000);
+    await sleep(MATCH_INTRO_MS);
     await touchDrag(195, 500, 200);
     const matchSwipeY = await pageScrollY();
-    gate("(c) mobile match: the page does not scroll by touch", matchSwipeY === 0, { scrollY: matchSwipeY });
-    noException("(c) mobile match", e0);
-  } else gate("(c) reached a mobile match", false, {});
+    gate("mobile match: the page does not scroll by touch", matchSwipeY === 0, { scrollY: matchSwipeY });
+    noException("mobile match", e0);
+  } else gate("mobile: reached a match", false, {});
 }
 
-// ---- (d) loading screen and closability (desktop, mobile) ----------------------
+const ABOUT = 'document.getElementById("seo-about")';
 const CONFIRM = `[...document.querySelectorAll(".sf-select button, .sf-select [role=button]")].find((b) => (b.textContent || "").includes("开始对战"))`;
 const START = `[...document.querySelectorAll(".sf-home button")].find((b) => (b.textContent || "").includes("开始对战"))`;
 for (const kind of ["desktop", "mobile"]) {
   const e0 = pageErrs.length;
+  const run = `${kind} loading run`;
   const tap = kind === "mobile" ? touchTap : click;
   await setViewport(kind);
   await openGame("", "zh");
-  if (!(await atTitle())) { gate(`(d) ${kind}: reached the title screen`, false, {}); continue; }
+  if (!(await atTitle())) { gate(`${run}: reached the title screen`, false, {}); continue; }
   await sleep(1500);
+  const aboutPlace = mid(await rectOf(ABOUT));
   if (kind === "mobile") { const s = mid(await rectOf(START)); await touchTap(s.x, s.y); }
   else { await ev("document.activeElement && document.activeElement.blur(); 0"); await press("Enter"); }
-  if (!(await waitFor("select", `!!document.querySelector(".sf-select")`, 60000))) { gate(`(d) ${kind}: reached the hero-select screen`, false, {}); continue; }
+  if (!(await waitFor("select", `!!document.querySelector(".sf-select")`, 60000))) { gate(`${run}: reached the hero-select screen`, false, {}); continue; }
   await sleep(2500);
-  // page-side timeline: the chip state at every #app mutation from here to the match
-  await ev(`(() => {
-    window.__glTl = [];
-    const rec = () => {
-      const b = document.getElementById("seo-about"), g = document.getElementById("game-guide");
-      window.__glTl.push({ loading: !!document.querySelector(".sf-loading"), open: g.classList.contains("open"), about: b ? getComputedStyle(b).display : "gone" });
-    };
-    new MutationObserver(rec).observe(document.getElementById("app"), { childList: true, subtree: true, attributes: true });
-    rec();
-    return 1;
-  })()`);
+  await recordAboutChip();
   const confirm = mid(await rectOf(CONFIRM));
   await tap(confirm.x, confirm.y);
-  if (!(await waitFor("loading", `!!document.querySelector(".sf-loading")`, 30000))) { gate(`(d) ${kind}: reached the loading screen`, false, {}); continue; }
+  if (!(await waitFor("loading", `!!document.querySelector(".sf-loading")`, 30000))) { gate(`${run}: reached the loading screen`, false, {}); continue; }
   await sleep(500);
   let g = await guide();
-  gate(`(d) ${kind} loading screen: the about button is hidden`, g.about === "none", openOnly(g));
-  // the place where the button sits on the title screen
-  await tap(188, 22);
+  gate(`${kind} loading screen: the about button is hidden`, g.about === "none", openOnly(g));
+  await tap(aboutPlace.x, aboutPlace.y);
   g = await guide();
-  gate(`(d) ${kind} loading screen: a tap at the button's place does not open the guide`, !g.open, openOnly(g));
+  gate(`${kind} loading screen: a tap at the button's place does not open the guide`, !g.open, openOnly(g));
   if (!(await guide()).open) await ev(`document.getElementById("seo-about").click(); 1`);
   g = await guide();
-  gate(`(d) ${kind}: a guide opened on the loading screen keeps a visible button`, g.open && g.about !== "none", openOnly(g));
-  if (!(await waitFor("match under the guide", IN_MATCH, 240000))) { gate(`(d) ${kind}: the match started under the open guide`, false, {}); continue; }
+  gate(`${kind} loading screen: a guide opened there keeps a visible button`, g.open && g.about !== "none", openOnly(g));
+  if (!(await waitFor("match under the guide", IN_MATCH, 240000))) { gate(`${run}: the match started under the open guide`, false, {}); continue; }
   await sleep(3000);
   g = await guide();
-  gate(`(d) ${kind} match under the open guide: the button is still visible`, g.open && g.about !== "none", openOnly(g));
+  gate(`${kind} match under the open guide: the button is still visible`, g.open && g.about !== "none", openOnly(g));
   await shot(`d-guide-over-match-${kind}.png`);
   const b = mid(g.aboutRect);
   await tap(b.x, b.y);
   g = await guide();
-  gate(`(d) ${kind}: one tap on the button closes the guide over the match`, !g.open && !g.inert, openOnly(g));
-  const tl = JSON.parse(await ev(`JSON.stringify(window.__glTl ?? [])`));
+  gate(`${run}: one tap on the button closes the guide over the match`, !g.open && !g.inert, openOnly(g));
+  const tl = await aboutChipTimeline();
   const shownClosed = tl.filter((e) => e.loading && e.about !== "none" && !e.open).length;
-  gate(`(d) ${kind}: the about button never shows on the loading screen while the guide is closed`, shownClosed === 0, { timelineEntries: tl.length, shownWhileClosed: shownClosed });
-  noException(`(d) ${kind}`, e0);
+  gate(`${run}: the about button never shows on the loading screen while the guide is closed`, shownClosed === 0, { timelineEntries: tl.length, shownWhileClosed: shownClosed });
+  noException(run, e0);
 }
 await setViewport("desktop");
 

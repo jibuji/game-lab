@@ -35,13 +35,10 @@
     .sf-boot__fill { height: 100%; width: 0%; border-radius: 2px;
       background: linear-gradient(90deg, #6fb7ff, #ffd98a); transition: width .25s ease; }
     .sf-boot__label { color: #6b7690; font-size: 12px; letter-spacing: .12em; }
-    body:has(.sf-select) > :is(a, #seo-about),
-    body:has(.sf-hud):not(:has(.sf-home, .sf-result)) > :is(a, #seo-about) { display: none; }
-    /* the loading screen mounts neither .sf-select nor .sf-hud, so the rules
-       above leave the button up there */
-    body:has(.sf-loading) > #seo-about { display: none; }
-    /* an open guide must keep its close control: touch has no Escape key */
-    body:has(#game-guide.open) > #seo-about { display: inline-block; }
+    body:has(.sf-select) > a,
+    body:has(.sf-hud):not(:has(.sf-home, .sf-result)) > a { display: none; }
+    #seo-about { display: none; }
+    body:has(#app:empty, .sf-home:not(.is-leaving), .sf-result, #game-guide.open) > #seo-about { display: inline-block; }
     .crawl-card { width: min(45rem, 92%); margin: 0 auto; padding: 32px 20px 48px;
       color: #dfe6f2; background: #070a14; font-size: 15px; line-height: 1.75; }
     .crawl-card h1 { margin: 0 0 10px; color: #e8ddc8; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; }
