@@ -91,8 +91,9 @@ node site/build.mjs && npx serve site/dist   # local preview
 ```
 
 `site/build.mjs` installs deps (`npm ci`, skipped when `node_modules` exists,
-with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`) and builds each game into
-`site/dist/games/<name>/`:
+with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`), runs the i18n coverage check of
+the game when its `package.json` has an `i18n` script (all eight games have
+one), and builds each game into `site/dist/games/<name>/`:
 
 | Games | Toolchain | Hub build treatment |
 |---|---|---|
@@ -122,6 +123,8 @@ deployed). Self-hosted faces in `site/fonts/` are copied to `site/dist/fonts/`.
 
 **CI (default)** — `.github/workflows/deploy-site.yml`: push to `master`
 touching `site/**`, `games/**`, or the workflow redeploys automatically.
+The workflow runs only `node site/build.mjs`, so a failed i18n check (see
+Build) stops the deploy.
 
 Required repo secrets (Settings → Secrets and variables → Actions):
 - `CLOUDFLARE_API_TOKEN` — token with **Cloudflare Pages: Edit**
