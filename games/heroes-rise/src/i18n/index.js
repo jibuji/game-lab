@@ -26,12 +26,11 @@
  *        what makes `敌方${z0(heroId)}` come out as "Enemy Fan Kuai · Tank"
  *        rather than half-zh soup.
  *
- *   Canvas-baked text cannot be walked; the only canvas-baked UI string is the
- *   level-up floater in src/view/overlayGen.ts, which goes through tr()
- *   instead (see that one-line edit). The minimap labels are SVG/DOM text
- *   nodes, so the normal pass covers them. CSS `content` strings cannot be
- *   walked either; the one that exists (对手难度 · ) is swapped by an
- *   injected CSS rule below.
+ *   Canvas-baked text cannot be walked; the canvas strings in
+ *   src/view/overlayGen.ts go through tr() instead. The minimap labels are
+ *   SVG/DOM text nodes, so the normal pass covers them. CSS `content`
+ *   strings cannot be walked either; the one that exists (对手难度 · ) is
+ *   swapped by an injected CSS rule below.
  *
  * LOCALE RESOLUTION — shared site-wide (hub + every game), canonical order:
  *   1. localStorage["gl.locale"] — an explicit choice beats detection.
@@ -40,24 +39,18 @@
  *   3. "en" — the catch-all.
  *
  * MISSING KEYS ARE A BUG, NOT A BLANK SPACE — t() of an unknown key returns
- * the key and records it; tools/i18n-check.mjs proves the dictionary covers
- * every zh literal the generated UI can show, so an untranslated screen fails
- * the build instead of shipping.
+ * the key; tools/i18n-check.mjs proves that the dictionary covers every zh
+ * literal the generated UI can show. `npm run i18n` runs it.
  */
 
 import enChrome from "./locales/en.js";
 import zhChrome from "./locales/zh.js";
 import { COPY_EN, COPY_ZH } from "./generated-copy.js";
 
-/* Shared site-wide (hub + every game), so one click follows the player. */
 const STORAGE_KEY = "gl.locale";
 
 const CHROME_ZH = { ...zhChrome, ...COPY_ZH };
 const CHROME_EN = { ...enChrome, ...COPY_EN };
-
-/* ------------------------------------------------------------------ */
-/* locale state                                                        */
-/* ------------------------------------------------------------------ */
 
 let current = "en";
 const listeners = new Set();
@@ -74,9 +67,7 @@ function readStored() {
 function writeStored(code) {
   try {
     window.localStorage.setItem(STORAGE_KEY, code);
-  } catch {
-    /* private mode: the choice still works for this session */
-  }
+  } catch {}
 }
 
 export function detectLocale(tags = null) {
@@ -109,8 +100,7 @@ export function t(key, params) {
 /**
  * Localize a zh string for non-DOM surfaces (canvas-baked sprites). Accepts
  * the zh template with {1}..{9} slots plus the substitutions, or a plain zh
- * string with no slots. Unknown strings pass through untouched — a miss here
- * is visible in a capture, and tools/i18n-check.mjs guards the templates.
+ * string with no slots. Unknown strings pass through untouched.
  */
 export function tr(zh, ...subs) {
   if (current !== "en") {
@@ -150,12 +140,9 @@ export function setLocale(code, { persist = true } = {}) {
 
 const keyOf = (text) => text.trim();
 
-/** zh -> en for full-node text. */
 const exactZh2En = new Map();
-/** zh template -> en template. */
 const templateEn = new Map();
-/** compiled patterns, longest zh first so "已有{1} · 稍后升级" wins over "已有{1}". */
-let patternsZh = [];
+let patternsLongestFirst = [];
 
 function buildMaps() {
   exactZh2En.clear();
@@ -173,17 +160,13 @@ function buildMaps() {
     const zhT = keyOf(zh);
     if (!exactZh2En.has(zhT)) exactZh2En.set(zhT, enV);
   }
-  // Slots are named captures: {1}..{9} and the skill-desc names
-  // ({damage}, {adRatio%}, …) compile alike; captures are labelled by the
-  // zh slot names so en slots resolve by name, not by position.
   const slotNames = (tpl) => [...tpl.matchAll(/\{([^{}]+)\}/g)].map((m) => m[1]);
   const compile = (tpl) => {
-    // mask {name} slots so the escape pass cannot touch their braces
-    const masked = tpl.replace(/\{([^{}]+)\}/g, "\u0000$1\u0000");
-    const esc = masked.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const slotsMasked = tpl.replace(/\{([^{}]+)\}/g, "\u0000$1\u0000");
+    const esc = slotsMasked.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp("^" + esc.replace(/\u0000([^\u0000]+)\u0000/g, "([\\s\\S]*?)") + "$");
   };
-  patternsZh = tplZh
+  patternsLongestFirst = tplZh
     .filter(([zh]) => /\{[^{}]+\}/.test(zh))
     .map(([zh, enV]) => ({ re: compile(keyOf(zh)), slots: slotNames(zh), en: enV, zh }))
     .sort((a, b) => b.zh.length - a.zh.length);
@@ -191,18 +174,18 @@ function buildMaps() {
 
 const CJK = /[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]/;
 
-/** Try to translate one trimmed string recursively (captures inside). Depth 2
- *  lets compound captures resolve (我方+上路+一塔 in one label). */
-function xlate(text, depth = 0) {
+const MAX_CAPTURE_DEPTH = 2;
+
+function translateText(text, captureDepth = 0) {
   const exact = exactZh2En.get(text);
   if (exact !== undefined) return exact;
-  if (depth >= 2) return null;
-  for (const p of patternsZh) {
+  if (captureDepth >= MAX_CAPTURE_DEPTH) return null;
+  for (const p of patternsLongestFirst) {
     const m = text.match(p.re);
     if (!m) continue;
     const subs = {};
     m.slice(1).forEach((cap, i) => {
-      subs[p.slots[i]] = xlate(keyOf(cap), depth + 1) ?? cap;
+      subs[p.slots[i]] = translateText(keyOf(cap), captureDepth + 1) ?? cap;
     });
     return p.en.replace(/\{([^{}]+)\}/g, (tok, name) => subs[name] ?? tok);
   }
@@ -218,7 +201,6 @@ function textNodes(root, isCandidate) {
     acceptNode(node) {
       const parent = node.parentNode;
       if (!parent || SKIP_TAGS.has(parent.nodeName)) return NodeFilter.FILTER_REJECT;
-      // our own chip must never be walked
       if (parent.closest?.(".sf-lang-chip")) return NodeFilter.FILTER_REJECT;
       return isCandidate(node.nodeValue ?? "") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     },
@@ -235,7 +217,7 @@ function toEn(root) {
     const trail = original.match(/\s*$/)[0];
     const body = keyOf(original);
     if (!body) continue;
-    const swap = xlate(body);
+    const swap = translateText(body);
     if (swap !== null && swap !== body) {
       const targetLead = swap.match(/^\s*/)[0];
       const targetTrail = swap.match(/\s*$/)[0];
@@ -249,7 +231,7 @@ function toEn(root) {
       if (!v) continue;
       const body = keyOf(v);
       if (!body) continue;
-      const swap = xlate(body);
+      const swap = translateText(body);
       if (swap !== null && swap !== body) {
         let saved = zhAttrByNode.get(el);
         if (!saved) zhAttrByNode.set(el, (saved = new Map()));
@@ -280,10 +262,6 @@ function translateDocument() {
   (current === "en" ? toEn : restoreZh)(document.body);
 }
 
-/* ------------------------------------------------------------------ */
-/* document chrome: lang, title, meta description                      */
-/* ------------------------------------------------------------------ */
-
 export function applyDocumentLang() {
   const html = document.documentElement;
   html.lang = current === "zh" ? "zh-CN" : "en";
@@ -296,8 +274,6 @@ export function applyDocumentLang() {
   }
 }
 
-/* The one CSS `content` string in the UI (hero-select difficulty caption).
- * Text walking cannot reach pseudo-elements; swap it with a rule instead. */
 const CSS_ID = "sf-i18n-css";
 function applyCssOverrides() {
   let style = document.getElementById(CSS_ID);
@@ -319,10 +295,6 @@ function applyCssOverrides() {
   const diff = current === "en" ? `html[data-locale="en"] .sf-select__diff-desc::before { content: "Opponent difficulty · "; }` : "";
   style.textContent = chipCss + diff;
 }
-
-/* ------------------------------------------------------------------ */
-/* the 中 / EN chip in the settings panel footer                        */
-/* ------------------------------------------------------------------ */
 
 function makeChip() {
   const chip = document.createElement("div");
@@ -362,20 +334,12 @@ function updateChips() {
   for (const chip of document.querySelectorAll(".sf-lang-chip")) updateChip(chip);
 }
 
-/* The settings footer is built by the generated ny()/wH() panel each time a
- * settings dialog opens (menu settings, match pause). Rather than editing
- * generated code, the observer below injects the chip whenever a fresh
- * .sf-settings__foot mounts. */
 function injectChips(root) {
   for (const foot of root.querySelectorAll(".sf-settings__foot")) {
     if (foot.querySelector(".sf-lang-chip")) continue;
     foot.prepend(makeChip());
   }
 }
-
-/* ------------------------------------------------------------------ */
-/* live DOM: MutationObserver over the whole app                       */
-/* ------------------------------------------------------------------ */
 
 let scheduled = false;
 function schedulePass() {
@@ -407,10 +371,6 @@ const observer = new MutationObserver((mutations) => {
     }
   }
 });
-
-/* ------------------------------------------------------------------ */
-/* init — runs at import, before the app builds its first screen       */
-/* ------------------------------------------------------------------ */
 
 export function initLocale(override) {
   current = override === "zh" || override === "en" ? override : resolveInitialLocale();
