@@ -1,0 +1,48 @@
+{
+  "kind": "contact",
+  "slug": "contact",
+  "updated": "2026-11-29",
+  "title": { "zh": "联系我们：反馈问题与建议｜game-lab", "en": "Contact game-lab: report a problem or send an idea" },
+  "description": { "zh": "联系 game-lab：在任意游戏页面右下角点「反馈」，告诉我们哪里不对、希望加什么。这里说明怎么提、提交后会发生什么。", "en": "How to reach game-lab: use the feedback button at the bottom right of any game page to report a problem or suggest an idea. What to write and what happens next." },
+  "h1": { "zh": "联系我们", "en": "Contact" },
+  "lead": { "zh": "发现问题或有建议，最直接的办法是在游戏页面里点「反馈」。这一页说明怎么提、怎么写更有用，以及提交之后会发生什么。", "en": "To report a problem or suggest an idea, use the feedback button on a game page. This page says how to send one, how to make it useful, and what happens after you do." },
+  "sections": [
+    {
+      "id": "send",
+      "h2": { "zh": "怎么发反馈", "en": "How to send feedback" },
+      "blocks": [
+        {
+          "ol": [{ "zh": "打开任意一款游戏的页面，比如<a href=\"/games/zombie-attack/\">草坪防守</a>。", "en": "Open any game page, for example <a href=\"/games/zombie-attack/\">Zombie Attack</a>." }, { "zh": "点页面右下角的「反馈」按钮。", "en": "Click the feedback button at the bottom right of the page." }, { "zh": "选「报问题」或「提建议」。", "en": "Choose report a bug or suggest an idea." }, { "zh": "写清楚发生了什么，点「发送反馈」。", "en": "Write what happened, then click send." }]
+        },
+        { "p": { "zh": "提交时会自动附上游戏名称、界面语言、页面网址、屏幕大小和浏览器信息，你不用自己抄这些。同一网络每小时最多发送 6 条。", "en": "The game name, interface language, page URL, screen size, and browser are attached automatically, so you do not need to copy them. One network can send up to 6 messages an hour." } }
+      ]
+    },
+    {
+      "id": "write",
+      "h2": { "zh": "怎么写更有用", "en": "What makes a report useful" },
+      "blocks": [
+        { "p": { "zh": "一条好的反馈能让我们照着做一遍就复现问题。三句话就够：", "en": "A good report lets us reproduce the problem on the first try. Three sentences are enough:" } },
+        {
+          "ul": [{ "zh": "你在做什么：玩到哪一关、开的是哪张赛道、按了哪个键。", "en": "What you were doing: which level, which track, which key you pressed." }, { "zh": "发生了什么：看到了什么，和你的预期差在哪里。", "en": "What happened: what you saw, and how it differed from what you expected." }, { "zh": "怎么再触发一次：如果问题不是每次都出现，写下你重复出来的办法。", "en": "How to trigger it again: if it does not happen every time, write down how you got it to repeat." }]
+        },
+        { "p": { "zh": "提建议的话，说清楚你希望改成什么样、为什么，比只说「不好玩」有用得多。", "en": "For an idea, say what you want changed and why. That is far more useful than a note that a game is not fun." } }
+      ]
+    },
+    {
+      "id": "next",
+      "h2": { "zh": "提交之后", "en": "After you send it" },
+      "blocks": [
+        { "p": { "zh": "每条反馈都会记进我们的问题清单，只有站点维护者能看到。我们按影响面的大小排顺序处理：让游戏卡住或无法开始的问题优先，其次是平衡和手感，最后是新功能。", "en": "Every message goes onto our issue list, which only the site maintainers can see. We work by impact: a problem that stops a game from starting or traps a player comes first, then balance and feel, then new features." } },
+        { "note": { "zh": "反馈是单向的，我们没法回复你，所以请不要在反馈里留下邮箱、电话等个人信息。修好的改动会体现在<a href=\"/about.html\">更新记录</a>里。", "en": "Feedback is one way. We cannot reply to you, so please do not leave an email address, phone number, or other personal details in a message. Fixes show up in the <a href=\"/about.html\">update history</a>." } }
+      ]
+    },
+    {
+      "id": "first",
+      "h2": { "zh": "发送之前", "en": "Before you send" },
+      "blocks": [
+        { "p": { "zh": "一些常见疑问在攻略页里已经有答案，比如操作方法、进度保存在哪里、手机能不能玩。可以先看<a href=\"/guides/\">攻略与玩法说明</a>。", "en": "Some common questions are already answered in the guides, such as the controls, where progress is saved, and whether a phone can play. Start with the <a href=\"/guides/\">guides</a>." } },
+        { "p": { "zh": "如果游戏打不开，先确认浏览器支持 WebGL，再刷新页面。有关隐私和数据的疑问看<a href=\"/privacy.html\">隐私政策</a>。", "en": "If a game does not open, check that your browser supports WebGL, then reload the page. For questions about privacy and data, see the <a href=\"/privacy.html\">privacy policy</a>." } }
+      ]
+    }
+  ]
+}

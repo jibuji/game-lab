@@ -1,0 +1,90 @@
+{
+  "kind": "about",
+  "slug": "about",
+  "updated": "2026-11-29",
+  "title": { "zh": "关于 game-lab：八款原创浏览器小游戏｜tot.hk", "en": "About game-lab: eight original browser games on tot.hk" },
+  "description": { "zh": "game-lab 是 tot.hk 上的免费浏览器小游戏站：八款原创游戏，免安装、无账号，持续更新。这里说明它是什么、游戏怎么做、需要什么设备。", "en": "game-lab is a free browser-game site on tot.hk: eight original games, nothing to install, no account, updated regularly. What it is, how the games are made, and what you need to play." },
+  "h1": { "zh": "关于 game-lab", "en": "About game-lab" },
+  "lead": { "zh": "game-lab 是一个浏览器小游戏站：八款原创游戏，打开网页就能玩，不收费，也不用注册。这一页说明它是什么、游戏怎么做出来、怎么更新，以及你需要准备什么。", "en": "game-lab is a browser-game site: eight original games that open in a tab, free and with no sign-up. This page says what it is, how the games are made and updated, and what you need to play." },
+  "sections": [
+    {
+      "id": "what",
+      "h2": { "zh": "game-lab 是什么", "en": "What game-lab is" },
+      "blocks": [
+        { "p": { "zh": "game-lab 把八款为浏览器从头制作的小游戏放在同一个站里。每款游戏有自己的页面，点开就在当前标签页开始，不用下载安装包，也没有启动器。", "en": "game-lab keeps eight small games, each built for the browser from scratch, on one site. Every game has its own page and starts in the tab you are in. There is no installer and no launcher." } },
+        { "p": { "zh": "类型各不相同：塔防、牌组、竞速、枪战、MOBA、骑行、弹射射击。它们的共同点只有三个：免费、免账号、电脑和手机都能玩。每款游戏都有一页攻略，讲操作、规则和技巧。", "en": "The genres differ: tower defense, a deck-builder, racing, a shooter, a MOBA, a bike ride, a ricochet shooter. They share three things only: they are free, they need no account, and they run on a computer and on a phone. Each game has a guide page with its controls, rules, and tips." } },
+        {
+          "table": {
+            "caption": { "zh": "八款游戏", "en": "The eight games" },
+            "head": [{ "zh": "游戏", "en": "Game" }, { "zh": "类型", "en": "Genre" }, { "zh": "一句话", "en": "In one line" }, { "zh": "攻略", "en": "Guide" }],
+            "rows": [
+              [{ "zh": "<a href=\"/games/zombie-attack/\">草坪防守</a>", "en": "<a href=\"/games/zombie-attack/\">Zombie Attack</a>" }, { "zh": "塔防", "en": "Tower defense" }, { "zh": "九列五行的草坪，十三种植物，先种向日葵。", "en": "A lawn of nine columns and five rows, thirteen plants, sunflowers first." }, { "zh": "<a href=\"/guides/zombie-attack/\">草坪防守攻略</a>", "en": "<a href=\"/guides/zombie-attack/\">Zombie Attack guide</a>" }],
+              [{ "zh": "<a href=\"/games/spirehold/\">Spirehold</a>", "en": "<a href=\"/games/spirehold/\">Spirehold</a>" }, { "zh": "塔防牌组", "en": "Deck-building defense" }, { "zh": "牌在手里，路在地上，守住就赢。", "en": "A deck in your hand and a path on the ground. Hold it to win." }, { "zh": "<a href=\"/guides/spirehold/\">Spirehold 攻略</a>", "en": "<a href=\"/guides/spirehold/\">Spirehold guide</a>" }],
+              [{ "zh": "<a href=\"/games/tank-rally/\">坦克拉力</a>", "en": "<a href=\"/games/tank-rally/\">Tank Rally</a>" }, { "zh": "竞速", "en": "Racing" }, { "zh": "六辆坦克跑三圈，先冲线的赢。", "en": "Six tanks, three laps. First across the line wins." }, { "zh": "<a href=\"/guides/tank-rally/\">坦克拉力攻略</a>", "en": "<a href=\"/guides/tank-rally/\">Tank Rally guide</a>" }],
+              [{ "zh": "<a href=\"/games/heroes-rise/\">英雄崛起</a>", "en": "<a href=\"/games/heroes-rise/\">Heroes Rise</a>" }, { "zh": "5v5 MOBA", "en": "5v5 MOBA" }, { "zh": "一名玩家与九个 AI 的三路对决。", "en": "A 5v5 on three lanes: you and nine AI." }, { "zh": "<a href=\"/guides/heroes-rise/\">英雄崛起攻略</a>", "en": "<a href=\"/guides/heroes-rise/\">Heroes Rise guide</a>" }],
+              [{ "zh": "<a href=\"/games/cargo-deck/\">货舱甲板</a>", "en": "<a href=\"/games/cargo-deck/\">Cargo Deck</a>" }, { "zh": "第一人称枪战", "en": "First-person shooter" }, { "zh": "货轮甲板上的团队对枪。", "en": "A team gunfight on a cargo ship's deck." }, { "zh": "<a href=\"/guides/cargo-deck/\">货舱甲板攻略</a>", "en": "<a href=\"/guides/cargo-deck/\">Cargo Deck guide</a>" }],
+              [{ "zh": "<a href=\"/games/drift-circuit/\">漂移环道</a>", "en": "<a href=\"/games/drift-circuit/\">Drift Circuit</a>" }, { "zh": "漂移竞速", "en": "Drift racing" }, { "zh": "四条赛道，从夜城到雪原。", "en": "Four tracks, from a night city to snow." }, { "zh": "<a href=\"/guides/drift-circuit/\">漂移环道攻略</a>", "en": "<a href=\"/guides/drift-circuit/\">Drift Circuit guide</a>" }],
+              [{ "zh": "<a href=\"/games/pelican-bike/\">鹈鹕骑自行车</a>", "en": "<a href=\"/games/pelican-bike/\">Pelican Bike</a>" }, { "zh": "3D 骑行", "en": "3D bike ride" }, { "zh": "一只系着红围巾的白鹈鹕沿海岸骑车。", "en": "A white pelican in a red scarf rides along the coast." }, { "zh": "<a href=\"/guides/pelican-bike/\">鹈鹕骑自行车攻略</a>", "en": "<a href=\"/guides/pelican-bike/\">Pelican Bike guide</a>" }],
+              [{ "zh": "<a href=\"/games/bounce-hero/\">弹射小英雄</a>", "en": "<a href=\"/games/bounce-hero/\">Bounce Hero</a>" }, { "zh": "弹射射击", "en": "Ricochet shooter" }, { "zh": "按住瞄准，松手才射出，弹丸撞墙反弹。", "en": "Hold to aim, release to fire. The shot bounces off walls." }, { "zh": "<a href=\"/guides/bounce-hero/\">弹射小英雄攻略</a>", "en": "<a href=\"/guides/bounce-hero/\">Bounce Hero guide</a>" }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "how",
+      "h2": { "zh": "游戏怎么做出来的", "en": "How the games are made" },
+      "blocks": [
+        { "p": { "zh": "八款游戏都直接运行在浏览器里。3D 画面用 three.js 通过 WebGL 实时渲染，对局在浏览器本地计算，游戏过程中不需要连接对局服务器。", "en": "All eight games run directly in the browser. The 3D scenes are rendered in real time with three.js over WebGL. A match is computed on your own device, so play does not depend on a game server." } },
+        { "p": { "zh": "很多内容不是画好、录好再放进游戏的，而是在运行时生成的：<a href=\"/games/pelican-bike/\">鹈鹕骑自行车</a>的鹈鹕模型、围巾布料、海浪、昼夜和音乐全部实时生成，没有一张外部贴图；<a href=\"/games/tank-rally/\">坦克拉力</a>的音效和地面纹理在运行时合成；<a href=\"/games/cargo-deck/\">货舱甲板</a>的音效也是程序化合成的。", "en": "A lot of the content is not drawn or recorded in advance. It is generated while the game runs: in <a href=\"/games/pelican-bike/\">Pelican Bike</a> the pelican model, the cloth scarf, the waves, the day-night cycle and the music are all generated in real time, with no external texture; in <a href=\"/games/tank-rally/\">Tank Rally</a> the sound effects and the ground textures are synthesized at runtime; <a href=\"/games/cargo-deck/\">Cargo Deck</a> synthesizes its sound effects the same way." } },
+        { "p": { "zh": "整个网站是静态站，托管在 Cloudflare Pages 上。除了接收反馈的接口，没有任何后端服务；游戏不要求登录，进度和成绩也不会上传。", "en": "The whole site is static and hosted on Cloudflare Pages. Apart from the endpoint that receives feedback, there is no back end. No game asks you to log in, and progress and scores are never uploaded." } }
+      ]
+    },
+    {
+      "id": "play",
+      "h2": { "zh": "怎么玩，需要准备什么", "en": "How to play, and what you need" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "运行条件", "en": "What you need" },
+            "head": [{ "zh": "项目", "en": "Item" }, { "zh": "说明", "en": "Details" }],
+            "rows": [
+              [{ "zh": "浏览器", "en": "Browser" }, { "zh": "需要支持 WebGL 的现代浏览器。我们在桌面 Chromium 内核的浏览器上测试最多；其他浏览器一般也能运行，遇到问题请告诉我们。", "en": "A current browser with WebGL. We test most on desktop browsers with the Chromium engine. Other browsers usually run the games too; tell us if one does not." }],
+              [{ "zh": "设备", "en": "Device" }, { "zh": "电脑用键盘和鼠标，手机和平板用触屏。草坪防守在手机上横屏更舒适。", "en": "A computer with keyboard and mouse, or a phone or tablet with a touch screen. Zombie Attack is more comfortable in landscape on a phone." }],
+              [{ "zh": "网络", "en": "Network" }, { "zh": "打开页面和加载游戏需要联网，首次加载要下载游戏的程序和素材。", "en": "You need a connection to open a page and load a game. The first load downloads the game's code and assets." }],
+              [{ "zh": "费用与账号", "en": "Cost and account" }, { "zh": "全部免费，不用注册或登录。页面含 Google 广告。", "en": "Everything is free. There is no sign-up and no login. Pages include Google ads." }],
+              [{ "zh": "进度", "en": "Progress" }, { "zh": "进度和成绩保存在你自己的浏览器里，换设备或清除浏览器数据后不会保留。", "en": "Progress and scores are kept in your own browser. They do not carry over to another device and are gone when you clear browser data." }],
+              [{ "zh": "语言", "en": "Language" }, { "zh": "中文和英文可随时切换，选择记在本机，全站通用。", "en": "Switch between Chinese and English at any time. The choice is kept on your device and applies to the whole site." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "updates",
+      "h2": { "zh": "更新记录", "en": "Update history" },
+      "blocks": [
+        { "p": { "zh": "游戏一直在改：修问题、调平衡、补功能。下面是站点层面的主要节点，各游戏的细节改动见对应攻略页。", "en": "The games keep changing: fixes, balance, and features. These are the main milestones for the site. For changes inside one game, see its guide." } },
+        {
+          "ul": [
+            { "zh": "<strong>2026-11-28</strong> 英雄崛起：首页和结算屏的返回入口、英文文案和界面细节的一批修复。", "en": "<strong>2026-11-28</strong> Heroes Rise: a batch of fixes to the back link on the home and result screens, the English text, and interface details." },
+            { "zh": "<strong>2026-11-16</strong> 第八款游戏英雄崛起上线。", "en": "<strong>2026-11-16</strong> The eighth game, Heroes Rise, ships." },
+            { "zh": "<strong>2026-11-12</strong> 尖塔要塞：每清完一波可以选一张牌作奖励，塔可以升级和出售；弹射小英雄：暂停和复活倒计时的修复。", "en": "<strong>2026-11-12</strong> Spirehold: a card reward after each cleared wave, and upgrade or sell for towers. Bounce Hero: fixes to pause and the revive countdown." },
+            { "zh": "<strong>2026-11-10</strong> 草坪防守、坦克拉力、货舱甲板、弹射小英雄的一批问题修复。", "en": "<strong>2026-11-10</strong> A batch of fixes across Zombie Attack, Tank Rally, Cargo Deck, and Bounce Hero." },
+            { "zh": "<strong>2026-10-31</strong> 每个游戏页面加入「反馈」按钮。", "en": "<strong>2026-10-31</strong> Every game page gets a feedback button." },
+            { "zh": "<strong>2026-10-29</strong> 全站中英双语，站点迁到 tot.hk。", "en": "<strong>2026-10-29</strong> The whole site becomes bilingual, and moves to tot.hk." },
+            { "zh": "<strong>2026-10-03</strong> game-lab 开始，第一批游戏入库。", "en": "<strong>2026-10-03</strong> game-lab starts, with the first games in the repository." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "who",
+      "h2": { "zh": "谁在维护", "en": "Who runs it" },
+      "blocks": [
+        { "p": { "zh": "game-lab 由 jibuji 发起并维护，游戏和站点代码都在持续更新。发现问题或有建议，请看<a href=\"/contact.html\">联系我们</a>。", "en": "game-lab is started and maintained by jibuji. The games and the site code keep being updated. For a problem or an idea, see <a href=\"/contact.html\">Contact</a>." } },
+        { "p": { "zh": "页面上的广告由 Google AdSense 提供。我们保存哪些数据、广告如何使用 cookie，都写在<a href=\"/privacy.html\">隐私政策</a>里。", "en": "The ads on the pages come from Google AdSense. What we store and how ads use cookies is in the <a href=\"/privacy.html\">privacy policy</a>." } }
+      ]
+    }
+  ]
+}
