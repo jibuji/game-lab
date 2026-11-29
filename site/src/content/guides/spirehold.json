@@ -1,0 +1,213 @@
+{
+  "kind": "guide",
+  "slug": "spirehold",
+  "updated": "2026-11-29",
+  "title": { "zh": "尖塔要塞攻略：卡牌、四系塔与怪物图鉴｜game-lab", "en": "Spirehold guide: cards, the four towers and every enemy · game-lab" },
+  "description": { "zh": "尖塔要塞（Spirehold）攻略：全部卡牌的费用与效果、四系塔的三级数据和造价、九种怪物的血量与抗性、十二枚遗物，以及能量、格挡和路线图的规则。", "en": "The Spirehold guide: every card with its cost and effect, the four towers through all three levels, the nine enemies with their health and resistances, the twelve relics, and the rules for energy, block and the map." },
+  "h1": { "zh": "尖塔要塞攻略：卡牌、四系塔与怪物图鉴", "en": "Spirehold guide: cards, the four towers and every enemy" },
+  "lead": { "zh": "尖塔要塞把塔防和牌组构筑放在同一局里：怪物沿路推进，你用金币建塔拦截，再用手里的牌补上塔够不着的缺口。这一页列出全部卡牌、四系塔每一级的数据、每种怪物的特点，以及能量、格挡和路线图的规则。", "en": "Spirehold puts tower defense and a card deck in the same run. Monsters advance along a path, you spend gold on towers to stop them, and your cards cover what the towers cannot reach. This page lists every card, the four towers at each level, what each enemy does, and the rules for energy, block and the map." },
+  "sections": [
+    {
+      "id": "intro",
+      "h2": { "zh": "这是什么游戏", "en": "What the game is" },
+      "blocks": [
+        { "p": { "zh": "<a href=\"/games/spirehold/\">尖塔要塞</a>是塔防和牌组构筑的组合。怪物沿一条路一波波往前走，走到尽头就扣你的生命。你在路边的地基上建塔，塔自动开火；同时你每回合有一点能量，用来打出攻击、技能和能力牌。", "en": "<a href=\"/games/spirehold/\">Spirehold</a> combines tower defense with a card deck. Monsters march along a path in waves. Each one that reaches the end costs you lives. You build towers on plots beside the path and they fire by themselves. Each turn you also have energy to play attack, skill, and power cards." } },
+        { "p": { "zh": "它和纯塔防的区别在手牌。塔的位置决定它打得到谁，牌决定这一回合你救哪一路。两者要互相接应：塔在弯道口减速，牌再把漏过来的怪推开或冻住。守不住的局，多半是牌和塔各打各的。", "en": "The hand is what makes it different from plain tower defense. A tower's position decides what it can hit. Your cards decide which part of the line you save this turn. The two have to back each other up: towers slow the monsters at a bend, and cards shove or freeze the ones that get through. A run usually fails when the cards and the towers work alone." } },
+        { "p": { "zh": "一局分三幕，每幕是一张路线图，尽头是首领。游戏免费，不用注册，在电脑浏览器里打开页面就能玩。", "en": "A run has three acts. Each act is a map of routes that ends with a boss. The game is free, needs no account, and plays in a desktop browser." } }
+      ]
+    },
+    {
+      "id": "controls",
+      "h2": { "zh": "操作", "en": "Controls" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "全部操作都用鼠标", "en": "Everything is done with the mouse" },
+            "head": [{ "zh": "动作", "en": "Action" }, { "zh": "怎么操作", "en": "How" }],
+            "rows": [
+              [{ "zh": "打出牌", "en": "Play a card" }, { "zh": "点一下手牌。需要目标的牌，再点一个敌人；没有目标的牌直接生效。", "en": "Click a card in your hand. A card that needs a target then asks you to click an enemy. The others resolve at once." }],
+              [{ "zh": "取消手里拿着的牌", "en": "Put a card back" }, { "zh": "点鼠标右键，或按 <kbd>Esc</kbd>。", "en": "Right-click, or press <kbd>Esc</kbd>." }],
+              [{ "zh": "建塔", "en": "Build a tower" }, { "zh": "先点要建的那种塔，再点一块地基放下。右键或 <kbd>Esc</kbd> 取消。", "en": "Click the kind of tower you want, then click a plot to place it. Right-click or <kbd>Esc</kbd> cancels." }],
+              [{ "zh": "升级或出售塔", "en": "Upgrade or sell a tower" }, { "zh": "点已建成的塔，在弹出的面板里选「升级」或「出售」。", "en": "Click a built tower and choose upgrade or sell in its panel." }],
+              [{ "zh": "结束回合", "en": "End the turn" }, { "zh": "点「结束回合」。能量用不完也不会留到下一回合。", "en": "Click end turn. Energy you do not spend does not carry over." }],
+              [{ "zh": "暂停、加速、设置", "en": "Pause, speed, settings" }, { "zh": "界面上的三个图标。暂停时场上的输入全部锁住。", "en": "Three icons on the interface. While paused, input on the board is locked." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "basics",
+      "h2": { "zh": "上手：第一波之前做什么", "en": "First steps: before the first wave" },
+      "blocks": [
+        {
+          "ol": [{ "zh": "你开局有 20 点生命、3 点能量和 260 金币。起始牌组是 10 张：4 张打击、4 张防御、1 张电击、1 张虹吸，第一回合全部在手。", "en": "You start with 20 lives, 3 energy, and 260 gold. The starting deck has 10 cards: 4 Strike, 4 Defend, 1 Bolt, 1 Siphon. All of them are in your opening hand." }, { "zh": "先花 60 金币在靠近弯道口的地基上建一座守望者。它便宜，而且减速能让怪在别的塔面前多待一会儿。", "en": "Spend 60 gold on a Warden near a bend. It is cheap, and its slow keeps monsters in range of your other towers longer." }, { "zh": "第一波只有 6 只空壳。用打击和电击补伤害，不用急着防御。", "en": "The first wave is only 6 Husks. Add damage with Strike and Bolt. You do not need Defend yet." }, { "zh": "每清空一波可以选一张牌加入牌组，也可以跳过。前两波优先拿一张群攻，疾行者开始成群出现时用得上。", "en": "After each cleared wave you may add one card to your deck, or skip. Take a card that hits every enemy in the first two waves. You will need it when the Skitters arrive in groups." }, { "zh": "第 4 波起会出现飞蛾。只有奥术师打得到飞行单位，在它出现之前攒出 110 金币。", "en": "Moths appear from the fourth wave on. Only the Arcanist reaches flyers, so save 110 gold before then." }, { "zh": "能量每回合只有 3 点，打不完的牌不会留下。先想好这一回合要挡哪一路，再出牌。", "en": "You get 3 energy a turn, and unspent energy is lost. Decide which part of the line to hold this turn before you play." }]
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "h2": { "zh": "核心规则", "en": "The rules" },
+      "blocks": [
+        { "h3": { "zh": "回合与能量", "en": "Turns and energy" } },
+        { "p": { "zh": "一回合就是一波怪。清空这一波，回合结束，下一波开始。每回合开始时能量回满到 3 点，手牌上限 10 张。攻击、技能和能力牌都要花能量，打不出手的牌会变暗，点了会被弹回。", "en": "One turn is one wave. Clear the wave and the turn ends, and the next wave begins. Energy refills to 3 at the start of each turn. You can hold up to 10 cards. Attack, skill, and power cards all cost energy. A card you cannot pay for is veiled, and a rejected play shakes." } },
+        { "h3": { "zh": "格挡与生命", "en": "Block and lives" } },
+        { "p": { "zh": "怪物走到路的尽头，就扣你的生命，普通的扣 1 点，首领扣 3 点。回合结束时，手里的诅咒牌也会伤到你。这些伤害先扣格挡，格挡用完才扣生命。生命降到 0，这一局就结束。你一共有 20 点生命。", "en": "A monster that reaches the end of the path costs you lives: 1 for a regular enemy, 3 for a boss. At the end of a turn, a curse in your hand hurts you as well. Damage goes through block first and lives after. At zero lives the run is over. You have 20 lives." } },
+        { "h3": { "zh": "金币与塔", "en": "Gold and towers" } },
+        { "p": { "zh": "打死怪物有赏金，金币用来建塔和升级。四系塔各有两级升级，每一级侧重不同。塔可以出售，出售后空出地基。只有奥术师打得到飞行单位。", "en": "Kills pay a bounty. You spend gold on towers and upgrades. Each of the four towers has two upgrade levels, and each level leans a different way. A tower can be sold to free its plot. Only the Arcanist can hit flyers." } },
+        { "h3": { "zh": "路线图", "en": "The map" } },
+        { "p": { "zh": "每一幕是一张分叉的路线图，你自己选走哪条。节点有战斗、精英、事件、商店、宝箱、营火和首领。一共 12 段。开头一定是战斗；从首领往前数，依次是商店或营火、宝箱，再往前多半是精英。营火可以回复大约三分之一的生命，或者升级一张牌。打赢首领就进入下一幕，三幕打完获胜。", "en": "Each act is a map of branching routes, and you choose your way. The nodes are combat, elite, event, shop, treasure, rest, and boss. over 12 rows. The start is always combat. Counting back from the boss, you meet a shop or a rest, then a treasure, and most likely an elite before that. At a rest you heal about a third of your lives or upgrade a card. Beat the boss to descend to the next act. Clear all three acts to win." } },
+        { "note": { "zh": "遗物会改写规则：金币收益、每回合格挡、塔的伤害，都可能来自其中一枚。奖励界面里先读遗物的说明，再决定选哪个。", "en": "Relics rewrite the rules. Gold income, block each turn, or tower damage can all come from one of them. Read what a relic does before you choose it." } }
+      ]
+    },
+    {
+      "id": "reference",
+      "h2": { "zh": "卡牌一览", "en": "Every card" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "升级后的数值写在后面", "en": "Upgraded values come second" },
+            "head": [{ "zh": "卡牌", "en": "Card" }, { "zh": "费用", "en": "Cost" }, { "zh": "类型", "en": "Type" }, { "zh": "效果", "en": "Effect" }],
+            "rows": [
+              [{ "zh": "打击", "en": "Strike" }, { "zh": "1", "en": "1" }, { "zh": "攻击", "en": "Attack" }, { "zh": "造成 6 点伤害，升级后 9 点。", "en": "Deal 6 damage, 9 when upgraded." }],
+              [{ "zh": "电击", "en": "Bolt" }, { "zh": "1", "en": "1" }, { "zh": "攻击", "en": "Attack" }, { "zh": "造成 5 点伤害，施加 1 层易伤；升级后 7 点伤害、2 层易伤。", "en": "Deal 5 damage and apply 1 Vulnerable. Upgraded: 7 damage and 2 Vulnerable." }],
+              [{ "zh": "火球", "en": "Fireball" }, { "zh": "2", "en": "2" }, { "zh": "攻击", "en": "Attack" }, { "zh": "对所有敌人造成 11 点伤害，施加 2 层灼烧；升级后 15 点、3 层。", "en": "Deal 11 damage to all enemies and apply 2 Burn. Upgraded: 15 damage and 3 Burn." }],
+              [{ "zh": "黑火药弹", "en": "Black Grenade" }, { "zh": "1", "en": "1" }, { "zh": "攻击", "en": "Attack" }, { "zh": "对所有敌人造成 8 点伤害，并将其击退；升级后 11 点，击退更远。", "en": "Deal 8 damage to all enemies and shove them back. Upgraded: 11 damage and a longer shove." }],
+              [{ "zh": "防御", "en": "Defend" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "获得 5 点格挡，升级后 8 点。", "en": "Gain 5 Block, 8 when upgraded." }],
+              [{ "zh": "冰霜守卫", "en": "Frost Guard" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "获得 6 点格挡，并冻结最前方的敌人；升级后 9 点格挡。", "en": "Gain 6 Block and freeze the frontmost enemy. Upgraded: 9 Block." }],
+              [{ "zh": "虹吸", "en": "Siphon" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "造成 4 点伤害，获得 1 点能量；升级后 7 点伤害。打出它等于多了一张牌的余量。", "en": "Deal 4 damage and gain 1 energy. Upgraded: 7 damage. Playing it leaves room for one more card." }],
+              [{ "zh": "增援", "en": "Reinforce" }, { "zh": "2", "en": "2" }, { "zh": "能力", "en": "Power" }, { "zh": "获得 8 点格挡，本场战斗中所有塔伤害 +15%。", "en": "Gain 8 Block. All towers gain +15% damage this combat." }],
+              [{ "zh": "锈蚀", "en": "Rust" }, { "zh": "—", "en": "—" }, { "zh": "诅咒", "en": "Curse" }, { "zh": "无法打出。回合结束时，受到 2 点伤害。", "en": "Unplayable. At the end of your turn, take 2 damage." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "towers",
+      "h2": { "zh": "四系塔", "en": "The four towers" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "造价与每一级的变化", "en": "Cost and what each level adds" },
+            "head": [{ "zh": "塔", "en": "Tower" }, { "zh": "造价", "en": "Cost" }, { "zh": "基础数据", "en": "Base" }, { "zh": "升级", "en": "Upgrades" }],
+            "rows": [
+              [{ "zh": "守望者", "en": "Warden" }, { "zh": "60，升级 70 / 130", "en": "60, upgrades 70 / 130" }, { "zh": "物理 16 点，每 0.75 秒一发，射程 3.4。打最前面的目标，命中减速。", "en": "16 physical damage every 0.75 s, range 3.4. Hits the first target and chills it." }, { "zh": "二级伤害 22、更快、减速更久；三级双重弩矢。", "en": "Level 2: 22 damage, faster, a longer chill. Level 3: twin bolts." }],
+              [{ "zh": "烈焰术士", "en": "Pyromancer" }, { "zh": "95，升级 105 / 180", "en": "95, upgrades 105 / 180" }, { "zh": "火焰 26 点，每 1.25 秒一发，射程 3.1。打最强的目标，溅射并灼烧。", "en": "26 fire damage every 1.25 s, range 3.1. Hits the strongest target, with splash and burn." }, { "zh": "二级溅射范围更大；三级余烬黏在目标上灼烧 4 秒。", "en": "Level 2: a wider burst. Level 3: the ember sticks and burns for 4 s." }],
+              [{ "zh": "霜缚者", "en": "Frostbinder" }, { "zh": "85，升级 95 / 170", "en": "85, upgrades 95 / 170" }, { "zh": "冰霜 11 点，每秒两枚冰晶，射程 3.2。打最近的目标，命中冻结 1 秒。", "en": "11 frost damage, two shards a second, range 3.2. Hits the closest target and freezes it for 1 s." }, { "zh": "二级伤害 15、更快；三级三枚冰晶、双层冻结。", "en": "Level 2: 15 damage, faster. Level 3: three shards and two freezes." }],
+              [{ "zh": "奥术师", "en": "Arcanist" }, { "zh": "110，升级 120 / 210", "en": "110, upgrades 120 / 210" }, { "zh": "奥术 34 点，每 1.4 秒一发，射程 3.8。打走在最后的敌怪，每击削 4 点护甲（游戏里的说明写的是「领头者」，实际瞄的是队尾）。唯一打得到飞行单位的塔。", "en": "34 arcane damage every 1.4 s, range 3.8. Hits the last enemy in the wave and strips 4 armour a hit. The in-game text says the leader, but the tower aims at the tail. The only tower that reaches flyers." }, { "zh": "二级每击削 6 点护甲；三级两道电弧一起打。", "en": "Level 2: strips 6 armour a hit. Level 3: twin arcs." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "enemies",
+      "h2": { "zh": "怪物与首领", "en": "Enemies and bosses" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "六种怪物", "en": "The six enemies" },
+            "head": [{ "zh": "怪物", "en": "Enemy" }, { "zh": "数据", "en": "Numbers" }, { "zh": "特点与应对", "en": "What to do" }],
+            "rows": [
+              [{ "zh": "空壳", "en": "Husk" }, { "zh": "80 血，赏金 6。", "en": "80 health, bounty 6." }, { "zh": "最基础的怪，任何塔都打得动。", "en": "The basic enemy. Any tower handles it." }],
+              [{ "zh": "疾行者", "en": "Skitter" }, { "zh": "70 血，速度是空壳的两倍多，抗冰霜。", "en": "70 health, more than twice as fast as a Husk, resists frost." }, { "zh": "成群出现。用守望者减速，再用烈焰术士的溅射一起清掉。", "en": "Comes in groups. Slow it with the Warden, then clear the group with the Pyromancer's splash." }],
+              [{ "zh": "壁垒", "en": "Bulwark" }, { "zh": "260 血，12 点护甲，抗物理。", "en": "260 health, 12 armour, resists physical." }, { "zh": "物理伤害大半被挡掉。用奥术师削甲，或者用火球和灼烧绕过护甲。", "en": "Physical damage mostly bounces off. Strip its armour with the Arcanist, or go around it with Fireball and Burn." }],
+              [{ "zh": "碾碎者", "en": "Crusher" }, { "zh": "400 血，走得最慢，抗火焰。", "en": "400 health, the slowest, resists fire." }, { "zh": "血最厚的小怪。别靠火，用冰霜冻住它，再用物理和奥术慢慢打。", "en": "The toughest regular enemy. Do not rely on fire. Freeze it and wear it down with physical and arcane damage." }],
+              [{ "zh": "飞蛾", "en": "Moth" }, { "zh": "95 血，飞行单位，抗物理，怕虚空。", "en": "95 health, flies, resists physical, weak to void." }, { "zh": "不走路，只有奥术师打得到。第 4 波开始出现。", "en": "It does not use the path. Only the Arcanist can hit it. It appears from the fourth wave." }],
+              [{ "zh": "织咒者", "en": "Hexweaver" }, { "zh": "150 血，抗奥术，被打中会施加虚弱。", "en": "150 health, resists arcane, applies Weak when hit." }, { "zh": "奥术师打它效果差。用冰霜和物理伤害解决。", "en": "The Arcanist is weak against it. Kill it with frost and physical damage." }]
+            ]
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "三个首领", "en": "The three bosses" },
+            "head": [{ "zh": "首领", "en": "Boss" }, { "zh": "数据", "en": "Numbers" }, { "zh": "要点", "en": "What to know" }],
+            "rows": [
+              [{ "zh": "空洞之王", "en": "The Hollow King" }, { "zh": "3000 血，抗物理、冰霜和闪电。", "en": "3000 health. Resists physical, frost, and lightning." }, { "zh": "血量越低越快，分三个阶段。第一幕的尽头等你。", "en": "It has three phases and speeds up as it loses health. It waits at the end of the first act." }],
+              [{ "zh": "溺亡唱诗班", "en": "The Drowned Choir" }, { "zh": "1650 血，抗奥术和火焰。", "en": "1650 health. Resists arcane and fire." }, { "zh": "有一个阶段带着一圈寒气光环。", "en": "One of its phases carries an aura of chill." }],
+              [{ "zh": "钢铁哨卫", "en": "The Iron Vigil" }, { "zh": "2100 血，18 点护甲，抗物理、冰霜和闪电。", "en": "2100 health, 18 armour. Resists physical, frost, and lightning." }, { "zh": "一个阶段会打开接缝，这时它反而怕物理伤害。", "en": "One phase opens a seam, and in that phase it is weak to physical damage." }]
+            ]
+          }
+        },
+        { "p": { "zh": "第三幕的最后一波，三个首领全部出场，一个接一个。走到那之前，把牌组和塔都准备好。", "en": "In the last wave of the third act, all three bosses come out, one after another. Have your deck and your towers ready before then." } }
+      ]
+    },
+    {
+      "id": "relics",
+      "h2": { "zh": "遗物", "en": "Relics" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "十二枚遗物", "en": "The twelve relics" },
+            "head": [{ "zh": "遗物", "en": "Relic" }, { "zh": "效果", "en": "Effect" }],
+            "rows": [
+              [{ "zh": "余烬碎片", "en": "Ember Shard" }, { "zh": "你施加的持续伤害延长 1 秒。开局携带 40 金币。", "en": "Damage over time you apply lasts a second longer. Start with 40 gold." }],
+              [{ "zh": "通行钱币", "en": "Toll Coin" }, { "zh": "赏金与阶段结算的金币收益 +20%。", "en": "Gain 20% more gold from bounties and phase payouts." }],
+              [{ "zh": "铁钉", "en": "Iron Nail" }, { "zh": "每回合开始时已有 5 点格挡。", "en": "Every turn begins with 5 block already banked." }],
+              [{ "zh": "磨刀石", "en": "Whetstone" }, { "zh": "你建造的每座塔伤害 +6。", "en": "Every tower you build hits 6 harder." }],
+              [{ "zh": "回气", "en": "Second Wind" }, { "zh": "能量上限 +1。", "en": "Gain 1 max energy." }],
+              [{ "zh": "铁颚", "en": "Iron Jaw" }, { "zh": "你的物理伤害无视所遇抗性的 20%。", "en": "Your physical damage pierces 20% of every resistance it meets." }],
+              [{ "zh": "空洞透镜", "en": "Hollow Lens" }, { "zh": "金币收益 +50%。", "en": "Gain 50% more gold." }],
+              [{ "zh": "寒铁", "en": "Cold Iron" }, { "zh": "所有护甲效果 -25%，无论敌我。", "en": "All armour is worth 25% less, yours and theirs." }],
+              [{ "zh": "朝圣者水瓶", "en": "Pilgrim's Flask" }, { "zh": "开启新幕时，携带 2 点额外生命与 120 金币。", "en": "Begin the act with 2 extra lives and 120 gold." }],
+              [{ "zh": "骨骰", "en": "Bone Dice" }, { "zh": "暴击造成三倍而非两倍伤害。", "en": "Critical hits deal triple instead of double." }],
+              [{ "zh": "吊灯", "en": "Hanging Lamp" }, { "zh": "整场战斗中，敌人移动速度 -10%。", "en": "Enemies walk 10% slower for the whole encounter." }],
+              [{ "zh": "窃贼钱袋", "en": "Thief's Purse" }, { "zh": "每通过一波，获得 25 金币。", "en": "Each wave you finish pays out 25 gold." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tips",
+      "h2": { "zh": "技巧", "en": "Tips" },
+      "blocks": [
+        {
+          "ul": [
+            { "zh": "塔建在弯道口。怪物在弯道停留得最久，减速、灼烧和冻结在那里能互相接力，比堆一座贵塔稳当。", "en": "Build at a bend. Monsters spend the most time there, so slow, burn, and freeze can hand off to each other. That holds better than one expensive tower." },
+            { "zh": "奥术师要趁早。第 4 波就有飞蛾，其余三系塔都打不到它。", "en": "Build the Arcanist early. Moths arrive in the fourth wave, and the other three towers cannot touch them." },
+            { "zh": "虹吸先打。它花 1 点能量、回 1 点能量，等于白送 4 点伤害，还能把能量腾给别的牌。", "en": "Play Siphon first. It costs 1 energy and gives 1 back, so its 4 damage is free and the energy stays for another card." },
+            { "zh": "黑火药弹留到怪物挤在路的尽头时用。击退能把快漏掉的怪推回塔的射程里。", "en": "Save Black Grenade for when monsters crowd the end of the path. The shove pushes them back into your towers' range." },
+            { "zh": "电击的易伤让目标受到的伤害提高 50%。先用冰霜守卫把前面的怪冻住，再对它打电击和打击。", "en": "Bolt's Vulnerable makes the target take 50% more damage. Freeze the front enemy with Frost Guard, then hit it with Bolt and Strike." },
+            { "zh": "别为每一路都建塔。塔守不住的地方用牌救：一路留两三座塔，其余靠防御和击退。", "en": "Do not build on every plot. Cover the gaps with cards: two or three towers on the line, then Defend and shoves for the rest." },
+            { "zh": "锈蚀无法打出，抽到就占一张手牌，回合结束还伤你 2 点。它进牌组之后，每回合的手牌规划都要算上它。", "en": "Rust cannot be played. It takes a slot in your hand and hurts you for 2 at the end of the turn. Once it is in your deck, plan each hand around it." },
+            { "zh": "奖励不一定要拿。牌组越大，关键牌越难抽到。没有合适的牌就选跳过。", "en": "You do not have to take a reward. A bigger deck makes the cards you need harder to draw. Skip when nothing fits." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "h2": { "zh": "一局怎么进行", "en": "How a run goes" },
+      "blocks": [
+        { "p": { "zh": "一局从第一幕的路线图开始。每打完一个战斗节点会得到金币和选牌的机会，精英是更强的战斗，宝箱给遗物，商店用金币换东西，营火回复生命或升级卡牌。走到首领前把生命和牌组都调整好。", "en": "A run starts on the first act's map. Each combat node pays gold and offers a card. Elites are harder fights, a treasure holds a relic, the shop trades gold for goods, and a rest heals you or upgrades a card. Get your lives and your deck in order before the boss." } },
+        { "p": { "zh": "打完三幕的首领，这一局获胜；生命归零则结束。结算界面列出总伤害、击杀、金币、打出的牌、坚持的波数和剩余生命，之后可以带着战报回到标题页。进度和成绩保存在你自己的浏览器里。", "en": "Beat the bosses of all three acts and the run is won. At zero lives it ends. The summary lists your damage, kills, gold, cards played, waves survived, and lives left, and you can return to the title with the run log kept. Progress and scores are saved in your own browser." } }
+      ]
+    }
+  ],
+  "faq": {
+    "h2": { "zh": "常见问题", "en": "Questions" },
+    "items": [
+      { "q": { "zh": "要下载或注册吗？", "en": "Do I need to download or sign up?" }, "a": { "zh": "都不用。浏览器打开页面就能玩，免费，不需要账号。", "en": "Neither. Open the page and play. It is free and needs no account." } },
+      { "q": { "zh": "手机上能玩吗？", "en": "Can I play on a phone?" }, "a": { "zh": "这个游戏是为电脑浏览器做的，全部操作用鼠标，建议在电脑上玩。", "en": "The game is made for a desktop browser and everything is done with the mouse. Play it on a computer." } },
+      { "q": { "zh": "能量用不完会留到下一回合吗？", "en": "Does unused energy carry over?" }, "a": { "zh": "不会。每回合开始时能量回到 3 点，没花掉的不会保留。回气遗物能把上限提到 4 点。", "en": "No. Energy returns to 3 at the start of each turn, and what you did not spend is gone. The Second Wind relic raises the maximum to 4." } },
+      { "q": { "zh": "飞蛾打不到怎么办？", "en": "What if I cannot hit the Moths?" }, "a": { "zh": "飞蛾是飞行单位，只有奥术师打得到。第 4 波之前攒 110 金币建一座奥术师，或者用牌把它们打死。", "en": "Moths fly, and only the Arcanist reaches them. Save 110 gold for an Arcanist before the fourth wave, or kill them with cards." } },
+      { "q": { "zh": "牌打不出去是为什么？", "en": "Why will a card not play?" }, "a": { "zh": "能量不够的牌会变暗，点了会被弹回。诅咒牌锈蚀永远无法打出。需要目标的牌要先点一张敌人。", "en": "A card that costs more energy than you have is veiled and shakes when you click it. The Rust curse can never be played. A card that needs a target waits for you to click an enemy." } },
+      { "q": { "zh": "进度会保存吗？", "en": "Is progress saved?" }, "a": { "zh": "会。进度保存在你浏览器的本地存储里，不上传。清除浏览器数据后会丢失。", "en": "Yes. Progress is kept in your browser's local storage and is not uploaded. Clearing browser data removes it." } }
+    ]
+  },
+  "info": {
+    "h2": { "zh": "游戏信息", "en": "About the game" },
+    "rows": [
+      [{ "zh": "类型", "en": "Genre" }, { "zh": "塔防加牌组构筑，单机", "en": "Tower defense with deck building, single player" }],
+      [{ "zh": "平台", "en": "Platform" }, { "zh": "电脑浏览器", "en": "Desktop browser" }],
+      [{ "zh": "费用", "en": "Cost" }, { "zh": "免费", "en": "Free" }],
+      [{ "zh": "账号", "en": "Account" }, { "zh": "不需要", "en": "Not needed" }],
+      [{ "zh": "操作设备", "en": "Controls" }, { "zh": "鼠标", "en": "Mouse" }],
+      [{ "zh": "进度保存", "en": "Progress" }, { "zh": "保存在浏览器本地，不上传", "en": "Saved in the browser, not uploaded" }],
+      [{ "zh": "联网", "en": "Network" }, { "zh": "需要联网打开页面；对局在本地运行", "en": "A connection is needed to open the page. The run is computed on your device" }],
+      [{ "zh": "技术", "en": "Technology" }, { "zh": "three.js，WebGL", "en": "three.js over WebGL" }]
+    ]
+  }
+}

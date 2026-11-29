@@ -1,0 +1,235 @@
+{
+  "kind": "guide",
+  "slug": "cargo-deck",
+  "updated": "2026-11-29",
+  "title": { "zh": "货舱甲板攻略：武器数据、地图要点与对局规则｜game-lab", "en": "Cargo Deck guide: weapon numbers, the map and the match rules · game-lab" },
+  "description": { "zh": "货舱甲板（Cargo Deck）攻略：七件武器的伤害、射速和弹匣，运输船地图的管道与二楼怎么抢，目标击杀、复活和出生保护的规则，以及电脑和手机上的全部操作。", "en": "The Cargo Deck guide: damage, fire rate and magazine of all seven weapons, how to take the pipes and the upper level on the transport-ship map, the kill limit, respawn and spawn protection rules, and every control on desktop and phone." },
+  "h1": { "zh": "货舱甲板攻略：武器数据、地图要点与对局规则", "en": "Cargo Deck guide: weapon numbers, the map and the match rules" },
+  "lead": { "zh": "货舱甲板是一艘货轮甲板上的团队枪战：你和电脑队友一队，对抗另一队电脑，率先达到目标击杀数的一方获胜。这一页列出每件武器的数据、地图上该抢的位置，以及对局、复活和出生保护的规则。", "en": "Cargo Deck is a team gunfight on a cargo ship's deck. You and computer teammates face another team of computers, and the first side to reach the kill limit wins. This page lists the numbers for every weapon, the positions to take on the map, and the rules for the match, respawns, and spawn protection." },
+  "sections": [
+    {
+      "id": "intro",
+      "h2": { "zh": "这是什么游戏", "en": "What the game is" },
+      "blocks": [
+        { "p": { "zh": "<a href=\"/games/cargo-deck/\">货舱甲板</a>是第一人称团队竞技。地图是一艘运输船的甲板：船头和船尾各有一个船舱当出生点，中路是一组斜放成 V 字的集装箱，两侧堆着箱子，还有两条管道。进攻方和防守方各从一端出发，在甲板中间交火。", "en": "<a href=\"/games/cargo-deck/\">Cargo Deck</a> is a first-person team deathmatch. The map is a transport ship's deck. A cabin at the bow and one at the stern are the spawn points, a set of containers sits in a V across the middle, crates are stacked along both sides, and two pipes cross the ship. Attackers and Defenders start at opposite ends and meet in the middle." } },
+        { "p": { "zh": "队友和对手都是电脑机器人，没有联机，也没有账号。开局选阵营、主武器、对战规模、目标击杀数和电脑难度，点开始就打。", "en": "Teammates and rivals are all computer bots. There is no online play and no account. Before a match you choose your side, primary weapon, team size, kill limit, and bot difficulty, then click Play." } },
+        { "p": { "zh": "每个人有 100 点生命和 100 点护甲。枪声和音效全部由程序实时合成，页面没有一份音频文件要加载。", "en": "Everyone has 100 health and 100 armour. Every gunshot and sound effect is synthesized in real time. The page loads no audio file at all." } }
+      ]
+    },
+    {
+      "id": "controls",
+      "h2": { "zh": "操作", "en": "Controls" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "电脑和手机上的操作", "en": "Controls on desktop and phone" },
+            "head": [{ "zh": "动作", "en": "Action" }, { "zh": "电脑", "en": "Desktop" }, { "zh": "手机", "en": "Phone" }],
+            "rows": [
+              [{ "zh": "移动", "en": "Move" }, { "zh": "<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 或方向键", "en": "<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys" }, { "zh": "左侧虚拟摇杆", "en": "The virtual stick on the left" }],
+              [{ "zh": "转视角", "en": "Look" }, { "zh": "移动鼠标。点击画面锁定鼠标", "en": "Move the mouse. Click the screen to lock it" }, { "zh": "右侧滑动", "en": "Swipe on the right side" }],
+              [{ "zh": "开火", "en": "Fire" }, { "zh": "鼠标左键", "en": "Left mouse button" }, { "zh": "屏幕上的开火按钮，左右各一个", "en": "The fire buttons on screen, one on each side" }],
+              [{ "zh": "开镜，持刀时是重击", "en": "Scope, or heavy knife attack" }, { "zh": "鼠标右键", "en": "Right mouse button" }, { "zh": "屏幕上的开镜按钮", "en": "The scope button on screen" }],
+              [{ "zh": "跳跃与蹲下", "en": "Jump and crouch" }, { "zh": "空格跳跃，<kbd>C</kbd> 蹲下。按住静步键慢走", "en": "Space to jump, <kbd>C</kbd> to crouch. Hold the walk key to move slowly" }, { "zh": "屏幕上的跳跃和蹲下按钮", "en": "The jump and crouch buttons on screen" }],
+              [{ "zh": "切换武器", "en": "Switch weapon" }, { "zh": "滚轮切换，或数字键 <kbd>1</kbd> 到 <kbd>4</kbd>：主武器、手枪、军刀、手雷。按 <kbd>Q</kbd> 快速切枪", "en": "Scroll the wheel, or press <kbd>1</kbd> to <kbd>4</kbd>: primary, pistol, knife, grenade. <kbd>Q</kbd> switches to the last weapon" }, { "zh": "屏幕上的切换按钮，和上一把武器互换", "en": "The swap button on screen, to your last weapon" }],
+              [{ "zh": "换弹", "en": "Reload" }, { "zh": "<kbd>R</kbd>", "en": "<kbd>R</kbd>" }, { "zh": "屏幕上的 R 按钮", "en": "The R button on screen" }],
+              [{ "zh": "更换主武器", "en": "Change primary" }, { "zh": "在出生点按 <kbd>B</kbd>。阵亡等待复活时也能换", "en": "<kbd>B</kbd> at the spawn. You can also do it while waiting to respawn" }, { "zh": "开局前在菜单里选", "en": "Choose it in the menu before the match" }],
+              [{ "zh": "暂停与设置", "en": "Pause and settings" }, { "zh": "<kbd>Esc</kbd>", "en": "<kbd>Esc</kbd>" }, { "zh": "—", "en": "—" }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "basics",
+      "h2": { "zh": "上手：第一局怎么打", "en": "First steps: your first match" },
+      "blocks": [
+        {
+          "ol": [{ "zh": "阵营选防守方或进攻方都可以，两边地图是对称的。主武器先用 M4A1，它后座小，容易压住。", "en": "Either side works. The map is symmetric. Start with the M4A1. Its recoil is small and easy to control." }, { "zh": "电脑难度先选简单或普通。目标击杀数默认 50，一局限时 10 分钟。", "en": "Set bot difficulty to Easy or Normal first. The kill limit is 50 by default and a match lasts at most 10 minutes." }, { "zh": "出生后有 3 秒保护，敌人打不动你，但你一开火保护就没了。走出出生点再开枪。", "en": "You have 3 s of protection after spawning. Enemies cannot hurt you, and the protection ends the moment you fire. Leave the spawn before you shoot." }, { "zh": "沿着集装箱的侧面走，别从 V 字的空口中间直冲，那里两边都打得到你。", "en": "Move along the sides of the containers. Do not run straight through the gap in the V, where both sides can hit you." }, { "zh": "瞄准上半身。所有枪打头的伤害都是身体的两倍以上，AK-47 和 M4A1 是四倍。", "en": "Aim for the upper body. Every gun does more than twice its body damage on a headshot. The AK-47 and M4A1 do four times." }, { "zh": "阵亡后 4 秒复活。等待时可以换一把主武器再上场。", "en": "You respawn 4 s after dying. While you wait, you can pick a different primary for your next life." }]
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "h2": { "zh": "核心规则", "en": "The rules" },
+      "blocks": [
+        { "h3": { "zh": "胜负", "en": "Winning" } },
+        { "p": { "zh": "这是团队竞技：率先达到目标击杀数的队伍获胜。目标击杀数开局时可以选，默认 50。一局限时 10 分钟。", "en": "It is team deathmatch. The first team to reach the kill limit wins. You choose the limit before the match, 50 by default. A match is capped at 10 minutes." } },
+        { "h3": { "zh": "生命、护甲与复活", "en": "Health, armour, and respawns" } },
+        { "p": { "zh": "每个人 100 点生命、100 点护甲。阵亡后 4 秒复活，手雷每条命重新发一颗。复活后的前 3 秒有出生保护，开火即解除。", "en": "Everyone has 100 health and 100 armour. You respawn 4 s after death, and each life comes with a new grenade. For the first 3 s after respawning you have spawn protection, which ends when you fire." } },
+        { "h3": { "zh": "武器槽", "en": "Weapon slots" } },
+        { "p": { "zh": "主武器自己选，手枪、军刀和手雷自动配备。步枪连射时先准后飘：头几发很准，之后准星上跳、左右摆动，停下来才恢复。狙击枪只有开镜才准。", "en": "You choose your primary. The pistol, the knife, and the grenade come with you. Rifles are accurate first and drift later: the first shots land, then the crosshair climbs and sways until you stop. The sniper rifle is accurate only through its scope." } },
+        { "h3": { "zh": "设置", "en": "Settings" } },
+        { "p": { "zh": "开局前可以调画质、灵敏度、视野和音量，也可以选白天或黄昏。改画质会重新加载页面。帧率吃紧时，在暂停菜单里把画质调到均衡或流畅。", "en": "Before the match you can set quality, sensitivity, field of view, and volume, and choose day or dusk. Changing quality reloads the page. If the frame rate drops, set Quality to Balanced or Performance in the pause menu." } }
+      ]
+    },
+    {
+      "id": "weapons",
+      "h2": { "zh": "武器一览", "en": "Every weapon" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "伤害以身体为准，爆头另算", "en": "Damage is to the body. Headshots multiply it" },
+            "head": [
+              { "zh": "武器", "en": "Weapon" },
+              { "zh": "类型", "en": "Type" },
+              { "zh": "伤害", "en": "Damage" },
+              { "zh": "爆头倍率", "en": "Headshot" },
+              { "zh": "射速", "en": "Fire rate" },
+              { "zh": "弹匣 / 备弹", "en": "Magazine / reserve" },
+              { "zh": "换弹", "en": "Reload" }
+            ],
+            "rows": [
+              [
+                { "zh": "AK-47", "en": "AK-47" },
+                { "zh": "步枪，连发", "en": "Rifle, automatic" },
+                { "zh": "36", "en": "36" },
+                { "zh": "4 倍", "en": "4x" },
+                { "zh": "每分钟 600 发", "en": "600 rounds a minute" },
+                { "zh": "30 / 90", "en": "30 / 90" },
+                { "zh": "2.45 秒", "en": "2.45 s" }
+              ],
+              [
+                { "zh": "M4A1", "en": "M4A1" },
+                { "zh": "步枪，连发", "en": "Rifle, automatic" },
+                { "zh": "32", "en": "32" },
+                { "zh": "4 倍", "en": "4x" },
+                { "zh": "每分钟 700 发", "en": "700 rounds a minute" },
+                { "zh": "30 / 90", "en": "30 / 90" },
+                { "zh": "2.3 秒", "en": "2.3 s" }
+              ],
+              [
+                { "zh": "AWM", "en": "AWM" },
+                { "zh": "狙击枪，栓动", "en": "Sniper rifle, bolt action" },
+                { "zh": "118", "en": "118" },
+                { "zh": "2.2 倍", "en": "2.2x" },
+                { "zh": "拉栓 1.35 秒一发", "en": "One round per 1.35 s bolt cycle" },
+                { "zh": "5 / 20", "en": "5 / 20" },
+                { "zh": "3.5 秒", "en": "3.5 s" }
+              ],
+              [
+                { "zh": "MP5", "en": "MP5" },
+                { "zh": "冲锋枪，连发", "en": "Submachine gun, automatic" },
+                { "zh": "25", "en": "25" },
+                { "zh": "3.6 倍", "en": "3.6x" },
+                { "zh": "每分钟 800 发", "en": "800 rounds a minute" },
+                { "zh": "30 / 120", "en": "30 / 120" },
+                { "zh": "2.1 秒", "en": "2.1 s" }
+              ],
+              [
+                { "zh": "沙漠之鹰", "en": "Desert Eagle" },
+                { "zh": "手枪，自动配备", "en": "Pistol, always carried" },
+                { "zh": "54", "en": "54" },
+                { "zh": "3.8 倍", "en": "3.8x" },
+                { "zh": "每分钟 260 发", "en": "260 rounds a minute" },
+                { "zh": "7 / 35", "en": "7 / 35" },
+                { "zh": "2 秒", "en": "2 s" }
+              ],
+              [
+                { "zh": "军刀", "en": "Knife" },
+                { "zh": "近战，自动配备", "en": "Melee, always carried" },
+                { "zh": "轻击 52，重击 100", "en": "52 light, 100 heavy" },
+                { "zh": "—", "en": "—" },
+                { "zh": "轻击快，重击慢", "en": "Light is fast, heavy is slow" },
+                { "zh": "—", "en": "—" },
+                { "zh": "—", "en": "—" }
+              ],
+              [
+                { "zh": "手雷", "en": "Grenade" },
+                { "zh": "投掷，每条命 1 颗", "en": "Thrown, 1 per life" },
+                { "zh": "115", "en": "115" },
+                { "zh": "—", "en": "—" },
+                { "zh": "引信 2.6 秒", "en": "2.6 s fuse" },
+                { "zh": "1 / 0", "en": "1 / 0" },
+                { "zh": "—", "en": "—" }
+              ]
+            ]
+          }
+        },
+        { "p": { "zh": "AWM 打身体一发是 118 点伤害，隔着满护甲也有 112 点，超过任何人的 100 点生命，所以一枪致命。它可以开镜，但拉栓慢，子弹少，适合守着长通道。AK-47 伤害最高，后座也最大。M4A1 射速更快、后座更小。MP5 射速最快，是主武器里拿着跑得最快的，但伤害随距离掉得最多，适合近距离。", "en": "The AWM deals 118 damage to the body, 112 even through full armour, more than anyone's 100 health, so one shot kills. It has a scope, but it cycles slowly and carries little ammunition. Use it to hold a long lane. The AK-47 has the highest damage and the largest recoil. The M4A1 fires faster with less recoil. The MP5 fires fastest and is the quickest primary weapon to run with, but its damage falls off most with distance. Use it up close." } }
+      ]
+    },
+    {
+      "id": "map",
+      "h2": { "zh": "地图要点", "en": "The map" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "运输船", "en": "Transport ship" },
+            "head": [{ "zh": "位置", "en": "Position" }, { "zh": "特点", "en": "What to know" }],
+            "rows": [
+              [{ "zh": "船头和船尾的船舱", "en": "The bow and stern cabins" }, { "zh": "两队的出生点。出生后有 3 秒保护，走出船舱再开枪。", "en": "The two spawn points. You have 3 s of protection there. Leave the cabin before you fire." }],
+              [{ "zh": "中路 V 字集装箱", "en": "The V of containers" }, { "zh": "主战场。斜放的集装箱在中路围出一块空地，两边都能打到中间。贴着箱体侧面走。", "en": "The main battlefield. The angled containers enclose an open space in the middle that both sides can shoot into. Stay against the sides of the containers." }],
+              [{ "zh": "两条管道", "en": "The two pipes" }, { "zh": "单向通道，只能从己方出生点那头进入。从管道出去可以绕到对手的侧面。", "en": "One-way routes. You can only enter from your own spawn's end. Coming out of a pipe puts you on the enemy's flank." }],
+              [{ "zh": "管道顶上的二楼", "en": "The upper level above the pipes" }, { "zh": "架枪的位置，正对中路。谁先抢住二楼和管道口，谁就握住整条中路的主动权。", "en": "A firing position that looks straight down the middle. The team that holds the upper level and the pipe exits controls the whole centre." }],
+              [{ "zh": "两侧的箱堆", "en": "The crate stacks" }, { "zh": "可以踩着木箱爬上集装箱的二楼。先蹲下再跳，跳得更高。", "en": "Hop on the wooden crates to climb onto the containers. Crouch before you jump to jump higher." }]
+            ]
+          }
+        },
+        { "p": { "zh": "掉下甲板算阵亡，不会一直漂在船边。", "en": "Falling off the deck counts as a death. You do not float beside the ship." } }
+      ]
+    },
+    {
+      "id": "tips",
+      "h2": { "zh": "技巧", "en": "Tips" },
+      "blocks": [
+        {
+          "ul": [
+            { "zh": "步枪要点射。前三四发最准，之后准星上跳。打几发停一下，再打几发，比一直按住更容易爆头。", "en": "Fire rifles in bursts. The first three or four shots are the accurate ones. Shoot a few, pause, shoot a few. That lands more headshots than holding the button down." },
+            { "zh": "蹲下更准。蹲着时枪的散布更小，后座也更好压。远距离对枪时先蹲下。", "en": "Crouch to aim better. Your shots spread less and the recoil is easier to control when crouched. Crouch first in a long-range duel." },
+            { "zh": "移动时打不准。枪在移动中散布大得多，跳在空中更糟。开枪前停一步。", "en": "You cannot shoot straight on the move. Shots spread far more while you walk, and worse in the air. Stop for a step before you fire." },
+            { "zh": "出生保护不是让你在出生点对枪的。一开火就没了，走出船舱、找好掩体再开枪。", "en": "Spawn protection is not for dueling at the spawn. It ends when you fire. Leave the cabin, find cover, then shoot." },
+            { "zh": "手雷每条命一颗，往交火最密的箱子后面扔。", "en": "You get one grenade per life. Throw it behind the crates where the fighting is thickest." },
+            { "zh": "管道只能从己方那头进。对手不能从另一头进来，所以管道里是安全的，出口才危险。", "en": "A pipe can only be entered from your own end. The enemy cannot come in the other way, so the pipe is safe and only its exit is dangerous." },
+            { "zh": "被逼到近身就切军刀。重击一下 100 点伤害，但出刀慢。", "en": "Switch to the knife when they get close. A heavy hit does 100 damage, but it is slow." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "h2": { "zh": "对局设置与难度", "en": "Match settings and difficulty" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "开局前能选的项目", "en": "What you choose before a match" },
+            "head": [{ "zh": "项目", "en": "Setting" }, { "zh": "选项", "en": "Choices" }],
+            "rows": [
+              [{ "zh": "阵营", "en": "Team" }, { "zh": "进攻方或防守方", "en": "Attackers or Defenders" }],
+              [{ "zh": "主武器", "en": "Primary" }, { "zh": "AK-47、M4A1、AWM、MP5", "en": "AK-47, M4A1, AWM, MP5" }],
+              [{ "zh": "对战规模", "en": "Team size" }, { "zh": "默认每队 6 人", "en": "6 a side by default" }],
+              [{ "zh": "目标击杀", "en": "Kill limit" }, { "zh": "默认 50", "en": "50 by default" }],
+              [{ "zh": "电脑难度", "en": "Bot difficulty" }, { "zh": "简单、普通、困难、地狱", "en": "Easy, Normal, Hard, Hell" }],
+              [{ "zh": "时间", "en": "Time" }, { "zh": "白天或黄昏", "en": "Day or dusk" }],
+              [{ "zh": "操作与画面", "en": "Controls and display" }, { "zh": "画质、灵敏度、视野、音量", "en": "Quality, sensitivity, field of view, volume" }]
+            ]
+          }
+        },
+        { "p": { "zh": "电脑越难，反应越快、瞄准越准、看得越远。简单档的电脑要半秒以上才反应，困难档不到 0.35 秒、看得也更远，地狱档只要 0.12 到 0.2 秒。先在简单和普通里练压枪，再往上走。", "en": "The harder the bots, the faster they react, the better they aim, and the farther they see. Easy bots take more than half a second to react. Hard bots react in under 0.35 s and see farther. Hell bots take 0.12 to 0.2 s. Practice recoil control on Easy and Normal first." } },
+        { "p": { "zh": "对手和队友都有各自的绰号，比如夜猫子、爆头专业户、运输船之王。这是一局里的电脑玩家，不是真人。", "en": "Bots on both teams have nicknames such as NightOwl, HeadshotPro, and ShipKing. They are the computer players in the match, not people." } }
+      ]
+    }
+  ],
+  "faq": {
+    "h2": { "zh": "常见问题", "en": "Questions" },
+    "items": [
+      { "q": { "zh": "要下载或注册吗？", "en": "Do I need to download or sign up?" }, "a": { "zh": "都不用。浏览器打开页面就能玩，手机浏览器也支持，不需要安装插件，也不需要账号。", "en": "Neither. Open the page and play, on a phone browser too. No plugin and no account." } },
+      { "q": { "zh": "能和朋友联机吗？", "en": "Can I play online with friends?" }, "a": { "zh": "不能。这是和电脑机器人对战的单机团队竞技，没有服务器。", "en": "No. It is a single-player team deathmatch against computer bots. There is no server." } },
+      { "q": { "zh": "手机上能玩吗？", "en": "Can I play on a phone?" }, "a": { "zh": "能。屏幕上会出现虚拟摇杆：左侧移动，右侧滑动视角。电脑加鼠标的体验最好。", "en": "Yes. Virtual controls appear on screen: a stick on the left to move, and the right side to look. A keyboard and mouse feel best." } },
+      { "q": { "zh": "一局怎么算赢？", "en": "How do I win a match?" }, "a": { "zh": "率先达到目标击杀数的队伍获胜，默认是 50 杀。一局限时 10 分钟。", "en": "The first team to the kill limit wins, 50 kills by default. A match is capped at 10 minutes." } },
+      { "q": { "zh": "复活后打人为什么没伤害？", "en": "Why do my shots do nothing after spawning?" }, "a": { "zh": "更可能的情况是对手刚复活，还处在 3 秒的出生保护里。等保护结束再打，或者先换一个目标。", "en": "The enemy has probably just respawned and is inside its 3 s of spawn protection. Wait for it to end or pick another target." } },
+      { "q": { "zh": "怎么换主武器？", "en": "How do I change my primary weapon?" }, "a": { "zh": "在出生点按 <kbd>B</kbd>，阵亡后等待复活时也能换。手枪、军刀和手雷不用选，自动配备。", "en": "Press <kbd>B</kbd> at the spawn, or choose one while you wait to respawn. The pistol, knife, and grenade are always with you." } }
+    ]
+  },
+  "info": {
+    "h2": { "zh": "游戏信息", "en": "About the game" },
+    "rows": [
+      [{ "zh": "类型", "en": "Genre" }, { "zh": "第一人称团队竞技，对战电脑", "en": "First-person team deathmatch against bots" }],
+      [{ "zh": "平台", "en": "Platform" }, { "zh": "浏览器（电脑和手机）", "en": "Browser (computer and phone)" }],
+      [{ "zh": "费用", "en": "Cost" }, { "zh": "免费", "en": "Free" }],
+      [{ "zh": "账号", "en": "Account" }, { "zh": "不需要", "en": "Not needed" }],
+      [{ "zh": "操作设备", "en": "Controls" }, { "zh": "键盘和鼠标，或触屏", "en": "Keyboard and mouse, or touch screen" }],
+      [{ "zh": "联网", "en": "Network" }, { "zh": "需要联网打开页面；对局在本地运行，没有服务器", "en": "A connection is needed to open the page. The match runs on your device with no server" }],
+      [{ "zh": "技术", "en": "Technology" }, { "zh": "three.js，WebGL；音效在运行时合成", "en": "three.js over WebGL. Sound is synthesized at runtime" }]
+    ]
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "kind": "guide",
+  "slug": "bounce-hero",
+  "updated": "2026-11-29",
+  "title": { "zh": "弹射小英雄攻略：技能卡、怪物与二十个关卡｜game-lab", "en": "Bounce Hero guide: skill cards, monsters and the twenty levels · game-lab" },
+  "description": { "zh": "弹射小英雄（Bounce Hero）攻略：十三张技能卡的效果、六种怪物的打法、魔王的三个手段、星级和复活规则、二十个关卡的名字，以及电脑和手机上的瞄准方法。", "en": "The Bounce Hero guide: what the thirteen skill cards do, how to handle the six monsters, the boss's three moves, stars and revives, the twenty levels, and how to aim on desktop and phone." },
+  "h1": { "zh": "弹射小英雄攻略：技能卡、怪物与二十个关卡", "en": "Bounce Hero guide: skill cards, monsters and the twenty levels" },
+  "lead": { "zh": "弹射小英雄是一款俯视角的弹射射击游戏：按住拖动瞄准，松手发射，子弹在墙壁和怪物之间来回反弹，一颗能连撞几十下。它考验的是角度和路线，不是手速。这一页列出每张技能卡、每种怪物，以及星级、复活和关卡的全部规则。", "en": "Bounce Hero is a top-down ricochet shooter. Hold and drag to aim, release to fire, and your shots bounce between walls and monsters, one of them hitting dozens of times. It tests angles and lines, not reflexes. This page lists every skill card and every monster, with the full rules for stars, revives, and levels." },
+  "sections": [
+    {
+      "id": "intro",
+      "h2": { "zh": "这是什么游戏", "en": "What the game is" },
+      "blocks": [
+        { "p": { "zh": "<a href=\"/games/bounce-hero/\">弹射小英雄</a>是固定俯视视角的棋盘防守游戏。你的小兵站在最下面，怪物一排排从上面压下来。你每回合发射一排球，球在棋盘上弹来弹去，撞到怪物就造成伤害，全部回到小兵手里，这一回合才结束。", "en": "<a href=\"/games/bounce-hero/\">Bounce Hero</a> is a board-defense game seen from straight above. Your soldier stands at the bottom and monsters march down in rows. Each turn you fire a volley of balls. They ricochet around the board, damage every monster they hit, and the turn ends only when they are all back." } },
+        { "p": { "zh": "它和一般弹幕游戏的区别是回合制。你打完一轮，怪物才往下走一格，最上面再长出新的一排。所以每一球都值得想清楚：从哪条空出来的通道打进去，能连撞到后排的哪几只。白色虚线就是子弹真实的路线，瞄准时它会实时跟着手走。", "en": "What sets it apart from a usual shooter is that it is turn based. The monsters step down one row only after your volley, and a new row appears at the top. So every shot is worth thinking about: which open lane you send it up, and which monsters in the back rows it can reach. The white dashed line is the real path, and it follows your hand while you aim." } },
+        { "p": { "zh": "一局要撑过 30 波。每隔几波挑一张技能卡，让下一轮的子弹更狠。第 10、20、30 波有魔王。游戏共二十关，免费，不用注册，手机触屏和电脑键鼠都能玩。", "en": "A level lasts 30 waves. Every few waves you pick a skill card to make the next volley stronger. A boss arrives on waves 10, 20, and 30. There are twenty levels. The game is free, needs no account, and plays on a touch screen and with keyboard and mouse." } }
+      ]
+    },
+    {
+      "id": "controls",
+      "h2": { "zh": "操作", "en": "Controls" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "电脑和手机上的操作", "en": "Controls on desktop and phone" },
+            "head": [{ "zh": "动作", "en": "Action" }, { "zh": "电脑", "en": "Desktop" }, { "zh": "手机", "en": "Phone" }],
+            "rows": [
+              [{ "zh": "瞄准并发射", "en": "Aim and fire" }, { "zh": "按住鼠标拖到想打的地方，松手开火", "en": "Hold the mouse, drag to your target, release to fire" }, { "zh": "手指按住想打的位置，瞄准线马上出现，按住拖动微调，松手发射", "en": "Press where you want to hit. The aim line appears at once. Drag to adjust, lift to fire" }],
+              [{ "zh": "取消这一球", "en": "Cancel a shot" }, { "zh": "拖回小兵下方再松手", "en": "Drag back below the soldier and release" }, { "zh": "同电脑，拖回小兵下方再松手", "en": "Same as desktop: drag back below the soldier and release" }],
+              [{ "zh": "暂停", "en": "Pause" }, { "zh": "<kbd>P</kbd> 或 <kbd>Esc</kbd>，或点左上角的暂停按钮", "en": "<kbd>P</kbd> or <kbd>Esc</kbd>, or the pause button at the top left" }, { "zh": "左上角的暂停按钮", "en": "The pause button at the top left" }],
+              [{ "zh": "两倍速", "en": "Double speed" }, { "zh": "<kbd>F</kbd>，或点左上角的倍速按钮", "en": "<kbd>F</kbd>, or the speed button at the top left" }, { "zh": "左上角的倍速按钮", "en": "The speed button at the top left" }],
+              [{ "zh": "重来", "en": "Restart" }, { "zh": "<kbd>R</kbd>", "en": "<kbd>R</kbd>" }, { "zh": "点左上角选关，再进一次这一关", "en": "Open the level chip at the top left and enter the level again" }],
+              [{ "zh": "玩法帮助", "en": "How to play" }, { "zh": "<kbd>H</kbd>", "en": "<kbd>H</kbd>" }, { "zh": "界面上的「玩法帮助」按钮", "en": "The how to play button" }],
+              [{ "zh": "选关", "en": "Pick a level" }, { "zh": "点左上角的「第几关」", "en": "Click the level chip at the top left" }, { "zh": "同电脑", "en": "Same as desktop" }]
+            ]
+          }
+        },
+        { "p": { "zh": "瞄准线显示的是子弹真实的反弹路线，包括每一次撞墙之后的方向。多看一眼线的尽头，比急着松手有用。", "en": "The aim line shows the real path of the ball, with every bounce off a wall. Look at where the line ends before you let go." } }
+      ]
+    },
+    {
+      "id": "basics",
+      "h2": { "zh": "上手：第一关怎么打", "en": "First steps: the first level" },
+      "blocks": [
+        {
+          "ol": [{ "zh": "第一关叫「新兵训练」，是最容易的一关。按住鼠标朝怪物最多的那一列拖，让球在两堵墙之间来回弹。", "en": "The first level, Boot Camp, is the easiest one. Hold the mouse and drag toward the fullest column, so the ball bounces between two walls." }, { "zh": "别朝单只怪直射。斜着打进一排怪物之间，球会连续撞上好几只，伤害翻几倍。", "en": "Do not shoot a single monster head-on. Send the ball at an angle into a row of monsters so it hits several of them, for several times the damage." }, { "zh": "球全部回来后怪物才走一格。所以把离小兵最近的那一排放在心上，先打快要到底的。", "en": "The monsters move only after every ball is back. So watch the row closest to your soldier, and hit the ones about to reach the bottom first." }, { "zh": "第一次选卡时，拿「分裂」或「力量」。分裂每回合多两颗球，力量让每颗球更疼，两个都能立刻感觉到。", "en": "At your first card pick, take Split Shot or Power. Split Shot adds two balls a turn and Power makes each ball hurt more. You feel both at once." }, { "zh": "撑到第 10 波魔王出场。魔王占 2×2 的格子，打爆它送 300 金币和一张技能卡，火力集中打它。", "en": "At wave 10 the first boss arrives. It fills 2×2 cells and drops 300 coins and a skill card when it bursts. Focus your fire on it." }, { "zh": "撑过第 30 波并把场上的怪全部清掉，这一关就通关了。", "en": "Survive wave 30 and wipe every monster on the board to clear the level." }]
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "h2": { "zh": "核心规则", "en": "The rules" },
+      "blocks": [
+        { "h3": { "zh": "回合", "en": "Turns" } },
+        { "p": { "zh": "你发射一轮，子弹在场上弹，全部回到小兵手里之后，怪物往下走一格，新的一排从上面出现。这样一轮就是一回合。", "en": "You fire a volley. The balls ricochet until they are all back with your soldier. Then the monsters step down one row and a new row appears at the top. That exchange is one turn." } },
+        { "h3": { "zh": "输赢", "en": "Winning and losing" } },
+        { "p": { "zh": "撑过第 30 波并把场上的怪全部清掉，就通关。怪物压到最底下会撞你，血量掉到 0 就输了。每局有一次免费复活。", "en": "Survive wave 30 and wipe the board to clear the level. Monsters that reach the bottom ram you. At 0 health you lose. Each run has one free revive." } },
+        { "h3": { "zh": "复活", "en": "The revive" } },
+        { "p": { "zh": "血量见底时可以免费复活一次：回到满血，并清掉离小兵最近的三排怪物。也可以放弃复活，直接结束。", "en": "When your health runs out you may revive once for free. You return to full health and the three rows closest to your soldier are cleared. You can also decline and end the run." } },
+        { "h3": { "zh": "星级", "en": "Stars" } },
+        { "p": { "zh": "通关时剩的血越多，星越多。血量在五成以上得两星，八成以上而且没有复活，得三星。", "en": "The more health you have left when you clear a level, the more stars you earn. Half your health or more is two stars. 80% or more, with no revive, is three." } },
+        { "h3": { "zh": "连击回血", "en": "Combo healing" } },
+        { "p": { "zh": "连击打破本关的纪录，就会回血，连得越多回得越多。打新的连击纪录，是这个游戏回血的主要办法。", "en": "Beat the level's combo record and you heal. The bigger the combo, the bigger the heal. Setting a new combo record is the main way to heal in this game." } },
+        { "note": { "zh": "同一个技能卡升满级，比攒一堆一级卡更有用。每次都拿同一张，它的效果会一级一级叠上去。", "en": "One skill card at max level beats a pile of level-one cards. Take the same card again and again and its effect builds level by level." } }
+      ]
+    },
+    {
+      "id": "cards",
+      "h2": { "zh": "技能卡一览", "en": "Every skill card" },
+      "blocks": [
+        { "p": { "zh": "每隔几波可以挑一张技能卡，同一张再拿到就升一级。选卡的面板可以重置：免费次数用完后，花金币也能再选一次。", "en": "Every few waves you pick a skill card. Taking the same card again levels it up. The card panel can be rerolled: after the free rerolls are gone, coins buy another." } },
+        {
+          "table": {
+            "caption": { "zh": "十三张技能卡", "en": "The thirteen skill cards" },
+            "head": [{ "zh": "技能卡", "en": "Card" }, { "zh": "效果", "en": "Effect" }],
+            "rows": [
+              [{ "zh": "穿甲弹", "en": "Piercing Rounds" }, { "zh": "25% 的子弹变为穿甲弹，撞到怪物时 55% 几率穿透，可以连穿几只，每多穿一只伤害 +20%。", "en": "25% of shots become piercing. Each has a 55% chance to pass through a monster and chain on. Damage rises 20% for each extra monster pierced." }],
+              [{ "zh": "冰冻弹", "en": "Frost Rounds" }, { "zh": "20% 的子弹变为冰冻弹，冻住第一只碰到的怪物 1 回合。冻住的怪不前进也不射击。", "en": "20% of shots freeze the first monster hit for 1 turn. A frozen monster cannot move or shoot." }],
+              [{ "zh": "爆裂弹", "en": "Blast Rounds" }, { "zh": "15% 的子弹变为爆裂弹，每次命中对周围 8 格造成 40% 的溅射伤害。", "en": "15% of shots explode on every hit for 40% splash damage to the 8 cells around." }],
+              [{ "zh": "闪电弹", "en": "Lightning Rounds" }, { "zh": "15% 的子弹变为闪电弹，命中时闪电跳向最近的 2 只怪物，造成 75% 伤害。", "en": "15% of shots arc to the 2 nearest monsters for 75% damage." }],
+              [{ "zh": "毒液弹", "en": "Venom Rounds" }, { "zh": "20% 的子弹变为毒液弹，命中叠加毒层。每层每回合扣 5% 最大血量，最多 5 层。", "en": "20% of shots stack poison. Each stack removes 5% of maximum health a turn, up to 5 stacks." }],
+              [{ "zh": "燃烧弹", "en": "Fire Rounds" }, { "zh": "敌人每回合受到火焰伤害。", "en": "Enemies take fire damage every turn." }],
+              [{ "zh": "死亡火箭", "en": "Death Rocket" }, { "zh": "每击败一个敌人，就朝一个随机的敌人发射一枚火箭，造成 3 倍子弹伤害。", "en": "Each kill fires a rocket at a random enemy for 3 times the damage of a shot." }],
+              [{ "zh": "强身健体", "en": "Fitness" }, { "zh": "血量上限提高初始血量的 30%，并把它补满。", "en": "Maximum health rises by 30% of your starting health, and the new health is filled." }],
+              [{ "zh": "强壮", "en": "Tough" }, { "zh": "每回合增加 1% 血量上限，累计最高 +50%。", "en": "Maximum health grows 1% every turn, up to +50% in total." }],
+              [{ "zh": "力量", "en": "Power" }, { "zh": "子弹伤害 +25%。", "en": "Shot damage +25%." }],
+              [{ "zh": "分裂", "en": "Split Shot" }, { "zh": "每回合多发射 2 颗子弹。", "en": "Fire 2 more shots each turn." }],
+              [{ "zh": "暴击", "en": "Critical" }, { "zh": "暴击率 +12%，暴击造成 2.5 倍伤害。", "en": "Crit chance +12%. Crits deal 2.5 times the damage." }],
+              [{ "zh": "急救", "en": "First Aid" }, { "zh": "立刻恢复 40% 最大生命。", "en": "Heal 40% of your maximum health at once." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "monsters",
+      "h2": { "zh": "怪物", "en": "Monsters" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "六种怪物", "en": "The six monsters" },
+            "head": [{ "zh": "怪物", "en": "Monster" }, { "zh": "特点", "en": "What it does" }, { "zh": "怎么打", "en": "How to deal with it" }],
+            "rows": [
+              [{ "zh": "绿怪", "en": "Grunt" }, { "zh": "普通怪。每回合往下走一格，到最底下会撞你。", "en": "The basic monster. It steps down one row a turn and rams you at the bottom." }, { "zh": "斜着打进一排里，让球连撞几只。", "en": "Send the ball at an angle into a row so it hits several." }],
+              [{ "zh": "蓝机器人", "en": "Blue Robot" }, { "zh": "血更厚，撞得更疼。", "en": "More health, and it hits harder." }, { "zh": "优先打。让它在到底之前多吃几次反弹。", "en": "Go for it first. Let it take several bounces before it reaches the bottom." }],
+              [{ "zh": "超级怪", "en": "Super" }, { "zh": "紫色描边。每回合朝你打一发红色光球。", "en": "It has a purple outline. It fires a red orb at you every turn." }, { "zh": "越早打掉越好，它每一回合都在扣你的血。", "en": "Kill it early. It costs you health every turn it lives." }],
+              [{ "zh": "补血怪", "en": "Healer" }, { "zh": "打它就给你回血，连打越多回得越多。", "en": "Hitting it heals you. More hits heal more." }, { "zh": "别急着打死。让它留在场上，每回合用球多蹭它几下。", "en": "Do not kill it in a hurry. Keep it on the board and graze it with every volley." }],
+              [{ "zh": "问号怪", "en": "Mystery" }, { "zh": "碰一下就爆，送一张额外的技能卡。", "en": "It pops at the first touch and drops a bonus skill card." }, { "zh": "优先碰到它。多一张卡总是好事。", "en": "Reach it early. An extra card is always worth having." }],
+              [{ "zh": "魔王", "en": "BOSS" }, { "zh": "第 10、20、30 波出场，占 2×2 格，轮流召唤小弟、下光球雨、给全员上盾。", "en": "It lands on waves 10, 20, and 30, fills 2×2 cells, and rotates summons, orb rain, and shields for every monster." }, { "zh": "火力集中在它身上。打爆送 300 金币和一张技能卡。", "en": "Focus your fire on it. It drops 300 coins and a skill card." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "levels",
+      "h2": { "zh": "二十个关卡", "en": "The twenty levels" },
+      "blocks": [
+        { "p": { "zh": "通关一关才解锁下一关。中途随时可以点左上角选关，换一关重打。每关记星数、最高分和坚持到的波数。", "en": "Clearing a level unlocks the next. Tap the level chip at the top left at any time to switch levels and play another. Each level keeps its stars, best score, and best wave." } },
+        {
+          "table": {
+            "caption": { "zh": "关卡名单", "en": "The levels" },
+            "head": [{ "zh": "关卡", "en": "Level" }, { "zh": "名字", "en": "Name" }, { "zh": "关卡", "en": "Level" }, { "zh": "名字", "en": "Name" }],
+            "rows": [
+              [{ "zh": "1", "en": "1" }, { "zh": "新兵训练", "en": "Boot Camp" }, { "zh": "11", "en": "11" }, { "zh": "暴雨街区", "en": "Rainy Block" }],
+              [{ "zh": "2", "en": "2" }, { "zh": "街角初战", "en": "Street Corner" }, { "zh": "12", "en": "12" }, { "zh": "钢铁车队", "en": "Steel Convoy" }],
+              [{ "zh": "3", "en": "3" }, { "zh": "机器人来了", "en": "Robots Arrive" }, { "zh": "13", "en": "13" }, { "zh": "夜巡", "en": "Night Patrol" }],
+              [{ "zh": "4", "en": "4" }, { "zh": "红灯路口", "en": "Red Light" }, { "zh": "14", "en": "14" }, { "zh": "废弃工厂", "en": "Old Factory" }],
+              [{ "zh": "5", "en": "5" }, { "zh": "双车道", "en": "Two Lanes" }, { "zh": "15", "en": "15" }, { "zh": "紫色风暴", "en": "Purple Storm" }],
+              [{ "zh": "6", "en": "6" }, { "zh": "晚高峰", "en": "Rush Hour" }, { "zh": "16", "en": "16" }, { "zh": "高速封锁", "en": "Highway Lockdown" }],
+              [{ "zh": "7", "en": "7" }, { "zh": "超级怪现身", "en": "Super Monsters" }, { "zh": "17", "en": "17" }, { "zh": "城市心脏", "en": "City Heart" }],
+              [{ "zh": "8", "en": "8" }, { "zh": "立交桥", "en": "Overpass" }, { "zh": "18", "en": "18" }, { "zh": "最后防线", "en": "Last Line" }],
+              [{ "zh": "9", "en": "9" }, { "zh": "隧道口", "en": "Tunnel Mouth" }, { "zh": "19", "en": "19" }, { "zh": "钢铁洪流", "en": "Iron Tide" }],
+              [{ "zh": "10", "en": "10" }, { "zh": "十字要塞", "en": "Crossroad Fort" }, { "zh": "20", "en": "20" }, { "zh": "终极决战", "en": "Final Battle" }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tips",
+      "h2": { "zh": "技巧", "en": "Tips" },
+      "blocks": [
+        {
+          "ul": [
+            { "zh": "找窄通道。两堵墙离得近，球在里面来回弹，每一趟都能撞到同一只怪好几次。", "en": "Find a narrow lane. With two walls close together, the ball ricochetes back and forth and hits the same monster several times on each pass." },
+            { "zh": "先看线的尽头。虚线走多远，取决于它一路撞上什么。拖动的时候留意最后一段指向哪里，那里才是伤害最高的地方。", "en": "Watch the end of the line. How far the dashed line runs depends on what it meets. While you drag, look at where its last stretch points. That is where the most damage lands." },
+            { "zh": "连击就是血量。打破本关连击纪录会回血，所以宁可让一球多弹几次，也别分成好几球各撞一下。", "en": "Combos are health. A new combo record heals you, so let one ball bounce many times instead of splitting the volley into single hits." },
+            { "zh": "分裂和力量是万金油。分裂加数量，力量加伤害，叠起来比任何一张特效卡都稳。", "en": "Split Shot and Power go with everything. More balls and more damage, stacked, beat any single effect card." },
+            { "zh": "冰冻弹留着打超级怪。冻住的怪不前进也不射击，一回合不挨光球就少掉一截血。", "en": "Save Frost Rounds for the Super. A frozen monster does not move or shoot, so each frozen turn is a turn without an orb in your face." },
+            { "zh": "魔王来的时候别管小怪。打爆魔王送 300 金币和一张技能卡，先把火力全压在它身上。", "en": "When the boss lands, ignore the small monsters. It drops 300 coins and a card, so put every ball into it first." },
+            { "zh": "血量掉到一半以下，下一次选卡拿急救或强身健体。星级看的是通关时剩多少血。", "en": "Below half health, take First Aid or Fitness at your next card pick. Your stars depend on the health you have left at the end." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "h2": { "zh": "金币、纪录与进度", "en": "Coins, records and progress" },
+      "blocks": [
+        { "p": { "zh": "打魔王得金币。金币用来在选卡面板花掉，再选一次。金币、已解锁的关卡、每关的星数和最高分都保存在你自己的浏览器里，关掉页面再打开还在。", "en": "Bosses drop coins. You spend coins to reroll the card panel. Your coins, unlocked levels, stars, and best scores are kept in your own browser and are still there when you come back." } },
+        { "p": { "zh": "左上角的奖杯打开排行榜，按各关的得分和总星数排列。想从头开始，排行榜里有一项「重新开始」，会清空金币、已解锁关卡、星星和最高分，而且无法撤销。", "en": "The trophy at the top left opens the leaderboard, ranked by score on each level and by total stars. To start over, the leaderboard has a start fresh action. It erases your coins, unlocked levels, stars, and best scores, and it cannot be undone." } }
+      ]
+    }
+  ],
+  "faq": {
+    "h2": { "zh": "常见问题", "en": "Questions" },
+    "items": [
+      { "q": { "zh": "要下载或注册吗？", "en": "Do I need to download or sign up?" }, "a": { "zh": "都不用。浏览器打开就能玩，选关、纪录和成绩都留在本机，不需要账号。", "en": "Neither. Open the page and play. Your levels, records, and scores stay on your device. No account is needed." } },
+      { "q": { "zh": "手机上能玩吗？", "en": "Can I play on a phone?" }, "a": { "zh": "能。手指按住想打的位置，瞄准线马上出现，拖动微调，松手发射。", "en": "Yes. Press where you want to hit, and the aim line appears. Drag to adjust and lift to fire." } },
+      { "q": { "zh": "一关要打多久？", "en": "How long is a level?" }, "a": { "zh": "一关固定 30 波。每打完一轮球，怪物走一格，算一个回合。左上角可以开两倍速。", "en": "A level is always 30 waves. Each turn is one volley followed by the monsters stepping down one row. The top left has a double-speed switch." } },
+      { "q": { "zh": "怎么拿三星？", "en": "How do I get three stars?" }, "a": { "zh": "通关时血量在八成以上，并且这一局没有用过复活。血量在五成以上是两星。", "en": "Clear the level with 80% of your health or more and without using the revive. Half your health or more is two stars." } },
+      { "q": { "zh": "打不过怎么办？", "en": "What if I cannot beat a level?" }, "a": { "zh": "血量掉到 0 可以免费复活一次，回到满血并清掉最近的三排怪物。平时多攒连击回血，选卡时补一张急救或强身健体更稳。卡关了就换一套技能卡组合再试。", "en": "At 0 health you can revive once for free, back to full health with the three nearest rows cleared. Otherwise build combo records to heal, and pick First Aid or Fitness when you choose a card. If you are stuck, try another set of cards." } },
+      { "q": { "zh": "进度会保存吗？", "en": "Is progress saved?" }, "a": { "zh": "会。金币、已解锁的关卡、星星和最高分都保存在你浏览器的本地存储里，不上传。清除浏览器数据后会丢失。", "en": "Yes. Coins, unlocked levels, stars, and best scores are kept in your browser's local storage and are not uploaded. Clearing browser data removes them." } }
+    ]
+  },
+  "info": {
+    "h2": { "zh": "游戏信息", "en": "About the game" },
+    "rows": [
+      [{ "zh": "类型", "en": "Genre" }, { "zh": "回合制弹射射击，单机", "en": "Turn-based ricochet shooter, single player" }],
+      [{ "zh": "平台", "en": "Platform" }, { "zh": "浏览器（电脑和手机）", "en": "Browser (computer and phone)" }],
+      [{ "zh": "费用", "en": "Cost" }, { "zh": "免费", "en": "Free" }],
+      [{ "zh": "账号", "en": "Account" }, { "zh": "不需要", "en": "Not needed" }],
+      [{ "zh": "操作设备", "en": "Controls" }, { "zh": "鼠标，或触屏；键盘有快捷键", "en": "Mouse or touch screen, with keyboard shortcuts" }],
+      [{ "zh": "进度保存", "en": "Progress" }, { "zh": "金币、关卡、星星和最高分保存在浏览器本地", "en": "Coins, levels, stars and best scores are kept in the browser" }],
+      [{ "zh": "联网", "en": "Network" }, { "zh": "需要联网打开页面；对局在本地运行", "en": "A connection is needed to open the page. Play runs on your device" }],
+      [{ "zh": "技术", "en": "Technology" }, { "zh": "three.js，WebGL", "en": "three.js over WebGL" }]
+    ]
+  }
+}

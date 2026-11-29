@@ -1,0 +1,182 @@
+{
+  "kind": "guide",
+  "slug": "zombie-attack",
+  "updated": "2026-11-29",
+  "title": { "zh": "草坪防守攻略：植物与僵尸图鉴、12 波出怪路线｜game-lab", "en": "Lawn Defense Guide: Plant and Zombie Tables, All 12 Waves | game-lab" },
+  "description": { "zh": "草坪防守（Zombie Attack）攻略：13 种植物的阳光与作用、7 种僵尸的特点与应对、每一波的出怪路线，以及操作键和存档说明，可以边玩边查。", "en": "Lawn Defense (Zombie Attack) guide: sun cost and use of all 13 plants, how to answer each of the 7 zombie types, the route of every wave, plus controls and save behaviour." },
+  "h1": { "zh": "草坪防守攻略：植物、僵尸与 12 波出怪路线", "en": "Lawn Defense guide: plants, zombies and the 12-wave route" },
+  "lead": { "zh": "草坪防守是一款在九列五行草坪上进行的浏览器塔防：选 8 个种子槽位，收阳光、种植物，挡住 12 波僵尸。这页整理了全部 13 种植物、图鉴里的 7 种僵尸、每一波的出怪路线和操作键，可以边玩边查。", "en": "Lawn Defense is a browser tower-defense game on a lawn of nine columns and five rows: pick 8 seed slots, collect sun, plant, and hold 12 waves of zombies. This page lists all 13 plants, the 7 zombie types in the almanac, the route of every wave and the controls, to check while you play." },
+  "sections": [
+    {
+      "id": "intro",
+      "h2": { "zh": "这是什么游戏", "en": "What this game is" },
+      "blocks": [
+        { "p": { "zh": "<a href=\"/games/zombie-attack/\">草坪防守</a>（Zombie Attack）是 game-lab 的免费浏览器塔防，单机，不用下载，也不用注册。草坪是 9 列 × 5 行，僵尸从右边走进来，走到左边的房子就输。你只做三件事：点阳光，在格子里种植物，挡住 12 波僵尸。", "en": "<a href=\"/games/zombie-attack/\">Lawn Defense</a> (Zombie Attack) is a free single-player tower-defense game from game-lab that runs in the browser. There is nothing to download and no account. The lawn is 9 columns by 5 rows; zombies walk in from the right, and a zombie that reaches the house on the left costs you the level. You do three things: click sun, plant in the grid cells, and hold 12 waves." } },
+        { "p": { "zh": "它的特点在开局：植物有 13 种，每局只能带 8 个种子槽位，开局选好就不能换。阳光只够一点点铺开防线，先种向日葵还是先种射手、带哪 8 张卡，都要先想好。出怪路线每局相同，哪一波走哪一行是固定的，输了可以按上一次的缺口重新布防。界面有简体中文和英文，通关一局大约 5 到 6 分钟。", "en": "What sets it apart is the opening. There are 13 plants, but each level lets you bring only 8 seed slots, and you cannot change them once the level starts. Sun arrives slowly enough that the defence must go up a piece at a time, so think first about sunflowers or shooters, and about which 8 cards to bring. The zombie route is the same every level: which wave walks down which row is fixed, so after a loss you can re-fortify where the line broke. The interface is in Simplified Chinese and English. A winning level takes about 5 to 6 minutes." } }
+      ]
+    },
+    {
+      "id": "controls",
+      "h2": { "zh": "操作", "en": "Controls" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "电脑和手机上的操作", "en": "Every control on desktop and phone" },
+            "head": [{ "zh": "动作", "en": "Action" }, { "zh": "电脑", "en": "Desktop" }, { "zh": "手机", "en": "Phone" }],
+            "rows": [
+              [{ "zh": "种植物", "en": "Plant a seed" }, { "zh": "点卡片，再点草坪格子；或把卡片拖到格子上", "en": "Click a packet, then a lawn cell; or drag the packet onto a cell" }, { "zh": "点卡片，再点格子；或把卡片拖到格子上", "en": "Tap a packet, then a cell; or drag the packet onto a cell" }],
+              [{ "zh": "收集阳光", "en": "Collect sun" }, { "zh": "鼠标点一下阳光", "en": "Click the sun" }, { "zh": "手指点一下阳光", "en": "Tap the sun" }],
+              [{ "zh": "按数字选卡", "en": "Pick a card by number" }, { "zh": "<kbd>1</kbd> 到 <kbd>8</kbd> 对应种子栏里的第几张卡", "en": "<kbd>1</kbd> to <kbd>8</kbd> select the card in that slot of the seed bank" }, { "zh": "没有快捷键", "en": "No shortcut" }],
+              [{ "zh": "用键盘种", "en": "Plant with the keyboard" }, { "zh": "方向键移动格子光标，<kbd>Enter</kbd> 或空格种下", "en": "Move the cell cursor with the arrow keys, then press <kbd>Enter</kbd> or Space" }, { "zh": "不支持，直接点格子", "en": "Not available; tap the cell" }],
+              [{ "zh": "铲除植物", "en": "Dig up a plant" }, { "zh": "按 <kbd>S</kbd> 或点「铲子」，再点植物；不退阳光", "en": "Press <kbd>S</kbd> or click Shovel, then click the plant; no sun is refunded" }, { "zh": "点「铲子」，再点植物；不退阳光", "en": "Tap Shovel, then the plant; no sun is refunded" }],
+              [{ "zh": "放下手里的种子", "en": "Put down the seed you are holding" }, { "zh": "<kbd>Esc</kbd> 或鼠标右键", "en": "<kbd>Esc</kbd> or a right-click" }, { "zh": "再点一次同一张卡片", "en": "Tap the same packet again" }],
+              [{ "zh": "暂停", "en": "Pause" }, { "zh": "手里没拿东西时按 <kbd>Esc</kbd>，或点「菜单」", "en": "Press <kbd>Esc</kbd> with nothing in hand, or click Menu" }, { "zh": "点「菜单」", "en": "Tap Menu" }],
+              [{ "zh": "图鉴和帮助", "en": "Almanac and help" }, { "zh": "标题页或暂停菜单里的「帮助」", "en": "Help on the title screen or in the pause menu" }, { "zh": "同电脑", "en": "Same as desktop" }],
+              [{ "zh": "切换语言", "en": "Switch language" }, { "zh": "顶部工具栏的语言按钮，标题页也有", "en": "The language button in the toolbar at the top; the title screen has one too" }, { "zh": "同电脑", "en": "Same as desktop" }],
+              [{ "zh": "加速", "en": "Fast-forward" }, { "zh": "没有加速键，游戏始终按原速进行", "en": "No fast-forward control; the game always runs at normal speed" }, { "zh": "同样没有", "en": "None on a phone either" }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "basics",
+      "h2": { "zh": "上手：开局前三分钟", "en": "First steps: the opening three minutes" },
+      "blocks": [
+        {
+          "ol": [{ "zh": "开局有 50 阳光。先在靠左的格子种一棵向日葵（50 阳光），它种下 5 秒后给出第一个阳光，之后每 19 秒一个，每个 25。", "en": "You start with 50 sun. Plant a sunflower (50 sun) in a cell on the left first; it gives its first sun 5 s after planting, then one every 19 s, each worth 25." }, { "zh": "阳光不会自动进账，天上掉的和向日葵产的都要点一下。天降阳光落地约 9 秒没人捡就会消失。", "en": "Sun is never collected for you: click both sky sun and sunflower sun. A sky sun disappears about 9 s after it lands if nobody picks it up." }, { "zh": "第一只僵尸在开局 18 秒出现，走第 2 行。攒到 100 阳光，就在第 2 行靠左种豌豆射手；来不及就花 25 阳光种土豆地雷，它 14 秒后才就绪。", "en": "The first zombie appears 18 s in, in row 2. When you have 100 sun, plant a peashooter on the left of row 2. If you are short, spend 25 on a potato mine; it is ready 14 s after planting." }, { "zh": "继续补向日葵到 3 到 5 棵，哪一行来僵尸就在哪一行放一个射手。", "en": "Keep adding sunflowers up to 3 to 5, and put one shooter in each row that gets a zombie." }, { "zh": "第 5 波起出现路障僵尸，血量约是普通僵尸的 3 倍。在射手右边种坚果墙（50 阳光）把僵尸挡住。", "en": "Coneheads arrive from wave 5 with about 3 times the health of a basic zombie. Plant a wall-nut (50 sun) to the right of the shooter to hold them." }, { "zh": "手里留一点阳光应急，别花光。第 8 波是 4 只路障僵尸排成一列走第 2 行，第 9 波起出现读报僵尸。", "en": "Keep some sun in reserve and do not spend it all. Wave 8 is a train of 4 coneheads down row 2, and newspaper zombies appear from wave 9." }]
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "h2": { "zh": "核心规则", "en": "Core rules" },
+      "blocks": [
+        { "h3": { "zh": "阳光", "en": "Sun" } },
+        { "p": { "zh": "唯一的资源，开局 50。天上会掉阳光，开局约 3 秒掉第一个，之后平均间隔从 6 秒缩短到 3.6 秒；向日葵每 19 秒产 25。每个阳光都要点一下才收得到。", "en": "The only resource; you start with 50. Sun falls from the sky, the first about 3 s in, then on an average gap that shortens from 6 s to 3.6 s. A sunflower grows 25 sun every 19 s. Every sun must be clicked to be collected." } },
+        { "h3": { "zh": "种子卡片与冷却", "en": "Seed packets and recharge" } },
+        { "p": { "zh": "买植物要付阳光，还要等冷却：种下后这张卡立刻开始冷却，冷却是买下一棵之前的等待时间。冷却中或阳光不够时卡片变灰。铲子铲掉植物不退阳光。", "en": "A plant costs sun and a wait. Its packet starts recharging the moment it is planted; the recharge is the wait before you may buy another of the same kind. A packet greys out while it is recharging or when you are short of sun. The shovel refunds no sun." } },
+        { "h3": { "zh": "战斗与护甲", "en": "Combat and armour" } },
+        { "p": { "zh": "射手只打本行里站在它右边的僵尸。豌豆射手每 1.425 秒射一颗 20 点伤害的豌豆。僵尸碰到植物就停下啃，每秒 100 点，坚果墙 4000 血能挡一只僵尸 40 秒。寒冰射手伤害相同，命中后让僵尸移动速度减半 10 秒，但啃植物的速度不变。路障、铁桶、报纸、铁栅门是护甲，伤害先扣护甲，扣完才到本体；樱桃炸弹、火爆辣椒、土豆地雷、倭瓜的 1800 点伤害直接穿过护甲，大嘴花连护甲一起吞。", "en": "A shooter fires only at zombies to its right in its own row. A peashooter fires one 20-damage pea every 1.425 s. A zombie stops to chew the plant it reaches, at 100 damage a second, so a wall-nut with 4000 HP holds one zombie for 40 s. A snow pea deals the same damage and halves the zombie's speed for 10 s, but the zombie still chews at full speed. The cone, bucket, newspaper and screen door are armour: damage goes to the armour first and to the body only after it is gone. The 1800 damage of cherry bomb, jalapeno, potato mine and squash goes straight through armour, and a chomper swallows armour and all." } },
+        { "h3": { "zh": "小推车与胜负", "en": "Mowers, winning and losing" } },
+        { "p": { "zh": "僵尸走到一行最左边时，这一行的小推车会启动，清掉当时在行里的全部僵尸，然后永远消失。12 波全部清空、场上没有僵尸时通关。", "en": "When a zombie reaches the far left of a row, that row's mower starts, clears every zombie in the row at that moment, and is gone for good. You win when all 12 waves are cleared and no zombie is left on the lawn." } },
+        { "note": { "zh": "每行只有一台小推车。用掉小推车的那一行没有第二次机会，再有僵尸走到最左边，这一局立刻结束。", "en": "Each row has one mower only. A row that has spent its mower gets no second chance: the next zombie to reach its far left ends the level at once." } },
+        { "h3": { "zh": "分数", "en": "Score" } },
+        { "p": { "zh": "打死僵尸得分：普通 100、旗帜 150、路障 200、读报 250、铁桶和铁栅门 300。每清空一波加 50，小推车碾死的同样计分。", "en": "Each zombie killed scores: basic 100, flag 150, conehead 200, newspaper 250, buckethead and screen door 300. Each cleared wave adds 50, and zombies run over by a mower score the same." } }
+      ]
+    },
+    {
+      "id": "reference",
+      "h2": { "zh": "植物与僵尸一览", "en": "Plant and zombie tables" },
+      "blocks": [
+        { "p": { "zh": "下表的数字与种子卡片和游戏内图鉴一致。", "en": "The numbers in these tables match the seed packets and the in-game almanac." } },
+        {
+          "table": {
+            "caption": { "zh": "13 种植物：阳光、冷却与作用", "en": "The 13 plants: cost, recharge and use" },
+            "head": [{ "zh": "植物", "en": "Plant" }, { "zh": "阳光", "en": "Cost" }, { "zh": "作用", "en": "Use" }],
+            "rows": [
+              [{ "zh": "向日葵", "en": "Sunflower" }, { "zh": "50 阳光", "en": "50 sun" }, { "zh": "冷却 7.5 秒。种下 5 秒后给第一个阳光，之后每 19 秒产 25 阳光。不攻击。", "en": "Recharge 7.5 s. First sun 5 s after planting, then 25 sun every 19 s. Does not attack." }],
+              [{ "zh": "豌豆射手", "en": "Peashooter" }, { "zh": "100 阳光", "en": "100 sun" }, { "zh": "冷却 7.5 秒。每 1.425 秒向本行射一颗 20 点伤害的豌豆。", "en": "Recharge 7.5 s. Fires one 20-damage pea down its row every 1.425 s." }],
+              [{ "zh": "双发射手", "en": "Repeater" }, { "zh": "200 阳光", "en": "200 sun" }, { "zh": "冷却 7.5 秒。每次射两颗豌豆，一格的输出翻倍。", "en": "Recharge 7.5 s. Fires two peas per volley, doubling the damage from one cell." }],
+              [{ "zh": "寒冰射手", "en": "Snow Pea" }, { "zh": "175 阳光", "en": "175 sun" }, { "zh": "冷却 7.5 秒。伤害同豌豆射手，命中后僵尸移动速度减半 10 秒。", "en": "Recharge 7.5 s. Same damage as a peashooter; a hit halves the zombie's speed for 10 s." }],
+              [{ "zh": "三线射手", "en": "Threepeater" }, { "zh": "300 阳光", "en": "300 sun" }, { "zh": "冷却 7.5 秒。向本行和上下相邻行各射一颗豌豆；放在最上或最下一行只覆盖两行。", "en": "Recharge 7.5 s. Fires one pea into its own row and each neighbouring row; in the top or bottom row it covers only two." }],
+              [{ "zh": "大嘴花", "en": "Chomper" }, { "zh": "150 阳光", "en": "150 sun" }, { "zh": "冷却 7.5 秒。吞掉右边近处的一只僵尸，连护甲一起，然后咀嚼 42 秒。", "en": "Recharge 7.5 s. Swallows a zombie close by on its right, armour included, then chews for 42 s." }],
+              [{ "zh": "坚果墙", "en": "Wall-nut" }, { "zh": "50 阳光", "en": "50 sun" }, { "zh": "冷却 30 秒。4000 血，一只僵尸要啃 40 秒。不攻击。", "en": "Recharge 30 s. 4000 HP; one zombie chews it for 40 s. Does not attack." }],
+              [{ "zh": "高坚果", "en": "Tall-nut" }, { "zh": "125 阳光", "en": "125 sun" }, { "zh": "冷却 30 秒。8000 血，是坚果墙的两倍。不攻击。", "en": "Recharge 30 s. 8000 HP, twice a wall-nut. Does not attack." }],
+              [{ "zh": "土豆地雷", "en": "Potato Mine" }, { "zh": "25 阳光", "en": "25 sun" }, { "zh": "冷却 30 秒。种下 14 秒后才就绪，炸死第一只踩上来的僵尸（1800 点，无视护甲），用完消失。", "en": "Recharge 30 s. Ready 14 s after planting; then it blows up the first zombie that steps on it (1800 damage, through armour) and is used up." }],
+              [{ "zh": "倭瓜", "en": "Squash" }, { "zh": "50 阳光", "en": "50 sun" }, { "zh": "冷却 30 秒。僵尸靠近时扑上去压扁它（1800 点，无视护甲），用完消失。", "en": "Recharge 30 s. When a zombie comes close it leaps on it and flattens it (1800 damage, through armour), then it is used up." }],
+              [{ "zh": "樱桃炸弹", "en": "Cherry Bomb" }, { "zh": "125 阳光", "en": "125 sun" }, { "zh": "冷却 50 秒。种下约 1 秒后爆炸，以它为中心的 3×3 格里的僵尸各受 1800 点伤害，无视护甲，用完消失。", "en": "Recharge 50 s. Explodes about 1 s after planting; every zombie in the 3×3 cells around it takes 1800 damage, through armour. Used up." }],
+              [{ "zh": "火爆辣椒", "en": "Jalapeno" }, { "zh": "125 阳光", "en": "125 sun" }, { "zh": "冷却 50 秒。种下约 1 秒后喷火，所在行的僵尸各受 1800 点伤害，无视护甲，用完消失。", "en": "Recharge 50 s. Burns about 1 s after planting; every zombie in its row takes 1800 damage, through armour. Used up." }],
+              [{ "zh": "火炬树桩", "en": "Torchwood" }, { "zh": "175 阳光", "en": "175 sun" }, { "zh": "冷却 7.5 秒。不攻击。豌豆穿过它后变成火豌豆：命中 40 点，之后 4 秒再烧 20 点。", "en": "Recharge 7.5 s. Does not attack. A pea that passes through it becomes a fire pea: 40 damage on impact, plus 20 more over the next 4 s." }]
+            ]
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "7 种僵尸：特点与应对", "en": "The 7 zombie types: what is different and how to answer" },
+            "head": [{ "zh": "僵尸", "en": "Zombie" }, { "zh": "特点", "en": "What is different" }, { "zh": "应对", "en": "How to answer" }],
+            "rows": [
+              [{ "zh": "普通僵尸", "en": "Zombie" }, { "zh": "181 血，走得慢，走一格约 4.7 秒。第 1 波起就有，全程最多。", "en": "181 HP, slow, about 4.7 s per cell. Present from wave 1 and the most common type all level." }, { "zh": "10 发豌豆就倒，一个豌豆射手就能对付。", "en": "10 peas kill it, so one peashooter in the row is enough." }],
+              [{ "zh": "路障僵尸", "en": "Conehead Zombie" }, { "zh": "路障 370 血，约是本体的两倍，合计 28 发豌豆。第 5 波起出现；第 8 波是 4 只排成一列走第 2 行。", "en": "A 370 HP traffic cone, about twice its body's health; 28 peas in total. Appears from wave 5; wave 8 is a train of 4 down row 2." }, { "zh": "一行放两个射手，或在射手前垫一个坚果墙。", "en": "Two shooters in the row, or a wall-nut in front of the shooter." }],
+              [{ "zh": "读报僵尸", "en": "Newspaper Zombie" }, { "zh": "报纸 150 血。报纸在时和普通僵尸一样慢，报纸掉了就以 2.2 倍速度狂奔。第 9 波起出现。", "en": "A 150 HP newspaper. It walks as slowly as a basic zombie until the paper is gone, then runs at 2.2× speed. Appears from wave 9." }, { "zh": "合计约 17 发豌豆。用坚果墙挡住，或用土豆地雷、倭瓜直接解决。", "en": "About 17 peas in total. Block it with a wall-nut, or finish it with a potato mine or squash." }],
+              [{ "zh": "铁栅门僵尸", "en": "Screen Door Zombie" }, { "zh": "门 1100 血挡在身前，豌豆全打在门上，门没掉就伤不到本体，合计约 65 发豌豆。第 10 波起出现；第 11 波的 4 只都在第 5 行。", "en": "A 1100 HP door held in front: peas hit the door and never the body until it is gone, about 65 peas in total. Appears from wave 10; the 4 in wave 11 are all in row 5." }, { "zh": "用一次性植物：土豆地雷、倭瓜、樱桃炸弹、火爆辣椒都能穿过门。", "en": "Use a one-shot plant: potato mine, squash, cherry bomb and jalapeno all go through the door." }],
+              [{ "zh": "旗帜僵尸", "en": "Flag Zombie" }, { "zh": "血量和速度同普通僵尸。只在第 10 波和最后一波的开头出现，走在最前面。", "en": "Same health and speed as a basic zombie. It appears only at the head of wave 10 and of the final wave." }, { "zh": "10 发豌豆就倒。看到它就是大波来了。", "en": "10 peas kill it. Seeing it means a big wave is coming." }],
+              [{ "zh": "铁桶僵尸", "en": "Buckethead Zombie" }, { "zh": "铁桶 1100 血，约是本体的六倍，合计约 65 发豌豆。只在第 11 波有很小的可能出现，当前固定路线里没有它。", "en": "A 1100 HP bucket, about six times its body's health; about 65 peas in total. It has only a small chance in wave 11, and the current fixed route has none." }, { "zh": "真遇到就用寒冰射手减速拖时间，或用一次性植物秒杀。", "en": "If one shows up, slow it with a snow pea to buy time, or kill it with a one-shot plant." }],
+              [{ "zh": "橄榄球僵尸", "en": "Football Zombie" }, { "zh": "头盔 1400 血，速度是普通僵尸的 2.4 倍。图鉴里有它，但当前这 12 波里不会出现。", "en": "A 1400 HP helmet and 2.4× the speed of a basic zombie. It is in the almanac but never appears in these 12 waves." }, { "zh": "当前关卡遇不到，不用专门准备。", "en": "You cannot meet it in this level, so you need no answer for it." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tips",
+      "h2": { "zh": "技巧", "en": "Tips" },
+      "blocks": [
+        {
+          "ul": [
+            { "zh": "射手靠左种。僵尸走过植物所在的列，这个植物就再也打不到它。右边几格留给坚果墙。", "en": "Plant shooters on the left. Once a zombie has passed a plant's column, that plant can never hit it again. Keep the cells on the right for wall-nuts." },
+            { "zh": "三线射手放在第 2 到第 4 行才照顾三行。它的 300 阳光等于三个豌豆射手，压力分散在相邻几行时才值。", "en": "Put a threepeater in rows 2 to 4 to cover three rows. Its 300 sun equals three peashooters, so it pays only when pressure is spread over neighbouring rows." },
+            { "zh": "火炬树桩后面要有两个以上射手穿过它才划算，只给一个射手用会亏。", "en": "A torchwood pays only when two or more shooters fire through it; behind one shooter it is a loss." },
+            { "zh": "土豆地雷要提前种：14 秒才就绪，没就绪时不会爆炸，还会被啃掉。", "en": "Plant potato mines early: they are ready 14 s after planting, an unready mine never fires, and zombies can eat it." },
+            { "zh": "樱桃炸弹放在第 2 到第 8 列才能打满 3×3，放在最左或最右一列只能打到两列。", "en": "Place a cherry bomb in columns 2 to 8 to get the full 3×3; in the leftmost or rightmost column it reaches only two columns." },
+            { "zh": "向日葵种在靠左的后排。向日葵一死，它那份收入也没了。", "en": "Keep sunflowers in the back on the left. A dead sunflower takes its share of your income with it." },
+            { "zh": "别把阳光花光。某一行快破时，手里有 125 阳光才能马上用樱桃炸弹救场。", "en": "Do not spend all your sun. When a row is about to break, 125 sun in hand means a cherry bomb right away." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "h2": { "zh": "关卡与进度", "en": "Level and progress" },
+      "blocks": [
+        { "p": { "zh": "游戏只有一个关卡，界面写着「第 1 关 · 白天」，共 12 波、60 只僵尸。第 10 波是大波，第 12 波是最后一波，两波都由旗帜僵尸打头。没有解锁、升级或其他关卡。", "en": "There is one level, labelled 'Level 1 · Day', with 12 waves and 60 zombies. Wave 10 is the huge wave and wave 12 is the final wave; a flag zombie leads both. There are no unlocks, upgrades or other levels." } },
+        { "p": { "zh": "出怪路线每一局都一样。下表是这条固定的路线，行从上往下数。", "en": "The zombie route is the same every level. The table is that fixed route; rows are counted from the top." } },
+        {
+          "table": {
+            "caption": { "zh": "12 波的僵尸与路线", "en": "The 12 waves: zombies and route" },
+            "head": [{ "zh": "波次", "en": "Wave" }, { "zh": "僵尸", "en": "Zombies" }, { "zh": "经过的行", "en": "Rows" }],
+            "rows": [
+              [{ "zh": "第 1 波", "en": "Wave 1" }, { "zh": "1 只普通僵尸", "en": "1 basic zombie" }, { "zh": "第 2 行", "en": "Row 2" }],
+              [{ "zh": "第 2 波", "en": "Wave 2" }, { "zh": "2 只普通僵尸", "en": "2 basic zombies" }, { "zh": "第 3、4 行", "en": "Rows 3 and 4" }],
+              [{ "zh": "第 3 波", "en": "Wave 3" }, { "zh": "2 只普通僵尸", "en": "2 basic zombies" }, { "zh": "第 1、5 行", "en": "Rows 1 and 5" }],
+              [{ "zh": "第 4 波", "en": "Wave 4" }, { "zh": "1 只普通僵尸", "en": "1 basic zombie" }, { "zh": "第 5 行", "en": "Row 5" }],
+              [{ "zh": "第 5 波", "en": "Wave 5" }, { "zh": "1 只普通、1 只路障", "en": "1 basic, 1 conehead" }, { "zh": "第 2、3 行", "en": "Rows 2 and 3" }],
+              [{ "zh": "第 6 波", "en": "Wave 6" }, { "zh": "2 只普通、1 只路障", "en": "2 basic, 1 conehead" }, { "zh": "第 4、5 行", "en": "Rows 4 and 5" }],
+              [{ "zh": "第 7 波", "en": "Wave 7" }, { "zh": "2 只普通僵尸", "en": "2 basic zombies" }, { "zh": "第 1、5 行", "en": "Rows 1 and 5" }],
+              [{ "zh": "第 8 波", "en": "Wave 8" }, { "zh": "4 只路障僵尸，排成一列", "en": "4 coneheads in a train" }, { "zh": "只走第 2 行", "en": "Row 2 only" }],
+              [{ "zh": "第 9 波", "en": "Wave 9" }, { "zh": "4 只读报、1 只普通", "en": "4 newspaper, 1 basic" }, { "zh": "第 1 到 4 行", "en": "Rows 1 to 4" }],
+              [{ "zh": "第 10 波", "en": "Wave 10" }, { "zh": "大波：旗帜打头，12 只普通，1 只路障，1 只铁栅门", "en": "Huge wave: a flag zombie in front, 12 basic, 1 conehead, 1 screen door" }, { "zh": "全部 5 行", "en": "All 5 rows" }],
+              [{ "zh": "第 11 波", "en": "Wave 11" }, { "zh": "4 只铁栅门、4 只读报、2 只路障、2 只普通", "en": "4 screen door, 4 newspaper, 2 conehead, 2 basic" }, { "zh": "全部 5 行，铁栅门都在第 5 行", "en": "All 5 rows; the screen doors are all in row 5" }],
+              [{ "zh": "第 12 波", "en": "Wave 12" }, { "zh": "最后一波：旗帜打头，5 只普通，5 只路障", "en": "Final wave: a flag zombie in front, 5 basic, 5 coneheads" }, { "zh": "第 1 到 4 行", "en": "Rows 1 to 4" }]
+            ]
+          }
+        },
+        { "p": { "zh": "分数和通关记录都不保存，关掉页面再打开就从头开始；浏览器只在本地记住你选的语言。输了可以点「再试一次」用同一套种子重来，也可以「返回主菜单」换一批种子。", "en": "Score and clears are not saved: close the page and the next visit starts from the beginning, and the browser only remembers your language. After a loss, Try again replays the same seeds, or return to the main menu and change them." } }
+      ]
+    }
+  ],
+  "faq": {
+    "h2": { "zh": "常见问题", "en": "Common questions" },
+    "items": [
+      { "q": { "zh": "要下载或注册吗？", "en": "Do I need to download it or sign up?" }, "a": { "zh": "都不用。浏览器打开页面就能玩，不需要账号。", "en": "Neither. Open the page in a browser and play. No account is needed." } },
+      { "q": { "zh": "手机上能玩吗？", "en": "Does it work on a phone?" }, "a": { "zh": "能。手机上同样是点选和拖拽，横屏更舒服，也没有加速键。", "en": "Yes. You tap and drag, the same as on a desktop. Landscape is more comfortable. There is no fast-forward control on a phone either." } },
+      { "q": { "zh": "进度会保存吗？", "en": "Is progress saved?" }, "a": { "zh": "不会。只有一个关卡，没有解锁系统；关掉页面后这一局的植物、阳光和分数都会清空，浏览器只记住你选的语言。", "en": "No. There is one level and no unlock system. When you close the page, the plants, sun and score of that level are gone; the browser only remembers your language." } },
+      { "q": { "zh": "对浏览器有什么要求？", "en": "What does the browser need?" }, "a": { "zh": "需要较新的浏览器，并且支持 WebGL2。第一次点击或按键之后才有声音。", "en": "A current browser with WebGL2. Sound starts after your first click or key press." } },
+      { "q": { "zh": "种不下植物是为什么？", "en": "Why will a plant not go in?" }, "a": { "zh": "卡片变灰说明还在冷却或阳光不够，格子里已有植物也不能再种，点下去时屏幕会提示原因。想放下手里的种子，按 Esc 或点鼠标右键。", "en": "A greyed packet is still recharging or you are short of sun, and a cell that already has a plant cannot take another; a message tells you the reason when you click. To put the seed down, press Esc or right-click." } },
+      { "q": { "zh": "输了怎么办？", "en": "What happens when I lose?" }, "a": { "zh": "僵尸走进房子这一局就结束。「再试一次」会用同一套种子、同一条路线重来，想想上次哪一行先破；也可以「返回主菜单」换一批种子，8 个槽位只在开局选一次。", "en": "The level ends when a zombie reaches the house. Try again replays the same seeds on the same route, so think about which row broke first; or return to the main menu and change the seeds. The 8 slots are chosen only at the start." } }
+    ]
+  },
+  "info": {
+    "h2": { "zh": "游戏信息", "en": "Game facts" },
+    "rows": [
+      [{ "zh": "类型", "en": "Genre" }, { "zh": "塔防 / 策略，单机", "en": "Tower defense / strategy, single player" }],
+      [{ "zh": "平台", "en": "Platform" }, { "zh": "浏览器（电脑和手机）", "en": "Web browser (desktop and phone)" }],
+      [{ "zh": "费用", "en": "Price" }, { "zh": "免费", "en": "Free" }],
+      [{ "zh": "账号", "en": "Account" }, { "zh": "不需要", "en": "Not required" }],
+      [{ "zh": "操作设备", "en": "Input" }, { "zh": "鼠标、键盘或触屏", "en": "Mouse, keyboard or touch screen" }],
+      [{ "zh": "进度保存", "en": "Saved progress" }, { "zh": "不保存，只在浏览器本地记住语言选择", "en": "Not saved; only the language choice is kept in the browser" }],
+      [{ "zh": "联网", "en": "Network" }, { "zh": "需要联网打开页面；游戏没有联机功能", "en": "The page needs a connection to load; the game has no online features" }],
+      [{ "zh": "技术", "en": "Tech" }, { "zh": "Three.js（WebGL2），Vite 构建；画面和音效在运行时生成，没有图片或音频文件", "en": "Three.js (WebGL2), built with Vite; art and audio are generated at runtime, with no image or audio files" }]
+    ]
+  }
+}
