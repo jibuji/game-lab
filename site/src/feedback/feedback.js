@@ -39,7 +39,7 @@ const GAMES = {
 const REPO = "jibuji/game-lab";
 // Links into the repository are shown only while it is public: an anonymous
 // visitor gets a 404 from a private repository.
-const REPO_PUBLIC = false;
+const REPO_PUBLIC = true;
 const API = "/api/feedback";
 const MAX_LEN = 2000;
 

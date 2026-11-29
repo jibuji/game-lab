@@ -14,7 +14,8 @@
         {
           "ol": [{ "zh": "打开任意一款游戏的页面，比如<a href=\"/games/zombie-attack/\">草坪防守</a>。", "en": "Open any game page, for example <a href=\"/games/zombie-attack/\">Zombie Attack</a>." }, { "zh": "点页面右下角的「反馈」按钮。", "en": "Click the feedback button at the bottom right of the page." }, { "zh": "选「报问题」或「提建议」。", "en": "Choose report a bug or suggest an idea." }, { "zh": "写清楚发生了什么，点「发送反馈」。", "en": "Write what happened, then click send." }]
         },
-        { "p": { "zh": "提交时会自动附上游戏名称、界面语言、页面网址、屏幕大小和浏览器信息，你不用自己抄这些。同一网络每小时最多发送 6 条。", "en": "The game name, interface language, page URL, screen size, and browser are attached automatically, so you do not need to copy them. One network can send up to 6 messages an hour." } }
+        { "p": { "zh": "提交时会自动附上游戏名称、界面语言、页面网址、屏幕大小和浏览器信息，你不用自己抄这些。同一网络每小时最多发送 6 条。", "en": "The game name, interface language, page URL, screen size, and browser are attached automatically, so you do not need to copy them. One network can send up to 6 messages an hour." } },
+        { "p": { "zh": "反馈按钮用不了的话，也可以直接发邮件给维护者：jibuji@proton.me。邮件看不到你当时的页面状态，所以请把游戏名和遇到的情况写全。", "en": "If the feedback button does not work, email the maintainer directly: jibuji@proton.me. Email cannot see your page state, so include the game name and what happened." } }
       ]
     },
     {
@@ -32,7 +33,7 @@
       "id": "next",
       "h2": { "zh": "提交之后", "en": "After you send it" },
       "blocks": [
-        { "p": { "zh": "每条反馈都会记进我们的问题清单，只有站点维护者能看到。我们按影响面的大小排顺序处理：让游戏卡住或无法开始的问题优先，其次是平衡和手感，最后是新功能。", "en": "Every message goes onto our issue list, which only the site maintainers can see. We work by impact: a problem that stops a game from starting or traps a player comes first, then balance and feel, then new features." } },
+        { "p": { "zh": "每条反馈都会记进本站 GitHub 仓库的公开问题清单（github.com/jibuji/game-lab），对所有人可见，所以请不要写下个人信息。我们按影响面的大小排顺序处理：让游戏卡住或无法开始的问题优先，其次是平衡和手感，最后是新功能。", "en": "Every message becomes an issue in the public game-lab repository on GitHub (github.com/jibuji/game-lab), visible to everyone, so please do not write personal details. We work by impact: a problem that stops a game from starting or traps a player comes first, then balance and feel, then new features." } },
         { "note": { "zh": "反馈是单向的，我们没法回复你，所以请不要在反馈里留下邮箱、电话等个人信息。修好的改动会体现在<a href=\"/about.html\">更新记录</a>里。", "en": "Feedback is one way. We cannot reply to you, so please do not leave an email address, phone number, or other personal details in a message. Fixes show up in the <a href=\"/about.html\">update history</a>." } }
       ]
     },

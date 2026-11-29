@@ -236,12 +236,12 @@ Players send feedback from inside any game; it lands as an issue in
   the issue URL. The widget shows that URL only while the repository is
   public (see `REPO_PUBLIC` below). On any failure it shows the error text.
 - **`REPO_PUBLIC`** in `site/src/feedback/feedback.js` (2026-11-29): the
-  repository `jibuji/game-lab` is private, so the issue URL and the prefilled
-  `github.com/.../issues/new` fallback link both answer 404 to a visitor who
-  is not a collaborator. The constant is `false`, which hides both links.
-  Set it to `true` on the day the repository goes public. The function still
-  returns `url` either way, and `privacy.html` describes where a report goes
-  in words that stay true in both states.
+  repository `jibuji/game-lab` went public on 2026-11-29, so the constant is
+  `true` and the widget shows the issue URL plus the prefilled
+  `github.com/.../issues/new` fallback link. If the repository ever goes
+  private again, flip it to `false`, which hides both links. The function
+  still returns `url` either way, and `privacy.html` describes where a
+  report goes in words that stay true in both states.
 
 Required one-time setup (until done, the function answers 500 and every
 submission falls back to the GitHub link):
