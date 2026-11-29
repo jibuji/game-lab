@@ -259,7 +259,9 @@ for (const f of ["_headers", "_redirects", "robots.txt"]) {
 // page). No git answer (shallow clone, untracked files) drops the tag for
 // that entry — lastmod is optional in the sitemap protocol, and a wrong
 // date is worse than none.
-const CONTENT_PAGES = new Set(["https://tot.hk/about.html", "https://tot.hk/contact.html", "https://tot.hk/terms.html"]);
+// Clean URLs: Cloudflare Pages answers /about.html with a 308 to /about, so
+// every link, canonical and sitemap entry names the form that returns 200.
+const CONTENT_PAGES = new Set(["https://tot.hk/about", "https://tot.hk/contact", "https://tot.hk/terms"]);
 {
   const lastmodOf = (paths) => {
     const r = spawnSync("git", ["log", "-1", "--format=%cs", "--", ...paths],
@@ -276,7 +278,7 @@ const CONTENT_PAGES = new Set(["https://tot.hk/about.html", "https://tot.hk/cont
       let paths;
       if (game) {
         paths = [`games/${game[1]}`, "site/build.mjs", "site/src/feedback/feedback.js"];
-      } else if (loc === "https://tot.hk/privacy.html") {
+      } else if (loc === "https://tot.hk/privacy") {
         paths = ["site/privacy.html", "site/build.mjs"];
       } else if (loc.startsWith("https://tot.hk/guides/") || CONTENT_PAGES.has(loc)) {
         paths = ["site/src/content", "site/build.mjs"];

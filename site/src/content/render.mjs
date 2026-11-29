@@ -35,7 +35,7 @@ const LIMITS = {
 const BLOCK_TYPES = ["p", "h3", "ul", "ol", "table", "note"];
 const RESERVED_IDS = new Set(["main", "faq", "info", "more-h", "set-zh", "set-en", "toc-h"]);
 const CJK = /[\u4e00-\u9fff]/g;
-const INLINE_TAG = /<\/?(?:strong|em|kbd|a|br|code)\b[^>]*>/gi;
+const INLINE_TAGS = ["strong", "em", "kbd", "a", "br", "code"];
 const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23143018'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23f2c14e' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23f2c14e'/%3E%3C/svg%3E";
 
 const pair = (zh, en) => ({ zh, en });
@@ -58,16 +58,16 @@ const CHROME = {
   nav: {
     "/": pair("游戏", "Games"),
     "/guides/": GUIDES,
-    "/about.html": pair("关于", "About"),
-    "/contact.html": pair("联系", "Contact"),
+    "/about": pair("关于", "About"),
+    "/contact": pair("联系", "Contact"),
   },
   footer: {
     "/": pair("游戏", "Games"),
     "/guides/": GUIDES,
-    "/about.html": pair("关于", "About"),
-    "/contact.html": pair("联系", "Contact"),
-    "/terms.html": pair("使用条款", "Terms"),
-    "/privacy.html": pair("隐私政策", "Privacy"),
+    "/about": pair("关于", "About"),
+    "/contact": pair("联系", "Contact"),
+    "/terms": pair("使用条款", "Terms"),
+    "/privacy": pair("隐私政策", "Privacy"),
   },
   index: {
     title: pair("攻略与玩法说明 · game-lab｜tot.hk", "Guides · game-lab on tot.hk"),
@@ -81,28 +81,65 @@ const CHROME = {
 };
 
 const cjkCount = (s) => (s.match(CJK) || []).length;
-const plain = (s) => s.replace(INLINE_TAG, "").replace(/&[a-z#0-9]+;/gi, "").trim();
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const forScript = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 const isPair = (v) => v !== null && typeof v === "object" && typeof v.zh === "string" && typeof v.en === "string";
+const entityFree = (s) => s.replace(/&[a-z#0-9]+;/gi, "").trim();
+
+/**
+ * Walk the inline markup of one string and return its text without the tags.
+ * Only strong, em, kbd, a, br and code pass, with no attribute at all except
+ * one double-quoted href on a link, and every opened tag must close. A link
+ * must point at a clean site path: Cloudflare Pages answers /about.html with
+ * a redirect to /about, so a .html link is a redirect on every click. Pass
+ * null for `where` to strip a string without reporting.
+ */
+const readMarkup = (s, where, problems, internal) => {
+  const bad = (m) => problems?.push(`${where}: ${m}`);
+  const open = [];
+  let text = "";
+  for (let at = 0; at < s.length;) {
+    const lt = s.indexOf("<", at);
+    if (lt < 0) { text += s.slice(at); break; }
+    text += s.slice(at, lt);
+    const gt = s.indexOf(">", lt);
+    if (gt < 0) { bad(`"<" opens a tag that never ends, near ${s.slice(lt, lt + 24)}`); break; }
+    const tag = s.slice(lt + 1, gt).trim();
+    const body = (tag.startsWith("/") ? tag.slice(1) : tag).trim();
+    const name = body.split(/\s/, 1)[0].toLowerCase();
+    const attrs = body.slice(name.length).replace(/\/\s*$/, "").trim();
+    at = gt + 1;
+    if (!INLINE_TAGS.includes(name)) { bad(`<${name}> is not allowed; inline markup is ${INLINE_TAGS.join(", ")}`); continue; }
+    if (tag.startsWith("/")) {
+      if (attrs) bad(`</${name}> carries attributes`);
+      if (open.pop() !== name) bad(`</${name}> closes nothing that is open`);
+      continue;
+    }
+    if (name === "br") { if (attrs) bad(`<br> carries attributes`); continue; }
+    open.push(name);
+    if (name !== "a") { if (attrs) bad(`<${name}> carries attributes`); continue; }
+    const href = /^href="([^"]*)"$/.exec(attrs);
+    if (!href) { bad(`a link carries exactly one href="…" and nothing else, got ${attrs || "no attributes"}`); continue; }
+    const target = href[1].replace(SITE, "");
+    if (!/^\/[^/]/.test(target) || /\/\.{1,2}(\/|$)/.test(target)) bad(`href must be a site path, got ${href[1]}`);
+    else if (/\.html?$/i.test(target)) bad(`link to the clean URL, not the .html file: Cloudflare Pages redirects ${target}`);
+    else internal?.push(target.split(/[?#]/, 1)[0]);
+  }
+  if (open.length) bad(`<${open[open.length - 1]}> is never closed`);
+  return text;
+};
+
+const plain = (s) => entityFree(readMarkup(String(s), null, null, null));
 
 /** Check one pair and collect the site-internal links it carries. */
 const see = (t, where, problems, internal, sameOk = false) => {
   if (!isPair(t)) { problems.push(`${where}: not a {zh, en} pair`); return; }
-  const zh = plain(t.zh);
-  const en = plain(t.en);
+  const zh = entityFree(readMarkup(t.zh, where, problems, internal));
+  const en = entityFree(readMarkup(t.en, where, problems, internal));
   if (!zh) problems.push(`${where}: zh is empty`);
   if (!en) problems.push(`${where}: en is empty`);
-  if (/[<>]/.test(zh) || /[<>]/.test(en)) problems.push(`${where}: a tag outside strong, em, kbd, a, br, code`);
   if (cjkCount(t.en)) problems.push(`${where}: en still contains Chinese`);
   if (!sameOk && cjkCount(zh) && zh === en) problems.push(`${where}: zh and en are identical`);
-  for (const side of ["zh", "en"]) {
-    for (const m of t[side].matchAll(/<a\b[^>]*?\shref="([^"]*)"/gi)) {
-      const href = m[1].replace(SITE, "");
-      if (!/^\/[^/]/.test(href)) problems.push(`${where}: href must be a site path, got ${m[1]}`);
-      else internal.push(href);
-    }
-  }
 };
 
 const pairsOf = (v, out = []) => {
@@ -127,7 +164,8 @@ const validate = (doc, file, problems, internal) => {
   if (!limits) { bad("kind must be guide, about, contact or terms"); return { zh: 0, en: 0 }; }
   if (doc.kind === "guide" ? !gameOf(doc.slug) : doc.slug !== doc.kind) bad(`slug must be ${doc.kind === "guide" ? "a game" : doc.kind}, got ${doc.slug}`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(doc.updated ?? "")) bad("updated must be YYYY-MM-DD");
-  else if (doc.updated > new Date().toISOString().slice(0, 10)) bad(`updated is in the future: ${doc.updated}`);
+  // One day of slack: a date that is today for the author can still be tomorrow in UTC.
+  else if (doc.updated > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) bad(`updated is in the future: ${doc.updated}`);
 
   for (const field of ["title", "description", "h1", "lead"]) t(doc[field], field);
   if (isPair(doc.title) && [...plain(doc.title.zh)].length > 60) bad("title is over 60 characters");
@@ -151,7 +189,7 @@ const validate = (doc, file, problems, internal) => {
       const here = `${at}.blocks[${j}]`;
       if (keys.length !== 1 || !BLOCK_TYPES.includes(type)) { bad(`${here}: must be exactly one of ${BLOCK_TYPES.join(", ")}`); continue; }
       if (type === "table") {
-        if (!Array.isArray(body?.head) || !body.head.length || !Array.isArray(body.rows)) { bad(`${here}: table needs head and rows`); continue; }
+        if (!Array.isArray(body?.head) || !body.head.length || !Array.isArray(body.rows) || !body.rows.length) { bad(`${here}: table needs a head and at least one row`); continue; }
         if (body.caption !== undefined) t(body.caption, `${here}.caption`);
         body.head.forEach((cell, c) => t(cell, `${here}.head[${c}]`));
         for (const [r, row] of body.rows.entries()) {
@@ -160,7 +198,7 @@ const validate = (doc, file, problems, internal) => {
         }
       } else {
         const items = type === "ul" || type === "ol" ? body : [body];
-        if (!Array.isArray(items)) { bad(`${here}: ${type} must be an array`); continue; }
+        if (!Array.isArray(items) || !items.length) { bad(`${here}: ${type} must be a list with at least one item`); continue; }
         items.forEach((item, k) => t(item, `${here}[${k}]`));
         if (type === "note" && ++notes > 1) bad(`${at}: more than one note`);
       }
@@ -371,7 +409,7 @@ const renderGuide = (doc) => {
       page.el("p", stamp(doc.updated), 'class="meta"'),
       page.el("p", doc.lead, 'class="lead"'),
       `<p class="cta"><a class="play" href="/games/${slug}/" ${page.mark(CHROME.play(game))}>${CHROME.play(game).zh}</a></p>`,
-      `<figure><img src="${mediaOf(game)}" width="1280" height="720" ${page.attr("alt", pair(`${game[2]}游戏画面`, `${game[3]} game screen`))} loading="lazy">${page.el("figcaption", CHROME.caption(game))}</figure>`,
+      `<figure><img src="${mediaOf(game)}" width="1280" height="720" ${page.attr("alt", pair(`${game[2]}游戏画面`, `${game[3]} game screen`))} decoding="async">${page.el("figcaption", CHROME.caption(game))}</figure>`,
     ].join("\n"),
     main: (page) => [
       ...doc.sections.map((s) => `<section id="${s.id}">${page.el("h2", s.h2)}\n${blocks(s.blocks, page).join("\n")}</section>`),
@@ -385,17 +423,20 @@ const renderGuide = (doc) => {
   return { html, out: `guides/${slug}/index.html` };
 };
 
+/** schema.org has a type for the about and contact pages and none for terms. */
+const DOC_LD = { about: "AboutPage", contact: "ContactPage", terms: "WebPage" };
 const renderDoc = (doc) => {
   const [zh, en] = LIMITS[doc.kind].label;
+  const url = `${SITE}/${doc.kind}`;
   const html = layout({
     palette: "",
-    type: "article",
+    type: "website",
     title: doc.title,
     description: doc.description,
-    url: `${SITE}/${doc.kind}.html`,
-    current: `/${doc.kind}.html`,
+    url,
+    current: `/${doc.kind}`,
     crumbs: [CHROME.brand, pair(zh, en)],
-    ld: [{ "@type": `${doc.kind[0].toUpperCase()}${doc.kind.slice(1)}Page`, name: doc.h1.zh, url: `${SITE}/${doc.kind}.html`, inLanguage: ["zh-CN", "en"] }],
+    ld: [{ "@type": DOC_LD[doc.kind], name: doc.h1.zh, url, inLanguage: ["zh-CN", "en"] }],
     toc: doc.sections.map((s) => [s.id, s.h2]),
     intro: (page) => [page.el("h1", doc.h1), page.el("p", stamp(doc.updated), 'class="meta"'), page.el("p", doc.lead, 'class="lead"')].join("\n"),
     main: (page) => doc.sections.map((s) => `<section id="${s.id}">${page.el("h2", s.h2)}\n${blocks(s.blocks, page).join("\n")}</section>`).join("\n"),
@@ -423,14 +464,15 @@ const renderIndex = (guides) => {
       }).join("")}</ul>`,
     ].join("\n"),
     main: (page) => `<section id="about">${page.el("h2", CHROME.index.aboutH)}\n${page.el("p", CHROME.index.about)}\n` +
-      `<p>${page.el("a", CHROME.index.aboutLink, 'href="/about.html"')}</p></section>`,
+      `<p>${page.el("a", CHROME.index.aboutLink, 'href="/about"')}</p></section>`,
   });
   return { html, out: "guides/index.html" };
 };
 
 /**
- * Validate and write every content page. Throws when a page fails its gate,
- * a game has no guide, or a page links to a path the deploy tree does not have.
+ * Validate and write every content page. Throws, and writes nothing, when a
+ * page fails its gate, a game has no guide or is missing from GAMES, or a
+ * page links to a path the deploy tree does not have.
  */
 export const renderContent = ({ contentDir, outDir }) => {
   const problems = [];
@@ -447,7 +489,10 @@ export const renderContent = ({ contentDir, outDir }) => {
     let doc;
     try { doc = JSON.parse(fs.readFileSync(path.join(contentDir, rel), "utf8")); }
     catch (e) { problems.push(`${rel}: ${e.message}`); continue; }
-    if (doc?.kind === "guide") slugs.add(doc.slug);
+    if (doc?.kind === "guide") {
+      if (slugs.has(doc.slug)) problems.push(`${rel}: another guide already covers ${doc.slug}`);
+      slugs.add(doc.slug);
+    }
     const failed = problems.length;
     const size = validate(doc, rel, problems, internal);
     if (problems.length > failed) continue;
@@ -460,18 +505,33 @@ export const renderContent = ({ contentDir, outDir }) => {
     if (!slugs.has(slug)) problems.push(`guides/${slug}.json: missing. Every game needs a guide.`);
     if (!fs.existsSync(path.join(outDir, mediaOf(game)))) problems.push(`${mediaOf(game)}: missing from the deploy tree`);
   }
+  // The build injects a guide link into every built game page, so a game that
+  // is built but not listed in GAMES would link to a guide that does not exist.
+  const gamesDir = path.join(outDir, "games");
+  if (fs.existsSync(gamesDir)) {
+    for (const entry of fs.readdirSync(gamesDir, { withFileTypes: true })) {
+      if (entry.isDirectory() && !gameOf(entry.name)) problems.push(`games/${entry.name}: built, but not listed in GAMES, so it has no guide`);
+    }
+  }
   if (!problems.length) {
     pages.push(renderIndex(guides));
     stats.push({ out: "guides/index.html", ...sizeOf([CHROME.index, ...guides.map((g) => g.description)]) });
   }
+  // A link may point at a page this pass is about to write, so the check reads
+  // the planned outputs as well as the deploy tree. Nothing is written until
+  // every check has passed. Cloudflare Pages serves about.html at /about; the
+  // fallback keeps a plain local server from failing the check.
+  const planned = new Set(pages.map((p) => p.out));
+  const exists = (rel) => planned.has(rel) || fs.existsSync(path.join(outDir, rel));
+  for (const href of internal) {
+    const base = href.endsWith("/") ? `${href}index.html` : href;
+    if (!exists(base.replace(/^\//, "")) && !(exists(`${base.replace(/^\//, "")}.html`))) problems.push(`broken internal link: ${href}`);
+  }
+  if (problems.length) throw new Error(`content pages failed their gate:\n  ${problems.join("\n  ")}`);
   for (const { out, html } of pages) {
     fs.mkdirSync(path.dirname(path.join(outDir, out)), { recursive: true });
     fs.writeFileSync(path.join(outDir, out), html);
   }
   fs.copyFileSync(path.join(contentDir, "page.css"), path.join(outDir, "page.css"));
-  for (const href of internal) {
-    if (!fs.existsSync(path.join(outDir, href.endsWith("/") ? `${href}index.html` : href))) problems.push(`broken internal link: ${href}`);
-  }
-  if (problems.length) throw new Error(`content pages failed their gate:\n  ${problems.join("\n  ")}`);
   return stats;
 };
