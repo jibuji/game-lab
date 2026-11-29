@@ -6,7 +6,7 @@
 export default {
   'meta.lang': 'en',
   'meta.title': 'Cargo Deck',
-  'meta.desc': 'Cargo-ship deck team FPS: Attackers vs Defenders, bot combat, procedurally synthesised audio.',
+  'meta.desc': 'Cargo Deck team FPS: Attackers vs Defenders, bot combat, procedurally synthesised audio.',
 
   'team.BL': 'Attackers',
   'team.GR': 'Defenders',
@@ -21,10 +21,10 @@ export default {
   'load.done': 'Done',
   'load.fail': 'Failed to load: {err} (please use an up-to-date Chrome / Edge / Safari)',
 
-  'menu.subtitle': 'CROSSFIRE · TEAM DEATHMATCH',
+  'menu.subtitle': 'TEAM DEATHMATCH · OFFLINE BOTS',
   'menu.title': 'TRANSPORT SHIP',
   'menu.titleAlt': 'CARGO DECK',
-  'menu.brief': 'While monitoring illegal arms exports, a UN peacekeeping operation flagged a suspicious cargo ship sailing from Russia to Nigeria. The Global Risk strike team boarded to inspect it — and walked straight into a Black List ambush.<br>Spawns sit in the bow and stern cabins. A V of tilted containers blocks the middle lane with L-shaped stacks on both flanks; each side has a container pipe reachable only from its own spawn, and the pipe roof is the sniper deck.',
+  'menu.brief': 'While monitoring illegal arms exports, a UN peacekeeping operation flagged a suspicious cargo ship sailing from Russia to Nigeria. The strike team boarded to inspect it — and walked straight into an ambush by the armed smugglers.<br>Spawns sit in the bow and stern cabins. A V of tilted containers blocks the middle lane with L-shaped stacks on both flanks; each side has a container pipe reachable only from its own spawn, and the pipe roof is the sniper deck.',
   'menu.team': 'Team',
   'menu.primary': 'Primary',
   'menu.size': 'Team Size',

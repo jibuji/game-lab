@@ -103,7 +103,7 @@ const en: Record<string, string> = {
   'tower.frostbinder.u2.name': 'Frostbinder III',
   'tower.frostbinder.u2.desc': 'Three shards, and two freezes on anything it touches.',
   'tower.arcanist.name': 'Arcanist',
-  'tower.arcanist.desc': 'Arcs to the leader. The only tower that reaches flyers.',
+  'tower.arcanist.desc': 'Arcs to the last enemy in the wave. The only tower that reaches flyers.',
   'tower.arcanist.u1.name': 'Arcanist II',
   'tower.arcanist.u1.desc': 'Strips six armour a hit. The answer to Bulwarks.',
   'tower.arcanist.u2.name': 'Arcanist III',

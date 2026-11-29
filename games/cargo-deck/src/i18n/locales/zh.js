@@ -5,7 +5,7 @@
 export default {
   'meta.lang': 'zh-CN',
   'meta.title': '货舱甲板 · Cargo Deck',
-  'meta.desc': '货轮甲板团队竞技 FPS：进攻方 vs 防守方，机器人对战，程序化合成音效。',
+  'meta.desc': '货舱甲板团队竞技 FPS：进攻方 vs 防守方，机器人对战，程序化合成音效。',
 
   'team.BL': '进攻方',
   'team.GR': '防守方',
@@ -20,10 +20,10 @@ export default {
   'load.done': '完成',
   'load.fail': '加载失败：{err}（请使用最新版 Chrome / Edge / Safari）',
 
-  'menu.subtitle': 'CROSSFIRE · 团队竞技',
+  'menu.subtitle': '团队竞技 · 单机对战机器人',
   'menu.title': '运输船',
   'menu.titleAlt': 'TRANSPORT SHIP',
-  'menu.brief': '联合国维和行动在监视非法军火出口时，发现一艘从俄罗斯驶往尼日利亚的可疑货轮。维和突击队（Global Risk）奉命登船检查，却遭到武装走私集团（Black List）伏击。<br>船头船尾两个船舱出生，中路 V 形斜放集装箱、两侧 L 形箱堆，左右各有一条只能从己方出生点进入的集装箱管道，管道顶上就是可以架枪的二楼。',
+  'menu.brief': '联合国维和行动在监视非法军火出口时，发现一艘从俄罗斯驶往尼日利亚的可疑货轮。维和突击队奉命登船检查，却遭到武装走私集团伏击。<br>船头船尾两个船舱出生，中路 V 形斜放集装箱、两侧 L 形箱堆，左右各有一条只能从己方出生点进入的集装箱管道，管道顶上就是可以架枪的二楼。',
   'menu.team': '阵营',
   'menu.primary': '主武器',
   'menu.size': '对战规模',

@@ -101,7 +101,7 @@ const zh: Record<string, string> = {
   'tower.frostbinder.u2.name': '霜缚者 III',
   'tower.frostbinder.u2.desc': '三枚冰晶，触及之物皆受双层冻结。',
   'tower.arcanist.name': '奥术师',
-  'tower.arcanist.desc': '电弧跃向领头者。唯一能打到飞行单位的塔。',
+  'tower.arcanist.desc': '电弧跃向队尾的敌怪。唯一能打到飞行单位的塔。',
   'tower.arcanist.u1.name': '奥术师 II',
   'tower.arcanist.u1.desc': '每击削去 6 点护甲。壁垒的克星。',
   'tower.arcanist.u2.name': '奥术师 III',
