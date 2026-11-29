@@ -2,16 +2,16 @@
   "kind": "about",
   "slug": "about",
   "updated": "2026-11-29",
-  "title": { "zh": "关于 game-lab：八款原创浏览器小游戏｜tot.hk", "en": "About game-lab: eight original browser games on tot.hk" },
-  "description": { "zh": "game-lab 是 tot.hk 上的免费浏览器小游戏站：八款原创游戏，免安装、无账号，持续更新。这里说明它是什么、游戏怎么做、需要什么设备。", "en": "game-lab is a free browser-game site on tot.hk: eight original games, nothing to install, no account, updated regularly. What it is, how the games are made, and what you need to play." },
+  "title": { "zh": "关于 game-lab：八款浏览器小游戏｜tot.hk", "en": "About game-lab: eight browser games on tot.hk" },
+  "description": { "zh": "game-lab 是 tot.hk 上的免费浏览器小游戏站：八款游戏，免安装、无账号，持续更新。这里说明它是什么、游戏怎么做、需要什么设备。", "en": "game-lab is a free browser-game site on tot.hk: eight games, nothing to install, no account, updated regularly. What it is, how the games are made, and what you need to play." },
   "h1": { "zh": "关于 game-lab", "en": "About game-lab" },
-  "lead": { "zh": "game-lab 是一个浏览器小游戏站：八款原创游戏，打开网页就能玩，不收费，也不用注册。这一页说明它是什么、游戏怎么做出来、怎么更新，以及你需要准备什么。", "en": "game-lab is a browser-game site: eight original games that open in a tab, free and with no sign-up. This page says what it is, how the games are made and updated, and what you need to play." },
+  "lead": { "zh": "game-lab 是一个浏览器小游戏站：八款游戏，打开网页就能玩，不收费，也不用注册。这一页说明它是什么、游戏怎么做出来、怎么更新，以及你需要准备什么。", "en": "game-lab is a browser-game site: eight games that open in a tab, free and with no sign-up. This page says what it is, how the games are made and updated, and what you need to play." },
   "sections": [
     {
       "id": "what",
       "h2": { "zh": "game-lab 是什么", "en": "What game-lab is" },
       "blocks": [
-        { "p": { "zh": "game-lab 把八款为浏览器从头制作的小游戏放在同一个站里。每款游戏有自己的页面，点开就在当前标签页开始，不用下载安装包，也没有启动器。", "en": "game-lab keeps eight small games, each built for the browser from scratch, on one site. Every game has its own page and starts in the tab you are in. There is no installer and no launcher." } },
+        { "p": { "zh": "game-lab 把八款为浏览器制作的小游戏放在同一个站里。每款游戏有自己的页面，点开就在当前标签页开始，不用下载安装包，也没有启动器。", "en": "game-lab keeps eight small games, each made for the browser, on one site. Every game has its own page and starts in the tab you are in. There is no installer and no launcher." } },
         { "p": { "zh": "类型各不相同：塔防、牌组、竞速、枪战、MOBA、骑行、弹射射击。它们的共同点只有三个：免费、免账号、电脑和手机都能玩。每款游戏都有一页攻略，讲操作、规则和技巧。", "en": "The genres differ: tower defense, a deck-builder, racing, a shooter, a MOBA, a bike ride, a ricochet shooter. They share three things only: they are free, they need no account, and they run on a computer and on a phone. Each game has a guide page with its controls, rules, and tips." } },
         {
           "table": {
@@ -35,7 +35,7 @@
       "id": "how",
       "h2": { "zh": "游戏怎么做出来的", "en": "How the games are made" },
       "blocks": [
-        { "p": { "zh": "八款游戏都直接运行在浏览器里。3D 画面用 three.js 通过 WebGL 实时渲染，对局在浏览器本地计算，游戏过程中不需要连接对局服务器。", "en": "All eight games run directly in the browser. The 3D scenes are rendered in real time with three.js over WebGL. A match is computed on your own device, so play does not depend on a game server." } },
+        { "p": { "zh": "八款游戏都直接运行在浏览器里，3D 画面用 three.js 实时渲染：多数走 WebGL，<a href=\"/games/tank-rally/\">坦克拉力</a>在浏览器支持时优先用 WebGPU。对局在浏览器本地计算，游戏过程中不需要连接对局服务器。", "en": "All eight games run directly in the browser, their 3D scenes rendered in real time with three.js: most over WebGL, and <a href=\"/games/tank-rally/\">Tank Rally</a> over WebGPU where the browser has it. A match is computed on your own device, so play does not depend on a game server." } },
         { "p": { "zh": "很多内容不是画好、录好再放进游戏的，而是在运行时生成的：<a href=\"/games/pelican-bike/\">鹈鹕骑自行车</a>的鹈鹕模型、围巾布料、海浪、昼夜和音乐全部实时生成，没有一张外部贴图；<a href=\"/games/tank-rally/\">坦克拉力</a>的音效和地面纹理在运行时合成；<a href=\"/games/cargo-deck/\">货舱甲板</a>的音效也是程序化合成的。", "en": "A lot of the content is not drawn or recorded in advance. It is generated while the game runs: in <a href=\"/games/pelican-bike/\">Pelican Bike</a> the pelican model, the cloth scarf, the waves, the day-night cycle and the music are all generated in real time, with no external texture; in <a href=\"/games/tank-rally/\">Tank Rally</a> the sound effects and the ground textures are synthesized at runtime; <a href=\"/games/cargo-deck/\">Cargo Deck</a> synthesizes its sound effects the same way." } },
         { "p": { "zh": "整个网站是静态站，托管在 Cloudflare Pages 上。除了接收反馈的接口，没有任何后端服务；游戏不要求登录，进度和成绩也不会上传。", "en": "The whole site is static and hosted on Cloudflare Pages. Apart from the endpoint that receives feedback, there is no back end. No game asks you to log in, and progress and scores are never uploaded." } }
       ]
@@ -67,10 +67,12 @@
         { "p": { "zh": "游戏一直在改：修问题、调平衡、补功能。下面是站点层面的主要节点，各游戏的细节改动见对应攻略页。", "en": "The games keep changing: fixes, balance, and features. These are the main milestones for the site. For changes inside one game, see its guide." } },
         {
           "ul": [
-            { "zh": "<strong>2026-11-28</strong> 英雄崛起：首页和结算屏的返回入口、英文文案和界面细节的一批修复。", "en": "<strong>2026-11-28</strong> Heroes Rise: a batch of fixes to the back link on the home and result screens, the English text, and interface details." },
+            { "zh": "<strong>2026-11-29</strong> 每款游戏新增一页攻略（操作、规则、数据表和常见问题），站点新增「关于」「联系我们」「使用条款」三个页面。", "en": "<strong>2026-11-29</strong> A guide for every game (controls, rules, reference tables, questions), and three new site pages: About, Contact, and Terms." },
+            { "zh": "<strong>2026-11-28</strong> 英雄崛起：加载屏不再显示返回大厅的链接。", "en": "<strong>2026-11-28</strong> Heroes Rise: the loading screen no longer shows the hub link." },
+            { "zh": "<strong>2026-11-20</strong> 英雄崛起：首页和结算屏的返回入口、英文文案和界面的一批修复。", "en": "<strong>2026-11-20</strong> Heroes Rise: a batch of fixes to the hub link on the home and result screens, the English text, and the interface." },
             { "zh": "<strong>2026-11-16</strong> 第八款游戏英雄崛起上线。", "en": "<strong>2026-11-16</strong> The eighth game, Heroes Rise, ships." },
             { "zh": "<strong>2026-11-12</strong> 尖塔要塞：每清完一波可以选一张牌作奖励，塔可以升级和出售；弹射小英雄：暂停和复活倒计时的修复。", "en": "<strong>2026-11-12</strong> Spirehold: a card reward after each cleared wave, and upgrade or sell for towers. Bounce Hero: fixes to pause and the revive countdown." },
-            { "zh": "<strong>2026-11-10</strong> 草坪防守、坦克拉力、货舱甲板、弹射小英雄的一批问题修复。", "en": "<strong>2026-11-10</strong> A batch of fixes across Zombie Attack, Tank Rally, Cargo Deck, and Bounce Hero." },
+            { "zh": "<strong>2026-11-10</strong> 草坪防守、坦克拉力、货舱甲板的一批问题修复。", "en": "<strong>2026-11-10</strong> A batch of fixes across Zombie Attack, Tank Rally, and Cargo Deck." },
             { "zh": "<strong>2026-10-31</strong> 每个游戏页面加入「反馈」按钮。", "en": "<strong>2026-10-31</strong> Every game page gets a feedback button." },
             { "zh": "<strong>2026-10-29</strong> 全站中英双语，站点迁到 tot.hk。", "en": "<strong>2026-10-29</strong> The whole site becomes bilingual, and moves to tot.hk." },
             { "zh": "<strong>2026-10-03</strong> game-lab 开始，第一批游戏入库。", "en": "<strong>2026-10-03</strong> game-lab starts, with the first games in the repository." }
