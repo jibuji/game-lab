@@ -37,6 +37,9 @@ const GAMES = {
 };
 
 const REPO = "jibuji/game-lab";
+// Links into the repository are shown only while it is public: an anonymous
+// visitor gets a 404 from a private repository.
+const REPO_PUBLIC = false;
 const API = "/api/feedback";
 const MAX_LEN = 2000;
 
@@ -398,7 +401,7 @@ function mount(game) {
     body.innerHTML = `
       <div class="alt">
         <p class="big">${s.done}</p>
-        <p class="link"><a href="${data.url}" target="_blank" rel="noopener noreferrer">${s.viewIssue} #${data.number}</a></p>
+        ${REPO_PUBLIC ? `<p class="link"><a href="${data.url}" target="_blank" rel="noopener noreferrer">${s.viewIssue} #${data.number}</a></p>` : ""}
         <button type="button" class="ghost again">${s.again}</button>
       </div>`;
     body.querySelector(".again").addEventListener("click", () => {
@@ -415,7 +418,7 @@ function mount(game) {
         <p>${s[key]}</p>
         <div class="row">
           <button type="button" class="cp">${s.copy}</button>
-          <a href="${fallback}" target="_blank" rel="noopener noreferrer">${s.openGithub}</a>
+          ${REPO_PUBLIC ? `<a href="${fallback}" target="_blank" rel="noopener noreferrer">${s.openGithub}</a>` : ""}
         </div>
         <button type="button" class="ghost back">${s.back}</button>
       </div>`;
