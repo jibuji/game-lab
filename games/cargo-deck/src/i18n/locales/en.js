@@ -159,7 +159,7 @@ export default {
   'kill.wall': 'WALLBANG',
 
   'toast.matchStart': 'TEAM DEATHMATCH · first team to <b style="color:#f5b321">{n}</b> kills wins',
-  'toast.fps': 'Low frame rate: press Esc and set Quality to Balanced or Performance in the menu.',
+  'toast.fps': 'Low frame rate: press Esc, quit to the menu, and set Quality to Balanced or Performance.',
   'toast.noNade': 'Out of grenades!',
   'toast.equipped': 'Switched to {w}',
   'toast.onRespawn': 'Will use {w} on respawn',
@@ -203,7 +203,7 @@ export default {
   'seo.help2': 'Left mouse button fires, right button aims the sniper scope (heavy slash with the knife); the wheel swaps weapons, and keys 1 to 4 map to primary, pistol, knife and grenade.',
   'seo.help3': 'R reloads, Q quick-swaps, B changes your primary at the spawn; the pistol, knife and grenade are always equipped.',
   'seo.help4': 'You respawn seconds after dying and can swap primaries on the way back in; spawn protection drops the moment you fire, so do not shoot from the spawn.',
-  'seo.help5': 'If the frame rate dips, drop the quality to balanced or smooth in the pause menu; day and dusk are both on offer.',
+  'seo.help5': 'If the frame rate dips, quit to the main menu and set Quality to Balanced or Performance; day and dusk are both on offer.',
   'seo.help6': 'Phones get a virtual stick — left side moves, right side swipes the view; desktop plus mouse plays best.',
   'seo.playh': 'How a round goes',
   'seo.playb': 'The map follows the classic transport-ship layout: cabin spawns at both ends, a V of containers mid-deck as the main street, one-way pipes on each flank that only your own spawn can enter, and a gunner walkway on top of the pipes. Hold the walkway and the pipe mouths, and the middle is yours.',
