@@ -255,8 +255,21 @@ function mount(game) {
   root.innerHTML = `<style></style>`;
   const style = root.querySelector("style");
 
-  const t = () => STRINGS[currentLocale()];
-  const gameName = () => game[currentLocale()] || game.en;
+  let attrReady = false;
+  const activeLocale = () => {
+    let saved = null;
+    try { saved = localStorage.getItem("gl.locale"); } catch {}
+    if (saved === "zh" || saved === "en") return saved;
+    if (attrReady) {
+      const doc = document.documentElement;
+      const attr = (doc && (doc.dataset.locale || doc.lang)) || "";
+      if (/^zh\b|^zh-/i.test(attr)) return "zh";
+      if (/^en\b|^en-/i.test(attr)) return "en";
+    }
+    return currentLocale();
+  };
+  const t = () => STRINGS[activeLocale()];
+  const gameName = () => game[activeLocale()] || game.en;
 
   style.textContent = CSS +
     `:host { --f:${game.field}; --i:${game.ink}; --b:${game.btn}; --bi:${game.btnInk}; }`;
@@ -270,7 +283,19 @@ function mount(game) {
   root.appendChild(badge);
   document.body.appendChild(host);
 
+  let syncEntry = null;
   addIntroEntry(game);
+
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => {
+      attrReady = true;
+      badge.setAttribute("aria-label", t().badge);
+      if (syncEntry) syncEntry();
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang", "data-locale"],
+    });
+  }
 
   let panel = null;
   let body = null;
@@ -295,10 +320,17 @@ function mount(game) {
       a.setAttribute("aria-label", t().badge);
       a.setAttribute("title", t().badge);
       a.innerHTML = bubbleSvg(24);
+      syncEntry = () => {
+        a.setAttribute("aria-label", t().badge);
+        a.setAttribute("title", t().badge);
+      };
     } else if (g.entry.introStyle === "icon-link") {
       a.innerHTML = bubbleSvg(16) + `<span>${t().badge}</span>`;
+      const span = a.querySelector("span");
+      syncEntry = () => { if (span) span.textContent = t().badge; };
     } else {
       a.textContent = t().badge;
+      syncEntry = () => { a.textContent = t().badge; };
     }
     row.appendChild(a);
   }
@@ -314,6 +346,11 @@ function mount(game) {
     a.style.cursor = "pointer";
     hub.after(a);
     nudgeAsideClonedFixedPill(hub, a);
+    syncEntry = () => {
+      a.textContent = t().badge;
+      nudgeAsideClonedFixedPill(hub, a);
+      requestAnimationFrame(() => nudgeAsideClonedFixedPill(hub, a));
+    };
     a.addEventListener("click", (e) => { e.preventDefault(); open(a); });
   }
 

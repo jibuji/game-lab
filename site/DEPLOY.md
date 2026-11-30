@@ -166,9 +166,11 @@ The gate (`validate` in `render.mjs`) rejects, and so stops the build:
 - a table without a head or without a row, a list without an item, a table
   row whose cell count differs from its head, more than one `note` in a
   section;
-- a zh title over 60 characters, a description under 30 CJK characters or over
-  110 characters, an `updated` date that is not `YYYY-MM-DD` or is more
-  than one day ahead of the build (the slack covers time zones);
+- a zh title over 60 characters, an en title over 75 characters, a zh
+  description under 30 CJK characters or over 110 characters, an en
+  description outside 50-165 characters, an `updated` date that is not
+  `YYYY-MM-DD` or is more than one day ahead of the build (the slack covers
+  time zones);
 - a guide with fewer than 5 FAQ items or without an info table;
 - a kind outside guide, about, contact and terms;
 - a guide slug that is not a game in `GAMES`, or a trust-page slug that is

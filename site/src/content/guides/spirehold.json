@@ -3,7 +3,7 @@
   "slug": "spirehold",
   "updated": "2026-11-29",
   "title": { "zh": "尖塔要塞攻略：卡牌、四系塔与怪物图鉴｜game-lab", "en": "Spirehold guide: cards, the four towers and every enemy · game-lab" },
-  "description": { "zh": "尖塔要塞（Spirehold）攻略：全部卡牌的费用与效果、四系塔的三级数据和造价、九种怪物的血量与抗性、十二枚遗物，以及能量、格挡和九波一幕的推进规则。", "en": "Spirehold guide: every card with its cost and effect, the three tiers of the four towers, nine enemies, twelve relics, and the rules for energy, block, and the nine-wave act." },
+  "description": { "zh": "尖塔要塞（Spirehold）攻略：全部卡牌的费用与效果、四系塔的三级数据和造价、九种怪物的血量与抗性、十二枚遗物，以及能量、格挡和九波一幕的推进规则。", "en": "Spirehold guide: every card's cost and effect, the three tiers of all four towers, nine enemies, twelve relics, plus energy, block, and wave rules." },
   "h1": { "zh": "尖塔要塞攻略：卡牌、四系塔与怪物图鉴", "en": "Spirehold guide: cards, the four towers and every enemy" },
   "lead": { "zh": "尖塔要塞把塔防和牌组构筑放在同一局里：怪物沿一条弯曲的小路一波波推进，你用金币建塔拦截，再用手里的牌补上塔够不着的缺口。这一页列出全部卡牌、四系塔每一级的数据、每种怪物的特点，以及能量、格挡和波次推进的规则。", "en": "Spirehold puts tower defense and deck-building in one run. Enemies advance in waves along one winding path, you build towers with gold to stop them, and the cards in your hand cover what the towers cannot reach. This page lists every card, the numbers of each tower tier, every enemy, and the rules for energy, block, and waves." },
   "sections": [
@@ -56,7 +56,7 @@
         { "h3": { "zh": "金币与塔", "en": "Gold and towers" } },
         { "p": { "zh": "打死怪物有赏金，金币用来建塔和升级；清完一波本身不给金币，首领的血量掉到阶段点时会额外掉金币。四系塔各有两级升级，每一级侧重不同。塔可以出售，返还投入金币的七成（向下取整），出售后空出地基；开场送的三座塔在升级前卖出得不到金币。只有奥术师打得到飞行单位。", "en": "Kills pay a bounty, and gold builds and upgrades towers. Clearing a wave pays nothing by itself, but a boss pays extra gold when its health drops to a phase point. Each of the four towers has two upgrade tiers with a different emphasis. A tower can be sold for 70% of the gold put into it, rounded down, and its plot is free again; the three opening towers sell for nothing until they are upgraded. Only the Arcanist can hit flyers." } },
         { "h3": { "zh": "选牌与遗物", "en": "Card picks and relics" } },
-        { "p": { "zh": "清完第 1 到第 8 波，每次从三张牌里选一张，或者跳过。牌组里已经有三张的牌不会再出现。选到的牌有小概率直接是升级版，越往后越高，最高 34%。清完第 3 波和第 6 波各得一枚遗物，从还没有的里面按权重随机抽，每幕最多两枚。", "en": "After each of waves 1 to 8 you choose one of three cards, or skip. A card your deck already holds three of is not offered again. An offered card has a small chance to arrive upgraded; the chance rises with the wave number, up to 34%. You get a relic after waves 3 and 6, drawn at random by weight from the ones you do not have, for a maximum of two per act." } },
+        { "p": { "zh": "清完第 1 到第 8 波，每次从三张牌里选一张，或者跳过。牌组里已经有三张的牌不会再出现。清完第 3 波和第 6 波各得一枚遗物，从还没有的里面按权重随机抽，每幕最多两枚。", "en": "After each of waves 1 to 8 you choose one of three cards, or skip. A card your deck already holds three of is not offered again. You get a relic after waves 3 and 6, drawn at random by weight from the ones you do not have, for a maximum of two per act." } },
         { "note": { "zh": "遗物会改写规则：金币收益、每回合格挡、塔的伤害，都可能来自其中一枚。拿到遗物时先读它的说明，再想这一幕怎么打。", "en": "Relics change the rules: gold income, block each turn, or tower damage can all come from one of them. When you get a relic, read its text first, then plan the act around it." } }
       ]
     },
@@ -66,16 +66,16 @@
       "blocks": [
         {
           "table": {
-            "caption": { "zh": "升级后的数值写在后面", "en": "Upgraded values come second" },
+            "caption": { "zh": "全部八张可获卡牌", "en": "All eight cards" },
             "head": [{ "zh": "卡牌", "en": "Card" }, { "zh": "费用", "en": "Cost" }, { "zh": "类型", "en": "Type" }, { "zh": "效果", "en": "Effect" }],
             "rows": [
-              [{ "zh": "打击", "en": "Strike" }, { "zh": "1", "en": "1" }, { "zh": "攻击", "en": "Attack" }, { "zh": "造成 6 点伤害，升级后 9 点。", "en": "Deal 6 damage, 9 when upgraded." }],
-              [{ "zh": "电击", "en": "Bolt" }, { "zh": "1", "en": "1" }, { "zh": "攻击", "en": "Attack" }, { "zh": "造成 5 点伤害，施加 1 层易伤；升级后 7 点伤害、2 层易伤。", "en": "Deal 5 damage and apply 1 Vulnerable. Upgraded: 7 damage and 2 Vulnerable." }],
-              [{ "zh": "火球", "en": "Fireball" }, { "zh": "2", "en": "2" }, { "zh": "攻击", "en": "Attack" }, { "zh": "对所有敌人造成 11 点伤害，施加 2 层灼烧；升级后 15 点、3 层。", "en": "Deal 11 damage to all enemies and apply 2 Burn. Upgraded: 15 damage and 3 Burn." }],
-              [{ "zh": "黑火药弹", "en": "Black Grenade" }, { "zh": "1", "en": "1" }, { "zh": "攻击", "en": "Attack" }, { "zh": "对所有敌人造成 8 点伤害，并将其击退；升级后 11 点，击退更远。", "en": "Deal 8 damage to all enemies and shove them back. Upgraded: 11 damage and a longer shove." }],
-              [{ "zh": "防御", "en": "Defend" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "获得 5 点格挡，升级后 8 点。", "en": "Gain 5 Block, 8 when upgraded." }],
-              [{ "zh": "冰霜守卫", "en": "Frost Guard" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "获得 6 点格挡，并冻结最前方的敌人；升级后 9 点格挡。", "en": "Gain 6 Block and freeze the frontmost enemy. Upgraded: 9 Block." }],
-              [{ "zh": "虹吸", "en": "Siphon" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "造成 4 点伤害，获得 1 点能量；升级后 7 点伤害。打出它等于多了一张牌的余量。", "en": "Deal 4 damage and gain 1 energy. Upgraded: 7 damage. Playing it leaves room for one more card." }],
+              [{ "zh": "打击", "en": "Strike" }, { "zh": "1", "en": "1" }, { "zh": "攻击", "en": "Attack" }, { "zh": "造成 6 点伤害。", "en": "Deal 6 damage." }],
+              [{ "zh": "电击", "en": "Bolt" }, { "zh": "1", "en": "1" }, { "zh": "攻击", "en": "Attack" }, { "zh": "造成 5 点伤害，施加 1 层易伤。", "en": "Deal 5 damage and apply 1 Vulnerable." }],
+              [{ "zh": "火球", "en": "Fireball" }, { "zh": "2", "en": "2" }, { "zh": "攻击", "en": "Attack" }, { "zh": "对所有敌人造成 11 点伤害，施加 2 层灼烧。", "en": "Deal 11 damage to all enemies and apply 2 Burn." }],
+              [{ "zh": "黑火药弹", "en": "Black Grenade" }, { "zh": "1", "en": "1" }, { "zh": "攻击", "en": "Attack" }, { "zh": "对所有敌人造成 8 点伤害，并将其击退。", "en": "Deal 8 damage to all enemies and shove them back." }],
+              [{ "zh": "防御", "en": "Defend" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "获得 5 点格挡。", "en": "Gain 5 Block." }],
+              [{ "zh": "冰霜守卫", "en": "Frost Guard" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "获得 6 点格挡，并冻结最前方的敌人。", "en": "Gain 6 Block and freeze the frontmost enemy." }],
+              [{ "zh": "虹吸", "en": "Siphon" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "造成 4 点伤害，获得 1 点能量。打出它等于多了一张牌的余量。", "en": "Deal 4 damage and gain 1 energy. Playing it leaves room for one more card." }],
               [{ "zh": "增援", "en": "Reinforce" }, { "zh": "2", "en": "2" }, { "zh": "能力", "en": "Power" }, { "zh": "获得 8 点格挡；打出时场上的塔，这一波内伤害 +15%。", "en": "Gain 8 Block. Towers on the field when you play this deal 15% more damage this wave." }]
             ]
           }
@@ -114,7 +114,7 @@
               [{ "zh": "壁垒", "en": "Bulwark" }, { "zh": "260 血，12 点护甲，抗物理。", "en": "260 health, 12 armour, resists physical." }, { "zh": "物理伤害大半被挡掉。用奥术师削甲，或者用火球和灼烧绕过护甲。", "en": "Physical damage mostly bounces off. Strip its armour with the Arcanist, or go around it with Fireball and Burn." }],
               [{ "zh": "碾碎者", "en": "Crusher" }, { "zh": "400 血，走得最慢，抗火焰。", "en": "400 health, the slowest, resists fire." }, { "zh": "血最厚的小怪。别靠火，用冰霜冻住它，再用物理和奥术慢慢打。", "en": "The toughest regular enemy. Do not rely on fire. Freeze it and wear it down with physical and arcane damage." }],
               [{ "zh": "飞蛾", "en": "Moth" }, { "zh": "95 血，飞行单位，抗物理，怕虚空。", "en": "95 health, flies, resists physical, weak to void." }, { "zh": "不走路，只有奥术师打得到。第 4 波开始出现。", "en": "It does not use the path. Only the Arcanist can hit it. It appears from the fourth wave." }],
-              [{ "zh": "织咒者", "en": "Hexweaver" }, { "zh": "150 血，抗奥术，被打中会施加虚弱。", "en": "150 health, resists arcane, applies Weak when hit." }, { "zh": "奥术师打它效果差。用冰霜和物理伤害解决。", "en": "The Arcanist is weak against it. Kill it with frost and physical damage." }]
+              [{ "zh": "织咒者", "en": "Hexweaver" }, { "zh": "150 血，抗奥术，靠近塔时会削弱塔的伤害。", "en": "150 health, resists arcane, weakens nearby towers." }, { "zh": "奥术师打它效果差。用冰霜和物理伤害解决。", "en": "The Arcanist is weak against it. Kill it with frost and physical damage." }]
             ]
           }
         },

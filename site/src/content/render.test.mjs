@@ -120,6 +120,7 @@ test("a link must name a page that the deploy tree has", (t) => {
   fails(t, add('<a href="/about.html?x=1">x</a>'), "link to the clean URL, not the .html file: Cloudflare Pages redirects /about.html");
   fails(t, add('<a href="/about.html#frag">x</a>'), "link to the clean URL, not the .html file: Cloudflare Pages redirects /about.html");
   fails(t, add('<a href="//evil.example/x">x</a>'), "href must be a site path");
+  fails(t, add('<a href="/https://tot.hkabout">x</a>'), "broken internal link: /https://tot.hkabout");
   fails(t, add('<a href="/guides/../about">x</a>'), "href must be a site path");
 });
 
@@ -137,6 +138,8 @@ test("blocks hold what they say they hold", (t) => {
 
 test("limits on dates, lengths and counts hold", (t) => {
   fails(t, (d) => { guide(d).title.zh = "题".repeat(61); }, "title is over 60 characters");
+  fails(t, (d) => { guide(d).title.en = "a".repeat(76); }, "en title is over 75 characters");
+  fails(t, (d) => { guide(d).description.en = "a".repeat(166); }, "en description must be 50-165 characters");
   fails(t, (d) => { guide(d).updated = "2999-01-01"; }, "updated is in the future: 2999-01-01");
   fails(t, (d) => { guide(d).updated = "2026-11-2"; }, "updated must be YYYY-MM-DD");
   fails(t, (d) => { delete guide(d).updated; }, "updated must be YYYY-MM-DD");

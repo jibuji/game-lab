@@ -120,7 +120,7 @@ const readMarkup = (s, where, problems, internal) => {
     if (name !== "a") { if (attrs) bad(`<${name}> carries attributes`); continue; }
     const href = /^href="([^"]*)"$/.exec(attrs);
     if (!href) { bad(`a link carries exactly one href="…" and nothing else, got ${attrs || "no attributes"}`); continue; }
-    const rawTarget = href[1].replace(SITE, "");
+    const rawTarget = href[1].startsWith(SITE) ? href[1].slice(SITE.length) : href[1];
     const target = rawTarget === "" ? "/" : rawTarget;
     const clean = target.split(/[?#]/, 1)[0];
     if (!(target === "/" || /^\/[^/]/.test(target)) || /\/\.{1,2}(\/|$)/.test(target)) bad(`href must be a site path, got ${href[1]}`);
@@ -171,8 +171,12 @@ const validate = (doc, file, problems, internal) => {
 
   for (const field of ["title", "description", "h1", "lead"]) t(doc[field], field);
   if (isPair(doc.title) && [...plain(doc.title.zh)].length > 60) bad("title is over 60 characters");
+  if (isPair(doc.title) && [...plain(doc.title.en)].length > 75) bad("en title is over 75 characters");
   if (isPair(doc.description) && !(cjkCount(doc.description.zh) >= 30 && [...plain(doc.description.zh)].length <= 110)) {
     bad("description must be 30-110 characters");
+  }
+  if (isPair(doc.description) && !([...plain(doc.description.en)].length >= 50 && [...plain(doc.description.en)].length <= 165)) {
+    bad("en description must be 50-165 characters");
   }
 
   if (!Array.isArray(doc.sections) || doc.sections.length < limits.sections) bad(`needs at least ${limits.sections} sections`);
@@ -312,6 +316,17 @@ const runtime = (page, title, description) => `<script>
     }
     document.title = UI.title[lang];
     if (meta) meta.setAttribute("content", UI.description[lang]);
+    var share = [
+      ['meta[property="og:title"]', UI.title[lang]],
+      ['meta[property="og:description"]', UI.description[lang]],
+      ['meta[property="og:locale"]', en ? "en_US" : "zh_CN"],
+      ['meta[name="twitter:title"]', UI.title[lang]],
+      ['meta[name="twitter:description"]', UI.description[lang]]
+    ];
+    for (var s = 0; s < share.length; s++) {
+      var tag = document.querySelector(share[s][0]);
+      if (tag) tag.setAttribute("content", share[s][1]);
+    }
   }
   function set(next) { lang = next; try { window.localStorage.setItem(KEY, next); } catch (e) {} apply(); }
   switches[0].addEventListener("click", function () { set("zh"); });

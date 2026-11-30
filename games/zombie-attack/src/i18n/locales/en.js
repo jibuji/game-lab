@@ -49,7 +49,7 @@ export default {
   "seo.featureh": "Highlights",
   "seo.feature": "Thirteen plants, thirteen jobs: sunflowers run the economy, peashooters deal the damage, wall-nuts hold the line, snow peas slow everything down. Seed slots are locked in at the start and cannot be changed — how a round goes is decided the moment you pick.",
   "seo.faq4q": "How many zombies are there?",
-  "seo.faq4a": "The almanac lists seven: basic, conehead, buckethead, flag, newspaper, football and screen-door, each with its own health and pace. The football zombie is in the almanac only; it never appears in these 12 waves.",
+  "seo.faq4a": "The almanac lists seven: basic, conehead, buckethead, flag, newspaper, football and screen-door, each with its own health and pace. The buckethead and football zombies are in the almanac only; neither appears in these 12 waves.",
   "seo.faq5q": "What happens when I lose?",
   "seo.faq5a": "The round ends when a zombie reaches the house. Restart it, or change the seed loadout and try again — and be extra careful with a lane whose mower is already spent.",
 
