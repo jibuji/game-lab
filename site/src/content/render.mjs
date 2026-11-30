@@ -524,7 +524,10 @@ export const renderContent = ({ contentDir, outDir }) => {
   // every check has passed. Cloudflare Pages serves about.html at /about; the
   // fallback keeps a plain local server from failing the check.
   const planned = new Set(pages.map((p) => p.out));
-  const exists = (rel) => planned.has(rel) || fs.existsSync(path.join(outDir, rel));
+  // Only a file is a page: a directory that exists in the deploy tree is a 404
+  // (/games) or a 308 redirect (a bare /games/<slug>) on Cloudflare Pages.
+  const exists = (rel) => planned.has(rel) ||
+    fs.statSync(path.join(outDir, rel), { throwIfNoEntry: false })?.isFile() === true;
   for (const href of internal) {
     const base = href.endsWith("/") ? `${href}index.html` : href;
     if (!exists(base.replace(/^\//, "")) && !(exists(`${base.replace(/^\//, "")}.html`))) problems.push(`broken internal link: ${href}`);
