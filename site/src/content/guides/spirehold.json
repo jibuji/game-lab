@@ -56,7 +56,7 @@
         { "h3": { "zh": "金币与塔", "en": "Gold and towers" } },
         { "p": { "zh": "打死怪物有赏金，金币用来建塔和升级；清完一波本身不给金币，首领的血量掉到阶段点时会额外掉金币。四系塔各有两级升级，每一级侧重不同。塔可以出售，返还投入金币的七成（向下取整），出售后空出地基；开场送的三座塔在升级前卖出得不到金币。只有奥术师打得到飞行单位。", "en": "Kills pay a bounty, and gold builds and upgrades towers. Clearing a wave pays nothing by itself, but a boss pays extra gold when its health drops to a phase point. Each of the four towers has two upgrade tiers with a different emphasis. A tower can be sold for 70% of the gold put into it, rounded down, and its plot is free again; the three opening towers sell for nothing until they are upgraded. Only the Arcanist can hit flyers." } },
         { "h3": { "zh": "选牌与遗物", "en": "Card picks and relics" } },
-        { "p": { "zh": "清完第 1 到第 8 波，每次从三张牌里选一张，或者跳过。牌组里已经有三张的牌不会再出现。选到的牌有小概率直接是升级版，越往后越高，最高 34%。清完第 3 波和第 6 波各得一枚遗物，从还没有的里面按权重随机抽，一局最多六枚。", "en": "After each of waves 1 to 8 you choose one of three cards, or skip. A card your deck already holds three of is not offered again. An offered card has a small chance to arrive upgraded; the chance rises with the wave number, up to 34%. You get a relic after waves 3 and 6, drawn at random by weight from the ones you do not have, for a maximum of six in a run." } },
+        { "p": { "zh": "清完第 1 到第 8 波，每次从三张牌里选一张，或者跳过。牌组里已经有三张的牌不会再出现。选到的牌有小概率直接是升级版，越往后越高，最高 34%。清完第 3 波和第 6 波各得一枚遗物，从还没有的里面按权重随机抽，每幕最多两枚。", "en": "After each of waves 1 to 8 you choose one of three cards, or skip. A card your deck already holds three of is not offered again. An offered card has a small chance to arrive upgraded; the chance rises with the wave number, up to 34%. You get a relic after waves 3 and 6, drawn at random by weight from the ones you do not have, for a maximum of two per act." } },
         { "note": { "zh": "遗物会改写规则：金币收益、每回合格挡、塔的伤害，都可能来自其中一枚。拿到遗物时先读它的说明，再想这一幕怎么打。", "en": "Relics change the rules: gold income, block each turn, or tower damage can all come from one of them. When you get a relic, read its text first, then plan the act around it." } }
       ]
     },
@@ -76,7 +76,7 @@
               [{ "zh": "防御", "en": "Defend" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "获得 5 点格挡，升级后 8 点。", "en": "Gain 5 Block, 8 when upgraded." }],
               [{ "zh": "冰霜守卫", "en": "Frost Guard" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "获得 6 点格挡，并冻结最前方的敌人；升级后 9 点格挡。", "en": "Gain 6 Block and freeze the frontmost enemy. Upgraded: 9 Block." }],
               [{ "zh": "虹吸", "en": "Siphon" }, { "zh": "1", "en": "1" }, { "zh": "技能", "en": "Skill" }, { "zh": "造成 4 点伤害，获得 1 点能量；升级后 7 点伤害。打出它等于多了一张牌的余量。", "en": "Deal 4 damage and gain 1 energy. Upgraded: 7 damage. Playing it leaves room for one more card." }],
-              [{ "zh": "增援", "en": "Reinforce" }, { "zh": "2", "en": "2" }, { "zh": "能力", "en": "Power" }, { "zh": "获得 8 点格挡，本场战斗中所有塔伤害 +15%。", "en": "Gain 8 Block. All towers gain +15% damage this combat." }]
+              [{ "zh": "增援", "en": "Reinforce" }, { "zh": "2", "en": "2" }, { "zh": "能力", "en": "Power" }, { "zh": "获得 8 点格挡，这一波内所有塔伤害 +15%。", "en": "Gain 8 Block. All towers deal 15% more damage this wave." }]
             ]
           }
         }
@@ -141,17 +141,17 @@
             "caption": { "zh": "十二枚遗物", "en": "The twelve relics" },
             "head": [{ "zh": "遗物", "en": "Relic" }, { "zh": "效果", "en": "Effect" }],
             "rows": [
-              [{ "zh": "余烬碎片", "en": "Ember Shard" }, { "zh": "拿到时立刻得 40 金币；本幕内你施加的持续伤害延长 1 秒。", "en": "You get 40 gold at once. For the rest of the act, damage over time you apply lasts 1 s longer." }],
+              [{ "zh": "余烬碎片", "en": "Ember Shard" }, { "zh": "拿到时立刻得 40 金币；本幕内塔的命中效果（减速、冻结、灼烧）延长 1 秒。", "en": "You get 40 gold at once. For the rest of the act, the on-hit effects of your towers (slow, freeze, burn) last 1 s longer." }],
               [{ "zh": "通行钱币", "en": "Toll Coin" }, { "zh": "赏金与阶段结算的金币收益 +20%。", "en": "Gain 20% more gold from bounties and phase payouts." }],
               [{ "zh": "铁钉", "en": "Iron Nail" }, { "zh": "每回合开始时已有 5 点格挡。", "en": "Every turn begins with 5 block already banked." }],
-              [{ "zh": "磨刀石", "en": "Whetstone" }, { "zh": "场上所有塔伤害 +6，开场送的三座也算。", "en": "Every tower on the field hits 6 harder, the three opening towers included." }],
-              [{ "zh": "回气", "en": "Second Wind" }, { "zh": "能量上限 +1。", "en": "Gain 1 max energy." }],
-              [{ "zh": "铁颚", "en": "Iron Jaw" }, { "zh": "你的物理伤害无视所遇抗性的 20%。", "en": "Your physical damage pierces 20% of every resistance it meets." }],
+              [{ "zh": "磨刀石", "en": "Whetstone" }, { "zh": "本幕内场上所有塔伤害 +6，开场送的三座也算。", "en": "For the rest of the act, every tower on the field hits 6 harder, the three opening towers included." }],
+              [{ "zh": "回气", "en": "Second Wind" }, { "zh": "本幕内能量上限 +1。", "en": "For the rest of the act, gain 1 max energy." }],
+              [{ "zh": "铁颚", "en": "Iron Jaw" }, { "zh": "本幕内你的物理伤害无视敌人 20 点物理抗性。", "en": "For the rest of the act, your physical damage ignores 20 points of enemy physical resistance." }],
               [{ "zh": "空洞透镜", "en": "Hollow Lens" }, { "zh": "金币收益 +50%。", "en": "Gain 50% more gold." }],
-              [{ "zh": "寒铁", "en": "Cold Iron" }, { "zh": "敌人的护甲 -25%。只影响敌人，你的格挡不变。", "en": "Enemy armour is 25% lower. It affects enemies only; your block does not change." }],
-              [{ "zh": "朝圣者水瓶", "en": "Pilgrim's Flask" }, { "zh": "拿到时生命上限 +2，并得 120 金币，只生效一次。生命上限最多 20，进入下一幕时回到 20。", "en": "When you get it, your maximum lives go up by 2 and you get 120 gold, once. The maximum is capped at 20 and returns to 20 when you go down to the next act." }],
-              [{ "zh": "骨骰", "en": "Bone Dice" }, { "zh": "暴击造成三倍而非两倍伤害。", "en": "Critical hits deal triple instead of double." }],
-              [{ "zh": "吊灯", "en": "Hanging Lamp" }, { "zh": "整场战斗中，敌人移动速度 -10%。", "en": "Enemies walk 10% slower for the whole encounter." }],
+              [{ "zh": "寒铁", "en": "Cold Iron" }, { "zh": "本幕内敌人的护甲 -25%。只影响敌人，你的格挡不变。", "en": "For the rest of the act, enemy armour is 25% lower. It affects enemies only; your block does not change." }],
+              [{ "zh": "朝圣者水瓶", "en": "Pilgrim's Flask" }, { "zh": "拿到时生命上限 +2、当前生命 +2，并得 120 金币，只生效一次。进入下一幕时生命上限回到 20。", "en": "When you get it, your maximum lives go up by 2, you gain 2 lives, and you get 120 gold, once. The maximum returns to 20 when you go down to the next act." }],
+              [{ "zh": "骨骰", "en": "Bone Dice" }, { "zh": "本幕内暴击造成三倍而非两倍伤害。", "en": "For the rest of the act, critical hits deal triple instead of double." }],
+              [{ "zh": "吊灯", "en": "Hanging Lamp" }, { "zh": "本幕内敌人移动速度 -10%。", "en": "For the rest of the act, enemies walk 10% slower." }],
               [{ "zh": "窃贼钱袋", "en": "Thief's Purse" }, { "zh": "每通过一波，获得 25 金币。", "en": "Each wave you finish pays out 25 gold." }]
             ]
           }
@@ -190,7 +190,7 @@
     "items": [
       { "q": { "zh": "要下载或注册吗？", "en": "Do I need to download or sign up?" }, "a": { "zh": "都不用。浏览器打开页面就能玩，免费，不需要账号。", "en": "Neither. Open the page and play. It is free and needs no account." } },
       { "q": { "zh": "手机上能玩吗？", "en": "Can I play on a phone?" }, "a": { "zh": "这个游戏是为电脑浏览器做的，全部操作用鼠标，建议在电脑上玩。", "en": "The game is made for a desktop browser and everything is done with the mouse. Play it on a computer." } },
-      { "q": { "zh": "能量用不完会留到下一回合吗？", "en": "Does unused energy carry over?" }, "a": { "zh": "不会。每回合开始时能量回到 3 点，没花掉的不会保留。回气遗物能把上限提到 4 点。", "en": "No. Energy returns to 3 at the start of each turn, and what you did not spend is gone. The Second Wind relic raises the maximum to 4." } },
+      { "q": { "zh": "能量用不完会留到下一回合吗？", "en": "Does unused energy carry over?" }, "a": { "zh": "不会。每回合开始时能量回到 3 点，没花掉的不会保留。回气遗物能在本幕把上限提到 4 点。", "en": "No. Energy returns to 3 at the start of each turn, and what you did not spend is gone. The Second Wind relic raises the maximum to 4 for the rest of the act." } },
       { "q": { "zh": "飞蛾打不到怎么办？", "en": "What if I cannot hit the Moths?" }, "a": { "zh": "飞蛾是飞行单位，只有奥术师打得到。第 4 波之前攒 110 金币建一座奥术师，或者用牌把它们打死。", "en": "Moths fly, and only the Arcanist reaches them. Save 110 gold for an Arcanist before the fourth wave, or kill them with cards." } },
       { "q": { "zh": "牌打不出去是为什么？", "en": "Why will a card not play?" }, "a": { "zh": "能量不够的牌会变暗，点了会被弹回。需要目标的牌要先点这张牌，再点一个敌人。", "en": "A card you cannot afford turns dark and bounces back when you click it. A card that needs a target is played by clicking the card, then an enemy." } },
       { "q": { "zh": "进度会保存吗？", "en": "Is progress saved?" }, "a": { "zh": "不会。对局只在进行中的页面里存在，刷新或关掉页面就要从第一幕重来。浏览器只保存语言和设置。", "en": "No. The run lives only in the open page. Reload or close the page, and the next visit starts again at act one. The browser stores only your language and settings." } },
