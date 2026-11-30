@@ -34,6 +34,11 @@ const GAMES = {
     field: "#123a72", ink: "#f4f8ff", btn: "#ff5a1f", btnInk: "#1a0a04",
     entry: { intro: "#clinks", introStyle: "icon" },
   },
+  "heroes-rise": {
+    zh: "英雄崛起", en: "Heroes Rise", scheme: "dark",
+    field: "#060a18", ink: "#e8ddc8", btn: "#f3cf85", btnInk: "#14100a",
+    entry: { intro: ".crawl-links" },
+  },
 };
 
 const REPO = "jibuji/game-lab";

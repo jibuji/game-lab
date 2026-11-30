@@ -12,6 +12,7 @@ const DEFAULT_REPO = "jibuji/game-lab";
 const GAMES = new Set([
   "spirehold", "zombie-attack", "tank-rally",
   "bounce-hero", "pelican-bike", "cargo-deck", "drift-circuit",
+  "heroes-rise",
 ]);
 const TYPES = new Set(["bug", "idea"]);
 const MSG_MIN = 2;
