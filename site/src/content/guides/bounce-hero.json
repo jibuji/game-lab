@@ -60,7 +60,7 @@
         { "h3": { "zh": "星级", "en": "Stars" } },
         { "p": { "zh": "通关时剩的血越多，星越多。血量在五成以上得两星，八成以上而且没有复活，得三星。", "en": "The more health you have left when you clear a level, the more stars you earn. Half your health or more is two stars. 80% or more, with no revive, is three." } },
         { "h3": { "zh": "连击回血", "en": "Combo healing" } },
-        { "p": { "zh": "连击打破本关的纪录，就会回血，连得越多回得越多。打新的连击纪录，是这个游戏回血的主要办法。", "en": "Beat the level's combo record and you heal. The bigger the combo, the bigger the heal. Setting a new combo record is the main way to heal in this game." } },
+        { "p": { "zh": "连击打破本局的纪录，就会回血，连得越多回得越多。打新的连击纪录，是这个游戏回血的主要办法。", "en": "Beat your run's combo record and you heal. The bigger the combo, the bigger the heal. Setting a new combo record is the main way to heal in this game." } },
         { "note": { "zh": "同一个技能卡升满级，比攒一堆一级卡更有用。每次都拿同一张，它的效果会一级一级叠上去。", "en": "One skill card at max level beats a pile of level-one cards. Take the same card again and again and its effect builds level by level." } }
       ]
     },
@@ -81,7 +81,7 @@
               [{ "zh": "毒液弹", "en": "Venom Rounds" }, { "zh": "20% 的子弹变为毒液弹，命中叠加毒层。每层每回合扣 5% 最大血量，最多 5 层。", "en": "20% of shots stack poison. Each stack removes 5% of maximum health a turn, up to 5 stacks." }],
               [{ "zh": "燃烧弹", "en": "Fire Rounds" }, { "zh": "敌人每回合受到火焰伤害。", "en": "Enemies take fire damage every turn." }],
               [{ "zh": "死亡火箭", "en": "Death Rocket" }, { "zh": "每击败一个敌人，就朝一个随机的敌人发射一枚火箭，造成 3 倍子弹伤害。", "en": "Each kill fires a rocket at a random enemy for 3 times the damage of a shot." }],
-              [{ "zh": "强身健体", "en": "Fitness" }, { "zh": "血量上限提高初始血量的 30%，并把它补满。", "en": "Maximum health rises by 30% of your starting health, and the new health is filled." }],
+              [{ "zh": "强身健体", "en": "Fitness" }, { "zh": "血量上限提高初始血量的 30%，并回复同样多的生命。", "en": "Maximum health rises by 30% of your starting health, and you heal that much." }],
               [{ "zh": "强壮", "en": "Tough" }, { "zh": "每回合增加 1% 血量上限，累计最高 +50%。", "en": "Maximum health grows 1% every turn, up to +50% in total." }],
               [{ "zh": "力量", "en": "Power" }, { "zh": "子弹伤害 +25%。", "en": "Shot damage +25%." }],
               [{ "zh": "分裂", "en": "Split Shot" }, { "zh": "每回合多发射 2 颗子弹。", "en": "Fire 2 more shots each turn." }],
@@ -102,7 +102,7 @@
             "head": [{ "zh": "怪物", "en": "Monster" }, { "zh": "特点", "en": "What it does" }, { "zh": "怎么打", "en": "How to deal with it" }],
             "rows": [
               [{ "zh": "绿怪", "en": "Grunt" }, { "zh": "普通怪。每回合往下走一格，到最底下会撞你。", "en": "The basic monster. It steps down one row a turn and rams you at the bottom." }, { "zh": "斜着打进一排里，让球连撞几只。", "en": "Send the ball at an angle into a row so it hits several." }],
-              [{ "zh": "蓝机器人", "en": "Blue Robot" }, { "zh": "血更厚，撞得更疼。", "en": "More health, and it hits harder." }, { "zh": "优先打。让它在到底之前多吃几次反弹。", "en": "Go for it first. Let it take several bounces before it reaches the bottom." }],
+              [{ "zh": "蓝机器人", "en": "Blue Robot" }, { "zh": "血少一点，撞得更疼，金币也更多。", "en": "A little less health, a harder ram, and more coins." }, { "zh": "优先打。让它在到底之前多吃几次反弹。", "en": "Go for it first. Let it take several bounces before it reaches the bottom." }],
               [{ "zh": "超级怪", "en": "Super" }, { "zh": "紫色描边。每回合朝你打一发红色光球。", "en": "It has a purple outline. It fires a red orb at you every turn." }, { "zh": "越早打掉越好，它每一回合都在扣你的血。", "en": "Kill it early. It costs you health every turn it lives." }],
               [{ "zh": "补血怪", "en": "Healer" }, { "zh": "打它就给你回血，连打越多回得越多。", "en": "Hitting it heals you. More hits heal more." }, { "zh": "别急着打死。让它留在场上，每回合用球多蹭它几下。", "en": "Do not kill it in a hurry. Keep it on the board and graze it with every volley." }],
               [{ "zh": "问号怪", "en": "Mystery" }, { "zh": "碰一下就爆，送一张额外的技能卡。", "en": "It pops at the first touch and drops a bonus skill card." }, { "zh": "优先碰到它。多一张卡总是好事。", "en": "Reach it early. An extra card is always worth having." }],
@@ -145,7 +145,7 @@
           "ul": [
             { "zh": "找窄通道。两堵墙离得近，球在里面来回弹，每一趟都能撞到同一只怪好几次。", "en": "Find a narrow lane. With two walls close together, the ball ricochetes back and forth and hits the same monster several times on each pass." },
             { "zh": "先看线的尽头。虚线走多远，取决于它一路撞上什么。拖动的时候留意最后一段指向哪里，那里才是伤害最高的地方。", "en": "Watch the end of the line. How far the dashed line runs depends on what it meets. While you drag, look at where its last stretch points. That is where the most damage lands." },
-            { "zh": "连击就是血量。打破本关连击纪录会回血，所以宁可让一球多弹几次，也别分成好几球各撞一下。", "en": "Combos are health. A new combo record heals you, so let one ball bounce many times instead of splitting the volley into single hits." },
+            { "zh": "连击就是血量。打破本局连击纪录会回血，所以宁可让一球多弹几次，也别分成好几球各撞一下。", "en": "Combos are health. A new combo record heals you, so let one ball bounce many times instead of splitting the volley into single hits." },
             { "zh": "分裂和力量是万金油。分裂加数量，力量加伤害，叠起来比任何一张特效卡都稳。", "en": "Split Shot and Power go with everything. More balls and more damage, stacked, beat any single effect card." },
             { "zh": "冰冻弹留着打超级怪。冻住的怪不前进也不射击，一回合不挨光球就少掉一截血。", "en": "Save Frost Rounds for the Super. A frozen monster does not move or shoot, so each frozen turn is a turn without an orb in your face." },
             { "zh": "魔王来的时候别管小怪。打爆魔王送 300 金币和一张技能卡，先把火力全压在它身上。", "en": "When the boss lands, ignore the small monsters. It drops 300 coins and a card, so put every ball into it first." },
