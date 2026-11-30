@@ -173,7 +173,7 @@ export default {
   "help.zombie.flag": "走在大波僵尸最前面。旗子是标记，不是威胁。",
   "help.zombie.newspaper": "你不打它就没事——一旦打掉报纸，它会扔掉报纸，以 {speed} 倍速度狂奔。",
   "help.zombie.football": "戴着头盔，{speed} 倍速度。新生的经济还没长出来，它就已经冲过草坪了。",
-  "help.zombie.screendoor": "举着铁栅门挡在身前：豌豆打在门上而不是脑袋上。要么绕到它后面打，要么越过它射击。",
+  "help.zombie.screendoor": "举着铁栅门挡在身前：普通豌豆打在门上而不是脑袋上。用土豆地雷、倭瓜、樱桃炸弹或火爆辣椒，它们的一次性伤害无视铁门，直接打中本体。",
 
   "help.mowers.h": "小推车",
   "help.mowers.b":

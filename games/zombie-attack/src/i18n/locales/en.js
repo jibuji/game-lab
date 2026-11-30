@@ -177,7 +177,7 @@ export default {
     "Harmless until you hurt it — then it drops the paper and runs at {speed}x speed.",  "help.zombie.football":
     "{speed}x speed in a helmet. It crosses the lawn faster than a fresh economy can answer.",
   "help.zombie.screendoor":
-    "A screen door held in front: peas hit the door, not the head. Take the lane from behind, or shoot past it.",
+    "A screen door held in front: plain peas hit the door, not the head. Use a potato mine, squash, cherry bomb or jalapeno: its one-shot damage ignores the door and hits the body.",
 
   "help.mowers.h": "Lawnmowers",
   "help.mowers.b":
