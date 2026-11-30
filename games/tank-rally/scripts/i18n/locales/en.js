@@ -196,7 +196,7 @@ export default {
   "seo.help6": "On a phone, the left half of the screen is a driving stick and the right half holds FIRE, TURBO, ITEM and RESET buttons.",
   "seo.playh": "Race notes",
   "seo.playb": "Every rival has a callsign — Ironside, Rusty, Bulldog, Major Tom — and all of them want your line. Items read the standings too: mines and oil taken from the back of the field drop on the leader's road ahead, while the leader drops them behind. Same item, opposite use depending on where you run.",
-  "seo.playb2": "The eastern gully is 42 m shorter and saves about 0.7 s, but it is narrow and loose — a gamble, not a habit. Turbo is the same: fire it on the straight out of a corner instead of holding it down. Rivals are local bots, the whole race runs offline, R gets you back on track, and the next race starts the moment this one ends.",
+  "seo.playb2": "The eastern gully is 42 m shorter and saves about 2.5 s, but it is narrow and loose — a gamble, not a habit. Turbo is the same: fire it on the straight out of a corner instead of holding it down. Rivals are local bots, the whole race runs offline, R gets you back on track, and the next race starts the moment this one ends.",
   "seo.faqh": "Questions",
   "seo.faq1q": "Do I need to download it?",
   "seo.faq1a": "No. Open the page in a browser and race — phones and tablets work too, no account, no sign-up.",
