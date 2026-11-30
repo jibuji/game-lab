@@ -45,7 +45,7 @@ visitor → tot.hk (apex CNAME flattened → game-lab-4cg.pages.dev, Cloudflare 
   ├── /                    hub landing page        site/index.html (hand-written)
   ├── /games/<name>/       eight games             build output per game
   ├── /guides/, /guides/<name>/   guide pages      generated from site/src/content/
-  ├── /about.html, /contact.html, /terms.html      generated from site/src/content/
+  ├── /about, /contact, /terms (files *.html)      generated from site/src/content/
   └── /assets/<key>        game media              functions/assets/[[path]].js → R2 bucket
 ```
 
@@ -147,31 +147,53 @@ Sources: `site/src/content/`. Every string is a `{ "zh": …, "en": … }` pair.
 | `terms.json` | `/terms.html` | 900 zh chars, 4 sections |
 | `page.css` | `/page.css` | copied verbatim |
 
+Cloudflare Pages serves `about.html` at `/about` and answers `/about.html`
+with a 308 redirect. Pages does this by default: `site/src/_redirects`
+holds only the 301 rules for the old game names. Every link, canonical
+and sitemap entry uses the clean `/about` form.
+
 The gate (`validate` in `render.mjs`) rejects, and so stops the build:
 - a missing zh or en side, CJK in an en string, or zh equal to en where zh
   has CJK (table cells and info rows are exempt);
-- markup other than `strong`, `em`, `kbd`, `a`, `br`, `code` inside a string;
+- inline markup that is not `strong`, `em`, `kbd`, `a`, `br`, `code`. The
+  gate reads each tag. An element carries no attribute, except one
+  double-quoted `href` on an `a` element. An unclosed tag fails;
+- an `a` element that does not carry exactly one href, an href that is not
+  a site path, or a link to an `.html` file;
 - a section id that is not kebab-case, is reserved (`main`, `faq`, `info`,
   `more-h`, `set-zh`, `set-en`, `toc-h`) or a duplicate;
-- a table row whose cell count differs from its head, more than one `note`
-  in a section;
+- a table without a head or without a row, a list without an item, a table
+  row whose cell count differs from its head, more than one `note` in a
+  section;
 - a title over 60 characters, a description under 30 CJK characters or over
-  110 characters, an `updated` date that is not `YYYY-MM-DD` or is in the
-  future;
+  110 characters, an `updated` date that is not `YYYY-MM-DD` or is more
+  than one day ahead of the build (the slack covers time zones);
 - a guide with fewer than 5 FAQ items or without an info table;
+- a second guide for one game;
 - a game in `GAMES` without a guide file, or without its capture
   `site/media/<stem>.jpg` (the fifth column of `GAMES`; the stem is not
   always the slug, `bounce-hero` uses `bounce.jpg`);
+- a game folder in `site/dist/games/` that `GAMES` does not list. The build
+  injects a guide link into every game page, so that game would link to a
+  guide that does not exist;
 - an internal link to a path that is not in `site/dist/` after the games are
   built.
 
+The link check also accepts a page that the gate writes in the same run.
+The gate writes nothing until every check has passed: a failed gate writes
+no page.
+
 Blocks in a section: `p`, `h3`, `ul`, `ol`, `table` (`caption`, `head`,
 `rows`), `note`. Each page carries breadcrumb, canonical and JSON-LD
-(`BreadcrumbList` + page type + `Article` for guides), a table of contents,
+(`BreadcrumbList` + a page type + `Article` for guides; about is
+`AboutPage`, contact is `ContactPage`, terms is `WebPage`, because
+schema.org has no TermsPage type), a table of contents,
 links to the game and to the other guides, and the feedback line.
 
 To change a page, edit its JSON and run `node site/build.mjs`. The build log
-prints one `content:` line per page with its zh and en size. Check every
+prints one `content:` line per page with its zh and en size. The gate cases
+live in `site/src/content/render.test.mjs`; run them with
+`node --test site/src/content/render.test.mjs` (11 tests). Check every
 number and name against the game source before you write it: the guides were
 read line by line against the code, and that review found wrong values in
 first drafts (a star count, an item count, three monster names).
