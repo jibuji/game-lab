@@ -159,16 +159,20 @@ The gate (`validate` in `render.mjs`) rejects, and so stops the build:
   gate reads each tag. An element carries no attribute, except one
   double-quoted `href` on an `a` element. An unclosed tag fails;
 - an `a` element that does not carry exactly one href, an href that is not
-  a site path, or a link to an `.html` file;
+  a site path, or a link to an `.html` file, with or without a query or
+  fragment. The root path `/` is a valid site path;
 - a section id that is not kebab-case, is reserved (`main`, `faq`, `info`,
   `more-h`, `set-zh`, `set-en`, `toc-h`) or a duplicate;
 - a table without a head or without a row, a list without an item, a table
   row whose cell count differs from its head, more than one `note` in a
   section;
-- a title over 60 characters, a description under 30 CJK characters or over
+- a zh title over 60 characters, a description under 30 CJK characters or over
   110 characters, an `updated` date that is not `YYYY-MM-DD` or is more
   than one day ahead of the build (the slack covers time zones);
 - a guide with fewer than 5 FAQ items or without an info table;
+- a kind outside guide, about, contact and terms;
+- a guide slug that is not a game in `GAMES`, or a trust-page slug that is
+  not the same as its kind;
 - a second guide for one game;
 - a game in `GAMES` without a guide file, or without its capture
   `site/media/<stem>.jpg` (the fifth column of `GAMES`; the stem is not

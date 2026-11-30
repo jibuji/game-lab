@@ -79,7 +79,7 @@ test("trust pages use clean URLs and the page type matches the page", (t) => {
 test("a link with a fragment and a link with a query pass", (t) => {
   const f = fixture(t);
   firstPair(guide(f.docs)).zh += '<a href="/guides/zombie-attack/#faq">甲</a>';
-  firstPair(guide(f.docs)).en += '<a href="/guides/?from=about">a</a>';
+  firstPair(guide(f.docs)).en += '<a href="/guides/?from=about">a</a><a href="/">home</a>';
   for (const [rel, doc] of Object.entries(f.docs)) fs.writeFileSync(path.join(f.contentDir, rel), JSON.stringify(doc));
   f.render();
 });
@@ -115,6 +115,8 @@ test("a link must name a page that the deploy tree has", (t) => {
   fails(t, add('<a href="/nope/">x</a>'), "broken internal link: /nope/");
   fails(t, add('<a href="/games/ninth-game/">x</a>'), "broken internal link: /games/ninth-game/");
   fails(t, add('<a href="/about.html">x</a>'), "link to the clean URL, not the .html file: Cloudflare Pages redirects /about.html");
+  fails(t, add('<a href="/about.html?x=1">x</a>'), "link to the clean URL, not the .html file: Cloudflare Pages redirects /about.html");
+  fails(t, add('<a href="/about.html#frag">x</a>'), "link to the clean URL, not the .html file: Cloudflare Pages redirects /about.html");
   fails(t, add('<a href="//evil.example/x">x</a>'), "href must be a site path");
   fails(t, add('<a href="/guides/../about">x</a>'), "href must be a site path");
 });

@@ -120,10 +120,12 @@ const readMarkup = (s, where, problems, internal) => {
     if (name !== "a") { if (attrs) bad(`<${name}> carries attributes`); continue; }
     const href = /^href="([^"]*)"$/.exec(attrs);
     if (!href) { bad(`a link carries exactly one href="…" and nothing else, got ${attrs || "no attributes"}`); continue; }
-    const target = href[1].replace(SITE, "");
-    if (!/^\/[^/]/.test(target) || /\/\.{1,2}(\/|$)/.test(target)) bad(`href must be a site path, got ${href[1]}`);
-    else if (/\.html?$/i.test(target)) bad(`link to the clean URL, not the .html file: Cloudflare Pages redirects ${target}`);
-    else internal?.push(target.split(/[?#]/, 1)[0]);
+    const rawTarget = href[1].replace(SITE, "");
+    const target = rawTarget === "" ? "/" : rawTarget;
+    const clean = target.split(/[?#]/, 1)[0];
+    if (!(target === "/" || /^\/[^/]/.test(target)) || /\/\.{1,2}(\/|$)/.test(target)) bad(`href must be a site path, got ${href[1]}`);
+    else if (/\.html?$/i.test(clean)) bad(`link to the clean URL, not the .html file: Cloudflare Pages redirects ${clean}`);
+    else internal?.push(clean);
   }
   if (open.length) bad(`<${open[open.length - 1]}> is never closed`);
   return text;
