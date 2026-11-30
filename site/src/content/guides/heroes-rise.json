@@ -1,0 +1,209 @@
+{
+  "kind": "guide",
+  "slug": "heroes-rise",
+  "updated": "2026-11-29",
+  "title": { "zh": "英雄崛起攻略：五位英雄、装备与野区｜game-lab", "en": "Heroes Rise guide: five heroes, items and the jungle · game-lab" },
+  "description": { "zh": "英雄崛起（Heroes Rise）攻略：五位英雄的定位、技能与打法，全部十七件装备，蓝红增益和野怪，召唤师技能，推塔顺序，以及电脑和手机上的操作方法。", "en": "Heroes Rise guide: roles, skills and playstyles of all five heroes, the seventeen items, jungle buffs, summoner spells, tower order, and controls." },
+  "h1": { "zh": "英雄崛起攻略：五位英雄、装备与野区", "en": "Heroes Rise guide: five heroes, items and the jungle" },
+  "lead": { "zh": "英雄崛起是一款在浏览器里玩的 5v5 MOBA：你和九个电脑英雄分在两队，沿三条路推塔，先摧毁对方水晶的一方获胜。这一页讲每位英雄怎么用、装备怎么选、野区有什么，以及键鼠和触屏上的每个操作。", "en": "Heroes Rise is a 5v5 MOBA in the browser: you and nine computer heroes split into two teams, push down three lanes, and the side that destroys the enemy crystal first wins. This page covers how to play each hero, what to buy, what the jungle holds, and every control on keyboard, mouse, and touch screen." },
+  "sections": [
+    {
+      "id": "intro",
+      "h2": { "zh": "这是什么游戏", "en": "What the game is" },
+      "blocks": [
+        { "p": { "zh": "<a href=\"/games/heroes-rise/\">英雄崛起</a>是一场 5v5 的三路对决。地图是正方形，左下和右上各有一座基地，中间是河道，上、中、下三条路把两边连起来。你是唯一的真人玩家，其余九个英雄都由电脑控制，四个队友和你一起，五个对手在对面。电脑的难度分三档：简单、普通、困难。", "en": "<a href=\"/games/heroes-rise/\">Heroes Rise</a> is a 5v5 on three lanes. The map is a square with a base in the bottom left and one in the top right, a river across the middle, and top, mid, and bottom lanes joining the two. You are the only human player. The other nine heroes are computer controlled: four on your team and five against you. The computer has three difficulty levels: easy, normal, and hard." } },
+        { "p": { "zh": "每 30 秒出一波小兵，沿三条路推向对面。跟着小兵推进，必须把一路的塔按顺序拆掉，水晶才打得到。击杀有助于推塔，但只有拆掉水晶才算赢。", "en": "A wave of minions marches down each lane every 30 s. Advance with them. A lane's towers must fall in order before the crystal can be reached. Kills help you push, but only destroying the crystal wins the game." } },
+        { "p": { "zh": "你可以从五位英雄里选一位：坦克、战士、法师、射手和刺客各一位。开局有新手引导，以后也能在设置里重新打开。游戏免费，不用注册，电脑和手机都能玩。", "en": "You choose one of five heroes: a tank, a fighter, a mage, a marksman, and an assassin. A tutorial opens with your first match, and you can reopen it in settings. The game is free, needs no account, and runs on a computer and on a phone." } }
+      ]
+    },
+    {
+      "id": "controls",
+      "h2": { "zh": "操作", "en": "Controls" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "电脑和手机上的操作", "en": "Controls on desktop and phone" },
+            "head": [{ "zh": "动作", "en": "Action" }, { "zh": "电脑", "en": "Desktop" }, { "zh": "手机", "en": "Phone" }],
+            "rows": [
+              [{ "zh": "移动", "en": "Move" }, { "zh": "鼠标右键点地面", "en": "Right-click the ground" }, { "zh": "按住左下区域拖动", "en": "Hold and drag the area at the bottom left" }],
+              [{ "zh": "攻击", "en": "Attack" }, { "zh": "鼠标右键点敌人；按空格自动打最合适的目标", "en": "Right-click an enemy. Space attacks the best target by itself" }, { "zh": "按住连续攻击，自动选目标", "en": "Hold to attack again and again. The target is chosen for you" }],
+              [{ "zh": "放技能", "en": "Cast a skill" }, { "zh": "按 <kbd>Q</kbd>、<kbd>E</kbd> 放两个普通技能，<kbd>R</kbd> 放大招", "en": "<kbd>Q</kbd> and <kbd>E</kbd> cast your two skills, <kbd>R</kbd> casts your ultimate" }, { "zh": "轻点技能键自动瞄准；按住拖动自己瞄准", "en": "Tap a skill button to auto-aim. Hold and drag to aim yourself" }],
+              [{ "zh": "看技能范围再决定", "en": "Preview a skill" }, { "zh": "按住技能键显示范围，松开施放；按住时点右键或按 <kbd>Esc</kbd> 取消", "en": "Hold the key to show the range and release to cast. While holding, right-click or press <kbd>Esc</kbd> to cancel" }, { "zh": "原地按住技能键不动，可以看技能说明；拖到「取消」圈里松手就不放", "en": "Hold a skill button still to read what it does. Drag to the cancel ring and let go to drop it" }],
+              [{ "zh": "买装备", "en": "Buy items" }, { "zh": "金币够时自动买推荐装备；想自己挑就点开商店", "en": "Recommended items are bought for you when you can afford them. Open the shop to choose yourself" }, { "zh": "同电脑", "en": "Same as desktop" }]
+            ]
+          }
+        },
+        { "p": { "zh": "关掉「自动出装」后，钱够时商店会弹出一键购买。召唤师技能见下面的表。", "en": "After you turn auto-buy off, the shop offers a one-tap purchase when you have the gold. The table below lists the summoner spells." } }
+      ]
+    },
+    {
+      "id": "basics",
+      "h2": { "zh": "上手：对局前五分钟", "en": "First steps: the first five minutes" },
+      "blocks": [
+        {
+          "ol": [{ "zh": "第一次玩选樊哙。他是坦克，最难被打死，难度只有一星。走下路，跟着小兵走。", "en": "Pick Fan Kuai for your first match. He is a tank, the hardest hero to kill, and rated one star for difficulty. Go to the bottom lane and stay with your minions." }, { "zh": "兵线在开局第 10 秒出发。站在小兵后面。补到最后一刀的英雄拿全部金币；附近没补到刀的其他队友各分 35%。", "en": "The first wave leaves at 10 s. Stand behind your minions. The hero who lands the last hit takes the full gold; nearby teammates who missed it each get 35%." }, { "zh": "金币够了会自动买推荐装备，不用管。想自己挑就点开商店。", "en": "Recommended items are bought for you as the gold comes in. Leave it alone, or open the shop to choose." }, { "zh": "用技能打对面英雄，但别越过小兵追太深。被打了两次以上就退回塔后。", "en": "Use your skills on the enemy hero, but do not chase past the minions. After you take two or more hits, fall back behind your tower." }, { "zh": "血少了别硬撑。按回城，原地站满 5 秒回到泉水补满。移动、攻击或受伤都会打断它。", "en": "Do not stay out on low health. Cast Recall and stand still for 5 s to return to the fountain. Moving, attacking, or taking damage interrupts it." }, { "zh": "把兵线带到对方塔下再拆塔。塔会打小兵，你站在小兵后面就安全。", "en": "Let your minions reach the enemy tower before you attack it. The tower shoots the minions first, so stay behind them." }]
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "h2": { "zh": "核心规则", "en": "The rules" },
+      "blocks": [
+        { "h3": { "zh": "兵线与金币", "en": "Minions and gold" } },
+        { "p": { "zh": "每 30 秒出一波兵，每波两个近战兵和一个远程兵，每三波多一个攻城兵。小兵自己往对面走，撞上就打。用普攻补最后一刀拿金币，击杀英雄和推塔也有金币。金币只用来买装备。", "en": "A wave leaves every 30 s with two melee minions and one ranged minion, and every third wave adds a siege minion. Minions walk toward the enemy base and fight what they meet. Last-hit a minion with a basic attack to earn its gold. Hero kills and towers pay as well. Gold is only for items." } },
+        { "h3": { "zh": "推塔的顺序", "en": "The tower order" } },
+        { "p": { "zh": "每条路有三座塔：一塔、二塔、高地塔，必须按这个顺序拆。前面的塔没破，后面的塔和水晶都打不动。三座塔的血量分别是 7200、8500 和 12000，水晶有 19000 血。所以想打水晶，至少要先把一路的三座塔都拆掉。", "en": "Each lane has three towers: the first, the second, and the base tower. They must fall in that order. Until the tower in front is down, the one behind it and the crystal cannot be damaged. The three towers have 7200, 8500, and 12000 health, and the crystal has 19000. So to reach the crystal, start by taking all three towers of one lane." } },
+        { "h3": { "zh": "回城与泉水", "en": "Recall and the fountain" } },
+        { "p": { "zh": "回城要原地站满 5 秒，移动、攻击或受伤都会打断。回到泉水后生命和法力很快回满。", "en": "Recall takes 5 s of standing still. Moving, attacking, or taking damage breaks it. At the fountain your health and mana refill quickly." } },
+        { "h3": { "zh": "野区与增益", "en": "The jungle and buffs" } },
+        { "p": { "zh": "三条路之间的林地是野区，里面有野怪。打掉霜晶巨鹿拿到蓝增益：70 秒内技能冷却更短、回蓝更快。打掉炽焰巨熊拿到红增益：70 秒内普攻附带灼烧和减速。打掉河道巨龙给全队金币和经验，打掉星陨巨灵给全队一段时间的伤害加成。", "en": "The woods between the lanes are the jungle, and monsters live there. Kill the Frost Crystal Stag for the blue buff: 70 s of shorter skill cooldowns and faster mana regen. Kill the Blazing Bear for the red buff: 70 s of basic attacks that burn and slow. The River Drake in the river gives every ally gold and experience. The Star Colossus gives the whole team a damage bonus for a while." } },
+        { "note": { "zh": "摧毁敌方水晶才算胜利。击杀再多，水晶不倒就不算赢；反过来，落后时守住水晶就还有机会。", "en": "Only destroying the enemy crystal wins. Kills do not count without it. When you are behind, the crystal standing is what keeps you in the game." } }
+      ]
+    },
+    {
+      "id": "heroes",
+      "h2": { "zh": "五位英雄", "en": "The five heroes" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "定位、分路与技能", "en": "Role, lane and skills" },
+            "head": [{ "zh": "英雄", "en": "Hero" }, { "zh": "定位", "en": "Role" }, { "zh": "分路", "en": "Lane" }, { "zh": "难度", "en": "Difficulty" }, { "zh": "技能", "en": "Skills" }],
+            "rows": [
+              [{ "zh": "樊哙", "en": "Fan Kuai" }, { "zh": "坦克", "en": "Tank" }, { "zh": "下路", "en": "Bottom" }, { "zh": "1 星", "en": "1 of 3" }, { "zh": "侧盾闯帐：举盾冲过去，撞到人击飞。拥盾怒目：给自己护盾，减速身边的人。跃盾砸阵：跳进人堆砸地，击飞一片。", "en": "Bulwark Charge: charge with the shield and knock up the first hero hit. Raging Bulwark: shield yourself and slow nearby enemies. Leap-Slam: leap into the crowd and knock up the whole spot." }],
+              [{ "zh": "程咬金", "en": "Cheng Yaojin" }, { "zh": "战士", "en": "Fighter" }, { "zh": "上路", "en": "Top" }, { "zh": "2 星", "en": "2 of 3" }, { "zh": "拦腰一斧：向前横扫一片，砍中减速。半路杀出：冲上去砍一路，攻速变快。抡圆了砍：转圈连砍，可以边转边走。", "en": "Waist-High Axe: a heavy cut in a cone that slows. Sudden Ambush: dash onto the target and attack faster. Whirlwind Axe: spin and strike everything around, while moving." }],
+              [{ "zh": "王昭君", "en": "Wang Zhaojun" }, { "zh": "法师", "en": "Mage" }, { "zh": "中路", "en": "Mid" }, { "zh": "2 星", "en": "2 of 3" }, { "zh": "一弦穿云：一道音波穿透整条线。回环收弦：圈住一片，稍后把人拉到中间。雁落平沙：雁群一波波俯冲，覆盖一大片。", "en": "Piercing String: a sound wave that pierces a whole line. Reversing Refrain: ring an area, then drag enemies to its center. Geese Descend: wave after wave of geese over a large area." }],
+              [{ "zh": "李广", "en": "Li Guang" }, { "zh": "射手", "en": "Marksman" }, { "zh": "下路", "en": "Bottom" }, { "zh": "2 星", "en": "2 of 3" }, { "zh": "白羽没石：一支穿过小兵的重箭，射中减速。飞将腾身：翻身拉开距离，下一箭必定暴击。箭锁阴山：箭雨盖住一大片，持续减速。", "en": "White Feather Through Stone: a heavy arrow that pierces minions and slows its target. Flying General's Leap: tumble away, and the next shot always crits. Arrows Lock the Pass: arrow rain covers a large area with slows." }],
+              [{ "zh": "荆轲", "en": "Jing Ke" }, { "zh": "刺客", "en": "Assassin" }, { "zh": "打野", "en": "Jungle" }, { "zh": "3 星", "en": "3 of 3" }, { "zh": "风萧易水：突刺穿过敌人。引匕一掷：扇形丢出三把匕首，命中减速。卷尽匕现：抖开图卷欺近目标，一匕刺出。", "en": "Wind of the Yi River: thrust through enemies. Dagger Throw: three daggers in a cone that slow. Unrolled Dagger: unroll the map to close in, and finish with one dagger." }]
+            ]
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "每个英雄怎么打", "en": "How to play each hero" },
+            "head": [{ "zh": "英雄", "en": "Hero" }, { "zh": "被动", "en": "Passive" }, { "zh": "打法", "en": "How to play" }],
+            "rows": [
+              [{ "zh": "樊哙", "en": "Fan Kuai" }, { "zh": "覆盾震地：每第三下普攻更疼，还带减速。", "en": "Shield Slam: every third basic attack hits harder and slows." }, { "zh": "你是队伍的门板。用侧盾闯帐撞进去把人顶飞，被集火就开拥盾怒目，大招跳进人堆开团。", "en": "You are the team's door. Charge in with Bulwark Charge to send people flying, use Raging Bulwark when you take focus fire, and open fights with Leap-Slam." }],
+              [{ "zh": "程咬金", "en": "Cheng Yaojin" }, { "zh": "越砍越勇：放完技能后的下一斧更疼，还回血。", "en": "Frenzy: the basic attack after each skill hits harder and heals you." }, { "zh": "三个技能就是三板斧。每放完一个技能马上补一下普攻。血少也能打回来，但别一个人冲进塔里。", "en": "The three skills are three axe moves. Follow each one with a basic attack. You can fight your way back from low health, but do not dive a tower alone." }],
+              [{ "zh": "王昭君", "en": "Wang Zhaojun" }, { "zh": "余音三叠：技能打中同一个人三次就眩晕。", "en": "Triple Echo: the third skill hit on the same target stuns it." }, { "zh": "先用回环收弦把人圈住拉回来，再把大招盖上去。你很脆，站在队友身后输出。", "en": "Ring enemies with Reversing Refrain and pull them in, then cover them with your ultimate. You are fragile. Deal your damage from behind your team." }],
+              [{ "zh": "李广", "en": "Li Guang" }, { "zh": "猿臂连射：连续普攻，越射越快越疼。", "en": "Ape-Arm Volley: consecutive basic attacks shoot faster and harder." }, { "zh": "站住了不停射箭，叠满五层还会加移速和伤害。被近身就用飞将腾身翻开。大招能减速一大片，开团、断后都好用。", "en": "Stand your ground and keep shooting. At five stacks you also gain move speed and damage. Use Flying General's Leap when someone reaches you. Your ultimate slows a large area, good for starting fights and for covering a retreat." }],
+              [{ "zh": "荆轲", "en": "Jing Ke" }, { "zh": "一去不还：打残血更疼，参与击杀后刷新一、二技能。", "en": "No Return: wounded enemies take more from you, and a kill resets your skills." }, { "zh": "先在野区攒等级，再去各条路抓残血的人。别第一个冲进人堆，等队友先上，再用大招贴上去收掉脆皮。", "en": "Farm the jungle for levels, then gank the wounded on every lane. Do not go in first. Let your team engage, then close in with your ultimate and finish a fragile hero." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "items",
+      "h2": { "zh": "装备", "en": "Items" },
+      "blocks": [
+        { "p": { "zh": "装备分四类，用金币购买。鞋子里只有移速草鞋是一级装备，其余都是二级。", "en": "Items fall into four groups and are bought with gold. Among the boots only the Swift Sandals are tier one. Everything else is tier two." } },
+        {
+          "table": {
+            "caption": { "zh": "十七件装备", "en": "The seventeen items" },
+            "head": [{ "zh": "类别", "en": "Group" }, { "zh": "装备", "en": "Item" }, { "zh": "价格", "en": "Cost" }, { "zh": "作用", "en": "What it does" }],
+            "rows": [
+              [{ "zh": "鞋子", "en": "Boots" }, { "zh": "移速草鞋", "en": "Swift Sandals" }, { "zh": "250", "en": "250" }, { "zh": "跑得更快的基础鞋。", "en": "Basic boots that move you faster." }],
+              [{ "zh": "鞋子", "en": "Boots" }, { "zh": "护甲铁靴", "en": "Iron Greaves" }, { "zh": "710", "en": "710" }, { "zh": "跑得快，还更抗物理伤害。", "en": "Faster, and tougher against physical damage." }],
+              [{ "zh": "鞋子", "en": "Boots" }, { "zh": "减冷却布靴", "en": "Cloth Boots of Haste" }, { "zh": "710", "en": "710" }, { "zh": "跑得快，技能冷却更短。", "en": "Faster, with shorter skill cooldowns." }],
+              [{ "zh": "鞋子", "en": "Boots" }, { "zh": "攻速皮靴", "en": "Leather Boots of Frenzy" }, { "zh": "710", "en": "710" }, { "zh": "跑得快，普攻出手更快。", "en": "Faster, with quicker basic attacks." }],
+              [{ "zh": "攻击", "en": "Attack" }, { "zh": "收割斩马剑", "en": "Harvest Falchion" }, { "zh": "2100", "en": "2100" }, { "zh": "物攻最高，打残血更疼。", "en": "Highest attack damage. Wounded enemies take more." }],
+              [{ "zh": "攻击", "en": "Attack" }, { "zh": "攻速角弓", "en": "Sun-Chaser Bow" }, { "zh": "1900", "en": "1900" }, { "zh": "攻速大涨，普攻附带法术伤害。", "en": "A big attack-speed boost. Basic attacks carry magic damage." }],
+              [{ "zh": "攻击", "en": "Attack" }, { "zh": "吸血环首刀", "en": "Blood Ring Scythe" }, { "zh": "1800", "en": "1800" }, { "zh": "普攻造成伤害，自己回血。", "en": "Basic attacks heal you." }],
+              [{ "zh": "攻击", "en": "Attack" }, { "zh": "破甲长戟", "en": "Armor-Piercing Halberd" }, { "zh": "2000", "en": "2000" }, { "zh": "专克高护甲：无视 35% 护甲。", "en": "Against high armour: ignores 35% of it." }],
+              [{ "zh": "攻击", "en": "Attack" }, { "zh": "暴击吴钩", "en": "Phantom Hook-Blade" }, { "zh": "2150", "en": "2150" }, { "zh": "暴击率高，暴击打得更疼。", "en": "High crit chance, and crits hit harder." }],
+              [{ "zh": "法术", "en": "Magic" }, { "zh": "减冷却法杖", "en": "Astral Staff" }, { "zh": "2000", "en": "2000" }, { "zh": "法强、法力和减冷却都给。", "en": "Ability power, mana, and cooldown reduction in one." }],
+              [{ "zh": "法术", "en": "Magic" }, { "zh": "法穿玉冠", "en": "Jade Crown of the Void" }, { "zh": "2100", "en": "2100" }, { "zh": "专克高魔抗：无视 35% 魔抗。", "en": "Against high magic resist: ignores 35% of it." }],
+              [{ "zh": "法术", "en": "Magic" }, { "zh": "减速权杖", "en": "Winter Scepter" }, { "zh": "2000", "en": "2000" }, { "zh": "技能打中就减速，自己更耐打。", "en": "Skills slow on hit, and you get tougher." }],
+              [{ "zh": "法术", "en": "Magic" }, { "zh": "法强竹简", "en": "Sage's Bamboo Codex" }, { "zh": "2300", "en": "2300" }, { "zh": "法强最高，技能伤害最猛。", "en": "Highest ability power. The hardest-hitting skills." }],
+              [{ "zh": "防御", "en": "Defense" }, { "zh": "护甲重铠", "en": "Guardian Plate" }, { "zh": "1900", "en": "1900" }, { "zh": "护甲最高，打你的人攻速降低。", "en": "Highest armour. Attackers lose attack speed." }],
+              [{ "zh": "防御", "en": "Defense" }, { "zh": "魔抗狐裘", "en": "Starweave Fox Cloak" }, { "zh": "1850", "en": "1850" }, { "zh": "很抗法术，残血时自动开盾。", "en": "Strong against magic. It shields you at low health." }],
+              [{ "zh": "防御", "en": "Defense" }, { "zh": "回血护心镜", "en": "Undying Heart Mirror" }, { "zh": "2000", "en": "2000" }, { "zh": "血最厚，脱战后快速回血。", "en": "The most health, and fast regeneration out of combat." }],
+              [{ "zh": "防御", "en": "Defense" }, { "zh": "反伤钉盾", "en": "Thorn Mail" }, { "zh": "1750", "en": "1750" }, { "zh": "谁普攻你，谁就被反伤。", "en": "Whoever basic-attacks you gets hurt back." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "jungle",
+      "h2": { "zh": "野怪与召唤师技能", "en": "Jungle monsters and summoner spells" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "野怪", "en": "Jungle monsters" },
+            "head": [{ "zh": "野怪", "en": "Monster" }, { "zh": "奖励", "en": "Reward" }],
+            "rows": [
+              [{ "zh": "苔背獾", "en": "Mossback Badger" }, { "zh": "普通野怪，给金币和经验。", "en": "A regular camp. It pays gold and experience." }],
+              [{ "zh": "荧翅蛾", "en": "Glimwing Moth" }, { "zh": "普通野怪，给金币和经验。", "en": "A regular camp. It pays gold and experience." }],
+              [{ "zh": "霜晶巨鹿，蓝增益", "en": "Frost Crystal Stag, the blue buff" }, { "zh": "打掉它，70 秒内技能冷却更短、回蓝更快。", "en": "Kill it for 70 s of shorter skill cooldowns and faster mana regen." }],
+              [{ "zh": "炽焰巨熊，红增益", "en": "Blazing Bear, the red buff" }, { "zh": "打掉它，70 秒内普攻附带灼烧和减速。", "en": "Kill it for 70 s of basic attacks that burn and slow." }],
+              [{ "zh": "河道巨龙", "en": "River Drake" }, { "zh": "打掉它，每个队友获得 90 金币和 160 经验。", "en": "Kill it and every ally gains 90 gold and 160 experience." }],
+              [{ "zh": "星陨巨灵", "en": "Star Colossus" }, { "zh": "打掉它，80 秒内全队伤害 +15%，持续回血，兵线更强。", "en": "Kill it for 80 s in which the whole team deals 15% more damage, regenerates, and fields stronger minions." }]
+            ]
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "三个召唤师技能", "en": "The three summoner spells" },
+            "head": [{ "zh": "技能", "en": "Spell" }, { "zh": "效果", "en": "Effect" }, { "zh": "冷却", "en": "Cooldown" }],
+            "rows": [
+              [{ "zh": "回城", "en": "Recall" }, { "zh": "原地站 5 秒后回到泉水。移动、攻击或受伤会打断。", "en": "After 5 s of standing still you return to the fountain. Moving, attacking, or taking damage interrupts it." }, { "zh": "1 秒", "en": "1 s" }],
+              [{ "zh": "疗伤", "en": "Heal" }, { "zh": "5 秒内回复共 30% 最大生命和 30% 最大法力。受到英雄或防御塔伤害会打断。", "en": "Restores 30% of your health and 30% of your mana over 5 s. Damage from heroes or towers interrupts it." }, { "zh": "60 秒", "en": "60 s" }],
+              [{ "zh": "闪现", "en": "Flash" }, { "zh": "朝一个方向瞬移一小段，可以穿过薄墙。", "en": "Blink a short distance in one direction. It can cross thin walls." }, { "zh": "110 秒", "en": "110 s" }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tips",
+      "h2": { "zh": "技巧", "en": "Tips" },
+      "blocks": [
+        {
+          "ul": [
+            { "zh": "补最后一刀。打出最后一刀的英雄拿全部金币，站在附近的其他队友各分 35%；如果小兵死在兵线或防御塔手里，没人拿全额，但附近队友仍各分 35%。", "en": "Take the last hit. The hero who lands it takes the full gold, and nearby teammates each get 35%. If a minion dies to the wave or a tower, nobody gets the full amount, but nearby teammates still get 35% each." },
+            { "zh": "按住技能键先看范围再松手。范围不对就点右键取消，比放空一个技能划算。", "en": "Hold a skill key to see its range before you let go. If the range is wrong, right-click to cancel. That beats a wasted skill." },
+            { "zh": "没有小兵替你吸引火力时，塔会直接打你。兵线没了就退到对方塔的射程之外。", "en": "With no minions to shoot at, a tower turns on you. When your wave is gone, back out of the enemy tower's range." },
+            { "zh": "残血就回城。回城的 5 秒里别动、别打、别挨打，站到安全的位置再按。", "en": "Recall when you are low. During the 5 s, do not move, attack, or take a hit. Stand somewhere safe first." },
+            { "zh": "荆轲要等残血。他的被动让低于四成生命的敌人吃更多伤害，击杀后一、二技能立刻刷新，可以接着追下一个。", "en": "Jing Ke waits for wounded targets. His passive makes enemies under 40% health take more from him, and a kill resets his two skills for the next target." },
+            { "zh": "王昭君的技能每打中同一个人一次，就留下一层余音，叠满三层会眩晕。先打两下再放回环收弦，眩晕正好接上。", "en": "Each of Wang Zhaojun's skill hits leaves an Echo on the target, and the third one stuns. Land two hits, then cast Reversing Refrain, and the stun follows." },
+            { "zh": "法师买减冷却类装备，射手买攻速和暴击，坦克买护甲和生命。对面的护甲很高就出破甲长戟，魔抗很高就出法穿玉冠。", "en": "Mages buy cooldown items, marksmen buy attack speed and crit, tanks buy armour and health. Against heavy armour buy the Armor-Piercing Halberd. Against heavy magic resist buy the Jade Crown of the Void." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "h2": { "zh": "一局怎么进行", "en": "How a match goes" },
+      "blocks": [
+        { "p": { "zh": "先选难度和英雄。开局第 10 秒第一波兵出发，之后每 30 秒一波。前期在小兵后面补刀、攒金币，中期跟着队友推塔、打野怪拿增益，后期集合推一路的水晶。打完可以看战绩，再开下一局。", "en": "Choose a difficulty and a hero. The first wave leaves at 10 s and a new one follows every 30 s. Early on, last-hit from behind your minions and save gold. In the middle, push towers with your team and take jungle buffs. Late, group up and push a lane to the crystal. After the match you see your score, and the next match can start." } },
+        { "p": { "zh": "设置保存在你的浏览器里，下次打开会沿用。游戏没有账号，也不把战绩上传。", "en": "Your settings are kept in your browser and carry over to your next visit. There is no account, and scores are not uploaded." } }
+      ]
+    }
+  ],
+  "faq": {
+    "h2": { "zh": "常见问题", "en": "Questions" },
+    "items": [
+      { "q": { "zh": "要下载或注册吗？", "en": "Do I need to download or sign up?" }, "a": { "zh": "都不用。浏览器打开页面就能玩，不需要账号。", "en": "Neither. Open the page and play. No account is needed." } },
+      { "q": { "zh": "对手是真人吗？", "en": "Are the other players real?" }, "a": { "zh": "不是。一局十个人里只有你是真人，其余九个英雄都由电脑控制。难度分简单、普通、困难三档。", "en": "No. You are the only human in a match of ten. The other nine heroes are computer controlled, at one of three difficulty levels: easy, normal, or hard." } },
+      { "q": { "zh": "第一次玩选哪个英雄？", "en": "Which hero should I pick first?" }, "a": { "zh": "选樊哙。他是坦克，最难被打死，难度只有一星，走下路跟着小兵就能上手。荆轲是三星难度，留到熟悉之后。", "en": "Pick Fan Kuai. He is a tank, the hardest hero to kill, and rated one star. Follow your minions in the bottom lane to learn the game. Jing Ke is a three-star hero. Save him for later." } },
+      { "q": { "zh": "手机上能玩吗？", "en": "Can I play on a phone?" }, "a": { "zh": "能。左下区域按住拖动控制移动，技能轻点自动瞄准，按住拖动可以自己瞄准。", "en": "Yes. Hold and drag at the bottom left to move. Tap a skill to auto-aim, or hold and drag to aim yourself." } },
+      { "q": { "zh": "塔为什么打不动？", "en": "Why will a tower not take damage?" }, "a": { "zh": "每条路的塔要按一塔、二塔、高地塔的顺序拆，前面的没破，后面的打不动。先推掉那一路更靠外的塔。", "en": "The towers of a lane fall in order: first, second, then the base tower. Until the one in front is down, the one behind cannot be damaged. Take the outer tower of that lane first." } },
+      { "q": { "zh": "装备要自己买吗？", "en": "Do I have to buy items myself?" }, "a": { "zh": "不用。金币够了会自动买推荐装备。想自己挑，就点开商店并关掉自动出装。", "en": "No. Recommended items are bought for you when you have the gold. To choose yourself, open the shop and turn auto-buy off." } }
+    ]
+  },
+  "info": {
+    "h2": { "zh": "游戏信息", "en": "About the game" },
+    "rows": [
+      [{ "zh": "类型", "en": "Genre" }, { "zh": "5v5 MOBA，单机对战电脑", "en": "5v5 MOBA against the computer" }],
+      [{ "zh": "平台", "en": "Platform" }, { "zh": "浏览器（电脑和手机）", "en": "Browser (computer and phone)" }],
+      [{ "zh": "费用", "en": "Cost" }, { "zh": "免费", "en": "Free" }],
+      [{ "zh": "账号", "en": "Account" }, { "zh": "不需要", "en": "Not needed" }],
+      [{ "zh": "操作设备", "en": "Controls" }, { "zh": "键盘和鼠标，或触屏", "en": "Keyboard and mouse, or touch screen" }],
+      [{ "zh": "难度", "en": "Difficulty" }, { "zh": "电脑对手三档：简单、普通、困难", "en": "Three computer levels: easy, normal, hard" }],
+      [{ "zh": "进度保存", "en": "Progress" }, { "zh": "设置保存在浏览器本地", "en": "Settings are kept in the browser" }],
+      [{ "zh": "联网", "en": "Network" }, { "zh": "需要联网打开页面；对局在本地运行", "en": "A connection is needed to open the page. The match runs on your device" }],
+      [{ "zh": "技术", "en": "Technology" }, { "zh": "three.js，WebGL2", "en": "three.js over WebGL2" }]
+    ]
+  }
+}

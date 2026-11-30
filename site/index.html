@@ -29,7 +29,7 @@
       "name": "game-lab",
       "url": "https://tot.hk/",
       "inLanguage": "zh-CN",
-      "description": "七款免安装浏览器游戏。主推草坪种植物防守。",
+      "description": "八款免安装浏览器游戏。主推草坪种植物防守。",
       "publisher": { "@type": "Organization", "name": "game-lab", "url": "https://tot.hk/" }
     },
     {
@@ -343,6 +343,10 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
 }
 .guide li { margin: 0.28rem 0; }
 .guide a { color: inherit; }
+.guide .glink { color: var(--btn); white-space: nowrap; }
+.legal-links { display: flex; flex-wrap: wrap; gap: 0.2rem 0; padding-bottom: 0; }
+.legal-links a { color: inherit; }
+.legal-links a + a::before { content: " · "; }
 .legal {
   margin: 1.75rem 0 0;
   padding-bottom: 1.35rem;
@@ -415,11 +419,11 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
   </a>
   <div class="spine" aria-hidden="true"></div>
   <section class="leaf">
-    <h1 id="hub-title" data-i18n="h1">七款免费浏览器小游戏</h1>
+    <h1 id="hub-title" data-i18n="h1">八款免费浏览器小游戏</h1>
     <p class="game-name" id="game-title" tabindex="-1">草坪防守</p>
     <p class="line" id="game-line">九列五行的草坪，十三种植物。先种向日葵。</p>
     <a class="play" id="play" href="/games/zombie-attack/">开玩</a>
-    <nav class="rail" id="rail" aria-label="七个游戏">
+    <nav class="rail" id="rail" aria-label="八个游戏">
       <a href="/games/pelican-bike/" data-id="pelican">
         <img src="media/pelican.jpg" width="1280" height="720" alt="白鹈鹕系着红围巾，骑青色自行车，沿黄昏的海岸公路" style="object-position: 36% 46%">
         <span>鹈鹕骑自行车</span>
@@ -454,34 +458,35 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
       </a>
     </nav>
     <section class="guide" id="guide">
-      <p data-i18n="lead">game-lab 把七款原创网页游戏放在同一个站里：点缩略图或「开玩」，就在当前标签页开始，不用下载。下面主推草坪种植物防守；想换口味可以滑到游戏列表，试鹈鹕骑自行车、漂移环道等。</p>
+      <p data-i18n="lead">game-lab 把八款网页游戏放在同一个站里：点缩略图或「开玩」，就在当前标签页开始，不用下载。下面主推草坪种植物防守；想换口味可以滑到游戏列表，试英雄崛起、鹈鹕骑自行车、漂移环道等。</p>
       <h2 data-i18n="listTitle">有哪些游戏</h2>
-      <p data-i18n="listIntro">每款都在浏览器里即时开玩。</p>
+      <p data-i18n="listIntro">每款都在浏览器里即时开玩。点游戏名进入游戏，点「攻略」看操作、规则和技巧。</p>
       <ul>
-        <li><a data-i18n="gPelican" href="/games/pelican-bike/">鹈鹕骑自行车 — 沿海岸骑行，围巾是布。</a></li>
-        <li><a data-i18n="gSpire" href="/games/spirehold/">Spirehold — 塔防牌组，牌在手里。</a></li>
-        <li><a data-i18n="gZombie" href="/games/zombie-attack/">草坪防守 — 九列五行，十三种植物，先种向日葵。</a></li>
-        <li><a data-i18n="gTank" href="/games/tank-rally/">坦克拉力 — 六辆坦克跑三圈，先冲线的赢。</a></li>
-        <li><a data-i18n="gMoba" href="/games/heroes-rise/">英雄崛起 — 5v5 三路对决，一名玩家与九个 AI。</a></li>
-        <li><a data-i18n="gBounce" href="/games/bounce-hero/">弹射小英雄 — 按住瞄准，松手反弹。</a></li>
-        <li><a data-i18n="gCargo" href="/games/cargo-deck/">货舱甲板 — 货轮甲板上的对枪。</a></li>
-        <li><a data-i18n="gDrift" href="/games/drift-circuit/">漂移环道 — 四条赛道，从夜城到雪原。</a></li>
+        <li><a data-i18n="gPelican" href="/games/pelican-bike/">鹈鹕骑自行车 — 沿海岸骑行，围巾是布。</a> <a class="glink" data-i18n="gGuide" href="/guides/pelican-bike/">攻略</a></li>
+        <li><a data-i18n="gSpire" href="/games/spirehold/">Spirehold — 塔防牌组，牌在手里。</a> <a class="glink" data-i18n="gGuide" href="/guides/spirehold/">攻略</a></li>
+        <li><a data-i18n="gZombie" href="/games/zombie-attack/">草坪防守 — 九列五行，十三种植物，先种向日葵。</a> <a class="glink" data-i18n="gGuide" href="/guides/zombie-attack/">攻略</a></li>
+        <li><a data-i18n="gTank" href="/games/tank-rally/">坦克拉力 — 六辆坦克跑三圈，先冲线的赢。</a> <a class="glink" data-i18n="gGuide" href="/guides/tank-rally/">攻略</a></li>
+        <li><a data-i18n="gMoba" href="/games/heroes-rise/">英雄崛起 — 5v5 三路对决，一名玩家与九个 AI。</a> <a class="glink" data-i18n="gGuide" href="/guides/heroes-rise/">攻略</a></li>
+        <li><a data-i18n="gBounce" href="/games/bounce-hero/">弹射小英雄 — 按住瞄准，松手反弹。</a> <a class="glink" data-i18n="gGuide" href="/guides/bounce-hero/">攻略</a></li>
+        <li><a data-i18n="gCargo" href="/games/cargo-deck/">货舱甲板 — 货轮甲板上的对枪。</a> <a class="glink" data-i18n="gGuide" href="/guides/cargo-deck/">攻略</a></li>
+        <li><a data-i18n="gDrift" href="/games/drift-circuit/">漂移环道 — 四条赛道，从夜城到雪原。</a> <a class="glink" data-i18n="gGuide" href="/guides/drift-circuit/">攻略</a></li>
       </ul>
+      <p><a data-i18n="guidesAll" href="/guides/">全部攻略与玩法说明</a></p>
       <h2 data-i18n="featureTitle">主推：草坪防守</h2>
       <p data-i18n="featureBody">九列五行的草坪，十三种植物。先种向日葵攒阳光，再布置防线挡住一波波僵尸。准备好了就点「开玩」。</p>
       <p><a data-i18n="featureCta" href="/games/zombie-attack/">进入草坪防守</a></p>
       <h2 data-i18n="startTitle">怎么开始</h2>
-      <p data-i18n="startBody">不用下载，也不用注册。用现代浏览器打开即可。右上可切换中文和英文，选择记在本机，七个游戏读同一次选择。手机可以玩；草坪防守横屏更舒适。</p>
+      <p data-i18n="startBody">不用下载，也不用注册。用现代浏览器打开即可。右上可切换中文和英文，选择记在本机，八个游戏读同一次选择。手机可以玩；草坪防守横屏更舒适。</p>
       <h2 data-i18n="faqTitle">常见问题</h2>
       <h3 data-i18n="q1">tot.hk 上的 game-lab 是什么？</h3>
-      <p data-i18n="a1">game-lab 是 tot.hk 上的免费浏览器小游戏站，目前有七款原创作品，全部在标签页内直接开玩，无需下载客户端。页面含 Google 广告，由 Cloudflare Pages 托管静态站。</p>
+      <p data-i18n="a1">game-lab 是 tot.hk 上的免费浏览器小游戏站，目前有八款游戏，全部在标签页内直接开玩，无需下载客户端。页面含 Google 广告，由 Cloudflare Pages 托管静态站。</p>
       <h3 data-i18n="q2">主推的草坪防守怎么玩？</h3>
       <p data-i18n="a2">在九列五行的草坪上种植植物抵御僵尸。开局先种向日葵收集阳光，再解锁攻击与辅助植物；共有十三种植物可选。点首页「开玩」进入游戏页即可上手。</p>
-      <h3 data-i18n="q3">需要注册或下载吗？和《植物大战僵尸》是同一款吗？</h3>
-      <p data-i18n="a3">不需要注册或安装，用现代浏览器打开即可。草坪防守是 game-lab 的原创致敬向塔防小游戏，不是官方《植物大战僵尸》网页版或移植。</p>
+      <h3 data-i18n="q3">需要注册或下载吗？是别的游戏的网页版吗？</h3>
+      <p data-i18n="a3">不需要注册或安装，用现代浏览器打开即可。草坪防守是 game-lab 自己开发的塔防小游戏，代码和美术都是自己写的，不是任何商业游戏的官方网页版，也不是移植。</p>
     </section>
     <p class="legal" data-i18n="footer">免费开玩。页面含 Google 广告。静态页由 Cloudflare Pages 托管。静态站，无账号。</p>
-    <p class="legal"><a href="/privacy.html" data-i18n="privacyLink">隐私政策</a></p>
+    <p class="legal legal-links"><a href="/guides/" data-i18n="guidesLink">攻略</a><a href="/about" data-i18n="aboutLink">关于 game-lab</a><a href="/contact" data-i18n="contactLink">联系我们</a><a href="/terms" data-i18n="termsLink">使用条款</a><a href="/privacy" data-i18n="privacyLink">隐私政策</a></p>
   </section>
 </div>
 <p class="sr" id="live" aria-live="polite"></p>
@@ -550,11 +555,17 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
       h1: "八款免费浏览器小游戏",
       footer: "免费开玩。页面含 Google 广告。静态页由 Cloudflare Pages 托管。静态站，无账号。",
       privacyLink: "隐私政策",
+      guidesLink: "攻略",
+      aboutLink: "关于 game-lab",
+      contactLink: "联系我们",
+      termsLink: "使用条款",
       nav: "八个游戏",
       lang: "语言",
-      lead: "game-lab 把八款原创网页游戏放在同一个站里：点缩略图或「开玩」，就在当前标签页开始，不用下载。下面主推草坪种植物防守；想换口味可以滑到游戏列表，试英雄崛起、鹈鹕骑自行车、漂移环道等。",
+      lead: "game-lab 把八款网页游戏放在同一个站里：点缩略图或「开玩」，就在当前标签页开始，不用下载。下面主推草坪种植物防守；想换口味可以滑到游戏列表，试英雄崛起、鹈鹕骑自行车、漂移环道等。",
       listTitle: "有哪些游戏",
-      listIntro: "每款都在浏览器里即时开玩。",
+      listIntro: "每款都在浏览器里即时开玩。点游戏名进入游戏，点「攻略」看操作、规则和技巧。",
+      gGuide: "攻略",
+      guidesAll: "全部攻略与玩法说明",
       gPelican: "鹈鹕骑自行车 — 沿海岸骑行，围巾是布。",
       gSpire: "Spirehold — 塔防牌组，牌在手里。",
       gZombie: "草坪防守 — 九列五行，十三种植物，先种向日葵。",
@@ -570,11 +581,11 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
       startBody: "不用下载，也不用注册。用现代浏览器打开即可。右上可切换中文和英文，选择记在本机，八个游戏读同一次选择。手机可以玩；草坪防守横屏更舒适。",
       faqTitle: "常见问题",
       q1: "tot.hk 上的 game-lab 是什么？",
-      a1: "game-lab 是 tot.hk 上的免费浏览器小游戏站，目前有八款原创作品，全部在标签页内直接开玩，无需下载客户端。页面含 Google 广告，由 Cloudflare Pages 托管静态站。",
+      a1: "game-lab 是 tot.hk 上的免费浏览器小游戏站，目前有八款游戏，全部在标签页内直接开玩，无需下载客户端。页面含 Google 广告，由 Cloudflare Pages 托管静态站。",
       q2: "主推的草坪防守怎么玩？",
       a2: "在九列五行的草坪上种植植物抵御僵尸。开局先种向日葵收集阳光，再解锁攻击与辅助植物；共有十三种植物可选。点首页「开玩」进入游戏页即可上手。",
-      q3: "需要注册或下载吗？和《植物大战僵尸》是同一款吗？",
-      a3: "不需要注册或安装，用现代浏览器打开即可。草坪防守是 game-lab 的原创致敬向塔防小游戏，不是官方《植物大战僵尸》网页版或移植。"
+      q3: "需要注册或下载吗？是别的游戏的网页版吗？",
+      a3: "不需要注册或安装，用现代浏览器打开即可。草坪防守是 game-lab 自己开发的塔防小游戏，代码和美术都是自己写的，不是任何商业游戏的官方网页版，也不是移植。"
     },
     en: {
       play: "Play",
@@ -583,11 +594,17 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
       h1: "Eight free browser games",
       footer: "Free to play. Pages include Google ads. Static hosting is Cloudflare Pages. A static site, with no account.",
       privacyLink: "Privacy",
+      guidesLink: "Guides",
+      aboutLink: "About",
+      contactLink: "Contact",
+      termsLink: "Terms",
       nav: "Eight games",
       lang: "Language",
-      lead: "game-lab keeps eight original web games on one site. Click a thumbnail or Play and it starts in this tab, with nothing to download. Lawn defense is the one in front; the list also has Heroes Rise, a pelican ride, a drift circuit and the rest.",
+      lead: "game-lab keeps eight web games on one site. Click a thumbnail or Play and it starts in this tab, with nothing to download. Lawn defense is the one in front; the list also has Heroes Rise, a pelican ride, a drift circuit and the rest.",
       listTitle: "The eight games",
-      listIntro: "Each one starts in the browser.",
+      listIntro: "Each one starts in the browser. Click a game name to play, or its guide for the controls, the rules, and tips.",
+      gGuide: "Guide",
+      guidesAll: "All guides",
       gPelican: "Pelican Bike — a coast ride, scarf in cloth.",
       gSpire: "Spirehold — deck defense, cards in hand.",
       gZombie: "Lawn defense — nine by five, thirteen plants, sunflowers first.",
@@ -603,11 +620,11 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
       startBody: "Nothing to download and no account. A current browser is enough. The switch at the top right chooses Chinese or English and remembers it here; all eight games read that same choice. Phones can play; lawn defense is more comfortable in landscape.",
       faqTitle: "Questions",
       q1: "What is game-lab on tot.hk?",
-      a1: "game-lab is the free browser-game site on tot.hk. There are eight original games, each one played in the tab, with no client to download. Pages include Google ads. The static site is hosted on Cloudflare Pages.",
+      a1: "game-lab is the free browser-game site on tot.hk. There are eight games, each one played in the tab, with no client to download. Pages include Google ads. The static site is hosted on Cloudflare Pages.",
       q2: "How does the featured lawn defense play?",
       a2: "Plant on a lawn of nine columns and five rows to hold off the zombies. Start with sunflowers to collect sun, then unlock attackers and support. Thirteen plants are available. Press Play on the home page to open the game.",
-      q3: "Do I need an account or a download? Is this Plants vs. Zombies?",
-      a3: "No account and no install. A current browser is enough. Lawn defense is game-lab's own homage, a tower-defense lawn game, not an official Plants vs. Zombies page or port."
+      q3: "Do I need an account or a download? Is this a web port of some game?",
+      a3: "No account and no install. A current browser is enough. Lawn defense is game-lab's own tower defense, written and drawn here. It is not an official page of any commercial game, and not a port."
     }
   };
   function pack() { return UI[lang]; }

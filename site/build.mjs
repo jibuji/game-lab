@@ -20,6 +20,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
+import { renderContent } from "./src/content/render.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -255,9 +256,13 @@ for (const f of ["_headers", "_redirects", "robots.txt"]) {
 // (this script + ads.config.json rewrite the hub head), a game page is the
 // game tree plus the build-time injections (this script and the feedback
 // widget, site/src/feedback/feedback.js, both part of every built game
-// page). No git answer (shallow clone, untracked files) drops the tag for
+// page), and a content page is its own JSON plus the renderer, the sheet and
+// this script — so editing one guide dates only that guide, not all twelve. No git answer (shallow clone, untracked files) drops the tag for
 // that entry — lastmod is optional in the sitemap protocol, and a wrong
 // date is worse than none.
+// Clean URLs: Cloudflare Pages answers /about.html with a 308 to /about, so
+// every link, canonical and sitemap entry names the form that returns 200.
+const CONTENT_PAGES = new Set(["https://tot.hk/about", "https://tot.hk/contact", "https://tot.hk/terms"]);
 {
   const lastmodOf = (paths) => {
     const r = spawnSync("git", ["log", "-1", "--format=%cs", "--", ...paths],
@@ -274,8 +279,18 @@ for (const f of ["_headers", "_redirects", "robots.txt"]) {
       let paths;
       if (game) {
         paths = [`games/${game[1]}`, "site/build.mjs", "site/src/feedback/feedback.js"];
-      } else if (loc === "https://tot.hk/privacy.html") {
+      } else if (loc === "https://tot.hk/privacy") {
         paths = ["site/privacy.html", "site/build.mjs"];
+      } else if (loc === "https://tot.hk/guides/") {
+        // The index quotes every guide's title and description.
+        paths = ["site/src/content/guides", "site/src/content/render.mjs", "site/src/content/page.css", "site/build.mjs"];
+      } else if (loc.startsWith("https://tot.hk/guides/")) {
+        const slug = (loc.match(/^https:\/\/tot\.hk\/guides\/([^/]+)\/$/) || [])[1];
+        paths = slug
+          ? [`site/src/content/guides/${slug}.json`, "site/src/content/render.mjs", "site/src/content/page.css", "site/build.mjs"]
+          : ["site/src/content", "site/build.mjs"];
+      } else if (CONTENT_PAGES.has(loc)) {
+        paths = [`site/src/content/${loc.split("/").pop()}.json`, "site/src/content/render.mjs", "site/src/content/page.css", "site/build.mjs"];
       } else {
         if (loc !== "https://tot.hk/") console.warn(`sitemap: unrecognized loc ${loc}, using hub sources`);
         paths = ["site/index.html", "site/media", "site/build.mjs", "site/src/ads.config.json"];
@@ -350,6 +365,14 @@ vite(path.join(ROOT, "games", "bounce-hero", "local"), "bounce-hero");
   fs.writeFileSync(bh, html);
 }
 
+// --- content pages: guides, about, contact, terms ---
+// The renderer validates the content and throws on a thin, half-translated,
+// or broken-link page, which stops the build here. It runs after the games
+// because its link check reads the deploy tree.
+for (const row of renderContent({ contentDir: path.join(HERE, "src", "content"), outDir: OUT })) {
+  console.log(`content: /${row.out.replace(/index\.html$/, "")}  zh ${row.zh} chars, en ${row.en} words`);
+}
+
 {
   const fbOut = path.join(OUT, "feedback");
   fs.mkdirSync(fbOut, { recursive: true });
@@ -358,26 +381,49 @@ vite(path.join(ROOT, "games", "bounce-hero", "local"), "bounce-hero");
     path.join(fbOut, "feedback.js"),
   );
   const tag = `<script type="module" src="/feedback/feedback.js"></script>`;
-  // The back-to-hub chip is authored zh in the game sources; this swap makes
-  // it English for English players on deployed pages. Same locale resolution
-  // as the hub (gl.locale -> first navigator.languages tag, zh* -> zh -> en);
-  // zh is the authored default, so only "en" rewrites. pelican-bike's anchor
-  // text differs (返回 game-lab 首页), so the match skips it and its own
-  // data-i18n translation stands. zombie-attack's anchor does match; its own
-  // i18n re-writes the same string later, so the label here must stay equal
-  // to zombie-attack's `seo.hub` en string or players see a visible swap.
-  const hubLink = `<script data-gl="hub-link">(function(){try{var s=localStorage.getItem("gl.locale");if(s!=="zh"&&s!=="en"){var t=(navigator.languages&&navigator.languages[0])||navigator.language||"";s=/^zh/i.test(t)?"zh":"en"}if(s!=="en")return;var a=document.querySelectorAll('a[href="https://tot.hk/"]');for(var i=0;i<a.length;i++)if(a[i].textContent.trim()==="返回 game-lab")a[i].textContent="Back to game-lab"}catch(e){}})();</script>`;
+  // The back-to-hub chip is authored zh in the game sources; this swap names
+  // it in English for English players on deployed pages, and back to Chinese
+  // when the player switches language inside the game — the games repaint
+  // live and set <html> lang/data-locale, so a MutationObserver re-runs the
+  // swap instead of freezing the load-time locale. Same locale resolution as
+  // the hub (gl.locale -> first navigator.languages tag, zh* -> zh -> en).
+  // The hub match is exact both ways and skips anchors a game localizes
+  // itself (data-i18n): pelican-bike's intro.hub is exactly "Back to
+  // game-lab" in English, so an unguarded en->zh pass would strip its 首页. zombie-attack's anchor does match; its
+  // own i18n re-writes the same string later, so the label here must stay
+  // equal to zombie-attack's `seo.hub` en string or players see a visible
+  // swap. The same pass names the guide link (injected below); no game's
+  // i18n owns it, so the swap is unconditional.
+  const hubLink = `<script data-gl="hub-link">(function(){try{var ZH="返回 game-lab",EN="Back to game-lab";function loc(){var s=null;try{s=localStorage.getItem("gl.locale")}catch(e){}if(s!=="zh"&&s!=="en"){var t=(navigator.languages&&navigator.languages[0])||navigator.language||"";s=/^zh/i.test(t)?"zh":"en"}return s}function swap(){var en=loc()==="en";var a=document.querySelectorAll('a[href="https://tot.hk/"]:not([data-i18n])');for(var i=0;i<a.length;i++){var x=a[i].textContent.trim();if(en&&x===ZH)a[i].textContent=EN;else if(!en&&x===EN)a[i].textContent=ZH}var g=document.querySelectorAll('a[data-gl="guide"]');for(var j=0;j<g.length;j++)g[j].textContent=en?"Full guide":"完整攻略"}swap();if(typeof MutationObserver!=="undefined")new MutationObserver(swap).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-locale"]})}catch(e){}})();</script>`;
+  // Every game page links its guide from the intro card, beside the hub link.
+  // Three anchors, tried in turn: the card's hub link by id (five games), the
+  // same link marked data-i18n="seo.hub" (drift-circuit), or the first hub
+  // link that is not the fixed chip (heroes-rise, pelican-bike). The label is
+  // swapped to English by the hub-link script; each game's own i18n pass
+  // leaves the link alone because it carries no key.
+  const HUB_IN_CARD = [
+    /<a\b[^>]*\bid="seo-hub"[^>]*>[\s\S]*?<\/a>/,
+    /<a\b[^>]*\bdata-i18n="seo\.hub"[^>]*>[\s\S]*?<\/a>/,
+    /<a\b(?![^>]*position:fixed)[^>]*href="https:\/\/tot\.hk\/"[^>]*>[\s\S]*?<\/a>/,
+  ];
+  const guideLink = (name) => `<a data-gl="guide" href="/guides/${name}/">完整攻略</a>`;
   let injected = 0;
   const gamesDir = path.join(OUT, "games");
   if (fs.existsSync(gamesDir)) {
     for (const name of fs.readdirSync(gamesDir)) {
       const file = path.join(gamesDir, name, "index.html");
       if (!fs.existsSync(file)) continue;
-      const html = fs.readFileSync(file, "utf8");
+      const source = fs.readFileSync(file, "utf8");
+      let html = source;
+      if (!html.includes('data-gl="guide"')) {
+        const anchor = HUB_IN_CARD.find((re) => re.test(html));
+        if (anchor) html = html.replace(anchor, (m) => `${m}${guideLink(name)}`);
+        else console.warn(`inject: no hub link in a card on /games/${name}/, guide link skipped`);
+      }
       let snippets = "";
       if (!html.includes("/feedback/feedback.js")) snippets += `  ${tag}\n`;
       if (!html.includes('data-gl="hub-link"')) snippets += `  ${hubLink}\n`;
-      if (!snippets) continue;
+      if (!snippets && html === source) continue;
       const at = html.lastIndexOf("</body>");
       if (at === -1) {
         console.warn(`inject: no </body> in ${file}, skipped`);
@@ -387,7 +433,7 @@ vite(path.join(ROOT, "games", "bounce-hero", "local"), "bounce-hero");
       injected++;
     }
   }
-  console.log(`feedback + hub-link: injected into ${injected} game page(s)`);
+  console.log(`feedback + hub-link + guide-link: injected into ${injected} game page(s)`);
 }
 
 // --- Google AdSense (see DEPLOY.md § AdSense) ---
@@ -412,10 +458,17 @@ const injectAdSense = () => {
   // the boot window (three.js alone was 3.5 s of a 76 s cold boot on a slow link).
   // The request still fires and the slot still fills — only its priority changes.
   const snippet = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}" crossorigin="anonymous" fetchpriority="low"></script>`;
+  // The hub and every game page carry ads, and so does each per-game guide
+  // page: they are the site's reading pages. 404.html, privacy.html, the
+  // about / contact / terms pages and the guide index carry none.
+  const guidesDir = path.join(OUT, "guides");
   const targets = [
     path.join(OUT, "index.html"),
     ...fs.readdirSync(path.join(OUT, "games"))
       .map((n) => path.join(OUT, "games", n, "index.html")),
+    ...fs.readdirSync(guidesDir, { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => path.join(guidesDir, e.name, "index.html")),
   ];
   let injected = 0;
   for (const file of targets) {

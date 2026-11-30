@@ -1,0 +1,187 @@
+{
+  "kind": "guide",
+  "slug": "pelican-bike",
+  "updated": "2026-11-29",
+  "title": { "zh": "鹈鹕骑自行车攻略：抓鱼连击、特技计分和全部成就｜game-lab", "en": "Pelican on a Bike guide: fish combos, tricks and achievements · game-lab" },
+  "description": { "zh": "鹈鹕骑自行车（Pelican on a Bike）攻略：操作与触屏按键、抓鱼和连击倍率的算法、跳跃与抬前轮的计分、自动驾驶、昼夜和五种镜头、参数面板、分享链接，以及 19 个成就的条件。", "en": "Pelican on a Bike guide: controls, fish combo multipliers, jump and wheelie scoring, autopilot, day-night cycle, five cameras, and all 19 achievements." },
+  "h1": { "zh": "鹈鹕骑自行车攻略：抓鱼连击、特技计分和全部成就", "en": "Pelican on a Bike guide: fish combos, trick scores and all achievements" },
+  "lead": { "zh": "鹈鹕骑自行车是一场没有终点的海岸骑行：一只戴头盔、系红围巾的鹈鹕踩着单车往前走，你负责变道抓鱼、跳跃和做特技。这一页讲连击倍率怎么叠、跳跃和抬前轮各值多少分、自动驾驶什么时候接管，以及 19 个成就各自怎么拿。", "en": "Pelican on a Bike is a coastal ride with no finish line. A pelican in a helmet and a red scarf pedals along while you change lanes to catch fish, jump, and do tricks. This page covers how the combo builds, what a jump or a wheelie is worth, when autopilot takes over, and how to get each of the 19 achievements." },
+  "sections": [
+    {
+      "id": "intro",
+      "h2": { "zh": "这是什么游戏", "en": "What the game is" },
+      "blocks": [
+        { "p": { "zh": "<a href=\"/games/pelican-bike/\">鹈鹕骑自行车</a>在游戏页面上的标题是「鹈鹕骑单车」，英文名 Pelican on a Bike。它是一场没有终点的休闲骑行：鹈鹕沿着海岸公路一直往前踩，你负责加速、变道抓鱼、跳跃和做特技。没有关卡，也没有失败，里程一直往前累计。", "en": "<a href=\"/games/pelican-bike/\">Pelican on a Bike</a> is a leisure ride with no finish line. The pelican pedals on along a coastal road while you speed up, change lanes to catch fish, jump, and do tricks. There are no levels and no way to lose. The distance simply keeps counting up." } },
+        { "p": { "zh": "整个画面是实时生成的 3D。鹈鹕、单车、地形、树、海浪、天空和星空都由代码在浏览器里画出来，没有一张外部贴图。音效和背景音乐也是现场合成的，没有任何音频文件，音乐的节奏还跟着踏频走。", "en": "The whole scene is 3D generated as it runs. Code in the browser draws the pelican, the bike, the ground, the trees, the waves, the sky, and the stars, with no image files. The sound effects and the music are synthesised live from no audio files, and the music follows your cadence." } },
+        { "p": { "zh": "玩法有两条线。一条是抓鱼：鱼在四条车道上迎面漂来，变道让嘴对上鱼，连着抓到会叠连击倍率。另一条是特技：跳跃按滞空计分，抬前轮按秒计分。19 个成就把两条线都串了起来。", "en": "There are two threads to play. One is fish. They drift toward you in four lanes, and catches in a row build a combo multiplier. The other is tricks. A jump scores by air time and a wheelie scores by the second. The 19 achievements run along both threads." } }
+      ]
+    },
+    {
+      "id": "controls",
+      "h2": { "zh": "操作", "en": "Controls" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "电脑和手机上的操作", "en": "Controls on desktop and phone" },
+            "head": [{ "zh": "动作", "en": "Action" }, { "zh": "电脑", "en": "Desktop" }, { "zh": "手机", "en": "Phone" }],
+            "rows": [
+              [{ "zh": "加速", "en": "Speed up" }, { "zh": "<kbd>W</kbd> 或 <kbd>↑</kbd>", "en": "<kbd>W</kbd> or <kbd>↑</kbd>" }, { "zh": "右下的 ▲", "en": "▲ at the bottom right" }],
+              [{ "zh": "刹车", "en": "Brake" }, { "zh": "<kbd>S</kbd> 或 <kbd>↓</kbd>", "en": "<kbd>S</kbd> or <kbd>↓</kbd>" }, { "zh": "右下的 ▼", "en": "▼ at the bottom right" }],
+              [{ "zh": "左右变道", "en": "Change lanes" }, { "zh": "<kbd>A</kbd> <kbd>D</kbd> 或 <kbd>←</kbd> <kbd>→</kbd>", "en": "<kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd>" }, { "zh": "左下的 ◀ ▶", "en": "◀ ▶ at the bottom left" }],
+              [{ "zh": "跳跃", "en": "Jump" }, { "zh": "<kbd>空格</kbd>", "en": "<kbd>Space</kbd>" }, { "zh": "右下的 ⤒", "en": "⤒ at the bottom right" }],
+              [{ "zh": "放手特技、抬前轮", "en": "No-hands trick, wheelie" }, { "zh": "<kbd>T</kbd>。按住不放，前轮一直抬着", "en": "<kbd>T</kbd>. Hold it to keep the front wheel up" }, { "zh": "右下的 🪽，按住不放", "en": "🪽 at the bottom right. Hold it" }],
+              [{ "zh": "按车铃", "en": "Ring the bell" }, { "zh": "<kbd>B</kbd>。点一下单车也行", "en": "<kbd>B</kbd>. A click on the bike works too" }, { "zh": "右下的 🔔", "en": "🔔 at the bottom right" }],
+              [{ "zh": "鹈鹕大叫", "en": "Pelican honk" }, { "zh": "<kbd>H</kbd>。点一下鹈鹕也行", "en": "<kbd>H</kbd>. A click on the pelican works too" }, { "zh": "没有按键，点一下鹈鹕", "en": "No key. Tap the pelican" }],
+              [{ "zh": "切换镜头", "en": "Switch camera" }, { "zh": "<kbd>C</kbd>", "en": "<kbd>C</kbd>" }, { "zh": "画面上方的镜头按钮", "en": "The camera buttons above the scene" }],
+              [{ "zh": "时间快进 3 小时", "en": "Skip 3 hours" }, { "zh": "<kbd>N</kbd>", "en": "<kbd>N</kbd>" }, { "zh": "没有专用按钮；可在 ⚙️ 参数面板调时刻", "en": "No dedicated button; set the time in the ⚙️ settings panel" }],
+              [{ "zh": "手动换挡", "en": "Shift by hand" }, { "zh": "<kbd>Q</kbd> <kbd>E</kbd>", "en": "<kbd>Q</kbd> <kbd>E</kbd>" }, { "zh": "没有对应按键", "en": "No key for this" }],
+              [{ "zh": "音乐开关", "en": "Music on or off" }, { "zh": "<kbd>M</kbd>", "en": "<kbd>M</kbd>" }, { "zh": "上方的 🎵 按钮", "en": "The 🎵 button at the top" }],
+              [{ "zh": "截图", "en": "Screenshot" }, { "zh": "<kbd>K</kbd>", "en": "<kbd>K</kbd>" }, { "zh": "上方的 📸 按钮", "en": "The 📸 button at the top" }],
+              [{ "zh": "全屏", "en": "Fullscreen" }, { "zh": "<kbd>F</kbd>", "en": "<kbd>F</kbd>" }, { "zh": "上方的 ⛶ 按钮", "en": "The ⛶ button at the top" }],
+              [{ "zh": "隐藏界面", "en": "Hide the interface" }, { "zh": "<kbd>U</kbd>", "en": "<kbd>U</kbd>" }, { "zh": "没有对应按键", "en": "No key for this" }],
+              [{ "zh": "暂停", "en": "Pause" }, { "zh": "<kbd>P</kbd>", "en": "<kbd>P</kbd>" }, { "zh": "没有对应按键", "en": "No key for this" }]
+            ]
+          }
+        },
+        { "p": { "zh": "在画面上拖拽可以旋转视角，滚轮缩放。在追随、侧面跟拍这些镜头下拖拽，会自动切到自由环绕。", "en": "Drag on the scene to orbit and scroll to zoom. A drag in the chase, side, or cinematic view switches to free orbit on its own." } }
+      ]
+    },
+    {
+      "id": "basics",
+      "h2": { "zh": "上手：开始骑行", "en": "First steps: start riding" },
+      "blocks": [
+        {
+          "ol": [{ "zh": "点「开始骑行」进入，音乐同时响起。想安静一点就点「静音进入」，之后按 <kbd>M</kbd> 再打开音乐。", "en": "Select Start Riding and the music starts with you. For a quiet start, select Enter Muted and press <kbd>M</kbd> later to bring the music back." }, { "zh": "不按键时车会自己往前骑，稳定在大约 27 km/h 的巡航速度。按住 <kbd>W</kbd> 加速，最高大约 56 km/h。按 <kbd>S</kbd> 刹车。", "en": "Left alone the bike rides on at a cruise of about 27 km/h. Hold <kbd>W</kbd> to speed up to about 56 km/h at most. Press <kbd>S</kbd> to brake." }, { "zh": "鱼在四条车道上漂过来。按 <kbd>A</kbd> <kbd>D</kbd> 左右挪，让鹈鹕的嘴对准鱼，碰到就算抓到。", "en": "Fish drift toward you in four lanes. Press <kbd>A</kbd> and <kbd>D</kbd> to move left and right until the beak meets the fish. A touch is a catch." }, { "zh": "4 秒不按方向键，自动驾驶会接管方向，自己去追 40 米内的下一条鱼。不想让它插手，在参数面板里关掉「自动驾驶」。", "en": "After 4 seconds without a lane key, autopilot takes the steering and chases the next fish within 40 m. To keep it out of the way, turn Autopilot off in the settings panel." }, { "zh": "连着抓鱼会涨连击倍率，鱼分越乘越多。按 <kbd>空格</kbd> 跳一下，按住 <kbd>T</kbd> 抬前轮，都能再加特技分。", "en": "Catches in a row raise the combo, and each fish scores more. Press <kbd>Space</kbd> to jump and hold <kbd>T</kbd> to wheelie for trick points." }, { "zh": "画面上方有一排按钮：截图、音乐、分享链接、全屏、参数面板和帮助。想停下来按 <kbd>P</kbd>。", "en": "A row of buttons sits above the scene: screenshot, music, share link, fullscreen, settings panel, and help. Press <kbd>P</kbd> to pause." }]
+        }
+      ]
+    },
+    {
+      "id": "scoring",
+      "h2": { "zh": "计分：鱼、连击和特技", "en": "Scoring: fish, combos, and tricks" },
+      "blocks": [
+        { "h3": { "zh": "鱼和连击", "en": "Fish and the combo" } },
+        { "p": { "zh": "鱼每隔 16 到 34 米出现一条，车道在四条里随机挑一条。普通鱼值 1 分，金鱼值 5 分，大约每 8 条里有 1 条是金鱼。每抓到一条，连击倍率涨一档，金鱼涨两档，最高 ×8。这一条的得分是鱼的分值乘以涨完之后的倍率。", "en": "A fish appears every 16 to 34 m in one of four lanes picked at random. A normal fish is worth 1 point and a golden fish 5. About 1 fish in 8 is golden. Each catch raises the combo by one step, and a golden fish raises it by two, up to ×8. The catch scores the fish's value times the combo after the rise." } },
+        {
+          "table": {
+            "caption": { "zh": "连击怎么叠", "en": "How the combo builds" },
+            "head": [{ "zh": "连续抓到的第几条（都是普通鱼）", "en": "Catch in a row (all normal fish)" }, { "zh": "倍率", "en": "Combo" }, { "zh": "这一条的得分", "en": "Points for this fish" }],
+            "rows": [
+              [{ "zh": "第 1 条", "en": "1st" }, { "zh": "×1", "en": "×1" }, { "zh": "1 分", "en": "1 point" }],
+              [{ "zh": "第 2 条", "en": "2nd" }, { "zh": "×2", "en": "×2" }, { "zh": "2 分", "en": "2 points" }],
+              [{ "zh": "第 3 条", "en": "3rd" }, { "zh": "×3", "en": "×3" }, { "zh": "3 分", "en": "3 points" }],
+              [{ "zh": "第 8 条及以后", "en": "8th and later" }, { "zh": "×8", "en": "×8" }, { "zh": "8 分", "en": "8 points" }]
+            ]
+          }
+        },
+        { "p": { "zh": "连击断掉的条件有两个：一条在你车道上的鱼从嘴边溜过去了，或者骑了 100 米没再抓到鱼。断掉只是倍率回到 ×1，里程、已经拿到的鱼分和特技分都还在。别的车道上的鱼溜过去不算。", "en": "Two things break the combo. A fish in your lane slips past the beak, or you ride 100 m without a catch. A break only returns the combo to ×1. The distance, the fish points, and the trick points you already have all stay. A fish that passes in another lane does not count." } },
+        { "h3": { "zh": "跳跃和落地", "en": "Jumps and landings" } },
+        { "p": { "zh": "按 <kbd>空格</kbd> 跳一下，一次大约腾空半秒，落地时按滞空时间计分，一跳大约 6 分。空中不按左右键、车身保持平稳，再加 5 分干净落地分。落地永远不算失败。", "en": "Press <kbd>Space</kbd> to jump. A jump lasts about half a second and scores by air time, about 6 points a jump. Stay off the left and right keys in the air and keep the bike level for a 5-point clean-landing bonus. A landing never fails." } },
+        { "h3": { "zh": "放手特技和抬前轮", "en": "No-hands tricks and wheelies" } },
+        { "p": { "zh": "按 <kbd>T</kbd>，鹈鹕松开车把、张开翅膀，前轮抬起来，还会叫一声。点按是抬一下，按住不放前轮就一直举着。前轮举着的时候每秒记 4 分特技分，松开时一次结算。抬着前轮的时候车速基本不再增加。", "en": "Press <kbd>T</kbd> and the pelican lets go of the handlebar, spreads its wings, lifts the front wheel, and honks. A tap lifts the wheel once. Hold the key to keep it up. While the wheel is up you earn 4 trick points a second, paid out when you let go. The speed barely rises during a wheelie." } },
+        { "p": { "zh": "鱼分和特技分分开显示：带 🐟 的数字是鱼分，带 ✨ 的数字是特技分。", "en": "Fish points and trick points are shown apart. The number by 🐟 is fish points and the number by ✨ is trick points." } },
+        { "note": { "zh": "界面上的鱼分是得分，不是条数。连击高的时候，几条鱼就能把鱼分推到两位数。", "en": "The fish number is a score, not a count. With a high combo, a few fish push it into double digits." } }
+      ]
+    },
+    {
+      "id": "world",
+      "h2": { "zh": "昼夜、镜头和场景里的小互动", "en": "Day and night, cameras, and little surprises" },
+      "blocks": [
+        { "h3": { "zh": "昼夜", "en": "Day and night" } },
+        { "p": { "zh": "一开场是傍晚 17 点 21 分。点开始以后时间才开始流动，默认速度下一整天只要 16 分钟：从黄昏进入夜晚，月亮和星星出来，路灯亮起，然后再回到白天。电脑上按 <kbd>N</kbd> 一次快进 3 小时；宽屏可以拖动时刻滑块直接跳到任意时刻，旁边的 ⏯ 按钮暂停时间流动。窄屏会收起滑块，但可以打开 ⚙️ 参数面板调整时刻。", "en": "The ride opens at 17:21 in the evening. Time moves only after you start. At the default rate a full day takes 16 minutes: dusk turns to night, the moon and stars come out, the street lamps light up, and day returns. On a keyboard, press <kbd>N</kbd> to skip 3 hours. On a wide screen, drag the time-of-day slider to any hour or use the ⏯ button beside it to stop time. Narrow screens hide the slider, but the ⚙️ settings panel can still set the time." } },
+        { "h3": { "zh": "五种镜头", "en": "Five cameras" } },
+        { "p": { "zh": "<kbd>C</kbd> 在五种镜头之间轮换：自由环绕、追随、侧面跟拍、电影运镜、鹈鹕视角。电影运镜每隔几秒自动换一个机位。鹈鹕视角是从鹈鹕头上往前看。开始骑行后默认是自由环绕。", "en": "Press <kbd>C</kbd> to cycle five cameras: free orbit, chase, side view, cinematic, and pelican POV. The cinematic view cuts to a new shot every few seconds. The POV looks forward from the pelican's head. Free orbit is the default once you start." } },
+        { "h3": { "zh": "场景里的小互动", "en": "Little surprises in the scene" } },
+        {
+          "ul": [{ "zh": "点一下鹈鹕，它会叫。", "en": "Click the pelican and it honks." }, { "zh": "点一下单车或车铃，铃会响。", "en": "Click the bike or the bell and the bell rings." }, { "zh": "点一下远处的海面，会有鱼跃出来。", "en": "Click the open sea and a fish leaps out." }, { "zh": "海上有船，海鸥在天上盘旋。路边有路灯、棕榈树和遮阳伞，路牌上写着「鹈鹕限速」和「前方有鱼」。", "en": "Boats sit on the water and gulls circle above. Street lamps, palms, and parasols line the road, and the signs read SPEED LIMIT and FISH AHEAD." }, { "zh": "不踩踏板滑行时，能听到棘轮的咔哒声。", "en": "Coast without pedalling and you hear the freewheel click." }]
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "h2": { "zh": "参数面板、截图和分享", "en": "Settings, screenshots, and share links" },
+      "blocks": [
+        { "p": { "zh": "工具栏上的 ⚙️ 打开参数面板，分五组。", "en": "The ⚙️ button on the toolbar opens the settings panel, which has five groups." } },
+        {
+          "table": {
+            "caption": { "zh": "参数面板里能调什么", "en": "What the settings panel changes" },
+            "head": [{ "zh": "分组", "en": "Group" }, { "zh": "能调什么", "en": "What you can change" }],
+            "rows": [
+              [{ "zh": "骑行", "en": "Riding" }, { "zh": "巡航速度（0 到 14 m/s）、自动驾驶开关、自动变速开关。", "en": "Cruise speed (0 to 14 m/s), autopilot on or off, auto shifting on or off." }],
+              [{ "zh": "时间与天气", "en": "Time and weather" }, { "zh": "时刻、时间流动、流速（时/秒）、云量、浪高、雾浓度。", "en": "Time of day, time flow, day rate in hours per second, cloud cover, wave height, and fog." }],
+              [{ "zh": "画面", "en": "Graphics" }, { "zh": "画质四档（流畅、均衡、精美、极致）、泛光和它的强度、曝光、显示帧率。", "en": "Four quality levels, bloom and its strength, exposure, and an FPS display." }],
+              [{ "zh": "鹈鹕", "en": "Pelican" }, { "zh": "头盔、墨镜（自动、戴上、摘下）、围巾、目光跟随鼠标。", "en": "Helmet, sunglasses (auto, on, off), scarf, and eyes that follow the cursor." }],
+              [{ "zh": "声音", "en": "Sound" }, { "zh": "主音量、生成式音乐开关、音乐音量。", "en": "Master volume, generative music on or off, and music volume." }]
+            ]
+          }
+        },
+        { "p": { "zh": "自动变速会把踏频稳在大约每分钟 86 转，超过 102 或者低于 68 才换挡。按 <kbd>Q</kbd> <kbd>E</kbd> 可以手动换挡，8 秒后自动变速重新接管。", "en": "Auto shifting holds your cadence near 86 rpm and changes gear only above 102 or below 68. Press <kbd>Q</kbd> and <kbd>E</kbd> to shift by hand. Auto shifting takes over again 8 seconds later." } },
+        { "p": { "zh": "按 <kbd>K</kbd> 或点 📸 截图，浏览器会保存一张 PNG。点 🔗 把分享链接复制到剪贴板，链接里带着当下的时刻和镜头，别人打开就回到这个画面。", "en": "Press <kbd>K</kbd> or select 📸 and the browser saves a PNG. Select 🔗 to copy a share link. The link carries the current time of day and camera, so it opens right back on that view." } },
+        { "p": { "zh": "画质还会按实测帧率自动调分辨率：帧率掉下来就降，稳定了再慢慢升回去。", "en": "The resolution also adapts to the measured frame rate. It drops when the frame rate falls and climbs back slowly once it is steady." } },
+        { "p": { "zh": "游戏不保存进度。分数、成就和参数只在这一趟里有效，刷新页面就从头开始，只有语言选择会记住。", "en": "The game saves no progress. The score, the achievements, and the settings last for this ride only. A reload starts over, and only the language choice is kept." } }
+      ]
+    },
+    {
+      "id": "achievements",
+      "h2": { "zh": "成就一览", "en": "All achievements" },
+      "blocks": [
+        { "p": { "zh": "成就一共 19 个，达成时屏幕上会弹出提示，界面上的「成就」一栏显示已经拿到几个。", "en": "There are 19 achievements. A notice pops up when you get one, and the Achievements box shows how many you have." } },
+        {
+          "table": {
+            "caption": { "zh": "19 个成就和条件", "en": "The 19 achievements and how to get them" },
+            "head": [{ "zh": "成就", "en": "Achievement" }, { "zh": "条件", "en": "How to get it" }],
+            "rows": [
+              [{ "zh": "第一条鱼", "en": "First fish" }, { "zh": "抓到第一条鱼。", "en": "Catch your first fish." }],
+              [{ "zh": "金色传说", "en": "Golden legend" }, { "zh": "抓到一条金鱼。", "en": "Catch a golden fish." }],
+              [{ "zh": "鱼分过十", "en": "Ten points in" }, { "zh": "鱼分到 10。", "en": "Reach 10 fish points." }],
+              [{ "zh": "海岸渔王", "en": "Coast fish king" }, { "zh": "鱼分到 50。", "en": "Reach 50 fish points." }],
+              [{ "zh": "起飞！", "en": "Lift-off!" }, { "zh": "第一次跳跃。", "en": "Jump once." }],
+              [{ "zh": "放手特技", "en": "No-hands trick" }, { "zh": "第一次放手特技。", "en": "Do one no-hands trick." }],
+              [{ "zh": "杂技鹈鹕", "en": "Circus pelican" }, { "zh": "完成 3 次特技。", "en": "Do 3 tricks." }],
+              [{ "zh": "时速 30", "en": "30 km/h" }, { "zh": "骑到时速 30 公里。", "en": "Ride at 30 km/h." }],
+              [{ "zh": "疾风鹈鹕", "en": "Gale pelican" }, { "zh": "骑到时速 45 公里。", "en": "Ride at 45 km/h." }],
+              [{ "zh": "骑行 1 公里", "en": "1 km ridden" }, { "zh": "累计骑到 1 公里。", "en": "Ride 1 km in all." }],
+              [{ "zh": "骑行 5 公里", "en": "5 km ridden" }, { "zh": "累计骑到 5 公里。", "en": "Ride 5 km in all." }],
+              [{ "zh": "夜骑", "en": "Night ride" }, { "zh": "天黑以后骑着车。", "en": "Ride after dark." }],
+              [{ "zh": "铃铃铃", "en": "Ring ring ring" }, { "zh": "按铃 10 次。", "en": "Ring the bell 10 times." }],
+              [{ "zh": "嘎——！", "en": "SQUAWK!" }, { "zh": "让鹈鹕叫一声。", "en": "Make the pelican honk." }],
+              [{ "zh": "连击热起来了", "en": "On a roll" }, { "zh": "连击到 ×3。", "en": "Reach a ×3 combo." }],
+              [{ "zh": "渔网装满", "en": "Full net" }, { "zh": "连击到 ×8。", "en": "Reach a ×8 combo." }],
+              [{ "zh": "稳稳抬前轮", "en": "Steady wheelie" }, { "zh": "前轮连续抬着 3 秒。", "en": "Hold the front wheel up for 3 seconds." }],
+              [{ "zh": "多停一会儿", "en": "Hang time" }, { "zh": "滞空时间累计 3 秒。", "en": "Add up 3 seconds in the air." }],
+              [{ "zh": "羽毛落地", "en": "Feather landings" }, { "zh": "平稳落地 5 次。", "en": "Land cleanly 5 times." }]
+            ]
+          }
+        },
+        { "p": { "zh": "「鱼分过十」和「海岸渔王」都按鱼分算，不按条数：连击叠起来以后，抓到第 4 条鱼时鱼分就已经到 10 了。", "en": "Ten points in and Coast fish king count fish points, not fish: with the combo rising, the 4th catch in a row already brings the score to 10." } }
+      ]
+    }
+  ],
+  "faq": {
+    "h2": { "zh": "常见问题", "en": "Questions" },
+    "items": [
+      { "q": { "zh": "手机上能玩吗？", "en": "Can I play on a phone?" }, "a": { "zh": "能。屏幕上有触屏按钮：左下 ◀ ▶ 变道，右下 ▲ ▼ 加减速，旁边是跳跃、特技和车铃。", "en": "Yes. Buttons sit on the screen. ◀ ▶ at the bottom left change lanes, ▲ ▼ at the bottom right speed up and brake, with jump, trick, and bell beside them." } },
+      { "q": { "zh": "要下载或注册吗？", "en": "Do I need to download or sign up?" }, "a": { "zh": "都不用。整个游戏是一个网页，打开就跑，没有安装、登录和内购。所有模型、贴图和音乐都由浏览器现场生成。", "en": "Neither. The whole game is one web page that runs when it opens. There is no install, no login, and nothing to buy. The browser generates every model, texture, and sound on the spot." } },
+      { "q": { "zh": "会输吗？有终点吗？", "en": "Can I lose? Is there an end?" }, "a": { "zh": "不会输，也没有终点。它是一场休闲骑行：抓鱼、做特技、解锁成就，想骑多久骑多久。", "en": "No and no. It is a leisure ride. Catch fish, do tricks, unlock achievements, and ride as long as you like." } },
+      { "q": { "zh": "放着不管会怎么样？", "en": "What happens if I leave it alone?" }, "a": { "zh": "4 秒不按方向键，自动驾驶会接管方向，自己去追前面的鱼。不按加速时，车速会回到大约 27 km/h 的巡航速度。", "en": "After 4 seconds without a lane key, autopilot takes the steering and chases the fish ahead. Without the speed-up key the bike settles back to the cruise of about 27 km/h." } },
+      { "q": { "zh": "连击为什么掉了？", "en": "Why did my combo drop?" }, "a": { "zh": "两种情况：你所在车道上的鱼从嘴边溜过去了，或者 100 米没有抓到鱼。分数不会扣，只是倍率回到 ×1。", "en": "Two causes. A fish in your lane slipped past the beak, or you rode 100 m without a catch. No points are lost. The multiplier only returns to ×1." } },
+      { "q": { "zh": "刷新以后分数还在吗？", "en": "Does my score survive a reload?" }, "a": { "zh": "不在。游戏不保存进度，分数、成就和参数一刷新就清零，只有语言选择会记住。", "en": "No. The game saves no progress. A reload clears the score, the achievements, and the settings. Only the language choice is kept." } },
+      { "q": { "zh": "为什么抬着前轮时车速上不去？", "en": "Why does the speed stall during a wheelie?" }, "a": { "zh": "抬前轮的时候加速几乎不起作用，这是游戏有意的设计。想加速，先放下前轮。", "en": "Speeding up barely works while the front wheel is up. The game is built that way. Put the wheel down first to go faster." } },
+      { "q": { "zh": "怎么看到星空？", "en": "How do I see the starry sky?" }, "a": { "zh": "宽屏可以拖动时刻滑块到夜里；键盘可以按 <kbd>N</kbd>，每按一次快进 3 小时；窄屏可以打开 ⚙️ 参数面板调整时刻。开场时间是 17:21，正是黄昏，等几分钟天就黑了。", "en": "On a wide screen, drag the time-of-day slider into the night. On a keyboard, press <kbd>N</kbd> to skip 3 hours at a time. On a narrow screen, open the ⚙️ settings panel and set the time. The ride opens at 17:21 at dusk, and it gets dark after a few minutes." } }
+    ]
+  },
+  "info": {
+    "h2": { "zh": "游戏信息", "en": "About the game" },
+    "rows": [
+      [{ "zh": "类型", "en": "Genre" }, { "zh": "休闲骑行，抓鱼和特技计分", "en": "A leisure ride with fish and trick scoring" }],
+      [{ "zh": "平台", "en": "Platform" }, { "zh": "浏览器（电脑和手机）", "en": "Browser (computer and phone)" }],
+      [{ "zh": "费用", "en": "Cost" }, { "zh": "免费，无内购", "en": "Free, nothing to buy" }],
+      [{ "zh": "账号", "en": "Account" }, { "zh": "不需要", "en": "Not needed" }],
+      [{ "zh": "目标", "en": "Goal" }, { "zh": "抓鱼叠连击，跳跃和特技得分，解锁 19 个成就。没有关卡和终点", "en": "Build fish combos, score jumps and tricks, unlock 19 achievements. No levels and no finish line" }],
+      [{ "zh": "语言", "en": "Languages" }, { "zh": "中文、英文", "en": "Chinese and English" }],
+      [{ "zh": "操作设备", "en": "Controls" }, { "zh": "键盘和鼠标，或触屏", "en": "Keyboard and mouse, or touch screen" }],
+      [{ "zh": "进度保存", "en": "Progress" }, { "zh": "不保存，只记住语言选择", "en": "Not saved. Only the language choice is kept" }],
+      [{ "zh": "联网", "en": "Network" }, { "zh": "需要联网打开页面；画面和声音都在本地生成，游戏中不上传数据", "en": "A connection is needed to open the page. Graphics and sound are made on your device and no data is sent" }],
+      [{ "zh": "技术", "en": "Technology" }, { "zh": "three.js，WebGL；没有外部贴图和音频文件", "en": "three.js over WebGL, with no image or audio files" }]
+    ]
+  }
+}

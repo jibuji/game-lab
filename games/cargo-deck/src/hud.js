@@ -365,7 +365,7 @@ function TEMPLATE() {
       <div class="note hidden" id="touchNote">${t('menu.noteTouch')}</div>
     </div>
     <div class="opts">
-      <div class="opt"><div class="lab">${t('menu.team')}</div><div class="seg team" data-k="team"><button data-v="BL">${t('team.BL')}<small>Black List</small></button><button data-v="GR">${t('team.GR')}<small>Global Risk</small></button></div></div>
+      <div class="opt"><div class="lab">${t('menu.team')}</div><div class="seg team" data-k="team"><button data-v="BL">${t('team.BL')}</button><button data-v="GR">${t('team.GR')}</button></div></div>
       <div class="opt"><div class="lab">${t('menu.primary')}</div><div class="seg" data-k="primary"><button data-v="ak47">AK-47</button><button data-v="m4a1">M4A1</button><button data-v="awm">AWM</button><button data-v="mp5">MP5</button></div></div>
       <div class="row2">
         <div class="opt"><div class="lab">${t('menu.size')}</div><div class="seg" data-k="size"><button data-v="4">4v4</button><button data-v="6">6v6</button><button data-v="8">8v8</button></div></div>

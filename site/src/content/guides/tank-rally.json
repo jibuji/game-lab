@@ -1,0 +1,164 @@
+{
+  "kind": "guide",
+  "slug": "tank-rally",
+  "updated": "2026-11-29",
+  "title": { "zh": "坦克拉力攻略：道具、涡轮与冲沟捷径｜game-lab", "en": "Tank Rally guide: items, turbo and the gully shortcut · game-lab" },
+  "description": { "zh": "坦克拉力（Tank Rally）攻略：六种道具各自的效果和用法、涡轮为什么是预算、两种救援规则、东侧冲沟值不值得走，以及电脑和手机上的操作键。", "en": "Tank Rally guide: all six items and when to use them, why turbo is a budget, the two rescue rules, the east gully shortcut, and desktop/phone keys." },
+  "h1": { "zh": "坦克拉力攻略：道具、涡轮与冲沟捷径", "en": "Tank Rally guide: items, turbo and the gully shortcut" },
+  "lead": { "zh": "坦克拉力是一场三圈的坦克竞速：六辆坦克同场起跑，最先冲线的赢。开炮打不毁任何对手，胜负靠路线、涡轮和六种道具。这一页把每件道具的用法、涡轮和救援的规则、以及那条冲沟捷径讲清楚。", "en": "Tank Rally is a three-lap tank race: six tanks start together and the first across the line wins. The cannon never destroys a rival. The race is decided by your line, your turbo, and six items. This page covers each item, the turbo and rescue rules, and the gully shortcut." },
+  "sections": [
+    {
+      "id": "intro",
+      "h2": { "zh": "这是什么游戏", "en": "What the game is" },
+      "blocks": [
+        { "p": { "zh": "<a href=\"/games/tank-rally/\">坦克拉力</a>是一场在郊野环道上进行的三圈竞速。赛道是封闭环路，路面宽 20 米，够两辆坦克并排超车。你从发车格第 4 位出发，前面有车可追，后面也有人想超过你。", "en": "<a href=\"/games/tank-rally/\">Tank Rally</a> is a three-lap race on a country circuit. The track is a closed loop with a road 20 m wide, room for two tanks side by side. You start fourth on the grid, with tanks ahead to chase and others behind." } },
+        { "p": { "zh": "它和一般竞速游戏最大的不同是：炮弹只能让对手打转、熄火或者被撞开，没有人会被摧毁，人人都能完赛。所以赢法不是把别人打出局，而是在合适的时机用一件道具，再从内线完成反超。", "en": "What sets it apart from most racing games: a shell can only spin, stall, or shove a rival. Nobody is destroyed and every racer finishes. So you do not win by knocking others out. You win by using one item at the right moment and overtaking on the inside." } },
+        { "p": { "zh": "同场的五个对手都是电脑车手，对局在你的设备上运行，不需要联机服务器。游戏免费，不用注册，电脑和手机都可以。", "en": "The five rivals are computer drivers that run on your own device, so the race needs no game server. The game is free, needs no account, and runs on a computer and on a phone." } }
+      ]
+    },
+    {
+      "id": "controls",
+      "h2": { "zh": "操作", "en": "Controls" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "电脑和手机上的操作", "en": "Controls on desktop and phone" },
+            "head": [{ "zh": "动作", "en": "Action" }, { "zh": "电脑", "en": "Desktop" }, { "zh": "手机", "en": "Phone" }],
+            "rows": [
+              [{ "zh": "油门、刹车与倒车", "en": "Throttle, brake and reverse" }, { "zh": "<kbd>W</kbd> / <kbd>S</kbd> 或 <kbd>↑</kbd> / <kbd>↓</kbd>", "en": "<kbd>W</kbd> / <kbd>S</kbd> or <kbd>↑</kbd> / <kbd>↓</kbd>" }, { "zh": "左半屏的摇杆向上、向下推", "en": "Push the left joystick up or down" }],
+              [{ "zh": "转向", "en": "Steer" }, { "zh": "<kbd>A</kbd> / <kbd>D</kbd> 或 <kbd>←</kbd> / <kbd>→</kbd>", "en": "<kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd>" }, { "zh": "同一个摇杆向左、向右推", "en": "Push the same joystick left or right" }],
+              [{ "zh": "开炮", "en": "Fire" }, { "zh": "点击鼠标，炮口指哪打哪", "en": "Click the mouse. The shell goes where the barrel points" }, { "zh": "点按向前开炮，按住拖动瞄准", "en": "Tap to fire forward, hold and drag to aim" }],
+              [{ "zh": "使用道具", "en": "Use item" }, { "zh": "<kbd>E</kbd>。箱子还在转时按了无效", "en": "<kbd>E</kbd>. It does nothing while the box is still rolling" }, { "zh": "右上的「道具」按钮", "en": "The item button at the top right" }],
+              [{ "zh": "涡轮", "en": "Turbo" }, { "zh": "<kbd>Shift</kbd>", "en": "<kbd>Shift</kbd>" }, { "zh": "右侧中部的「涡轮」按钮", "en": "The turbo button halfway up the right edge" }],
+              [{ "zh": "回到路面", "en": "Back on the road" }, { "zh": "<kbd>R</kbd>", "en": "<kbd>R</kbd>" }, { "zh": "右下的「重置」按钮", "en": "The reset button at the bottom right" }],
+              [{ "zh": "开关玩法卡片", "en": "Open or close the help card" }, { "zh": "<kbd>H</kbd>", "en": "<kbd>H</kbd>" }, { "zh": "右下的「玩法说明」按钮", "en": "The help button at the bottom right" }],
+              [{ "zh": "退出本场", "en": "Quit the race" }, { "zh": "<kbd>Esc</kbd>，全员回位，下一场自动开始", "en": "<kbd>Esc</kbd>. Everyone parks and the next race starts by itself" }, { "zh": "画面上的「退出比赛」控件", "en": "The quit race control on screen" }]
+            ]
+          }
+        },
+        { "p": { "zh": "手机上开火和驾驶是分开的：一根手指按着摇杆转弯时，另一根手指可以同时开炮。方向键和 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 完全等价，用哪组都行。", "en": "On a phone, steering and firing are separate. One finger can hold the joystick through a corner while a second finger fires. The arrow keys do exactly what <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> do." } }
+      ]
+    },
+    {
+      "id": "basics",
+      "h2": { "zh": "上手：第一圈怎么跑", "en": "First steps: your first lap" },
+      "blocks": [
+        {
+          "ol": [{ "zh": "倒计时共 4.5 秒：先 1.5 秒「预备」，再数 3、2、1。看到「冲！」再踩满油门。", "en": "The countdown takes 4.5 s: 1.5 s of READY, then 3, 2, 1. Floor it when the screen says GO!" }, { "zh": "你在第 4 位发车，前面有三辆车。头一个弯先跟着走，不要急着从外圈硬超，路面只有 20 米宽。", "en": "You start fourth, with three tanks ahead. Follow them through the first corner. Do not force a pass on the outside yet; the road is only 20 m wide." }, { "zh": "路面上一排有四个 <kbd>?</kbd> 箱，横跨左右四条位置。穿过任何一个会拿到一件道具，先别急着用。", "en": "Four <kbd>?</kbd> boxes sit across the road at each row. Drive through any of them for an item. Keep it for now." }, { "zh": "涡轮满条时能喷 2 秒。留到出弯后的直道再按 <kbd>Shift</kbd>，不要一进弯就喷。", "en": "A full turbo bar is 2 s of boost. Save it and press <kbd>Shift</kbd> on the straight after a corner, not in the middle of one." }, { "zh": "跟在前车正后方时点一下鼠标。炮弹 1.2 秒装填一发，打中只会让对手打转或熄火，你趁机从内侧过去。", "en": "When you are right behind a tank, click once. The cannon reloads in 1.2 s. A hit only spins or stalls the rival, so go past on the inside while it does." }, { "zh": "最后一圈会打出「最后一圈！」的横幅。这时候手里的道具别再留了。", "en": "A banner announces the final lap. Stop saving your item then." }]
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "h2": { "zh": "核心规则", "en": "The rules" },
+      "blocks": [
+        { "h3": { "zh": "涡轮是预算，不是按钮", "en": "Turbo is a budget, not a button" } },
+        { "p": { "zh": "涡轮条满时能连续喷 2 秒，喷空之后要 8 秒才回满。中途松开，剩下的仍然留着。所以它更像一笔钱：花在哪一段直道，决定它值不值。一路按住只会把条在第一个弯前用光。", "en": "A full bar gives 2 s of boost. Once it is empty it takes 8 s to fill again. If you let go early, what is left stays. So think of it as money: which straight you spend it on decides what it is worth. Holding it down just empties the bar before the first corner." } },
+        { "h3": { "zh": "身上只能带一件道具", "en": "You carry one item" } },
+        { "p": { "zh": "再穿过一个 <kbd>?</kbd> 箱不会替换手里的道具，槽位只会闪一下「槽已满」。箱子被拿走后 8 秒重新出现，拿到道具后先转 0.9 秒才能用。", "en": "A second <kbd>?</kbd> box does not replace the item you hold. The slot only flashes slot full. A box reappears 8 s after it is taken, and an item spins for 0.9 s before you can use it." } },
+        { "h3": { "zh": "道具看名次", "en": "Items depend on your position" } },
+        { "p": { "zh": "领跑者拿到的涡轮加速和追踪炮弹偏少，落后的人拿到的偏多，这是为了缩小差距。位置还决定两件事：涡轮加速在你越靠后时推得越久；地雷和油污平时落在你身后，掉到第 5、第 6 位时，只要领跑者在你前方 260 米以内而且没开护盾，它们就会落到领跑者的路上。领跑时，它们落在你身后，挡追兵。", "en": "The leader draws less turbo boost and fewer homing shells, and the back of the pack draws more. That keeps the field close. Position decides two more things. Turbo boost shoves you longer the further back you are. The mine and the oil slick normally land behind you. From 5th or 6th place they land on the leader's road, as long as the leader is within 260 m and has no shield up. When you lead, they land behind you and stop the chasers." } },
+        { "h3": { "zh": "炮弹", "en": "The cannon" } },
+        { "p": { "zh": "炮弹 1.2 秒装填一发，只会让被打中的坦克打转、熄火或者被撞开。被追近时，贴着电脑车手蹭一下也有效果：它会被挤到一边并掉一点速度。", "en": "The cannon loads one shell every 1.2 s. A hit only spins, stalls, or shoves the tank it strikes. Rubbing against a computer driver works too: it is shoved aside and loses a little speed." } },
+        { "h3": { "zh": "两种救援", "en": "Two rescues" } },
+        { "p": { "zh": "卡在围栏或树篱上时，按 <kbd>R</kbd>，你会立刻被放回身边的路面。不按也行：在中线 8 米外停滞 6 秒，或者在中线 20 米外（路外 10 米）待 4 秒，裁判会把你捞回来。裁判的救援落点最多比你开到过的最远处再往前约 12 米。逆行超过大约 0.8 秒，屏幕会提示方向错了。", "en": "Stuck on a fence or a hedge, press <kbd>R</kbd> and you are put back on the road beside you at once. You can also wait: stall for 6 s more than 8 m off the centreline, or spend 4 s more than 20 m off the centreline, 10 m past the road edge, and the referee fetches you. The referee may set you down up to about 12 m ahead of the furthest point you drove to. Drive the wrong way for about 0.8 s and the screen says so." } },
+        { "note": { "zh": "裁判的救援落点最多比你开到过的最远处再往前约 12 米。冲出赛道之后，与其自己倒车打转，不如早点按 <kbd>R</kbd>。", "en": "A referee rescue can set you down up to about 12 m ahead of the furthest point you drove to. After you run off the road, pressing <kbd>R</kbd> early beats reversing and turning around." } },
+        { "h3": { "zh": "一场比赛怎么结束", "en": "How a race ends" } },
+        { "p": { "zh": "第一名冲线后，其余车辆还有 20 秒跑完。随后是 12 秒的成绩单，显示每辆车的名次和差距，然后全员回到发车格，新一场的倒计时自动开始。", "en": "After the winner crosses the line, the others have 20 s to finish. A results sheet follows for 12 s, with each tank's place and gap. Everyone then returns to the grid and a new countdown starts by itself." } }
+      ]
+    },
+    {
+      "id": "reference",
+      "h2": { "zh": "道具与车手一览", "en": "Items and rivals" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "六种道具", "en": "The six items" },
+            "head": [{ "zh": "道具", "en": "Item" }, { "zh": "效果", "en": "Effect" }, { "zh": "什么时候用", "en": "When to use it" }],
+            "rows": [
+              [{ "zh": "涡轮加速", "en": "Turbo boost" }, { "zh": "向前猛推一把，排位越靠后推得越久。", "en": "A hard shove forward, longer the further back you are." }, { "zh": "出弯后的直道，或者冲线前。", "en": "On a straight after a corner, or before the finish line." }],
+              [{ "zh": "追踪炮弹", "en": "Homing shell" }, { "zh": "追踪前车；掉到第 5、第 6 位时，改追领跑者。", "en": "Hunts the racer ahead. From 5th or 6th place, it hunts the leader." }, { "zh": "前面有车、而且它快到弯口的时候。", "en": "When a tank is ahead of you and close to a corner." }],
+              [{ "zh": "地雷", "en": "Mine" }, { "zh": "落在你身后；掉到第 5、第 6 位时落在领跑者的路上（领跑者需在 260 米内且没开护盾）。", "en": "Lands behind you. From 5th or 6th place it lands on the leader's road, if the leader is within 260 m and not shielded." }, { "zh": "领跑时挡住追兵；掉到第 5、6 位时照样扔，它会替你去拦领跑者。", "en": "Drop it while leading to stop the chasers. Drop it from 5th or 6th place too: it goes to block the leader." }],
+              [{ "zh": "油污", "en": "Oil slick" }, { "zh": "碾上去就打转，落点规则和地雷一样。", "en": "Whoever drives through it spins. It lands by the same rule as the mine." }, { "zh": "紧跟你的车离得很近时，或者垫底时。", "en": "When a tank is right behind you, or from last place." }],
+              [{ "zh": "护盾", "en": "Shield" }, { "zh": "最多持续 7 秒，挡下第一次攻击就消失。", "en": "Lasts up to 7 s and breaks on the first hit it takes." }, { "zh": "领跑时身后有车，或者要穿过刚落下的地雷和油污时。", "en": "While leading with a tank behind you, or when you must cross a fresh mine or oil slick." }],
+              [{ "zh": "烟雾弹", "en": "Smoke grenade" }, { "zh": "在你身后 9 米处停留 9 秒；从中驶出的车致盲 1.3 秒。", "en": "It sits 9 m behind you for 9 s. A tank that drives out of it is blinded for 1.3 s." }, { "zh": "领跑时放在弯口前，让追兵看不清路。", "en": "While leading, drop it before a corner so the chasers cannot see the road." }]
+            ]
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "同场的五位电脑车手", "en": "The five computer drivers" },
+            "head": [{ "zh": "车手", "en": "Driver" }, { "zh": "车身颜色", "en": "Paint" }],
+            "rows": [
+              [{ "zh": "铁壁", "en": "Ironside" }, { "zh": "黄色", "en": "Yellow" }],
+              [{ "zh": "锈壳", "en": "Rusty" }, { "zh": "灰色", "en": "Grey" }],
+              [{ "zh": "斗牛犬", "en": "Bulldog" }, { "zh": "青绿色", "en": "Teal" }],
+              [{ "zh": "汤姆少校", "en": "Major Tom" }, { "zh": "绿色", "en": "Green" }],
+              [{ "zh": "水壶", "en": "Kettle" }, { "zh": "粉红色", "en": "Pink" }]
+            ]
+          }
+        },
+        { "p": { "zh": "和你同场的对手每场都是这五位。他们开的是同样的坦克，速度上只有很小的差别。认颜色比认名字快：记住前车那辆是什么颜色，被烟雾挡住视线时也能找回来。", "en": "The rivals that join you are the same five every race. They all drive the same tank, with only a small difference in pace. Learn the colours, not the names: remember the colour of the tank ahead and you can find it again when smoke hides it." } },
+        {
+          "table": {
+            "caption": { "zh": "赛道要点", "en": "The track" },
+            "head": [{ "zh": "路段", "en": "Section" }, { "zh": "特点", "en": "What to know" }],
+            "rows": [
+              [{ "zh": "主路", "en": "Main road" }, { "zh": "封闭环路，路面宽 20 米，跑三圈。全程有 7 个检查点，必须依次通过，圈数在冲过起终点线时计算。", "en": "A closed loop with a 20 m road, three laps. There are 7 checkpoints to pass in order, and a lap counts when you cross the start and finish line." }],
+              [{ "zh": "东侧冲沟", "en": "The east gully" }, { "zh": "比主路短 42 米，大约省 2.5 秒，但只有 14 米宽，路面松。两辆车能并排，可是很容易被挤出去。", "en": "42 m shorter than the road, worth about 2.5 s, but only 14 m wide with loose ground. Two tanks fit side by side, and it is easy to get pushed off." }],
+              [{ "zh": "围栏、树篱和龙门架", "en": "Fences, hedges and gantries" }, { "zh": "都是实体，撞上会停住。它们圈出赛道边界，也挡住一部分视野。", "en": "They are solid. Hit one and you stop. They mark the edge of the track and block part of your view." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tips",
+      "h2": { "zh": "技巧", "en": "Tips" },
+      "blocks": [
+        {
+          "ul": [
+            { "zh": "涡轮留在出弯后的直道。弯里喷涡轮只会把你推到路外侧，撞上树篱之后再被救援，损失的时间远多于省下的。", "en": "Save turbo for the straight after a corner. Boosting in a corner pushes you to the outside. A trip into a hedge and a rescue cost far more time than the boost saved." },
+            { "zh": "冲沟是赌一把，不是每圈都走的近路。它省大约 2.5 秒，但在里面打一次转就亏了。只在前面没有车挤你、涡轮满条的时候走。", "en": "The gully is a gamble, not a shortcut for every lap. It saves about 2.5 s, and one spin inside gives that back. Take it only when no tank is squeezing you and your turbo is full." },
+            { "zh": "领跑和垫底是两套打法。领跑时地雷和油污往身后放，专心守住内线；掉到第 5、6 位时别灰心，涡轮加速推得更久，地雷和油污会替你去拦领跑者。", "en": "Leading and running at the back are two different games. While leading, drop mines and oil behind you and hold the inside line. From 5th or 6th, keep going: turbo boost shoves longer, and your mines and oil go to block the leader." },
+            { "zh": "追踪炮弹在对手快到弯口时最值。它打中后对方打转，正好在弯里丢掉更多路线。", "en": "A homing shell is worth most just before a corner. The spin it causes makes the rival lose its line right where that hurts." },
+            { "zh": "护盾别攒着。它只能挡一下，最多撑 7 秒，看见后面有车贴上来就用。", "en": "Do not sit on a shield. It blocks one hit and lasts up to 7 s. Use it when a tank closes in behind you." },
+            { "zh": "被卡住就按 <kbd>R</kbd>，立刻回到路面。等裁判来捞要 4 到 6 秒。", "en": "When you are stuck, press <kbd>R</kbd> to get back on the road at once. The referee takes 4 to 6 s." },
+            { "zh": "手机上练习双手操作：左手拇指管摇杆，右手拇指同时管开火和道具。过弯时开炮不冲突。", "en": "On a phone, learn to use both hands. The left thumb drives, the right thumb fires and uses items at the same time through a corner." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "h2": { "zh": "比赛流程与进度", "en": "Race flow and progress" },
+      "blocks": [
+        { "p": { "zh": "游戏只有一个赛道，没有解锁或升级。一场的流程是：发车格上 4.5 秒倒计时，三圈比赛，第一名冲线后 20 秒的收尾，12 秒成绩单，然后自动进入下一场。中途按 <kbd>Esc</kbd> 可以退出本场，所有车回到发车格，下一场照样自动开始。", "en": "There is one track and nothing to unlock or upgrade. One race goes like this: a 4.5 s countdown on the grid, three laps, 20 s for the rest to finish after the winner, a 12 s results sheet, and then the next race starts by itself. Press <kbd>Esc</kbd> to quit a race. Every tank returns to the grid and the next race still starts on its own." } },
+        { "p": { "zh": "成绩单上是这一场的名次和与前一车的差距。每场都从头开始：涡轮回满，手里的道具清空。", "en": "The results sheet shows your place and the gap to the tank ahead. Each race starts fresh: the turbo bar is full again and the item you held is gone." } }
+      ]
+    }
+  ],
+  "faq": {
+    "h2": { "zh": "常见问题", "en": "Questions" },
+    "items": [
+      { "q": { "zh": "要下载或注册吗？", "en": "Do I need to download or sign up?" }, "a": { "zh": "都不用。浏览器打开页面就能开跑，手机和平板也能玩，不需要账号。", "en": "Neither. Open the page in a browser and drive. It runs on phones and tablets too, with no account." } },
+      { "q": { "zh": "这是射击游戏吗？", "en": "Is this a shooter?" }, "a": { "zh": "不是。开炮只是为了让对手慢下来，胜负只看谁先冲线。没有坦克会被摧毁，哪怕一路挨炮也能完赛。", "en": "No. The cannon only slows the others down. The result depends on who crosses the line first. No tank is ever destroyed, and you finish even if you are hit all race." } },
+      { "q": { "zh": "道具能带几件？", "en": "How many items can I hold?" }, "a": { "zh": "只能带一件。带着道具时再穿过箱子不会换一件，槽位会闪一下「槽已满」。拿到后转盘停下，也就是大约 0.9 秒后才能用。", "en": "One. Driving through another box with an item in hand does not swap it; the slot flashes slot full. You can use an item once the roulette stops, about 0.9 s after you pick it up." } },
+      { "q": { "zh": "涡轮为什么有时按了没反应？", "en": "Why does turbo sometimes do nothing?" }, "a": { "zh": "因为涡轮条空了。满条是 2 秒的推进，喷空后要 8 秒回满。它是预算：留着给直道用，比一路按住划算。", "en": "Because the bar is empty. A full bar is 2 s of boost, and it takes 8 s to fill again. It is a budget: saved for a straight, it is worth far more than held down." } },
+      { "q": { "zh": "卡住了怎么办？", "en": "What do I do when I am stuck?" }, "a": { "zh": "按 <kbd>R</kbd>，你会被立刻放回身边的路面。不按的话，偏离赛道或停滞几秒后裁判也会来救你，落点最多比你开到过的最远处再往前约 12 米。", "en": "Press <kbd>R</kbd> to be put back on the road beside you at once. If you wait, the referee also rescues you after a few seconds off the road or stuck, and may set you down up to about 12 m ahead of the furthest point you drove to." } },
+      { "q": { "zh": "对浏览器有什么要求？", "en": "What does the browser need?" }, "a": { "zh": "需要较新的浏览器，支持 WebGPU 或 WebGL2。", "en": "A current browser with WebGPU or WebGL2." } }
+    ]
+  },
+  "info": {
+    "h2": { "zh": "游戏信息", "en": "About the game" },
+    "rows": [
+      [{ "zh": "类型", "en": "Genre" }, { "zh": "竞速，单机", "en": "Racing, single player" }],
+      [{ "zh": "平台", "en": "Platform" }, { "zh": "浏览器（电脑和手机）", "en": "Browser (computer and phone)" }],
+      [{ "zh": "费用", "en": "Cost" }, { "zh": "免费", "en": "Free" }],
+      [{ "zh": "账号", "en": "Account" }, { "zh": "不需要", "en": "Not needed" }],
+      [{ "zh": "操作设备", "en": "Controls" }, { "zh": "键盘和鼠标，或触屏", "en": "Keyboard and mouse, or touch screen" }],
+      [{ "zh": "联网", "en": "Network" }, { "zh": "需要联网打开页面；对手由电脑控制，对局在本地运行", "en": "A connection is needed to open the page. Rivals are computer controlled and the race runs on your device" }],
+      [{ "zh": "技术", "en": "Technology" }, { "zh": "three.js，WebGPU 渲染，没有 WebGPU 时退回 WebGL2；音效和地面纹理在运行时合成", "en": "three.js on WebGPU, with a WebGL2 fallback. Sound effects and ground textures are generated at runtime" }]
+    ]
+  }
+}

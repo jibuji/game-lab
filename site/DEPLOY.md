@@ -41,9 +41,11 @@ working and are not redirected).
 ## Architecture
 
 ```
-visitor → game.youme.xin (CNAME → game-lab-4cg.pages.dev, Cloudflare edge)
+visitor → tot.hk (apex CNAME flattened → game-lab-4cg.pages.dev, Cloudflare edge)
   ├── /                    hub landing page        site/index.html (hand-written)
-  ├── /games/<name>/       seven games             build output per game
+  ├── /games/<name>/       eight games             build output per game
+  ├── /guides/, /guides/<name>/   guide pages      generated from site/src/content/
+  ├── /about, /contact, /terms (files *.html)      generated from site/src/content/
   └── /assets/<key>        game media              functions/assets/[[path]].js → R2 bucket
 ```
 
@@ -82,6 +84,10 @@ rationale: `games/zombie-attack/src/i18n/index.js`.
   anchor does match; its own i18n re-writes the same string, so the injected
   label must stay equal to zombie-attack's `seo.hub` en string. Per-game dev
   servers keep the zh chip.
+- Content pages (`/guides/**`, about, contact, terms) are generated with zh in
+  the markup and an inline `UI.en` dictionary. The page's own script swaps
+  `innerHTML` and attributes through `data-i18n-html` / `data-i18n-attr`, with
+  the same resolution order and the same `gl.locale` key.
 
 ## Build
 
@@ -105,15 +111,98 @@ Special cases handled in the script:
 - **zombie-attack**: built through `tools/build.mjs` (wraps vite for a
   workspace-local TEMP on Windows; extra argv passes through to vite).
 - **bounce-hero**: font fallback paths rewritten to be subpath-relative.
+- **content pages**: `site/src/content/render.mjs` validates the sources and
+  writes the pages (see Content pages). A failed check throws, so the build
+  and the CI deploy stop.
+- **guide link**: every deployed game page gets
+  `<a data-gl="guide" href="/guides/<name>/">完整攻略</a>` directly after its
+  hub link in the crawl card. The same swap script that translates the hub
+  link turns the text into "Full guide". Per-game dev servers do not have it.
 - **sitemap.xml**: `site/src/sitemap.xml` holds the URLs with
   `<lastmod>auto</lastmod>`; the build resolves each to the newest commit
   touching the page's sources (game tree, `site/build.mjs`, and the injected
-  feedback widget source; hub = `index.html` + `media/` + the AdSense
-  injection glue) and drops the tag where git has no answer. CI checks out
-  full history (`fetch-depth: 0`) for this.
+  feedback widget source; `site/src/content` + `site/build.mjs` for the
+  guides and the about, contact and terms pages; hub = `index.html` +
+  `media/` + the AdSense injection glue) and drops the tag where git has no
+  answer. CI checks out full history (`fetch-depth: 0`) for this.
 
-Adding a new game: add its build step to `site/build.mjs`, then a link to
-`site/index.html`. Nothing else.
+Adding a new game: add its build step to `site/build.mjs`, its row to `GAMES`
+in `site/src/content/render.mjs`, a link to `site/index.html`, and a guide
+`site/src/content/guides/<name>.json`. The build fails without the guide.
+
+## Content pages (guides, about, contact, terms) (2026-11-29)
+
+Text pages that stand on their own: one guide per game, a guide index, and
+three trust pages. They exist because the AdSense review of tot.hk (started
+2026-11-07, "Low value content") asks for text that a crawler can read, a
+working About / Contact / Terms set, and internal links between the pages.
+
+Sources: `site/src/content/`. Every string is a `{ "zh": …, "en": … }` pair.
+
+| File | Output | Floor |
+|---|---|---|
+| `guides/<game>.json` | `/guides/<game>/index.html` | 1500 zh chars, 6 sections, 5 FAQ items, an info table |
+| `about.json` | `/about.html` | 900 zh chars, 3 sections |
+| `contact.json` | `/contact.html` | 500 zh chars, 2 sections |
+| `terms.json` | `/terms.html` | 900 zh chars, 4 sections |
+| `page.css` | `/page.css` | copied verbatim |
+
+Cloudflare Pages serves `about.html` at `/about` and answers `/about.html`
+with a 308 redirect. Pages does this by default: `site/src/_redirects`
+holds only the 301 rules for the old game names. Every link, canonical
+and sitemap entry uses the clean `/about` form.
+
+The gate (`validate` in `render.mjs`) rejects, and so stops the build:
+- a missing zh or en side, CJK in an en string, or zh equal to en where zh
+  has CJK (table cells and info rows are exempt);
+- inline markup that is not `strong`, `em`, `kbd`, `a`, `br`, `code`. The
+  gate reads each tag. An element carries no attribute, except one
+  double-quoted `href` on an `a` element. An unclosed tag fails;
+- an `a` element that does not carry exactly one href, an href that is not
+  a site path, or a link to an `.html` file, with or without a query or
+  fragment. The root path `/` is a valid site path;
+- a section id that is not kebab-case, is reserved (`main`, `faq`, `info`,
+  `more-h`, `set-zh`, `set-en`, `toc-h`) or a duplicate;
+- a table without a head or without a row, a list without an item, a table
+  row whose cell count differs from its head, more than one `note` in a
+  section;
+- a zh title over 60 characters, an en title over 75 characters, a zh
+  description under 30 CJK characters or over 110 characters, an en
+  description outside 50-165 characters, an `updated` date that is not
+  `YYYY-MM-DD` or is more than one day ahead of the build (the slack covers
+  time zones);
+- a guide with fewer than 5 FAQ items or without an info table;
+- a kind outside guide, about, contact and terms;
+- a guide slug that is not a game in `GAMES`, or a trust-page slug that is
+  not the same as its kind;
+- a second guide for one game;
+- a game in `GAMES` without a guide file, or without its capture
+  `site/media/<stem>.jpg` (the fifth column of `GAMES`; the stem is not
+  always the slug, `bounce-hero` uses `bounce.jpg`);
+- a game folder in `site/dist/games/` that `GAMES` does not list. The build
+  injects a guide link into every game page, so that game would link to a
+  guide that does not exist;
+- an internal link to a path that is not in `site/dist/` after the games are
+  built.
+
+The link check also accepts a page that the gate writes in the same run.
+The gate writes nothing until every check has passed: a failed gate writes
+no page.
+
+Blocks in a section: `p`, `h3`, `ul`, `ol`, `table` (`caption`, `head`,
+`rows`), `note`. Each page carries breadcrumb, canonical and JSON-LD
+(`BreadcrumbList` + a page type + `Article` for guides; about is
+`AboutPage`, contact is `ContactPage`, terms is `WebPage`, because
+schema.org has no TermsPage type), a table of contents,
+links to the game and to the other guides, and the feedback line.
+
+To change a page, edit its JSON and run `node site/build.mjs`. The build log
+prints one `content:` line per page with its zh and en size. The gate cases
+live in `site/src/content/render.test.mjs`; run them with
+`node --test site/src/content/render.test.mjs` (11 tests). Check every
+number and name against the game source before you write it: the guides were
+read line by line against the code, and that review found wrong values in
+first drafts (a star count, an item count, three monster names).
 
 The landing page’s game captures live in `site/media/` and are copied to
 `site/dist/media/` (any `.json` beside them is a local record and is not
@@ -142,7 +231,7 @@ binding for every deploy path.
 Monetization is build-time injected; game sources never change.
 
 - Config: `site/src/ads.config.json` — `enabled` + `adsenseClient` (`ca-pub-XXXXXXXXXXXXXXXX`). This is the single source of truth.
-- `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` in the hub and every deployed game page. `404.html` and `privacy.html` carry no ad code. The script query stays `client=ca-pub-XXXXXXXXXXXXXXXX`.
+- `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` in the hub, every deployed game page, and every per-game guide page (`/guides/<game>/`). `404.html`, `privacy.html`, `about.html`, `contact.html`, `terms.html` and the guide index `guides/index.html` carry no ad code. The script query stays `client=ca-pub-XXXXXXXXXXXXXXXX`.
 - The same step writes `ads.txt` at the deploy root. That file lists the account publisher ID **without** the product prefix: `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`. Google's checker treats a present file that only contains `ca-pub-…` (or `ca-video-pub-…`) as not listing the account, which shows up as Ads.txt status **Unauthorized**. The generator strips a leading `ca-` or `ca-video-` from `adsenseClient` and does not hardcode a second id. See [Ads.txt guide](https://support.google.com/adsense/answer/12171612) and [Ads.txt FAQs](https://support.google.com/adsense/answer/9785052) ("Only include the `pub-` prefix… Delete the product-specific prefix").
 - Safety: the client ID must match `ca-pub-\d{16}` or nothing is injected at all — a placeholder can never half-ship. Injection is idempotent (skips pages already containing `adsbygoogle.js`).
 - Console side (one-time, in the AdSense account): add the site **tot.hk**
@@ -172,8 +261,15 @@ Players send feedback from inside any game; it lands as an issue in
   trusted beyond that), rate-limits per IP (6/hour, isolate-memory, best
   effort), and creates the
   issue with labels `feedback`, `game/<slug>`, `bug`/`enhancement`. Returns
-  the issue URL; the widget shows it, or falls back to a prefilled
-  `github.com/.../issues/new` link on any failure.
+  the issue URL. The widget shows that URL only while the repository is
+  public (see `REPO_PUBLIC` below). On any failure it shows the error text.
+- **`REPO_PUBLIC`** in `site/src/feedback/feedback.js` (2026-11-29): the
+  repository `jibuji/game-lab` went public on 2026-11-29, so the constant is
+  `true` and the widget shows the issue URL plus the prefilled
+  `github.com/.../issues/new` fallback link. If the repository ever goes
+  private again, flip it to `false`, which hides both links. The function
+  still returns `url` either way, and `privacy.html` describes where a
+  report goes in words that stay true in both states.
 
 Required one-time setup (until done, the function answers 500 and every
 submission falls back to the GitHub link):
@@ -186,7 +282,7 @@ submission falls back to the GitHub link):
    (answer the prompt; repeat with `--environment preview`). Optional:
    `GH_REPO` overrides the target repo, default `jibuji/game-lab`.
 3. Create the labels it uses (`gh label create feedback --repo jibuji/game-lab`
-   and `game/<slug>` for the seven slugs; `bug`/`enhancement` exist by
+   and `game/<slug>` for the eight slugs; `bug`/`enhancement` exist by
    default). A missing label makes GitHub answer 422; the function retries
    without labels, so this degrades gracefully.
 4. Verify: `curl -X POST https://tot.hk/api/feedback -H 'content-type: application/json' -H "origin: https://tot.hk" -d '{"game":"zombie-attack","type":"bug","message":"test","ctx":{},"ts":<now-5000>}'`

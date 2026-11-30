@@ -6,7 +6,7 @@
 export default {
   'meta.lang': 'en',
   'meta.title': 'Cargo Deck',
-  'meta.desc': 'Cargo-ship deck team FPS: Attackers vs Defenders, bot combat, procedurally synthesised audio.',
+  'meta.desc': 'Cargo Deck team FPS: Attackers vs Defenders, bot combat, procedurally synthesised audio.',
 
   'team.BL': 'Attackers',
   'team.GR': 'Defenders',
@@ -21,10 +21,10 @@ export default {
   'load.done': 'Done',
   'load.fail': 'Failed to load: {err} (please use an up-to-date Chrome / Edge / Safari)',
 
-  'menu.subtitle': 'CROSSFIRE · TEAM DEATHMATCH',
+  'menu.subtitle': 'TEAM DEATHMATCH · OFFLINE BOTS',
   'menu.title': 'TRANSPORT SHIP',
   'menu.titleAlt': 'CARGO DECK',
-  'menu.brief': 'While monitoring illegal arms exports, a UN peacekeeping operation flagged a suspicious cargo ship sailing from Russia to Nigeria. The Global Risk strike team boarded to inspect it — and walked straight into a Black List ambush.<br>Spawns sit in the bow and stern cabins. A V of tilted containers blocks the middle lane with L-shaped stacks on both flanks; each side has a container pipe reachable only from its own spawn, and the pipe roof is the sniper deck.',
+  'menu.brief': 'While monitoring illegal arms exports, a UN peacekeeping operation flagged a suspicious cargo ship sailing from Russia to Nigeria. The strike team boarded to inspect it — and walked straight into an ambush by the armed smugglers.<br>Spawns sit in the bow and stern cabins. A V of tilted containers blocks the middle lane with L-shaped stacks on both flanks; each side has a container pipe reachable only from its own spawn, and the pipe roof is the sniper deck.',
   'menu.team': 'Team',
   'menu.primary': 'Primary',
   'menu.size': 'Team Size',
@@ -159,12 +159,12 @@ export default {
   'kill.wall': 'WALLBANG',
 
   'toast.matchStart': 'TEAM DEATHMATCH · first team to <b style="color:#f5b321">{n}</b> kills wins',
-  'toast.fps': 'Low frame rate: press Esc and set Quality to Balanced or Performance in the menu.',
+  'toast.fps': 'Low frame rate: press Esc, quit to the menu, and set Quality to Balanced or Performance.',
   'toast.noNade': 'Out of grenades!',
   'toast.equipped': 'Switched to {w}',
   'toast.onRespawn': 'Will use {w} on respawn',
 
-  'tip.crouchjump': 'Tip: crouch before you jump (crouch-jump) for extra height — hop on the wooden crates to climb onto the containers.',
+  'tip.crouchjump': 'Tip: jump, then crouch in mid-air (crouch-jump) for extra height — hop on the wooden crates to climb onto the containers.',
 
   // Touch buttons.
   'touch.fire': 'FIRE',
@@ -203,7 +203,7 @@ export default {
   'seo.help2': 'Left mouse button fires, right button aims the sniper scope (heavy slash with the knife); the wheel swaps weapons, and keys 1 to 4 map to primary, pistol, knife and grenade.',
   'seo.help3': 'R reloads, Q quick-swaps, B changes your primary at the spawn; the pistol, knife and grenade are always equipped.',
   'seo.help4': 'You respawn seconds after dying and can swap primaries on the way back in; spawn protection drops the moment you fire, so do not shoot from the spawn.',
-  'seo.help5': 'If the frame rate dips, drop the quality to balanced or smooth in the pause menu; day and dusk are both on offer.',
+  'seo.help5': 'If the frame rate dips, quit to the main menu and set Quality to Balanced or Performance; day and dusk are both on offer.',
   'seo.help6': 'Phones get a virtual stick — left side moves, right side swipes the view; desktop plus mouse plays best.',
   'seo.playh': 'How a round goes',
   'seo.playb': 'The map follows the classic transport-ship layout: cabin spawns at both ends, a V of containers mid-deck as the main street, one-way pipes on each flank that only your own spawn can enter, and a gunner walkway on top of the pipes. Hold the walkway and the pipe mouths, and the middle is yours.',

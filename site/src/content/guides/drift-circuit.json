@@ -1,0 +1,205 @@
+{
+  "kind": "guide",
+  "slug": "drift-circuit",
+  "updated": "2026-11-29",
+  "title": { "zh": "漂移环道攻略：四条赛道、三种模式与三星条件｜game-lab", "en": "Drift Circuit guide: four tracks, three modes and every star · game-lab" },
+  "description": { "zh": "漂移环道（Drift Circuit）攻略：四条赛道的路况、竞速、道具和计时三种模式的规则、漂移集气与小喷双喷的时机、道具按名次发放的概率、每颗星的条件和全部键位。", "en": "Drift Circuit guide: the four tracks, Speed Race, Item Battle and Time Attack rules, drift and double-jet timing, item odds by rank, and all stars." },
+  "h1": { "zh": "漂移环道攻略：四条赛道、三种模式与三星条件", "en": "Drift Circuit guide: four tracks, three modes and every star" },
+  "lead": { "zh": "漂移环道是浏览器里的 3D 街机漂移竞速：六辆车同场，靠甩尾给集气条充能，出弯时点出小喷，再叠上氮气打出双喷。这一页讲四条赛道各有什么路况、三种模式怎么赢、道具按什么概率发，以及每一颗星要满足什么。", "en": "Drift Circuit is a 3D arcade drift racer in the browser. Six cars start together. You charge a gauge by drifting, jet out of corners, and stack a jet on nitro for a double jet. This page covers what is on each of the four tracks, how to win in each of the three modes, which item each position draws, and what every star asks for." },
+  "sections": [
+    {
+      "id": "intro",
+      "h2": { "zh": "这是什么游戏", "en": "What the game is" },
+      "blocks": [
+        { "p": { "zh": "<a href=\"/games/drift-circuit/\">漂移环道</a>（Drift Circuit）是浏览器里的 3D 街机竞速。六辆车同场，跑 1 到 5 圈，先到终点者赢。整局围绕一个循环：按住漂移键甩尾，集气条涨满就存下一罐氮气；松开漂移、车身回正的那一下点油门，得到一次小喷；小喷和氮气叠在一起，就是更快的双喷。", "en": "<a href=\"/games/drift-circuit/\">Drift Circuit</a> is a 3D arcade racer in the browser. Six cars start together over 1 to 5 laps, and the first across the line wins. The whole race turns on one loop. Hold the drift key to slide, and a full gauge banks one nitro. Release the drift and tap the throttle as the car straightens for a jet. A jet stacked on nitro is a faster double jet." } },
+        { "p": { "zh": "三种模式用同一套操作，目标不同。竞速模式没有道具，集气条是氮气的唯一来源，比的是漂移和小喷。道具模式里集气条收起，氮气只能从道具箱里拿，另有导弹、香蕉皮、天使和磁铁。计时赛只有你一辆车，跑出更快的单圈，你最好的一圈会变成一辆幽灵车陪你跑。", "en": "The three modes share the controls and differ in the goal. Speed Race has no items. The gauge is your only source of nitro, so drifting and jets decide it. Item Battle puts the gauge away. Nitro comes from item boxes, along with missiles, bananas, angels, and magnets. Time Attack puts you on the track alone to set a faster lap, and your best lap returns as a ghost car beside you." } },
+        { "p": { "zh": "四条赛道各有路况：夜城的城市弯道、爱琴海岸的爬坡发卡弯、沙漠遗迹的沙丘跳台、雪原飞驰的 8 字立交。游戏免费，不用注册，键盘和手机触屏都能玩。", "en": "The four tracks each have their own features: city corners in Night City, a hill climb with hairpins on the Aegean Coast, a dune jump in Pharaoh Ruins, and a figure-8 interchange in Snow Rush. The game is free, needs no account, and plays with a keyboard or on a touch screen." } }
+      ]
+    },
+    {
+      "id": "controls",
+      "h2": { "zh": "操作", "en": "Controls" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "电脑和手机上的操作", "en": "Controls on desktop and phone" },
+            "head": [{ "zh": "动作", "en": "Action" }, { "zh": "电脑", "en": "Desktop" }, { "zh": "手机", "en": "Phone" }],
+            "rows": [
+              [{ "zh": "油门", "en": "Accelerate" }, { "zh": "<kbd>↑</kbd>", "en": "<kbd>↑</kbd>" }, { "zh": "不用按，比赛开始后自动加速", "en": "Nothing to press. The car accelerates once the race starts" }],
+              [{ "zh": "刹车和倒车", "en": "Brake and reverse" }, { "zh": "<kbd>↓</kbd>", "en": "<kbd>↓</kbd>" }, { "zh": "左下的「刹」", "en": "The brake key at the bottom left" }],
+              [{ "zh": "转向", "en": "Steer" }, { "zh": "<kbd>←</kbd> <kbd>→</kbd>", "en": "<kbd>←</kbd> <kbd>→</kbd>" }, { "zh": "左下的 <kbd>◀</kbd> <kbd>▶</kbd>", "en": "<kbd>◀</kbd> <kbd>▶</kbd> at the bottom left" }],
+              [{ "zh": "漂移", "en": "Drift" }, { "zh": "按住 <kbd>Shift</kbd> 加方向。按得越久甩尾越大", "en": "Hold <kbd>Shift</kbd> with a direction. Longer means a wider slide" }, { "zh": "右下的「漂移」", "en": "The drift key at the bottom right" }],
+              [{ "zh": "小喷", "en": "Jet" }, { "zh": "车身回正的瞬间点 <kbd>↑</kbd> 或 <kbd>W</kbd>", "en": "Tap <kbd>↑</kbd> or <kbd>W</kbd> as the car straightens" }, { "zh": "右下的「小喷」", "en": "The jet key at the bottom right" }],
+              [{ "zh": "氮气或道具", "en": "Nitro or item" }, { "zh": "<kbd>Ctrl</kbd>，空格同效", "en": "<kbd>Ctrl</kbd>. Space works too" }, { "zh": "右下的「氮气」", "en": "The nitro key at the bottom right" }],
+              [{ "zh": "道具换位", "en": "Swap item" }, { "zh": "<kbd>Alt</kbd>", "en": "<kbd>Alt</kbd>" }, { "zh": "右下的「换位」", "en": "The swap key at the bottom right" }],
+              [{ "zh": "复位", "en": "Reset" }, { "zh": "<kbd>R</kbd>", "en": "<kbd>R</kbd>" }, { "zh": "没有对应按键", "en": "No key for this" }],
+              [{ "zh": "视角、音乐、暂停", "en": "Camera, music, pause" }, { "zh": "<kbd>C</kbd> 视角，<kbd>M</kbd> 音乐开关，<kbd>PgUp</kbd> <kbd>PgDn</kbd> 切歌，<kbd>Esc</kbd> 或 <kbd>P</kbd> 暂停，<kbd>H</kbd> 收起或展开键位面板", "en": "<kbd>C</kbd> camera, <kbd>M</kbd> music on or off, <kbd>PgUp</kbd> <kbd>PgDn</kbd> change song, <kbd>Esc</kbd> or <kbd>P</kbd> pause, <kbd>H</kbd> hide or show the key panel" }, { "zh": "没有对应按键", "en": "No key for this" }]
+            ]
+          }
+        },
+        { "p": { "zh": "车速要过大约 47 km/h 才起得了漂移。暂停以后可以继续比赛、重新开始，或者返回大厅。", "en": "The car starts a drift only above about 47 km/h. From the pause menu you can resume, restart, or go back to the lobby." } }
+      ]
+    },
+    {
+      "id": "basics",
+      "h2": { "zh": "上手：第一圈怎么跑", "en": "First steps: your first lap" },
+      "blocks": [
+        {
+          "ol": [{ "zh": "菜单里依次选赛道、模式、赛车、圈数和对手水平，点「开始比赛」。默认是夜城、竞速模式、两圈、熟练对手。第一次玩，把对手调成新手。", "en": "In the menu pick a track, a mode, a car, the lap count, and the opponent skill, then select Start Race. The defaults are Night City, Speed Race, 2 laps, and Skilled opponents. For a first race, set the opponents to Rookie." }, { "zh": "倒计时依次显示 3、2、1、GO，GO 亮起的同时起跑。在 GO 亮起前的大约 0.3 秒内，或者起跑后的 0.3 秒内，点一下油门（手机点一下「小喷」键），就有起步加速。机会只有一次，按早了不算。", "en": "The count is 3, 2, 1, GO, and the cars launch as GO lights up. Tap the throttle in the last 0.3 seconds before GO or the first 0.3 seconds after the launch (on a phone, tap the jet key) for a rocket start. You get one try. Too early gives nothing." }, { "zh": "进弯前按住 <kbd>Shift</kbd> 加方向起漂。车尾甩出去的同时集气条在涨，甩尾角度越大、车速越高，涨得越快。", "en": "Hold <kbd>Shift</kbd> with a direction before the corner to start a drift. The gauge climbs as the tail swings out. A wider slide at higher speed charges it faster." }, { "zh": "出弯松开 <kbd>Shift</kbd>，等车身回正的那一下点一下油门，这就是小喷。机会只开半秒，前 0.2 秒按到是「完美小喷」，推力更大。要重新点一下才算，一直按着不行；不想松油门就点 <kbd>W</kbd>。", "en": "Release <kbd>Shift</kbd> on the way out and tap the throttle as the car straightens. That is a jet. The window stays open for half a second, and a tap in the first 0.2 seconds is a perfect jet that pushes harder. The tap has to be a fresh press. Holding the throttle does nothing. Press <kbd>W</kbd> if you do not want to let go of it." }, { "zh": "一整条集气条换一罐氮气，手里最多存两罐。按 <kbd>Ctrl</kbd> 或空格放一罐，持续 2.8 秒，极速从大约 198 km/h 提到 274 km/h。", "en": "Each full gauge banks one nitro, two at most. Press <kbd>Ctrl</kbd> or Space to fire one. It lasts 2.8 seconds and lifts the top speed from about 198 km/h to 274 km/h." }, { "zh": "直道上让小喷和氮气重叠。先点出小喷，趁它还在时立刻放氮气；或者反过来，氮气进行中点出小喷。两种顺序都算双喷。", "en": "On a straight, make a jet and a nitro overlap. Jet first and fire a nitro while it still runs, or the other way around, jet while a nitro runs. Either order counts as a double jet." }]
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "h2": { "zh": "核心规则", "en": "The rules" },
+      "blocks": [
+        { "h3": { "zh": "集气和氮气", "en": "Charging and nitro" } },
+        { "p": { "zh": "集气条在竞速模式和计时赛里工作。漂移中它持续上涨，涨满一整条就换一罐氮气，最多存两罐。两罐存满后，集气条停在满格，不再换新的。道具模式里集气条收起，氮气只从道具箱里来。", "en": "The gauge works in Speed Race and in Time Attack. It rises while you drift, and each full gauge becomes one nitro, two at most. With two nitros banked, the gauge stops at full and banks no more. Item Battle puts the gauge away, and nitro comes from item boxes only." } },
+        { "h3": { "zh": "小喷、双喷和落地喷", "en": "Jets, double jets, and landing boosts" } },
+        { "p": { "zh": "小喷有一条硬规矩：这次漂移要持续 0.22 秒以上，并且是自己收住的。漂移中撞上护栏，小喷的机会就没了。从跳台飞出、在空中超过 0.3 秒，落地后的 0.45 秒内点油门是落地喷。落地喷算进「小喷」的次数，不算「完美小喷」。小喷或落地喷还在生效时放氮气，或者氮气进行中点出小喷，都算双喷，比单用任何一种都快。", "en": "A jet has one hard rule. The drift must have lasted 0.22 seconds or more and must have ended on its own. Hit the guardrail during the drift and the jet window is gone. Fly off a jump for more than 0.3 seconds, and a throttle tap in the 0.45 seconds after touchdown is a landing boost. A landing boost counts as a jet, never as a perfect jet. Fire a nitro while a jet or a landing boost still runs, or jet while a nitro runs. Either way it is a double jet, which is faster than either one alone." } },
+        { "h3": { "zh": "加速带和护栏", "en": "Boost pads and guardrails" } },
+        { "p": { "zh": "路面上带箭头的加速带，压上去立刻提速，效果持续一秒多。护栏把车挡在赛道里，撞上去会掉速度；撞得重会记一次「碰撞」。", "en": "The arrow-shaped boost pads on the road give speed at once, for a little over a second. Guardrails keep the cars on the track. A hit costs speed, and a hard hit counts as one crash." } },
+        { "h3": { "zh": "对手的节奏", "en": "How the rivals run" } },
+        { "p": { "zh": "电脑车的速度由你选的档位决定，还带一点追赶机制：跑在你前面的电脑会慢一些，落在你后面的会快一些，差距越大调得越多。所以被甩开别放弃，领先也别松油门。", "en": "The computer cars run at the speed of the skill level you chose, with a catch-up rule on top. A rival ahead of you slows down a little, and a rival behind speeds up a little. The further apart you are, the larger the change. So do not give up when dropped, and do not ease off when leading." } },
+        { "note": { "zh": "你从第二排发车：前排有两辆电脑，和你并排一辆，身后还有两辆。", "en": "You start from the second row of the grid. Two computer cars are ahead of you, one is beside you, and two are behind." } }
+      ]
+    },
+    {
+      "id": "tracks",
+      "h2": { "zh": "四条赛道", "en": "The four tracks" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "赛道与跑法", "en": "Tracks and how to drive them" },
+            "head": [{ "zh": "赛道", "en": "Track" }, { "zh": "路况", "en": "What is on it" }, { "zh": "加速带", "en": "Boost pads" }, { "zh": "跑法", "en": "How to drive it" }],
+            "rows": [
+              [{ "zh": "夜城", "en": "Night City" }, { "zh": "经典竞速，11 个弯道，两段桥。路宽 26 米。", "en": "A classic sprint with 11 corners and two bridges. The road is 26 m wide." }, { "zh": "4 处", "en": "4" }, { "zh": "游戏自己的建议是新手先跑这条，熟悉手感。", "en": "The game's own advice is to start here and learn the feel." }],
+              [{ "zh": "爱琴海岸", "en": "Aegean Coast" }, { "zh": "山城爬坡，连续发卡弯，一段隧道。路面从 0 爬到 18 米高，路宽 24 米，是四条里最窄的。", "en": "A hill climb with linked hairpins and one tunnel. The road rises from 0 to 18 m and is 24 m wide, the narrowest of the four." }, { "zh": "2 处", "en": "2" }, { "zh": "发卡弯一个接一个。漂移能集气但会掉速度：想攒氮气就多甩几个弯，想保速度就稳稳开过去。", "en": "Hairpin follows hairpin. A drift charges the gauge but costs speed. Drift more of them to bank nitro, or drive through cleanly to keep speed." }],
+              [{ "zh": "沙漠遗迹", "en": "Pharaoh Ruins" }, { "zh": "神殿隧道之后有一道沙丘跳台，冲上去会腾空。路宽 26 米。", "en": "A temple tunnel, then a dune ramp that throws the car into the air. The road is 26 m wide." }, { "zh": "2 处", "en": "2" }, { "zh": "游戏里的提示是提前入弯，落地瞬间点油门拿落地喷。", "en": "The in-game tip is to turn in early and tap the throttle the instant you land for a landing boost." }],
+              [{ "zh": "雪原飞驰", "en": "Snow Rush" }, { "zh": "8 字立交，冰雪隧道，路上下着雪。一段路升到 10 米高，从另一段路上方跨过。路宽 25 米。", "en": "A figure-8 interchange and an ice tunnel, with snow falling. One stretch climbs to 10 m and passes over another. The road is 25 m wide." }, { "zh": "2 处", "en": "2" }, { "zh": "游戏里的提示是提前入弯，漂移别贪长。", "en": "The in-game tip is to turn in early and keep the drifts short." }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "modes",
+      "h2": { "zh": "三种模式", "en": "The three modes" },
+      "blocks": [
+        {
+          "table": {
+            "caption": { "zh": "模式与三星条件", "en": "Modes and their three stars" },
+            "head": [{ "zh": "模式", "en": "Mode" }, { "zh": "规则", "en": "Rules" }, { "zh": "三颗星各要什么", "en": "The three stars" }],
+            "rows": [
+              [{ "zh": "竞速模式", "en": "Speed Race" }, { "zh": "六辆车，没有道具。漂移集气、小喷、双喷，纯靠车技。", "en": "Six cars and no items. Drift charging, jets, and double jets decide it." }, { "zh": "① 前三名完赛；② 完美小喷至少 2 次；③ 集气充满至少 2 次。", "en": "1. Finish in the top 3. 2. Land 2 perfect jets. 3. Fill the gauge twice." }],
+              [{ "zh": "道具模式", "en": "Item Battle" }, { "zh": "六辆车，撞问号箱拿道具，道具按名次发。", "en": "Six cars. Hit question-mark boxes for items, dealt by position." }, { "zh": "① 前三名完赛；② 完美小喷至少 1 次，或小喷至少 3 次；③ 完赛且碰撞不超过 3 次。", "en": "1. Finish in the top 3. 2. Land 1 perfect jet or 3 jets. 3. Finish with at most 3 crashes." }],
+              [{ "zh": "计时赛", "en": "Time Attack" }, { "zh": "只有你一辆车，刷最佳单圈。", "en": "You are alone, setting a best lap." }, { "zh": "① 在目标时间内完赛；② 创下或打破最佳单圈；③ 完美小喷达到要求数：1 圈要 1 次，2 圈要 2 次，3 圈及以上要 3 次。", "en": "1. Finish under the target time. 2. Set a best lap or beat your old one. 3. Land the required perfect jets: 1 for one lap, 2 for two laps, 3 for three or more." }]
+            ]
+          }
+        },
+        { "p": { "zh": "赛后按达成的条数给星，三条全中是 3 颗星，成绩单会把三条各标出 ★ 或 ☆。计时赛的目标时间不难：按平均时速 72 km/h 跑完就行。", "en": "Stars equal the goals you meet, three at most. The results sheet marks each goal with a star, filled or hollow. The Time Attack target is generous: finish at an average of 72 km/h or better." } },
+        { "p": { "zh": "你冲线以后车会自己驶完，成绩单稍后弹出。如果别的车先冲线，你还有 10 秒完成比赛，超时记为未完成，表里写着跑完的百分比。", "en": "After you cross the line the car drives on by itself and the results sheet follows. If another car finishes first, you have 10 seconds to finish. Past that the race is a DNF, and the sheet shows how far you got." } },
+        { "p": { "zh": "圈数可选 1、2、3、5 圈，对手水平三档：新手、熟练、车神。计时赛没有对手，菜单会注明。菜单里每个模式后面还挂着你在这条赛道上一次拿到的星级，换圈数和对手不会清掉它。", "en": "You can race 1, 2, 3, or 5 laps, against Rookie, Skilled, or Ace opponents. Time Attack has no rivals, and the menu says so. Each mode in the menu also shows the stars you last earned on that track. Changing the laps or the opponents keeps them." } }
+      ]
+    },
+    {
+      "id": "items",
+      "h2": { "zh": "道具：只在道具模式里", "en": "Items: in Item Battle only" },
+      "blocks": [
+        { "p": { "zh": "一圈有四排道具箱，在赛道 10%、35%、60%、85% 的位置，每排五个横着排开。撞到一个它就消失，2.5 秒后重生。你最多带两件：<kbd>Ctrl</kbd> 用排在前面的一件，<kbd>Alt</kbd> 把两件的顺序对调。", "en": "Each lap has four rows of item boxes, at 10%, 35%, 60%, and 85% of the track, five boxes across. A box disappears when hit and comes back 2.5 seconds later. You can hold two items at most. <kbd>Ctrl</kbd> uses the first one, and <kbd>Alt</kbd> swaps the order." } },
+        {
+          "table": {
+            "caption": { "zh": "五件道具", "en": "The five items" },
+            "head": [{ "zh": "道具", "en": "Item" }, { "zh": "作用", "en": "What it does" }, { "zh": "什么时候用", "en": "When to use it" }],
+            "rows": [
+              [{ "zh": "导弹", "en": "Missile" }, { "zh": "追着前面的车飞，命中后那辆车打转 1.3 秒。领跑时前面没有车，它只会直着飞。", "en": "Chases the car ahead. A hit spins it for 1.3 seconds. In the lead there is no car ahead, so it flies straight." }, { "zh": "落后时拿到就用，别攒。", "en": "Use it when you get it from behind. Do not hold it." }],
+              [{ "zh": "香蕉皮", "en": "Banana" }, { "zh": "丢在车后约 3 米的路面上，后面碾到的车打转 1 秒。放下后的 1.2 秒里，你自己压到没事。", "en": "Drops on the road about 3 m behind you. A car that hits it spins for 1 second. You are safe from your own banana for its first 1.2 seconds." }, { "zh": "领跑时丢在弯口或窄路。", "en": "Drop it at a corner or on a narrow stretch while you lead." }],
+              [{ "zh": "天使", "en": "Angel" }, { "zh": "护盾持续 7 秒，挡下一次导弹或香蕉皮。", "en": "A shield for 7 seconds that blocks one missile or banana." }, { "zh": "领跑时身后有车贴上来，或者屏幕提示「导弹锁定」。", "en": "While leading with a car close behind, or when the screen warns of a missile lock." }],
+              [{ "zh": "磁铁", "en": "Magnet" }, { "zh": "持续 3 秒的加速，幅度比氮气小。", "en": "A speed boost for 3 seconds, weaker than nitro." }, { "zh": "落后不远、前面的车就在眼前的时候。", "en": "When you are a little behind and the car ahead is in sight." }],
+              [{ "zh": "氮气", "en": "Nitro" }, { "zh": "立刻放一罐氮气。", "en": "Fires one nitro at once." }, { "zh": "出弯后的直道上，叠在小喷后面打双喷。", "en": "On a straight after a corner, behind a jet for a double jet." }]
+            ]
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "各名次拿到每件道具的概率", "en": "Odds of each item by position" },
+            "head": [{ "zh": "名次", "en": "Position" }, { "zh": "导弹", "en": "Missile" }, { "zh": "氮气", "en": "Nitro" }, { "zh": "磁铁", "en": "Magnet" }, { "zh": "香蕉皮", "en": "Banana" }, { "zh": "天使", "en": "Angel" }],
+            "rows": [
+              [{ "zh": "第 1 名", "en": "1st" }, { "zh": "10%", "en": "10%" }, { "zh": "20%", "en": "20%" }, { "zh": "5%", "en": "5%" }, { "zh": "35%", "en": "35%" }, { "zh": "30%", "en": "30%" }],
+              [{ "zh": "第 2 到 4 名", "en": "2nd to 4th" }, { "zh": "25%", "en": "25%" }, { "zh": "25%", "en": "25%" }, { "zh": "15%", "en": "15%" }, { "zh": "20%", "en": "20%" }, { "zh": "15%", "en": "15%" }],
+              [{ "zh": "第 5、6 名", "en": "5th and 6th" }, { "zh": "32%", "en": "32%" }, { "zh": "30%", "en": "30%" }, { "zh": "25%", "en": "25%" }, { "zh": "3%", "en": "3%" }, { "zh": "10%", "en": "10%" }]
+            ]
+          }
+        },
+        { "p": { "zh": "领跑的人多半拿到防守用的香蕉皮和天使，垫底的多半拿到追赶用的导弹、氮气和磁铁。所以落后时别省着道具，领跑时把香蕉皮留在身后的弯口。", "en": "The leader mostly draws bananas and angels to defend. The last cars mostly draw missiles, nitro, and magnets to catch up. So spend freely from behind, and drop your bananas at the corner behind you when you lead." } }
+      ]
+    },
+    {
+      "id": "rivals",
+      "h2": { "zh": "电脑车手与成绩单", "en": "Computer drivers and the results sheet" },
+      "blocks": [
+        { "p": { "zh": "除你之外的五辆车是电脑，车手从八位里随机抽：小橘子、秋名山车神、漂移少女、氮气小王子、风之子、夜の车神、闪电旋风、小飞侠。他们的车漆不会和你重复。", "en": "The five cars beside you are computer driven, drawn at random from eight drivers: Tangerine, Akina Ace, Drift Girl, Nitro Prince, Windrider, Night King, Lightning Cyclone, and Dash Kid. Their paint schemes never match yours." } },
+        { "p": { "zh": "三档对手的差别在车速和过弯。新手档的电脑比你慢，熟练档和你接近，车神档的极速比你不带加速时还高，要靠小喷和氮气才追得上。", "en": "The three skill levels differ in speed and cornering. Rookie rivals are slower than you. Skilled rivals match you. Ace rivals have a higher top speed than your car without a boost, so it takes jets and nitro to keep up." } },
+        { "p": { "zh": "成绩单分三块：名次和星、本局统计、全体车手表。统计有七项：漂移、小喷、完美小喷、双喷、氮气、最高时速和碰撞。「漂移」数的是起漂次数，「小喷」把落地喷也算在内，「碰撞」只记撞护栏撞得重的那几下，和别的车蹭碰、被导弹打中都不算。", "en": "The results sheet has three parts: your place and stars, your stats for the race, and the table of all drivers. The seven stats are drifts, jets, perfect jets, double jets, nitros, top speed, and crashes. Drifts counts the drifts you started. Jets includes landing boosts. Crashes counts only hard hits on the guardrail. Touching another car or taking a missile does not count." } },
+        { "p": { "zh": "车手表列出每辆车的名次、总时间和最佳单圈。没跑完的显示「未完成」加进度百分比。", "en": "The driver table lists each car's place, total time, and best lap. A car that did not finish shows DNF with the percentage of the race it completed." } }
+      ]
+    },
+    {
+      "id": "tips",
+      "h2": { "zh": "技巧", "en": "Tips" },
+      "blocks": [
+        {
+          "ul": [
+            { "zh": "小喷要重新按一下才出。一直按着 <kbd>↑</kbd> 不算，松开再点，或者不松油门、直接点 <kbd>W</kbd>。", "en": "A jet needs a fresh key press. Holding <kbd>↑</kbd> does nothing. Let go and tap again, or keep the throttle down and tap <kbd>W</kbd>." },
+            { "zh": "漂移超过 0.22 秒再松开，才留得下小喷的机会。轻点一下 <kbd>Shift</kbd> 是白甩。", "en": "Hold a drift for more than 0.22 seconds before you let go, or no jet window opens. A quick tap of <kbd>Shift</kbd> is a wasted slide." },
+            { "zh": "漂移中撞上护栏，这次小喷就没了。入弯早一点，把漂移收在离护栏远的地方。", "en": "Hit the guardrail during a drift and that jet is gone. Turn in a little earlier and finish the drift well clear of the rail." },
+            { "zh": "两罐氮气存满后集气条停在满格。用掉一罐以后再漂一下，满格立刻换成新的一罐。", "en": "With two nitros banked the gauge stops at full. Spend one, drift again, and the full gauge turns into a new nitro at once." },
+            { "zh": "氮气快结束时点出小喷，会把氮气再延长 0.3 秒。", "en": "Jet as a nitro is about to end and the nitro gains 0.3 seconds more." },
+            { "zh": "沙漠遗迹有沙丘跳台。腾空超过 0.3 秒后，落地 0.45 秒内点油门就是落地喷。", "en": "Pharaoh Ruins has a dune jump. After more than 0.3 seconds in the air, a throttle tap within 0.45 seconds of touchdown is a landing boost." },
+            { "zh": "道具模式的第三颗星要碰撞不超过 3 次，而碰撞只算撞护栏。少蹭墙，比躲开车堆有用。", "en": "The third star in Item Battle asks for at most 3 crashes, and only guardrail hits count. Keep off the rail. That matters more than avoiding the pack." },
+            { "zh": "卡住或者被导弹打晕了，按 <kbd>R</kbd>：车回到赛道中线附近、朝向正前方，速度重置为大约 43 km/h，圈数和存着的氮气都保留。", "en": "Stuck or spun out, press <kbd>R</kbd>. The car returns to a point near the centre of the track, facing forward, at about 43 km/h. Your laps and banked nitros are kept." },
+            { "zh": "落后时电脑会替你慢下来一点。守住漂移和小喷的节奏，差距会自己缩小。", "en": "Rivals ahead slow down a little for you. Keep the drift and jet rhythm and the gap closes on its own." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "h2": { "zh": "纪录与进度", "en": "Records and progress" },
+      "blocks": [
+        { "p": { "zh": "计时赛里跑出的最快一圈会被录下来。下一次在这条赛道跑计时赛，它会变成一辆半透明的浅蓝色幽灵车，照着那一圈的路线和你跑。幽灵车只是影像，碰不到你。跑出更快的一圈，幽灵就会换成新的。", "en": "Time Attack records your fastest lap. The next time you race Time Attack on that track, the lap returns as a translucent, pale-blue ghost car that follows that lap. The ghost is an image and cannot touch you. Set a faster lap and the ghost is replaced." } },
+        { "p": { "zh": "菜单里选中计时赛时，会显示这条赛道已有的最佳单圈和最佳完赛时间。这些纪录、你的设置和每条赛道的星级都存在你这个浏览器里，不上传，换浏览器或清除网站数据就没了。", "en": "With Time Attack selected, the menu shows the best lap and best race time already stored for that track. These records, your settings, and the stars of each track are stored in your own browser. Nothing is uploaded. A different browser or cleared site data starts empty." } },
+        { "p": { "zh": "游戏没有账号、排行榜和内购。", "en": "The game has no account, no leaderboard, and nothing to buy." } }
+      ]
+    }
+  ],
+  "faq": {
+    "h2": { "zh": "常见问题", "en": "Questions" },
+    "items": [
+      { "q": { "zh": "手机上能玩吗？", "en": "Can I play on a phone?" }, "a": { "zh": "能。屏幕下方有虚拟按键：左下是 ◀ ▶ 和「刹」，右下是「漂移」「氮气」「小喷」「换位」。手机上不用按油门，比赛一开始就自动加速。", "en": "Yes. Virtual keys sit at the bottom of the screen: left, right, and brake at the bottom left, and drift, nitro, jet, and swap at the bottom right. There is no throttle key. The car accelerates on its own once the race starts." } },
+      { "q": { "zh": "要下载或注册吗？", "en": "Do I need to download or sign up?" }, "a": { "zh": "都不用。整个游戏就跑在这个网页里，没有安装，没有登录，也没有内购。", "en": "Neither. The whole game runs in this web page. No install, no login, and nothing to buy." } },
+      { "q": { "zh": "小喷怎么按不出来？", "en": "Why will a jet not come out?" }, "a": { "zh": "常见原因有四个。漂移不到 0.22 秒就松开了；漂移中撞了护栏；按晚了，回正后超过半秒；或者只是一直按着油门，没有重新点。要在松开 <kbd>Shift</kbd>、车身回正后的半秒内点一下 <kbd>↑</kbd> 或 <kbd>W</kbd>。", "en": "There are four common causes. You released the drift before 0.22 seconds. You hit the guardrail during the drift. You tapped more than half a second after the car straightened. Or you only held the throttle down and never tapped again. Tap <kbd>↑</kbd> or <kbd>W</kbd> within half a second after you release <kbd>Shift</kbd> and the car straightens." } },
+      { "q": { "zh": "集气条停在满格不动是怎么回事？", "en": "Why does the charge bar sit full and stop moving?" }, "a": { "zh": "你手里已经存了两罐氮气。先用掉一罐，再漂移就会继续涨。", "en": "You already hold two nitros. Spend one and the next drift charges the gauge again." } },
+      { "q": { "zh": "道具模式里为什么没有集气条？", "en": "Why is there no charge bar in Item Battle?" }, "a": { "zh": "道具模式的氮气只从道具箱里来，漂移不集气，所以集气条收起。想靠漂移攒氮气，请玩竞速模式或计时赛。", "en": "In Item Battle nitro comes from item boxes only. Drifting does not charge, so the gauge is put away. Play Speed Race or Time Attack to bank nitro by drifting." } },
+      { "q": { "zh": "计时赛里的另一辆车是谁？", "en": "Who is the other car in Time Attack?" }, "a": { "zh": "是你自己。那是你最佳单圈留下的幽灵车，碰不到你，只用来看对照。", "en": "It is you. It is the ghost of your own best lap. It cannot touch you and is there for comparison." } },
+      { "q": { "zh": "对手太快追不上怎么办？", "en": "What if the rivals are too fast?" }, "a": { "zh": "把对手水平调到新手。电脑还有一点追赶机制，你落后时它们会慢下来一些。", "en": "Set the opponent skill to Rookie. The computer cars also have a catch-up rule, so they slow down a little when you are behind." } }
+    ]
+  },
+  "info": {
+    "h2": { "zh": "游戏信息", "en": "About the game" },
+    "rows": [
+      [{ "zh": "类型", "en": "Genre" }, { "zh": "街机漂移竞速，单机", "en": "Arcade drift racing, single player" }],
+      [{ "zh": "平台", "en": "Platform" }, { "zh": "浏览器（电脑和手机）", "en": "Browser (computer and phone)" }],
+      [{ "zh": "费用", "en": "Cost" }, { "zh": "免费，无内购", "en": "Free, nothing to buy" }],
+      [{ "zh": "账号", "en": "Account" }, { "zh": "不需要", "en": "Not needed" }],
+      [{ "zh": "赛道", "en": "Tracks" }, { "zh": "4 条：夜城、爱琴海岸、沙漠遗迹、雪原飞驰", "en": "4: Night City, Aegean Coast, Pharaoh Ruins, Snow Rush" }],
+      [{ "zh": "模式", "en": "Modes" }, { "zh": "竞速、道具、计时赛", "en": "Speed Race, Item Battle, Time Attack" }],
+      [{ "zh": "圈数", "en": "Laps" }, { "zh": "1、2、3、5 圈可选", "en": "1, 2, 3, or 5" }],
+      [{ "zh": "对手水平", "en": "Opponent skill" }, { "zh": "新手、熟练、车神", "en": "Rookie, Skilled, Ace" }],
+      [{ "zh": "操作设备", "en": "Controls" }, { "zh": "键盘，或触屏", "en": "Keyboard or touch screen" }],
+      [{ "zh": "进度保存", "en": "Progress" }, { "zh": "纪录、设置和星级保存在浏览器本地", "en": "Records, settings, and stars are kept in the browser" }],
+      [{ "zh": "联网", "en": "Network" }, { "zh": "需要联网打开页面；比赛在本地运行，游戏中不上传数据", "en": "A connection is needed to open the page. The race runs on your device and sends no data" }],
+      [{ "zh": "技术", "en": "Technology" }, { "zh": "three.js，WebGL；模型、贴图、音乐都由程序实时生成", "en": "three.js over WebGL. Models, textures, and music are generated at run time" }]
+    ]
+  }
+}

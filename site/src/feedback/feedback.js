@@ -34,9 +34,17 @@ const GAMES = {
     field: "#123a72", ink: "#f4f8ff", btn: "#ff5a1f", btnInk: "#1a0a04",
     entry: { intro: "#clinks", introStyle: "icon" },
   },
+  "heroes-rise": {
+    zh: "英雄崛起", en: "Heroes Rise", scheme: "dark",
+    field: "#060a18", ink: "#e8ddc8", btn: "#f3cf85", btnInk: "#14100a",
+    entry: { intro: ".crawl-links" },
+  },
 };
 
 const REPO = "jibuji/game-lab";
+// Links into the repository are shown only while it is public: an anonymous
+// visitor gets a 404 from a private repository.
+const REPO_PUBLIC = true;
 const API = "/api/feedback";
 const MAX_LEN = 2000;
 
@@ -247,8 +255,21 @@ function mount(game) {
   root.innerHTML = `<style></style>`;
   const style = root.querySelector("style");
 
-  const t = () => STRINGS[currentLocale()];
-  const gameName = () => game[currentLocale()] || game.en;
+  let attrReady = false;
+  const activeLocale = () => {
+    let saved = null;
+    try { saved = localStorage.getItem("gl.locale"); } catch {}
+    if (saved === "zh" || saved === "en") return saved;
+    if (attrReady) {
+      const doc = document.documentElement;
+      const attr = (doc && (doc.dataset.locale || doc.lang)) || "";
+      if (/^zh\b|^zh-/i.test(attr)) return "zh";
+      if (/^en\b|^en-/i.test(attr)) return "en";
+    }
+    return currentLocale();
+  };
+  const t = () => STRINGS[activeLocale()];
+  const gameName = () => game[activeLocale()] || game.en;
 
   style.textContent = CSS +
     `:host { --f:${game.field}; --i:${game.ink}; --b:${game.btn}; --bi:${game.btnInk}; }`;
@@ -262,7 +283,19 @@ function mount(game) {
   root.appendChild(badge);
   document.body.appendChild(host);
 
+  let syncEntry = null;
   addIntroEntry(game);
+
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => {
+      attrReady = true;
+      badge.setAttribute("aria-label", t().badge);
+      if (syncEntry) syncEntry();
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang", "data-locale"],
+    });
+  }
 
   let panel = null;
   let body = null;
@@ -287,10 +320,17 @@ function mount(game) {
       a.setAttribute("aria-label", t().badge);
       a.setAttribute("title", t().badge);
       a.innerHTML = bubbleSvg(24);
+      syncEntry = () => {
+        a.setAttribute("aria-label", t().badge);
+        a.setAttribute("title", t().badge);
+      };
     } else if (g.entry.introStyle === "icon-link") {
       a.innerHTML = bubbleSvg(16) + `<span>${t().badge}</span>`;
+      const span = a.querySelector("span");
+      syncEntry = () => { if (span) span.textContent = t().badge; };
     } else {
       a.textContent = t().badge;
+      syncEntry = () => { a.textContent = t().badge; };
     }
     row.appendChild(a);
   }
@@ -306,6 +346,11 @@ function mount(game) {
     a.style.cursor = "pointer";
     hub.after(a);
     nudgeAsideClonedFixedPill(hub, a);
+    syncEntry = () => {
+      a.textContent = t().badge;
+      nudgeAsideClonedFixedPill(hub, a);
+      requestAnimationFrame(() => nudgeAsideClonedFixedPill(hub, a));
+    };
     a.addEventListener("click", (e) => { e.preventDefault(); open(a); });
   }
 
@@ -398,7 +443,7 @@ function mount(game) {
     body.innerHTML = `
       <div class="alt">
         <p class="big">${s.done}</p>
-        <p class="link"><a href="${data.url}" target="_blank" rel="noopener noreferrer">${s.viewIssue} #${data.number}</a></p>
+        ${REPO_PUBLIC ? `<p class="link"><a href="${data.url}" target="_blank" rel="noopener noreferrer">${s.viewIssue} #${data.number}</a></p>` : ""}
         <button type="button" class="ghost again">${s.again}</button>
       </div>`;
     body.querySelector(".again").addEventListener("click", () => {
@@ -415,7 +460,7 @@ function mount(game) {
         <p>${s[key]}</p>
         <div class="row">
           <button type="button" class="cp">${s.copy}</button>
-          <a href="${fallback}" target="_blank" rel="noopener noreferrer">${s.openGithub}</a>
+          ${REPO_PUBLIC ? `<a href="${fallback}" target="_blank" rel="noopener noreferrer">${s.openGithub}</a>` : ""}
         </div>
         <button type="button" class="ghost back">${s.back}</button>
       </div>`;
