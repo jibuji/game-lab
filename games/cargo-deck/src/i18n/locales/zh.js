@@ -163,7 +163,7 @@ export default {
   'toast.equipped': '已更换为 {w}',
   'toast.onRespawn': '复活后使用 {w}',
 
-  'tip.crouchjump': '小提示：蹲下再跳（蹲跳）可以跳得更高，踩着木箱就能爬上对面集装箱的二楼。',
+  'tip.crouchjump': '小提示：跳起后在空中按下蹲（收腿）能跳得更高，踩着木箱就能爬上对面集装箱的二楼。',
 
   // 触屏按钮（风格照旧：单字按钮）
   'touch.fire': '开火',

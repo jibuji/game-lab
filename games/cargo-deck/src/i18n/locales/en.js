@@ -164,7 +164,7 @@ export default {
   'toast.equipped': 'Switched to {w}',
   'toast.onRespawn': 'Will use {w} on respawn',
 
-  'tip.crouchjump': 'Tip: crouch before you jump (crouch-jump) for extra height — hop on the wooden crates to climb onto the containers.',
+  'tip.crouchjump': 'Tip: jump, then crouch in mid-air (crouch-jump) for extra height — hop on the wooden crates to climb onto the containers.',
 
   // Touch buttons.
   'touch.fire': 'FIRE',

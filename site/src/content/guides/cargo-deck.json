@@ -59,7 +59,7 @@
         { "h3": { "zh": "武器槽", "en": "Weapon slots" } },
         { "p": { "zh": "主武器自己选，手枪、军刀和手雷自动配备。步枪连射时先准后飘：头几发很准，之后准星上跳、左右摆动，停下来才恢复。狙击枪只有开镜才准。", "en": "You choose your primary. The pistol, the knife, and the grenade come with you. Rifles are accurate first and drift later: the first shots land, then the crosshair climbs and sways until you stop. The sniper rifle is accurate only through its scope." } },
         { "h3": { "zh": "设置", "en": "Settings" } },
-        { "p": { "zh": "开局前可以调画质、灵敏度、视野和音量，也可以选白天或黄昏。改画质会重新加载页面。帧率吃紧时，在暂停菜单里把画质调到均衡或流畅。", "en": "Before the match you can set quality, sensitivity, field of view, and volume, and choose day or dusk. Changing quality reloads the page. If the frame rate drops, set Quality to Balanced or Performance in the pause menu." } }
+        { "p": { "zh": "开局前可以调画质、灵敏度、视野和音量，也可以选白天或黄昏。改画质会重新加载页面。帧率吃紧时，回到主菜单把画质调到均衡或流畅。", "en": "Before the match you can set quality, sensitivity, field of view, and volume, and choose day or dusk. Changing quality reloads the page. If the frame rate drops, go back to the main menu and set Quality to Balanced or Performance." } }
       ]
     },
     {
@@ -102,7 +102,7 @@
                 { "zh": "狙击枪，栓动", "en": "Sniper rifle, bolt action" },
                 { "zh": "118", "en": "118" },
                 { "zh": "2.2 倍", "en": "2.2x" },
-                { "zh": "拉栓 1.35 秒一发", "en": "One round per 1.35 s bolt cycle" },
+                { "zh": "拉栓 1.35 秒", "en": "1.35 s bolt cycle" },
                 { "zh": "5 / 20", "en": "5 / 20" },
                 { "zh": "3.5 秒", "en": "3.5 s" }
               ],
@@ -145,7 +145,7 @@
             ]
           }
         },
-        { "p": { "zh": "AWM 打身体一发是 118 点伤害，隔着满护甲也有 112 点，超过任何人的 100 点生命，所以一枪致命。它可以开镜，但拉栓慢，子弹少，适合守着长通道。AK-47 伤害最高，后座也最大。M4A1 射速更快、后座更小。MP5 射速最快，是主武器里拿着跑得最快的，但伤害随距离掉得最多，适合近距离。", "en": "The AWM deals 118 damage to the body, 112 even through full armour, more than anyone's 100 health, so one shot kills. It has a scope, but it cycles slowly and carries little ammunition. Use it to hold a long lane. The AK-47 has the highest damage and the largest recoil. The M4A1 fires faster with less recoil. The MP5 fires fastest and is the quickest primary weapon to run with, but its damage falls off most with distance. Use it up close." } }
+        { "p": { "zh": "AWM 打身体一发是 118 点伤害，隔着满护甲也有 112 点，超过任何人的 100 点生命，所以一枪致命。它可以开镜，但拉栓慢，子弹少，适合守着长通道。步枪里 AK-47 伤害最高，后座也最大。M4A1 射速更快、后座更小。MP5 射速最快，是主武器里拿着跑得最快的，但伤害随距离掉得最多，适合近距离。", "en": "The AWM deals 118 damage to the body, 112 even through full armour, more than anyone's 100 health, so one shot kills. It has a scope, but it cycles slowly and carries little ammunition. Use it to hold a long lane. Among the rifles, the AK-47 has the highest damage and the largest recoil. The M4A1 fires faster with less recoil. The MP5 fires fastest and is the quickest primary weapon to run with, but its damage falls off most with distance. Use it up close." } }
       ]
     },
     {
@@ -161,7 +161,7 @@
               [{ "zh": "中路 V 字集装箱", "en": "The V of containers" }, { "zh": "主战场。斜放的集装箱在中路围出一块空地，两边都能打到中间。贴着箱体侧面走。", "en": "The main battlefield. The angled containers enclose an open space in the middle that both sides can shoot into. Stay against the sides of the containers." }],
               [{ "zh": "两条管道", "en": "The two pipes" }, { "zh": "单向通道，只能从己方出生点那头进入。从管道出去可以绕到对手的侧面。", "en": "One-way routes. You can only enter from your own spawn's end. Coming out of a pipe puts you on the enemy's flank." }],
               [{ "zh": "管道顶上的二楼", "en": "The upper level above the pipes" }, { "zh": "架枪的位置，正对中路。谁先抢住二楼和管道口，谁就握住整条中路的主动权。", "en": "A firing position that looks straight down the middle. The team that holds the upper level and the pipe exits controls the whole centre." }],
-              [{ "zh": "两侧的箱堆", "en": "The crate stacks" }, { "zh": "可以踩着木箱爬上集装箱的二楼。先蹲下再跳，跳得更高。", "en": "Hop on the wooden crates to climb onto the containers. Crouch before you jump to jump higher." }]
+              [{ "zh": "两侧的箱堆", "en": "The crate stacks" }, { "zh": "可以踩着木箱爬上集装箱的二楼。跳起后在空中按下蹲收腿，能上更高的箱子。", "en": "Hop on the wooden crates to climb onto the containers. Jump first, then crouch in mid-air to tuck your legs and reach higher." }]
             ]
           }
         },
@@ -175,7 +175,7 @@
         {
           "ul": [
             { "zh": "步枪要点射。前三四发最准，之后准星上跳。打几发停一下，再打几发，比一直按住更容易爆头。", "en": "Fire rifles in bursts. The first three or four shots are the accurate ones. Shoot a few, pause, shoot a few. That lands more headshots than holding the button down." },
-            { "zh": "蹲下更准。蹲着时枪的散布更小，后座也更好压。远距离对枪时先蹲下。", "en": "Crouch to aim better. Your shots spread less and the recoil is easier to control when crouched. Crouch first in a long-range duel." },
+            { "zh": "蹲下更准。蹲着时枪的散布更小，移动也没有脚步声。远距离对枪时先蹲下。", "en": "Crouch to aim better. Your shots spread less when crouched, and you make no footsteps. Crouch first in a long-range duel." },
             { "zh": "移动时打不准。枪在移动中散布大得多，跳在空中更糟。开枪前停一步。", "en": "You cannot shoot straight on the move. Shots spread far more while you walk, and worse in the air. Stop for a step before you fire." },
             { "zh": "出生保护不是让你在出生点对枪的。一开火就没了，走出船舱、找好掩体再开枪。", "en": "Spawn protection is not for dueling at the spawn. It ends when you fire. Leave the cabin, find cover, then shoot." },
             { "zh": "手雷每条命一颗，往交火最密的箱子后面扔。", "en": "You get one grenade per life. Throw it behind the crates where the fighting is thickest." },
