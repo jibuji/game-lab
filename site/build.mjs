@@ -256,7 +256,8 @@ for (const f of ["_headers", "_redirects", "robots.txt"]) {
 // (this script + ads.config.json rewrite the hub head), a game page is the
 // game tree plus the build-time injections (this script and the feedback
 // widget, site/src/feedback/feedback.js, both part of every built game
-// page). No git answer (shallow clone, untracked files) drops the tag for
+// page), and a content page is its own JSON plus the renderer, the sheet and
+// this script — so editing one guide dates only that guide, not all twelve. No git answer (shallow clone, untracked files) drops the tag for
 // that entry — lastmod is optional in the sitemap protocol, and a wrong
 // date is worse than none.
 // Clean URLs: Cloudflare Pages answers /about.html with a 308 to /about, so
@@ -280,8 +281,16 @@ const CONTENT_PAGES = new Set(["https://tot.hk/about", "https://tot.hk/contact",
         paths = [`games/${game[1]}`, "site/build.mjs", "site/src/feedback/feedback.js"];
       } else if (loc === "https://tot.hk/privacy") {
         paths = ["site/privacy.html", "site/build.mjs"];
-      } else if (loc.startsWith("https://tot.hk/guides/") || CONTENT_PAGES.has(loc)) {
-        paths = ["site/src/content", "site/build.mjs"];
+      } else if (loc === "https://tot.hk/guides/") {
+        // The index quotes every guide's title and description.
+        paths = ["site/src/content/guides", "site/src/content/render.mjs", "site/src/content/page.css", "site/build.mjs"];
+      } else if (loc.startsWith("https://tot.hk/guides/")) {
+        const slug = (loc.match(/^https:\/\/tot\.hk\/guides\/([^/]+)\/$/) || [])[1];
+        paths = slug
+          ? [`site/src/content/guides/${slug}.json`, "site/src/content/render.mjs", "site/src/content/page.css", "site/build.mjs"]
+          : ["site/src/content", "site/build.mjs"];
+      } else if (CONTENT_PAGES.has(loc)) {
+        paths = [`site/src/content/${loc.split("/").pop()}.json`, "site/src/content/render.mjs", "site/src/content/page.css", "site/build.mjs"];
       } else {
         if (loc !== "https://tot.hk/") console.warn(`sitemap: unrecognized loc ${loc}, using hub sources`);
         paths = ["site/index.html", "site/media", "site/build.mjs", "site/src/ads.config.json"];
@@ -372,16 +381,20 @@ for (const row of renderContent({ contentDir: path.join(HERE, "src", "content"),
     path.join(fbOut, "feedback.js"),
   );
   const tag = `<script type="module" src="/feedback/feedback.js"></script>`;
-  // The back-to-hub chip is authored zh in the game sources; this swap makes
-  // it English for English players on deployed pages. Same locale resolution
-  // as the hub (gl.locale -> first navigator.languages tag, zh* -> zh -> en);
-  // zh is the authored default, so only "en" rewrites. pelican-bike's anchor
-  // text differs (返回 game-lab 首页), so the match skips it and its own
-  // data-i18n translation stands. zombie-attack's anchor does match; its own
-  // i18n re-writes the same string later, so the label here must stay equal
-  // to zombie-attack's `seo.hub` en string or players see a visible swap.
-  // The same pass names the guide link (injected below) in English.
-  const hubLink = `<script data-gl="hub-link">(function(){try{var s=localStorage.getItem("gl.locale");if(s!=="zh"&&s!=="en"){var t=(navigator.languages&&navigator.languages[0])||navigator.language||"";s=/^zh/i.test(t)?"zh":"en"}if(s!=="en")return;var a=document.querySelectorAll('a[href="https://tot.hk/"]');for(var i=0;i<a.length;i++)if(a[i].textContent.trim()==="返回 game-lab")a[i].textContent="Back to game-lab";var g=document.querySelectorAll('a[data-gl="guide"]');for(var j=0;j<g.length;j++)g[j].textContent="Full guide"}catch(e){}})();</script>`;
+  // The back-to-hub chip is authored zh in the game sources; this swap names
+  // it in English for English players on deployed pages, and back to Chinese
+  // when the player switches language inside the game — the games repaint
+  // live and set <html> lang/data-locale, so a MutationObserver re-runs the
+  // swap instead of freezing the load-time locale. Same locale resolution as
+  // the hub (gl.locale -> first navigator.languages tag, zh* -> zh -> en).
+  // The hub match is exact both ways and skips anchors a game localizes
+  // itself (data-i18n): pelican-bike's intro.hub is exactly "Back to
+  // game-lab" in English, so an unguarded en->zh pass would strip its 首页. zombie-attack's anchor does match; its
+  // own i18n re-writes the same string later, so the label here must stay
+  // equal to zombie-attack's `seo.hub` en string or players see a visible
+  // swap. The same pass names the guide link (injected below); no game's
+  // i18n owns it, so the swap is unconditional.
+  const hubLink = `<script data-gl="hub-link">(function(){try{var ZH="返回 game-lab",EN="Back to game-lab";function loc(){var s=null;try{s=localStorage.getItem("gl.locale")}catch(e){}if(s!=="zh"&&s!=="en"){var t=(navigator.languages&&navigator.languages[0])||navigator.language||"";s=/^zh/i.test(t)?"zh":"en"}return s}function swap(){var en=loc()==="en";var a=document.querySelectorAll('a[href="https://tot.hk/"]:not([data-i18n])');for(var i=0;i<a.length;i++){var x=a[i].textContent.trim();if(en&&x===ZH)a[i].textContent=EN;else if(!en&&x===EN)a[i].textContent=ZH}var g=document.querySelectorAll('a[data-gl="guide"]');for(var j=0;j<g.length;j++)g[j].textContent=en?"Full guide":"完整攻略"}swap();if(typeof MutationObserver!=="undefined")new MutationObserver(swap).observe(document.documentElement,{attributes:true,attributeFilter:["lang","data-locale"]})}catch(e){}})();</script>`;
   // Every game page links its guide from the intro card, beside the hub link.
   // Three anchors, tried in turn: the card's hub link by id (five games), the
   // same link marked data-i18n="seo.hub" (drift-circuit), or the first hub
@@ -393,7 +406,7 @@ for (const row of renderContent({ contentDir: path.join(HERE, "src", "content"),
     /<a\b[^>]*\bdata-i18n="seo\.hub"[^>]*>[\s\S]*?<\/a>/,
     /<a\b(?![^>]*position:fixed)[^>]*href="https:\/\/tot\.hk\/"[^>]*>[\s\S]*?<\/a>/,
   ];
-  const guideLink = (name) => `<a data-gl="guide" href="/guides/${name}/" style="color:inherit">完整攻略</a>`;
+  const guideLink = (name) => `<a data-gl="guide" href="/guides/${name}/">完整攻略</a>`;
   let injected = 0;
   const gamesDir = path.join(OUT, "games");
   if (fs.existsSync(gamesDir)) {
@@ -445,9 +458,9 @@ const injectAdSense = () => {
   // the boot window (three.js alone was 3.5 s of a 76 s cold boot on a slow link).
   // The request still fires and the slot still fills — only its priority changes.
   const snippet = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}" crossorigin="anonymous" fetchpriority="low"></script>`;
-  // The hub and every game page carry ads, and so does each guide page: they
-  // are the site's reading pages. 404.html, privacy.html and the about /
-  // contact / terms pages carry none.
+  // The hub and every game page carry ads, and so does each per-game guide
+  // page: they are the site's reading pages. 404.html, privacy.html, the
+  // about / contact / terms pages and the guide index carry none.
   const guidesDir = path.join(OUT, "guides");
   const targets = [
     path.join(OUT, "index.html"),
