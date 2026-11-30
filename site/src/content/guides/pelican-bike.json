@@ -33,7 +33,7 @@
               [{ "zh": "按车铃", "en": "Ring the bell" }, { "zh": "<kbd>B</kbd>。点一下单车也行", "en": "<kbd>B</kbd>. A click on the bike works too" }, { "zh": "右下的 🔔", "en": "🔔 at the bottom right" }],
               [{ "zh": "鹈鹕大叫", "en": "Pelican honk" }, { "zh": "<kbd>H</kbd>。点一下鹈鹕也行", "en": "<kbd>H</kbd>. A click on the pelican works too" }, { "zh": "没有按键，点一下鹈鹕", "en": "No key. Tap the pelican" }],
               [{ "zh": "切换镜头", "en": "Switch camera" }, { "zh": "<kbd>C</kbd>", "en": "<kbd>C</kbd>" }, { "zh": "画面上方的镜头按钮", "en": "The camera buttons above the scene" }],
-              [{ "zh": "时间快进 3 小时", "en": "Skip 3 hours" }, { "zh": "<kbd>N</kbd>", "en": "<kbd>N</kbd>" }, { "zh": "没有对应按键", "en": "No key for this" }],
+              [{ "zh": "时间快进 3 小时", "en": "Skip 3 hours" }, { "zh": "<kbd>N</kbd>", "en": "<kbd>N</kbd>" }, { "zh": "没有专用按钮；可在 ⚙️ 参数面板调时刻", "en": "No dedicated button; set the time in the ⚙️ settings panel" }],
               [{ "zh": "手动换挡", "en": "Shift by hand" }, { "zh": "<kbd>Q</kbd> <kbd>E</kbd>", "en": "<kbd>Q</kbd> <kbd>E</kbd>" }, { "zh": "没有对应按键", "en": "No key for this" }],
               [{ "zh": "音乐开关", "en": "Music on or off" }, { "zh": "<kbd>M</kbd>", "en": "<kbd>M</kbd>" }, { "zh": "上方的 🎵 按钮", "en": "The 🎵 button at the top" }],
               [{ "zh": "截图", "en": "Screenshot" }, { "zh": "<kbd>K</kbd>", "en": "<kbd>K</kbd>" }, { "zh": "上方的 📸 按钮", "en": "The 📸 button at the top" }],
@@ -87,7 +87,7 @@
       "h2": { "zh": "昼夜、镜头和场景里的小互动", "en": "Day and night, cameras, and little surprises" },
       "blocks": [
         { "h3": { "zh": "昼夜", "en": "Day and night" } },
-        { "p": { "zh": "一开场是傍晚 17 点 21 分。点开始以后时间才开始流动，默认速度下一整天只要 16 分钟：从黄昏进入夜晚，月亮和星星出来，路灯亮起，然后再回到白天。按 <kbd>N</kbd> 一次快进 3 小时，拖动时刻滑块可以直接跳到任意时刻，旁边的 ⏯ 按钮暂停时间流动。", "en": "The ride opens at 17:21 in the evening. Time moves only after you start. At the default rate a full day takes 16 minutes: dusk turns to night, the moon and stars come out, the street lamps light up, and day returns. Press <kbd>N</kbd> to skip 3 hours, drag the time-of-day slider to any hour, or use the ⏯ button beside it to stop time." } },
+        { "p": { "zh": "一开场是傍晚 17 点 21 分。点开始以后时间才开始流动，默认速度下一整天只要 16 分钟：从黄昏进入夜晚，月亮和星星出来，路灯亮起，然后再回到白天。电脑上按 <kbd>N</kbd> 一次快进 3 小时；宽屏可以拖动时刻滑块直接跳到任意时刻，旁边的 ⏯ 按钮暂停时间流动。窄屏会收起滑块，但可以打开 ⚙️ 参数面板调整时刻。", "en": "The ride opens at 17:21 in the evening. Time moves only after you start. At the default rate a full day takes 16 minutes: dusk turns to night, the moon and stars come out, the street lamps light up, and day returns. On a keyboard, press <kbd>N</kbd> to skip 3 hours. On a wide screen, drag the time-of-day slider to any hour or use the ⏯ button beside it to stop time. Narrow screens hide the slider, but the ⚙️ settings panel can still set the time." } },
         { "h3": { "zh": "五种镜头", "en": "Five cameras" } },
         { "p": { "zh": "<kbd>C</kbd> 在五种镜头之间轮换：自由环绕、追随、侧面跟拍、电影运镜、鹈鹕视角。电影运镜每隔几秒自动换一个机位。鹈鹕视角是从鹈鹕头上往前看。开始骑行后默认是自由环绕。", "en": "Press <kbd>C</kbd> to cycle five cameras: free orbit, chase, side view, cinematic, and pelican POV. The cinematic view cuts to a new shot every few seconds. The POV looks forward from the pelican's head. Free orbit is the default once you start." } },
         { "h3": { "zh": "场景里的小互动", "en": "Little surprises in the scene" } },
@@ -166,7 +166,7 @@
       { "q": { "zh": "连击为什么掉了？", "en": "Why did my combo drop?" }, "a": { "zh": "两种情况：你所在车道上的鱼从嘴边溜过去了，或者 100 米没有抓到鱼。分数不会扣，只是倍率回到 ×1。", "en": "Two causes. A fish in your lane slipped past the beak, or you rode 100 m without a catch. No points are lost. The multiplier only returns to ×1." } },
       { "q": { "zh": "刷新以后分数还在吗？", "en": "Does my score survive a reload?" }, "a": { "zh": "不在。游戏不保存进度，分数、成就和参数一刷新就清零，只有语言选择会记住。", "en": "No. The game saves no progress. A reload clears the score, the achievements, and the settings. Only the language choice is kept." } },
       { "q": { "zh": "为什么抬着前轮时车速上不去？", "en": "Why does the speed stall during a wheelie?" }, "a": { "zh": "抬前轮的时候加速几乎不起作用，这是游戏有意的设计。想加速，先放下前轮。", "en": "Speeding up barely works while the front wheel is up. The game is built that way. Put the wheel down first to go faster." } },
-      { "q": { "zh": "怎么看到星空？", "en": "How do I see the starry sky?" }, "a": { "zh": "拖动时刻滑块到夜里，或者按 <kbd>N</kbd>，每按一次快进 3 小时。开场时间是 17:21，正是黄昏，等几分钟天就黑了。", "en": "Drag the time-of-day slider into the night, or press <kbd>N</kbd> to skip 3 hours at a time. The ride opens at 17:21 at dusk, and it gets dark after a few minutes." } }
+      { "q": { "zh": "怎么看到星空？", "en": "How do I see the starry sky?" }, "a": { "zh": "宽屏可以拖动时刻滑块到夜里；键盘可以按 <kbd>N</kbd>，每按一次快进 3 小时；窄屏可以打开 ⚙️ 参数面板调整时刻。开场时间是 17:21，正是黄昏，等几分钟天就黑了。", "en": "On a wide screen, drag the time-of-day slider into the night. On a keyboard, press <kbd>N</kbd> to skip 3 hours at a time. On a narrow screen, open the ⚙️ settings panel and set the time. The ride opens at 17:21 at dusk, and it gets dark after a few minutes." } }
     ]
   },
   "info": {
