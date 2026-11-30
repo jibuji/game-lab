@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { GAMES, renderContent } from "./render.mjs";
 
 const CONTENT = path.dirname(fileURLToPath(import.meta.url));
-const KINDS = ["about", "contact", "terms"];
+const KINDS = ["about", "contact", "terms", "privacy"];
 const GUIDE = "guides/zombie-attack.json";
 
 const read = (dir) => Object.fromEntries([
@@ -30,7 +30,8 @@ function fixture(t) {
     fs.mkdirSync(path.join(outDir, "media"), { recursive: true });
     fs.writeFileSync(path.join(outDir, "media", `${game[4]}.jpg`), "x");
   }
-  for (const f of ["index.html", "404.html", "privacy.html"]) fs.writeFileSync(path.join(outDir, f), "<html></html>");
+  fs.mkdirSync(path.join(outDir, "en"), { recursive: true });
+  for (const f of ["index.html", "404.html", "en/index.html"]) fs.writeFileSync(path.join(outDir, f), "<html></html>");
   const render = () => renderContent({ contentDir, outDir });
   return { contentDir, outDir, docs: read(contentDir), render };
 }
@@ -40,7 +41,13 @@ const firstPair = (doc) => doc.sections[0].blocks.find((b) => b.p).p;
 const table = (doc) => doc.sections.flatMap((s) => s.blocks).find((b) => b.table).table;
 const firstSection = (doc) => doc.sections[0];
 
-const WRITTEN = (outDir) => fs.existsSync(outDir) ? fs.readdirSync(outDir).filter((f) => f === "guides" || KINDS.includes(f.replace(/\.html$/, ""))) : [];
+const WRITTEN = (outDir) => {
+  if (!fs.existsSync(outDir)) return [];
+  const top = fs.readdirSync(outDir).filter((f) => f === "guides" || KINDS.includes(f.replace(/\.html$/, "")));
+  const enDir = path.join(outDir, "en");
+  const enWritten = fs.existsSync(enDir) ? fs.readdirSync(enDir).filter((f) => f !== "index.html").map((f) => `en/${f}`) : [];
+  return [...top, ...enWritten];
+};
 const says = (expected) => (message) => (typeof expected === "string" ? message.includes(expected) : expected.test(message));
 
 function fails(t, mutate, expected) {
@@ -55,25 +62,51 @@ function fails(t, mutate, expected) {
   assert.deepEqual(WRITTEN(f.outDir), [], "a failed render must write no page");
 }
 
-test("the content in this repository passes and writes every page", (t) => {
+test("the content in this repository passes and writes every zh and en page", (t) => {
   const f = fixture(t);
   const outs = f.render().map((s) => s.out).sort();
-  assert.deepEqual(outs, [...GAMES.map((g) => `guides/${g[0]}/index.html`), "guides/index.html", ...KINDS.map((k) => `${k}.html`)].sort());
+  const expected = [
+    ...GAMES.flatMap((g) => [`guides/${g[0]}/index.html`, `en/guides/${g[0]}/index.html`]),
+    "guides/index.html",
+    "en/guides/index.html",
+    ...KINDS.flatMap((k) => [`${k}.html`, `en/${k}.html`]),
+  ].sort();
+  assert.deepEqual(outs, expected);
   for (const out of outs) assert.ok(fs.statSync(path.join(f.outDir, out)).size > 0, `${out} is empty`);
   assert.ok(fs.existsSync(path.join(f.outDir, "page.css")));
 });
 
-test("trust pages use clean URLs and the page type matches the page", (t) => {
+test("trust and guide pages emit clean URLs, reciprocal hreflang, og:image and FAQPage schema", (t) => {
   const f = fixture(t);
   f.render();
   const html = (out) => fs.readFileSync(path.join(f.outDir, out), "utf8");
-  for (const out of ["guides/index.html", ...KINDS.map((k) => `${k}.html`)]) {
+  for (const out of ["guides/index.html", "en/guides/index.html", ...KINDS.flatMap((k) => [`${k}.html`, `en/${k}.html`])]) {
     assert.doesNotMatch(html(out), /href="\/[^"]*\.html"/, `${out} links an .html file`);
   }
-  for (const [kind, type] of [["about", "AboutPage"], ["contact", "ContactPage"], ["terms", "WebPage"]]) {
-    assert.match(html(`${kind}.html`), new RegExp(`"@type":\\s*"${type}"`));
-    assert.ok(html(`${kind}.html`).includes(`href="https://tot.hk/${kind}"`), `${kind} has no canonical URL`);
+  for (const [kind, type] of [["about", "AboutPage"], ["contact", "ContactPage"], ["terms", "WebPage"], ["privacy", "WebPage"]]) {
+    const zh = html(`${kind}.html`);
+    const en = html(`en/${kind}.html`);
+    assert.match(zh, new RegExp(`"@type":\\s*"${type}"`));
+    assert.match(en, new RegExp(`"@type":\\s*"${type}"`));
+    assert.ok(zh.includes(`<link rel="canonical" href="https://tot.hk/${kind}">`), `${kind} zh canonical`);
+    assert.ok(en.includes(`<link rel="canonical" href="https://tot.hk/en/${kind}">`), `${kind} en canonical`);
+    assert.ok(zh.includes(`<link rel="alternate" hreflang="en" href="https://tot.hk/en/${kind}">`), `${kind} zh->en hreflang`);
+    assert.ok(en.includes(`<link rel="alternate" hreflang="zh-CN" href="https://tot.hk/${kind}">`), `${kind} en->zh hreflang`);
   }
+  const zaZh = html("guides/zombie-attack/index.html");
+  const zaEn = html("en/guides/zombie-attack/index.html");
+  assert.ok(zaZh.includes('<meta property="og:image" content="https://tot.hk/media/zombie.jpg">'));
+  assert.ok(zaEn.includes('<meta name="twitter:card" content="summary_large_image">'));
+  assert.match(zaZh, /"@type":\s*"FAQPage"/);
+  assert.match(zaEn, /"@type":\s*"FAQPage"/);
+  assert.ok(zaEn.includes('href="/en/guides/"'), "en guide breadcrumb/nav stays in /en/");
+  assert.ok(zaEn.includes('href="/games/zombie-attack/"'), "en guide play button points to canonical game URL");
+  const strippedEn = zaEn.replace(/>中文<\/a>/g, ">ZH</a>");
+  assert.doesNotMatch(strippedEn, /[\u4e00-\u9fff]/, "en guide contains no untranslated CJK");
+
+  const privEn = html("en/privacy.html");
+  assert.ok(privEn.includes('href="https://adssettings.google.com"'));
+  assert.ok(privEn.includes('href="https://policies.google.com/technologies/partner-sites"'));
 });
 
 test("a link with a fragment and a link with a query pass", (t) => {
@@ -82,6 +115,9 @@ test("a link with a fragment and a link with a query pass", (t) => {
   firstPair(guide(f.docs)).en += '<a href="/guides/?from=about">a</a><a href="/">home</a><a href="/games/zombie-attack/">game</a>';
   for (const [rel, doc] of Object.entries(f.docs)) fs.writeFileSync(path.join(f.contentDir, rel), JSON.stringify(doc));
   f.render();
+  const zaEn = fs.readFileSync(path.join(f.outDir, "en/guides/zombie-attack/index.html"), "utf8");
+  assert.ok(zaEn.includes('href="/en/guides/?from=about"'));
+  assert.ok(zaEn.includes('href="/en/"'));
 });
 
 test("a pair must have Chinese in zh and English in en", (t) => {
@@ -147,7 +183,7 @@ test("limits on dates, lengths and counts hold", (t) => {
   fails(t, (d) => { guide(d).sections[0].id = guide(d).sections[1].id; }, "duplicate or reserved id");
   fails(t, (d) => { guide(d).sections[0].id = "1bad"; }, "id must be kebab-case");
   fails(t, (d) => { d["about.json"].slug = "contact"; }, "slug must be about, got contact");
-  fails(t, (d) => { d["about.json"].kind = "legal"; }, "kind must be guide, about, contact or terms");
+  fails(t, (d) => { d["about.json"].kind = "legal"; }, "kind must be guide, about, contact, terms or privacy");
 });
 
 test("every game has exactly one guide", (t) => {

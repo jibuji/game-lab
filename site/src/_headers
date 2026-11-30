@@ -32,3 +32,8 @@
   Cache-Control: public, max-age=300
 /games/tank-rally/world.assets.yaml
   Cache-Control: public, max-age=300
+# Preview deployments on *.pages.dev must never enter search indexes.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

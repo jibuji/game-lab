@@ -2,15 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 
 /**
- * Render the content pages into site/dist: one guide per game, a guide index,
- * and the about / contact / terms pages. Source is site/src/content/*.json,
- * where every string is a {zh, en} pair: zh ships as the static markup, en as
- * an inline dictionary swapped in by the page's own script.
+ * Render the content pages into site/dist in both languages:
+ *   - zh at `/guides/<slug>/`, `/guides/`, `/about`, `/contact`, `/terms`, `/privacy`
+ *   - en at `/en/guides/<slug>/`, `/en/guides/`, `/en/about`, `/en/contact`, `/en/terms`, `/en/privacy`
  *
- * The content gate lives here on purpose. AdSense rejected the site for
- * "low value content" while it had ten URLs and nothing but the games, so a
- * page that is thin, half-translated, or links to nothing fails the build
- * instead of shipping.
+ * Source is site/src/content/*.json, where every string is a {zh, en} pair.
+ * Emitting dedicated static HTML per locale with reciprocal hreflang avoids
+ * dynamic navigator.languages DOM overwrites that split crawler indexing.
  */
 
 const SITE = "https://tot.hk";
@@ -26,17 +24,24 @@ export const GAMES = [
   ["drift-circuit", "drift", "漂移环道", "Drift Circuit", "drift"],
 ];
 const mediaOf = (game) => `/media/${game[4]}.jpg`;
+const DEFAULT_MEDIA = "/media/zombie.jpg";
 const LIMITS = {
   guide: { zh: 1500, sections: 6, label: ["攻略", "Guides"] },
   about: { zh: 900, sections: 3, label: ["关于", "About"] },
   contact: { zh: 500, sections: 2, label: ["联系", "Contact"] },
   terms: { zh: 900, sections: 4, label: ["使用条款", "Terms"] },
+  privacy: { zh: 500, sections: 4, label: ["隐私政策", "Privacy"] },
 };
 const BLOCK_TYPES = ["p", "h3", "ul", "ol", "table", "note"];
 const RESERVED_IDS = new Set(["main", "faq", "info", "more-h", "set-zh", "set-en", "toc-h"]);
 const CJK = /[\u4e00-\u9fff]/g;
 const INLINE_TAGS = ["strong", "em", "kbd", "a", "br", "code"];
-const FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23143018'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23f2c14e' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23f2c14e'/%3E%3C/svg%3E";
+const EXTERNAL_HREFS = new Set([
+  "https://adssettings.google.com",
+  "https://policies.google.com/technologies/partner-sites",
+]);
+const BILINGUAL_EXACT = new Set(["/", "/about", "/contact", "/terms", "/privacy"]);
+export const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#143018"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#f2c14e" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#f2c14e"/></svg>`;
 
 const pair = (zh, en) => ({ zh, en });
 const gameOf = (slug) => GAMES.find(([s]) => s === slug);
@@ -86,13 +91,31 @@ const forScript = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 const isPair = (v) => v !== null && typeof v === "object" && typeof v.zh === "string" && typeof v.en === "string";
 const entityFree = (s) => s.replace(/&[a-z#0-9]+;/gi, "").trim();
 
+export const localizeHref = (href, locale) => {
+  if (EXTERNAL_HREFS.has(href) || locale !== "en") return href;
+  const [, p, suffix] = /^([^?#]*)(.*)$/.exec(href);
+  if (p === "/") return `/en/${suffix}`;
+  if (BILINGUAL_EXACT.has(p) || p === "/guides/" || /^\/guides\/[^/]+\/$/.test(p)) {
+    return `/en${p}${suffix}`;
+  }
+  return href;
+};
+
+const renderInline = (s, locale) =>
+  String(s).replace(/<a href="([^"]+)">/g, (_, raw) => {
+    if (EXTERNAL_HREFS.has(raw)) return `<a href="${raw}" rel="noopener">`;
+    const local = raw.startsWith(SITE) ? raw.slice(SITE.length) || "/" : raw;
+    return `<a href="${localizeHref(local, locale)}">`;
+  });
+
 /**
  * Walk the inline markup of one string and return its text without the tags.
  * Only strong, em, kbd, a, br and code pass, with no attribute at all except
  * one double-quoted href on a link, and every opened tag must close. A link
- * must point at a clean site path: Cloudflare Pages answers /about.html with
- * a redirect to /about, so a .html link is a redirect on every click. Pass
- * null for `where` to strip a string without reporting.
+ * must point at a clean site path (or an explicitly allowlisted Google policy
+ * URL): Cloudflare Pages answers /about.html with a redirect to /about, so a
+ * .html link is a redirect on every click. Pass null for `where` to strip a
+ * string without reporting.
  */
 const readMarkup = (s, where, problems, internal) => {
   const bad = (m) => problems?.push(`${where}: ${m}`);
@@ -120,6 +143,7 @@ const readMarkup = (s, where, problems, internal) => {
     if (name !== "a") { if (attrs) bad(`<${name}> carries attributes`); continue; }
     const href = /^href="([^"]*)"$/.exec(attrs);
     if (!href) { bad(`a link carries exactly one href="…" and nothing else, got ${attrs || "no attributes"}`); continue; }
+    if (EXTERNAL_HREFS.has(href[1])) continue;
     const rawTarget = href[1].startsWith(SITE) ? href[1].slice(SITE.length) : href[1];
     const target = rawTarget === "" ? "/" : rawTarget;
     const clean = target.split(/[?#]/, 1)[0];
@@ -163,10 +187,9 @@ const validate = (doc, file, problems, internal) => {
   const bad = (m) => problems.push(`${file}: ${m}`);
   const t = (v, where, sameOk) => see(v, `${file}: ${where}`, problems, internal, sameOk);
   const limits = LIMITS[doc?.kind];
-  if (!limits) { bad("kind must be guide, about, contact or terms"); return { zh: 0, en: 0 }; }
+  if (!limits) { bad("kind must be guide, about, contact, terms or privacy"); return { zh: 0, en: 0 }; }
   if (doc.kind === "guide" ? !gameOf(doc.slug) : doc.slug !== doc.kind) bad(`slug must be ${doc.kind === "guide" ? "a game" : doc.kind}, got ${doc.slug}`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(doc.updated ?? "")) bad("updated must be YYYY-MM-DD");
-  // One day of slack: a date that is today for the author can still be tomorrow in UTC.
   else if (doc.updated > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) bad(`updated is in the future: ${doc.updated}`);
 
   for (const field of ["title", "description", "h1", "lead"]) t(doc[field], field);
@@ -229,170 +252,137 @@ const validate = (doc, file, problems, internal) => {
   return { zh, en };
 };
 
-/** Collects the en twin of every zh string written to the page. */
-class Page {
-  constructor() { this.en = {}; this.n = 0; }
-  mark(t) {
-    const key = `k${++this.n}`;
-    this.en[key] = t.en;
-    return `data-i18n-html="${key}"`;
-  }
-  /** An element whose inner HTML is the pair. */
+/** Locale-bound HTML emitter (no runtime DOM-swapping dictionary needed). */
+class View {
+  constructor(locale) { this.locale = locale; }
+  text(t) { return renderInline(t[this.locale], this.locale); }
   el(tag, t, attrs = "") {
-    return `<${tag}${attrs ? ` ${attrs}` : ""} ${this.mark(t)}>${t.zh}</${tag}>`;
+    return `<${tag}${attrs ? ` ${attrs}` : ""}>${this.text(t)}</${tag}>`;
   }
-  /** An attribute whose value is the pair, such as alt or aria-label. */
   attr(name, t) {
-    const key = `k${++this.n}`;
-    this.en[key] = t.en;
-    return `${name}="${esc(t.zh)}" data-i18n-attr="${name}:${key}"`;
+    return `${name}="${esc(plain(t[this.locale]))}"`;
+  }
+  href(raw) {
+    return localizeHref(raw, this.locale);
   }
 }
 
-const linkList = (items, current, page) => items.map(([href, label]) =>
-  `<a href="${href}"${href === current ? ' aria-current="page"' : ""} ${page.mark(label)}>${label.zh}</a>`).join("");
-const list = (tag, items, page) => `<${tag}>${items.map((item) => `<li ${page.mark(item)}>${item.zh}</li>`).join("")}</${tag}>`;
+const linkList = (items, current, view) => items.map(([href, label]) =>
+  `<a href="${view.href(href)}"${href === current ? ' aria-current="page"' : ""}>${view.text(label)}</a>`).join("");
+const list = (tag, items, view) => `<${tag}>${items.map((item) => `<li>${view.text(item)}</li>`).join("")}</${tag}>`;
 
-const table = ({ caption, head, rows }, page) => `<div class="table"><table>${caption ? page.el("caption", caption) : ""}` +
-  `<thead><tr>${head.map((cell) => `<th scope="col" ${page.mark(cell)}>${cell.zh}</th>`).join("")}</tr></thead>` +
-  `<tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td ${page.mark(cell)}>${cell.zh}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const table = ({ caption, head, rows }, view) => `<div class="table"><table>${caption ? view.el("caption", caption) : ""}` +
+  `<thead><tr>${head.map((cell) => `<th scope="col">${view.text(cell)}</th>`).join("")}</tr></thead>` +
+  `<tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${view.text(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 
-const facts = (rows, page) => `<div class="table"><table><tbody>${rows.map(([k, v]) =>
-  `<tr><th scope="row" ${page.mark(k)}>${k.zh}</th><td ${page.mark(v)}>${v.zh}</td></tr>`).join("")}</tbody></table></div>`;
+const facts = (rows, view) => `<div class="table"><table><tbody>${rows.map(([k, v]) =>
+  `<tr><th scope="row">${view.text(k)}</th><td>${view.text(v)}</td></tr>`).join("")}</tbody></table></div>`;
 
-const blocks = (items, page) => items.map((b) => {
+const blocks = (items, view) => items.map((b) => {
   const [type, value] = Object.entries(b)[0];
-  if (type === "p" || type === "h3") return page.el(type, value);
-  if (type === "note") return page.el("div", value, 'class="note" role="note"');
-  if (type === "table") return table(value, page);
-  return list(type, value, page);
+  if (type === "p" || type === "h3") return view.el(type, value);
+  if (type === "note") return view.el("div", value, 'class="note" role="note"');
+  if (type === "table") return table(value, view);
+  return list(type, value, view);
 });
 
-const runtime = (page, title, description) => `<script>
+const localeScript = (locale) => `<script>
 (function () {
   var KEY = "gl.locale";
-  var UI = ${forScript({ en: page.en, title, description, lang: CHROME.lang })};
-  function stored() { try { return window.localStorage.getItem(KEY); } catch (e) { return null; } }
-  function detect() {
-    var s = stored();
-    if (s === "zh" || s === "en") return s;
-    var tags = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
-    for (var i = 0; i < tags.length; i++) {
-      if (!tags[i]) continue;
-      return /^zh([-_]|$)/i.test(String(tags[i]).toLowerCase()) ? "zh" : "en";
-    }
-    return "en";
-  }
-  var lang = detect();
-  var html = document.documentElement;
-  var htmlNodes = document.querySelectorAll("[data-i18n-html]");
-  var attrNodes = document.querySelectorAll("[data-i18n-attr]");
-  var switches = [document.getElementById("set-zh"), document.getElementById("set-en")];
-  var meta = document.querySelector('meta[name="description"]');
-  function apply() {
-    var en = lang === "en";
-    html.lang = en ? "en" : "zh-CN";
-    switches[0].setAttribute("aria-pressed", String(!en));
-    switches[1].setAttribute("aria-pressed", String(en));
-    for (var i = 0; i < htmlNodes.length; i++) {
-      var node = htmlNodes[i];
-      if (en) {
-        if (!node.hasAttribute("data-zh")) node.setAttribute("data-zh", node.innerHTML);
-        node.innerHTML = UI.en[node.getAttribute("data-i18n-html")];
-      } else if (node.hasAttribute("data-zh")) {
-        node.innerHTML = node.getAttribute("data-zh");
-      }
-    }
-    for (var j = 0; j < attrNodes.length; j++) {
-      var item = attrNodes[j];
-      var name = item.getAttribute("data-i18n-attr").split(":")[0];
-      var cache = "data-zh-" + name;
-      if (en) {
-        if (!item.hasAttribute(cache)) item.setAttribute(cache, item.getAttribute(name));
-        item.setAttribute(name, UI.en[item.getAttribute("data-i18n-attr").split(":")[1]]);
-      } else if (item.hasAttribute(cache)) {
-        item.setAttribute(name, item.getAttribute(cache));
-      }
-    }
-    document.title = UI.title[lang];
-    if (meta) meta.setAttribute("content", UI.description[lang]);
-    var share = [
-      ['meta[property="og:title"]', UI.title[lang]],
-      ['meta[property="og:description"]', UI.description[lang]],
-      ['meta[property="og:locale"]', en ? "en_US" : "zh_CN"],
-      ['meta[name="twitter:title"]', UI.title[lang]],
-      ['meta[name="twitter:description"]', UI.description[lang]]
-    ];
-    for (var s = 0; s < share.length; s++) {
-      var tag = document.querySelector(share[s][0]);
-      if (tag) tag.setAttribute("content", share[s][1]);
-    }
-  }
-  function set(next) { lang = next; try { window.localStorage.setItem(KEY, next); } catch (e) {} apply(); }
-  switches[0].addEventListener("click", function () { set("zh"); });
-  switches[1].addEventListener("click", function () { set("en"); });
-  apply();
+  function save(l) { try { window.localStorage.setItem(KEY, l); } catch (e) {} }
+  var zh = document.getElementById("set-zh");
+  var en = document.getElementById("set-en");
+  if (zh) zh.addEventListener("click", function () { save("zh"); });
+  if (en) en.addEventListener("click", function () { save("en"); });
+  var play = document.querySelector(".play");
+  if (play) play.addEventListener("click", function () { save(${forScript(locale)}); });
 })();
 </script>`;
 
 /**
- * One static page in the hub's chrome. `crumbs` ends with the page itself,
- * `intro` is the lead-in before the table of contents, `main` everything after it.
+ * Render one static page for `locale` ("zh" | "en").
+ * `zhPath` is the root-relative clean URL for zh (e.g. "/guides/zombie-attack/", "/about").
  */
-const layout = ({ palette, type, title, description, url, current, crumbs, ld, toc = [], intro, main }) => {
-  const page = new Page();
-  const og = ["title", "description"].map((k) => `<meta property="og:${k}" content="${esc(k === "title" ? title.zh : description.zh)}">`).join("\n");
-  const twitter = ["title", "description"].map((k) => `<meta name="twitter:${k}" content="${esc(k === "title" ? title.zh : description.zh)}">`).join("\n");
-  const crumbMark = (c) => (isPair(c) ? ` ${page.mark(c)}` : "");
+const layout = ({ locale, palette, type, title, description, zhPath, imagePath, current, crumbs, ld, toc = [], intro, main }) => {
+  const view = new View(locale);
+  const enPath = localizeHref(zhPath, "en");
+  const zhUrl = `${SITE}${zhPath}`;
+  const enUrl = `${SITE}${enPath}`;
+  const url = locale === "en" ? enUrl : zhUrl;
+  const htmlLang = locale === "en" ? "en" : "zh-CN";
+  const ogLocale = locale === "en" ? "en_US" : "zh_CN";
+  const ogAltLocale = locale === "en" ? "zh_CN" : "en_US";
+  const imgUrl = `${SITE}${imagePath}`;
   const crumbsHtml = crumbs.map((c, i) => (i === crumbs.length - 1
-    ? `<span${crumbMark(c)}>${c.zh}</span>`
-    : `<a href="${c.href ?? "/"}"${crumbMark(c)}>${c.zh}</a>`)).join(" › ");
+    ? `<span>${view.text(c)}</span>`
+    : `<a href="${view.href(c.href ?? "/")}">${view.text(c)}</a>`)).join(" › ");
   const tocHtml = toc.length >= 3
-    ? `<nav class="toc" aria-labelledby="toc-h"><p id="toc-h" ${page.mark(CHROME.toc)}>${CHROME.toc.zh}</p>` +
-      `<ol>${toc.map(([id, label]) => `<li><a href="#${id}" ${page.mark(label)}>${label.zh}</a></li>`).join("")}</ol></nav>`
+    ? `<nav class="toc" aria-labelledby="toc-h"><p id="toc-h">${view.text(CHROME.toc)}</p>` +
+      `<ol>${toc.map(([id, label]) => `<li><a href="#${id}">${view.text(label)}</a></li>`).join("")}</ol></nav>`
     : "";
   return `<!doctype html>
-<html lang="zh-CN"${palette ? ` data-game="${palette}"` : ""}>
+<html lang="${htmlLang}"${palette ? ` data-game="${palette}"` : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title.zh)}</title>
-<meta name="description" content="${esc(description.zh)}">
+<title>${esc(plain(title[locale]))}</title>
+<meta name="description" content="${esc(plain(description[locale]))}">
 <link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="zh" href="${zhUrl}">
+<link rel="alternate" hreflang="zh-CN" href="${zhUrl}">
+<link rel="alternate" hreflang="en" href="${enUrl}">
+<link rel="alternate" hreflang="x-default" href="${enUrl}">
 <meta property="og:type" content="${type}">
 <meta property="og:url" content="${url}">
-${og}
+<meta property="og:title" content="${esc(plain(title[locale]))}">
+<meta property="og:description" content="${esc(plain(description[locale]))}">
+<meta property="og:image" content="${imgUrl}">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
 <meta property="og:site_name" content="game-lab">
-<meta property="og:locale" content="zh_CN">
-${twitter}
-<link rel="icon" href="${FAVICON}">
+<meta property="og:locale" content="${ogLocale}">
+<meta property="og:locale:alternate" content="${ogAltLocale}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(plain(title[locale]))}">
+<meta name="twitter:description" content="${esc(plain(description[locale]))}">
+<meta name="twitter:image" content="${imgUrl}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="stylesheet" href="/page.css">
 <script type="application/ld+json">${forScript({ "@context": "https://schema.org", "@graph": [
-  { "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.zh, item: c.href ?? url })) },
-  ...ld,
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((c, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: plain(c[locale]),
+      item: c.href ? `${SITE}${view.href(c.href)}` : url,
+    })),
+  },
+  ...ld(url, htmlLang),
 ] })}</script>
 </head>
 <body>
-<a class="skip" href="#main" ${page.mark(CHROME.skip)}>${CHROME.skip.zh}</a>
+<a class="skip" href="#main">${view.text(CHROME.skip)}</a>
 <header class="mast">
-<a class="mark" href="/">game-lab</a>
-<nav class="nav" ${page.attr("aria-label", CHROME.siteNav)}>${linkList(Object.entries(CHROME.nav), current, page)}</nav>
-<div class="lang" ${page.attr("aria-label", CHROME.lang)}>
-<button type="button" id="set-zh" aria-pressed="true">中文</button>
-<button type="button" id="set-en" aria-pressed="false">English</button>
+<a class="mark" href="${view.href("/")}">game-lab</a>
+<nav class="nav" ${view.attr("aria-label", CHROME.siteNav)}>${linkList(Object.entries(CHROME.nav), current, view)}</nav>
+<div class="lang" ${view.attr("aria-label", CHROME.lang)}>
+<a id="set-zh" href="${zhPath}"${locale === "zh" ? ' aria-current="page"' : ""}>中文</a>
+<a id="set-en" href="${enPath}"${locale === "en" ? ' aria-current="page"' : ""}>English</a>
 </div>
 </header>
 <main id="main" class="wrap">
-<nav class="crumbs" ${page.attr("aria-label", CHROME.crumbs)}>${crumbsHtml}</nav>
-${intro(page)}
+<nav class="crumbs" ${view.attr("aria-label", CHROME.crumbs)}>${crumbsHtml}</nav>
+${intro(view)}
 ${tocHtml}
-${main(page)}
+${main(view)}
 </main>
 <footer class="foot">
-<nav ${page.attr("aria-label", CHROME.footer)}>${linkList(Object.entries(CHROME.footer), "", page)}</nav>
-${page.el("p", CHROME.copyright)}
+<nav ${view.attr("aria-label", CHROME.footer)}>${linkList(Object.entries(CHROME.footer), "", view)}</nav>
+${view.el("p", CHROME.copyright)}
 </footer>
-${runtime(page, title, description)}
+${localeScript(locale)}
 </body>
 </html>
 `;
@@ -401,95 +391,151 @@ ${runtime(page, title, description)}
 const publisher = { "@type": "Organization", name: "game-lab", url: `${SITE}/` };
 const stamp = (date) => pair(`更新于 ${date}`, `Updated ${date}`);
 
-const renderGuide = (doc) => {
+const renderGuidePair = (doc) => {
   const game = gameOf(doc.slug);
   const [slug, palette] = game;
-  const url = `${SITE}/guides/${slug}/`;
+  const zhPath = `/guides/${slug}/`;
   const playUrl = `${SITE}/games/${slug}/`;
-  const about = { "@type": "VideoGame", name: game[2], alternateName: game[3], url: playUrl };
-  const html = layout({
-    palette,
-    type: "article",
-    title: doc.title,
-    description: doc.description,
-    url,
-    current: "/guides/",
-    crumbs: [CHROME.brand, { ...GUIDES, href: "/guides/" }, guideLabel(game)],
-    ld: [
-      { ...about, gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Any", inLanguage: ["zh-CN", "en"], image: `${SITE}${mediaOf(game)}` },
-      { "@type": "Article", headline: doc.h1.zh, description: doc.description.zh, inLanguage: "zh-CN", dateModified: doc.updated,
-        mainEntityOfPage: url, author: publisher, publisher, image: `${SITE}${mediaOf(game)}`, about },
-    ],
-    toc: [...doc.sections.map((s) => [s.id, s.h2]), ["faq", doc.faq.h2], ["info", doc.info.h2]],
-    intro: (page) => [
-      page.el("h1", doc.h1),
-      page.el("p", stamp(doc.updated), 'class="meta"'),
-      page.el("p", doc.lead, 'class="lead"'),
-      `<p class="cta"><a class="play" href="/games/${slug}/" ${page.mark(CHROME.play(game))}>${CHROME.play(game).zh}</a></p>`,
-      `<figure><img src="${mediaOf(game)}" width="1280" height="720" ${page.attr("alt", pair(`${game[2]}游戏画面`, `${game[3]} game screen`))} decoding="async">${page.el("figcaption", CHROME.caption(game))}</figure>`,
-    ].join("\n"),
-    main: (page) => [
-      ...doc.sections.map((s) => `<section id="${s.id}">${page.el("h2", s.h2)}\n${blocks(s.blocks, page).join("\n")}</section>`),
-      `<section id="faq">${page.el("h2", doc.faq.h2)}\n${doc.faq.items.map((item) => `${page.el("h3", item.q)}\n${page.el("p", item.a)}`).join("\n")}</section>`,
-      `<section id="info">${page.el("h2", doc.info.h2)}\n${facts(doc.info.rows, page)}</section>`,
-      `<nav class="more" aria-labelledby="more-h">${page.el("h2", CHROME.more, 'id="more-h"')}<ul>${GAMES.filter((g) => g !== game).map((g) =>
-        `<li><a href="/guides/${g[0]}/" ${page.mark(guideLabel(g))}>${guideLabel(g).zh}</a></li>`).join("")}</ul></nav>`,
-      page.el("p", CHROME.feedback, 'class="feedback"'),
-    ].join("\n"),
+  const imagePath = mediaOf(game);
+  return ["zh", "en"].map((locale) => {
+    const about = {
+      "@type": "VideoGame",
+      name: locale === "en" ? game[3] : game[2],
+      ...(locale === "zh" && game[2] !== game[3] ? { alternateName: game[3] } : {}),
+      url: playUrl,
+    };
+    const html = layout({
+      locale,
+      palette,
+      type: "article",
+      title: doc.title,
+      description: doc.description,
+      zhPath,
+      imagePath,
+      current: "/guides/",
+      crumbs: [CHROME.brand, { ...GUIDES, href: "/guides/" }, guideLabel(game)],
+      ld: (url, inLanguage) => [
+        {
+          ...about,
+          isAccessibleForFree: true,
+          gamePlatform: "Web browser",
+          applicationCategory: "Game",
+          operatingSystem: "Any",
+          inLanguage: ["zh-CN", "en"],
+          image: `${SITE}${imagePath}`,
+        },
+        {
+          "@type": "Article",
+          headline: plain(doc.h1[locale]),
+          description: plain(doc.description[locale]),
+          inLanguage,
+          dateModified: doc.updated,
+          mainEntityOfPage: url,
+          author: publisher,
+          publisher,
+          image: `${SITE}${imagePath}`,
+          about,
+        },
+        {
+          "@type": "FAQPage",
+          inLanguage,
+          mainEntity: doc.faq.items.map((item) => ({
+            "@type": "Question",
+            name: plain(item.q[locale]),
+            acceptedAnswer: { "@type": "Answer", text: plain(item.a[locale]) },
+          })),
+        },
+      ],
+      toc: [...doc.sections.map((s) => [s.id, s.h2]), ["faq", doc.faq.h2], ["info", doc.info.h2]],
+      intro: (view) => [
+        view.el("h1", doc.h1),
+        view.el("p", stamp(doc.updated), 'class="meta"'),
+        view.el("p", doc.lead, 'class="lead"'),
+        `<p class="cta"><a class="play" href="/games/${slug}/">${view.text(CHROME.play(game))}</a></p>`,
+        `<figure><img src="${imagePath}" width="1280" height="720" ${view.attr("alt", pair(`${game[2]}游戏画面`, `${game[3]} game screen`))} decoding="async">${view.el("figcaption", CHROME.caption(game))}</figure>`,
+      ].join("\n"),
+      main: (view) => [
+        ...doc.sections.map((s) => `<section id="${s.id}">${view.el("h2", s.h2)}\n${blocks(s.blocks, view).join("\n")}</section>`),
+        `<section id="faq">${view.el("h2", doc.faq.h2)}\n${doc.faq.items.map((item) => `${view.el("h3", item.q)}\n${view.el("p", item.a)}`).join("\n")}</section>`,
+        `<section id="info">${view.el("h2", doc.info.h2)}\n${facts(doc.info.rows, view)}</section>`,
+        `<nav class="more" aria-labelledby="more-h">${view.el("h2", CHROME.more, 'id="more-h"')}<ul>${GAMES.filter((g) => g !== game).map((g) =>
+          `<li><a href="${view.href(`/guides/${g[0]}/`)}">${view.text(guideLabel(g))}</a></li>`).join("")}</ul></nav>`,
+        view.el("p", CHROME.feedback, 'class="feedback"'),
+      ].join("\n"),
+    });
+    return { html, out: locale === "en" ? `en/guides/${slug}/index.html` : `guides/${slug}/index.html`, locale };
   });
-  return { html, out: `guides/${slug}/index.html` };
 };
 
-/** schema.org has a type for the about and contact pages and none for terms. */
-const DOC_LD = { about: "AboutPage", contact: "ContactPage", terms: "WebPage" };
-const renderDoc = (doc) => {
+/** schema.org has a type for the about and contact pages and none for terms or privacy. */
+const DOC_LD = { about: "AboutPage", contact: "ContactPage", terms: "WebPage", privacy: "WebPage" };
+const renderDocPair = (doc) => {
   const [zh, en] = LIMITS[doc.kind].label;
-  const url = `${SITE}/${doc.kind}`;
-  const html = layout({
-    palette: "",
-    type: "website",
-    title: doc.title,
-    description: doc.description,
-    url,
-    current: `/${doc.kind}`,
-    crumbs: [CHROME.brand, pair(zh, en)],
-    ld: [{ "@type": DOC_LD[doc.kind], name: doc.h1.zh, url, inLanguage: ["zh-CN", "en"] }],
-    toc: doc.sections.map((s) => [s.id, s.h2]),
-    intro: (page) => [page.el("h1", doc.h1), page.el("p", stamp(doc.updated), 'class="meta"'), page.el("p", doc.lead, 'class="lead"')].join("\n"),
-    main: (page) => doc.sections.map((s) => `<section id="${s.id}">${page.el("h2", s.h2)}\n${blocks(s.blocks, page).join("\n")}</section>`).join("\n"),
+  const zhPath = `/${doc.kind}`;
+  return ["zh", "en"].map((locale) => {
+    const html = layout({
+      locale,
+      palette: "",
+      type: "website",
+      title: doc.title,
+      description: doc.description,
+      zhPath,
+      imagePath: DEFAULT_MEDIA,
+      current: `/${doc.kind}`,
+      crumbs: [CHROME.brand, pair(zh, en)],
+      ld: (url, inLanguage) => [{
+        "@type": DOC_LD[doc.kind],
+        name: plain(doc.h1[locale]),
+        description: plain(doc.description[locale]),
+        url,
+        inLanguage,
+      }],
+      toc: doc.sections.map((s) => [s.id, s.h2]),
+      intro: (view) => [view.el("h1", doc.h1), view.el("p", stamp(doc.updated), 'class="meta"'), view.el("p", doc.lead, 'class="lead"')].join("\n"),
+      main: (view) => doc.sections.map((s) => `<section id="${s.id}">${view.el("h2", s.h2)}\n${blocks(s.blocks, view).join("\n")}</section>`).join("\n"),
+    });
+    return { html, out: locale === "en" ? `en/${doc.kind}.html` : `${doc.kind}.html`, locale };
   });
-  return { html, out: `${doc.kind}.html` };
 };
 
-const renderIndex = (guides) => {
-  const html = layout({
-    palette: "",
-    type: "website",
-    title: CHROME.index.title,
-    description: CHROME.index.description,
-    url: `${SITE}/guides/`,
-    current: "/guides/",
-    crumbs: [CHROME.brand, GUIDES],
-    ld: [{ "@type": "CollectionPage", name: CHROME.index.h1.zh, url: `${SITE}/guides/`, inLanguage: ["zh-CN", "en"] }],
-    intro: (page) => [
-      page.el("h1", CHROME.index.h1),
-      page.el("p", CHROME.index.lead, 'class="lead"'),
-      `<ul class="cards">${GAMES.map((game) => {
-        const [slug] = game;
-        return `<li><a href="/guides/${slug}/"><img src="${mediaOf(game)}" width="1280" height="720" ${page.attr("alt", CHROME.caption(game))} loading="lazy">` +
-          `<b ${page.mark(guideLabel(game))}>${guideLabel(game).zh}</b>${page.el("span", guides.find((g) => g.slug === slug).description)}</a></li>`;
-      }).join("")}</ul>`,
-    ].join("\n"),
-    main: (page) => `<section id="about">${page.el("h2", CHROME.index.aboutH)}\n${page.el("p", CHROME.index.about)}\n` +
-      `<p>${page.el("a", CHROME.index.aboutLink, 'href="/about"')}</p></section>`,
+const renderIndexPair = (guides) =>
+  ["zh", "en"].map((locale) => {
+    const html = layout({
+      locale,
+      palette: "",
+      type: "website",
+      title: CHROME.index.title,
+      description: CHROME.index.description,
+      zhPath: "/guides/",
+      imagePath: DEFAULT_MEDIA,
+      current: "/guides/",
+      crumbs: [CHROME.brand, GUIDES],
+      ld: (url, inLanguage) => [{
+        "@type": "CollectionPage",
+        name: plain(CHROME.index.h1[locale]),
+        description: plain(CHROME.index.description[locale]),
+        url,
+        inLanguage,
+      }],
+      intro: (view) => [
+        view.el("h1", CHROME.index.h1),
+        view.el("p", CHROME.index.lead, 'class="lead"'),
+        `<ul class="cards">${GAMES.map((game) => {
+          const [slug] = game;
+          return `<li><a href="${view.href(`/guides/${slug}/`)}"><img src="${mediaOf(game)}" width="1280" height="720" ${view.attr("alt", CHROME.caption(game))} loading="lazy">` +
+            `<b>${view.text(guideLabel(game))}</b>${view.el("span", guides.find((g) => g.slug === slug).description)}</a></li>`;
+        }).join("")}</ul>`,
+      ].join("\n"),
+      main: (view) => `<section id="about">${view.el("h2", CHROME.index.aboutH)}\n${view.el("p", CHROME.index.about)}\n` +
+        `<p><a href="${view.href("/about")}">${view.text(CHROME.index.aboutLink)}</a></p></section>`,
+    });
+    return { html, out: locale === "en" ? "en/guides/index.html" : "guides/index.html", locale };
   });
-  return { html, out: "guides/index.html" };
-};
 
 /**
- * Validate and write every content page. Throws, and writes nothing, when a
- * page fails its gate, a game has no guide or is missing from GAMES, or a
- * page links to a path the deploy tree does not have.
+ * Validate and write every content page in both zh and en. Throws, and writes
+ * nothing, when a page fails its gate, a game has no guide or is missing from
+ * GAMES, or a page links to a path the deploy tree does not have.
  */
 export const renderContent = ({ contentDir, outDir }) => {
   const problems = [];
@@ -514,16 +560,15 @@ export const renderContent = ({ contentDir, outDir }) => {
     const size = validate(doc, rel, problems, internal);
     if (problems.length > failed) continue;
     if (doc.kind === "guide") guides.push(doc);
-    pages.push(doc.kind === "guide" ? renderGuide(doc) : renderDoc(doc));
-    stats.push({ out: pages.at(-1).out, ...size });
+    const rendered = doc.kind === "guide" ? renderGuidePair(doc) : renderDocPair(doc);
+    pages.push(...rendered);
+    for (const r of rendered) stats.push({ out: r.out, locale: r.locale, ...size });
   }
   for (const game of GAMES) {
     const [slug] = game;
     if (!slugs.has(slug)) problems.push(`guides/${slug}.json: missing. Every game needs a guide.`);
     if (!fs.existsSync(path.join(outDir, mediaOf(game)))) problems.push(`${mediaOf(game)}: missing from the deploy tree`);
   }
-  // The build injects a guide link into every built game page, so a game that
-  // is built but not listed in GAMES would link to a guide that does not exist.
   const gamesDir = path.join(outDir, "games");
   if (fs.existsSync(gamesDir)) {
     for (const entry of fs.readdirSync(gamesDir, { withFileTypes: true })) {
@@ -531,21 +576,21 @@ export const renderContent = ({ contentDir, outDir }) => {
     }
   }
   if (!problems.length) {
-    pages.push(renderIndex(guides));
-    stats.push({ out: "guides/index.html", ...sizeOf([CHROME.index, ...guides.map((g) => g.description)]) });
+    const idxSize = sizeOf([CHROME.index, ...guides.map((g) => g.description)]);
+    for (const r of renderIndexPair(guides)) {
+      pages.push(r);
+      stats.push({ out: r.out, locale: r.locale, ...idxSize });
+    }
   }
-  // A link may point at a page this pass is about to write, so the check reads
-  // the planned outputs as well as the deploy tree. Nothing is written until
-  // every check has passed. Cloudflare Pages serves about.html at /about; the
-  // fallback keeps a plain local server from failing the check.
   const planned = new Set(pages.map((p) => p.out));
-  // Only a file is a page: a directory that exists in the deploy tree is a 404
-  // (/games) or a 308 redirect (a bare /games/<slug>) on Cloudflare Pages.
   const exists = (rel) => planned.has(rel) ||
     fs.statSync(path.join(outDir, rel), { throwIfNoEntry: false })?.isFile() === true;
   for (const href of internal) {
-    const base = href.endsWith("/") ? `${href}index.html` : href;
-    if (!exists(base.replace(/^\//, "")) && !(exists(`${base.replace(/^\//, "")}.html`))) problems.push(`broken internal link: ${href}`);
+    for (const target of new Set([href, localizeHref(href, "en")])) {
+      const base = target.endsWith("/") ? `${target}index.html` : target;
+      const cleanRel = base.replace(/^\//, "");
+      if (!exists(cleanRel) && !exists(`${cleanRel}.html`)) problems.push(`broken internal link: ${target}`);
+    }
   }
   if (problems.length) throw new Error(`content pages failed their gate:\n  ${problems.join("\n  ")}`);
   for (const { out, html } of pages) {

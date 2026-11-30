@@ -83,7 +83,9 @@ a { color: var(--btn); }
 .nav a { color: inherit; padding: 0.2rem 0; font-size: 0.95rem; text-decoration: none; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--btn); }
 .lang { display: flex; gap: 0.9rem; align-items: center; margin-left: auto; }
-.lang button {
+.lang a, .lang button {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: 0.35rem 0;
   border: 0;
@@ -93,8 +95,9 @@ a { color: var(--btn); }
   font-weight: 500;
   font-size: 1rem;
   cursor: pointer;
+  text-decoration: none;
 }
-.lang button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.28em; text-decoration-thickness: 2px; }
+.lang a[aria-current="true"], .lang button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.28em; text-decoration-thickness: 2px; }
 @media (min-width: 720px) {
   .nav { order: 0; flex-basis: auto; }
   .mast { flex-wrap: nowrap; }
