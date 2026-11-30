@@ -11,7 +11,7 @@
       "id": "intro",
       "h2": { "zh": "这是什么游戏", "en": "What the game is" },
       "blocks": [
-        { "p": { "zh": "<a href=\"/games/heroes-rise/\">英雄崛起</a>是一场 5v5 的三路对决。地图是正方形，左下和右上各有一座基地，中间是河道，上、中、下三条路把两边连起来。你是唯一的真人玩家，其余九个英雄都由电脑控制，四个队友和你一起，五个对手在对面。电脑的难度分四档：新手、简单、普通、困难。", "en": "<a href=\"/games/heroes-rise/\">Heroes Rise</a> is a 5v5 on three lanes. The map is a square with a base in the bottom left and one in the top right, a river across the middle, and top, mid, and bottom lanes joining the two. You are the only human player. The other nine heroes are computer controlled: four on your team and five against you. The computer has four difficulty levels: novice, easy, normal, and hard." } },
+        { "p": { "zh": "<a href=\"/games/heroes-rise/\">英雄崛起</a>是一场 5v5 的三路对决。地图是正方形，左下和右上各有一座基地，中间是河道，上、中、下三条路把两边连起来。你是唯一的真人玩家，其余九个英雄都由电脑控制，四个队友和你一起，五个对手在对面。电脑的难度分三档：简单、普通、困难。", "en": "<a href=\"/games/heroes-rise/\">Heroes Rise</a> is a 5v5 on three lanes. The map is a square with a base in the bottom left and one in the top right, a river across the middle, and top, mid, and bottom lanes joining the two. You are the only human player. The other nine heroes are computer controlled: four on your team and five against you. The computer has three difficulty levels: easy, normal, and hard." } },
         { "p": { "zh": "每 30 秒出一波小兵，沿三条路推向对面。跟着小兵推进，必须把一路的塔按顺序拆掉，水晶才打得到。击杀有助于推塔，但只有拆掉水晶才算赢。", "en": "A wave of minions marches down each lane every 30 s. Advance with them. A lane's towers must fall in order before the crystal can be reached. Kills help you push, but only destroying the crystal wins the game." } },
         { "p": { "zh": "你可以从五位英雄里选一位：坦克、战士、法师、射手和刺客各一位。开局有新手引导，以后也能在设置里重新打开。游戏免费，不用注册，电脑和手机都能玩。", "en": "You choose one of five heroes: a tank, a fighter, a mage, a marksman, and an assassin. A tutorial opens with your first match, and you can reopen it in settings. The game is free, needs no account, and runs on a computer and on a phone." } }
       ]
@@ -41,7 +41,7 @@
       "h2": { "zh": "上手：对局前五分钟", "en": "First steps: the first five minutes" },
       "blocks": [
         {
-          "ol": [{ "zh": "第一次玩选樊哙。他是坦克，最难被打死，难度只有一星。走下路，跟着小兵走。", "en": "Pick Fan Kuai for your first match. He is a tank, the hardest hero to kill, and rated one star for difficulty. Go to the bottom lane and stay with your minions." }, { "zh": "兵线在开局第 10 秒出发。站在小兵后面，最后一下打到小兵才能拿到金币。", "en": "The first wave leaves at 10 s. Stand behind your minions. Only the last hit on a minion pays gold." }, { "zh": "金币够了会自动买推荐装备，不用管。想自己挑就点开商店。", "en": "Recommended items are bought for you as the gold comes in. Leave it alone, or open the shop to choose." }, { "zh": "用技能打对面英雄，但别越过小兵追太深。被打了两次以上就退回塔后。", "en": "Use your skills on the enemy hero, but do not chase past the minions. After you take two or more hits, fall back behind your tower." }, { "zh": "血少了别硬撑。按回城，原地站满 5 秒回到泉水补满。移动、攻击或受伤都会打断它。", "en": "Do not stay out on low health. Cast Recall and stand still for 5 s to return to the fountain. Moving, attacking, or taking damage interrupts it." }, { "zh": "把兵线带到对方塔下再拆塔。塔会打小兵，你站在小兵后面就安全。", "en": "Let your minions reach the enemy tower before you attack it. The tower shoots the minions first, so stay behind them." }]
+          "ol": [{ "zh": "第一次玩选樊哙。他是坦克，最难被打死，难度只有一星。走下路，跟着小兵走。", "en": "Pick Fan Kuai for your first match. He is a tank, the hardest hero to kill, and rated one star for difficulty. Go to the bottom lane and stay with your minions." }, { "zh": "兵线在开局第 10 秒出发。站在小兵后面。补到最后一刀的英雄拿全部金币；附近没补到刀的其他队友各分 35%。", "en": "The first wave leaves at 10 s. Stand behind your minions. The hero who lands the last hit takes the full gold; nearby teammates who missed it each get 35%." }, { "zh": "金币够了会自动买推荐装备，不用管。想自己挑就点开商店。", "en": "Recommended items are bought for you as the gold comes in. Leave it alone, or open the shop to choose." }, { "zh": "用技能打对面英雄，但别越过小兵追太深。被打了两次以上就退回塔后。", "en": "Use your skills on the enemy hero, but do not chase past the minions. After you take two or more hits, fall back behind your tower." }, { "zh": "血少了别硬撑。按回城，原地站满 5 秒回到泉水补满。移动、攻击或受伤都会打断它。", "en": "Do not stay out on low health. Cast Recall and stand still for 5 s to return to the fountain. Moving, attacking, or taking damage interrupts it." }, { "zh": "把兵线带到对方塔下再拆塔。塔会打小兵，你站在小兵后面就安全。", "en": "Let your minions reach the enemy tower before you attack it. The tower shoots the minions first, so stay behind them." }]
         }
       ]
     },
@@ -147,7 +147,7 @@
             "caption": { "zh": "三个召唤师技能", "en": "The three summoner spells" },
             "head": [{ "zh": "技能", "en": "Spell" }, { "zh": "效果", "en": "Effect" }, { "zh": "冷却", "en": "Cooldown" }],
             "rows": [
-              [{ "zh": "回城", "en": "Recall" }, { "zh": "原地站 5 秒后回到泉水。移动、攻击或受伤会打断。", "en": "After 5 s of standing still you return to the fountain. Moving, attacking, or taking damage interrupts it." }, { "zh": "无", "en": "None" }],
+              [{ "zh": "回城", "en": "Recall" }, { "zh": "原地站 5 秒后回到泉水。移动、攻击或受伤会打断。", "en": "After 5 s of standing still you return to the fountain. Moving, attacking, or taking damage interrupts it." }, { "zh": "1 秒", "en": "1 s" }],
               [{ "zh": "疗伤", "en": "Heal" }, { "zh": "5 秒内回复共 30% 最大生命和 30% 最大法力。受到英雄或防御塔伤害会打断。", "en": "Restores 30% of your health and 30% of your mana over 5 s. Damage from heroes or towers interrupts it." }, { "zh": "60 秒", "en": "60 s" }],
               [{ "zh": "闪现", "en": "Flash" }, { "zh": "朝一个方向瞬移一小段，可以穿过薄墙。", "en": "Blink a short distance in one direction. It can cross thin walls." }, { "zh": "110 秒", "en": "110 s" }]
             ]
@@ -161,7 +161,7 @@
       "blocks": [
         {
           "ul": [
-            { "zh": "补最后一刀。只有小兵的最后一下是你打的，金币才归你。提前把兵线清掉，钱会少很多。", "en": "Take the last hit. Gold is yours only when your attack kills the minion. Clearing the wave early costs you a lot of gold." },
+            { "zh": "补最后一刀。打出最后一刀的英雄拿全部金币，站在附近的其他队友各分 35%；如果小兵死在兵线或防御塔手里，没人拿全额，但附近队友仍各分 35%。", "en": "Take the last hit. The hero who lands it takes the full gold, and nearby teammates each get 35%. If a minion dies to the wave or a tower, nobody gets the full amount, but nearby teammates still get 35% each." },
             { "zh": "按住技能键先看范围再松手。范围不对就点右键取消，比放空一个技能划算。", "en": "Hold a skill key to see its range before you let go. If the range is wrong, right-click to cancel. That beats a wasted skill." },
             { "zh": "没有小兵替你吸引火力时，塔会直接打你。兵线没了就退到对方塔的射程之外。", "en": "With no minions to shoot at, a tower turns on you. When your wave is gone, back out of the enemy tower's range." },
             { "zh": "残血就回城。回城的 5 秒里别动、别打、别挨打，站到安全的位置再按。", "en": "Recall when you are low. During the 5 s, do not move, attack, or take a hit. Stand somewhere safe first." },
@@ -185,7 +185,7 @@
     "h2": { "zh": "常见问题", "en": "Questions" },
     "items": [
       { "q": { "zh": "要下载或注册吗？", "en": "Do I need to download or sign up?" }, "a": { "zh": "都不用。浏览器打开页面就能玩，不需要账号。", "en": "Neither. Open the page and play. No account is needed." } },
-      { "q": { "zh": "对手是真人吗？", "en": "Are the other players real?" }, "a": { "zh": "不是。一局十个人里只有你是真人，其余九个英雄都由电脑控制。难度分新手、简单、普通、困难四档。", "en": "No. You are the only human in a match of ten. The other nine heroes are computer controlled, at one of four difficulty levels: novice, easy, normal, or hard." } },
+      { "q": { "zh": "对手是真人吗？", "en": "Are the other players real?" }, "a": { "zh": "不是。一局十个人里只有你是真人，其余九个英雄都由电脑控制。难度分简单、普通、困难三档。", "en": "No. You are the only human in a match of ten. The other nine heroes are computer controlled, at one of three difficulty levels: easy, normal, or hard." } },
       { "q": { "zh": "第一次玩选哪个英雄？", "en": "Which hero should I pick first?" }, "a": { "zh": "选樊哙。他是坦克，最难被打死，难度只有一星，走下路跟着小兵就能上手。荆轲是三星难度，留到熟悉之后。", "en": "Pick Fan Kuai. He is a tank, the hardest hero to kill, and rated one star. Follow your minions in the bottom lane to learn the game. Jing Ke is a three-star hero. Save him for later." } },
       { "q": { "zh": "手机上能玩吗？", "en": "Can I play on a phone?" }, "a": { "zh": "能。左下区域按住拖动控制移动，技能轻点自动瞄准，按住拖动可以自己瞄准。", "en": "Yes. Hold and drag at the bottom left to move. Tap a skill to auto-aim, or hold and drag to aim yourself." } },
       { "q": { "zh": "塔为什么打不动？", "en": "Why will a tower not take damage?" }, "a": { "zh": "每条路的塔要按一塔、二塔、高地塔的顺序拆，前面的没破，后面的打不动。先推掉那一路更靠外的塔。", "en": "The towers of a lane fall in order: first, second, then the base tower. Until the one in front is down, the one behind cannot be damaged. Take the outer tower of that lane first." } },
@@ -200,7 +200,7 @@
       [{ "zh": "费用", "en": "Cost" }, { "zh": "免费", "en": "Free" }],
       [{ "zh": "账号", "en": "Account" }, { "zh": "不需要", "en": "Not needed" }],
       [{ "zh": "操作设备", "en": "Controls" }, { "zh": "键盘和鼠标，或触屏", "en": "Keyboard and mouse, or touch screen" }],
-      [{ "zh": "难度", "en": "Difficulty" }, { "zh": "电脑对手四档：新手、简单、普通、困难", "en": "Four computer levels: novice, easy, normal, hard" }],
+      [{ "zh": "难度", "en": "Difficulty" }, { "zh": "电脑对手三档：简单、普通、困难", "en": "Three computer levels: easy, normal, hard" }],
       [{ "zh": "进度保存", "en": "Progress" }, { "zh": "设置保存在浏览器本地", "en": "Settings are kept in the browser" }],
       [{ "zh": "联网", "en": "Network" }, { "zh": "需要联网打开页面；对局在本地运行", "en": "A connection is needed to open the page. The match runs on your device" }],
       [{ "zh": "技术", "en": "Technology" }, { "zh": "three.js，WebGL2", "en": "three.js over WebGL2" }]
