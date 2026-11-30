@@ -133,9 +133,9 @@ export default {
   "help.r.behind":
     "<b>在队伍后方时，地雷和油污会落在前方领跑者的路上</b>，而不是你身后。领跑时则落在身后。",
   "help.r.rescue":
-    "<b>两种救援，两条规则。</b>按 <span class=\"q\">R</span> 以 {half} m/s 把你放回身边的路面。出中线 {edge} 米外停滞 {stuck} 秒、或 {offM} 米外 {off} 秒，裁判就会把你捞回。约 1.5 秒，且绝不放回原地。",
+    "<b>两种救援，两条规则。</b>按 <span class=\"q\">R</span> 以 {half} m/s 把你放回身边的路面。出中线 {edge} 米外停滞 {stuck} 秒、或 {offM} 米外 {off} 秒，裁判就会把你捞回。按 <span class=\"q\">R</span> 立刻生效；裁判的落点最多比你开到过的最远处再往前约 12 米。",
   "help.r.gully":
-    "<b>东侧冲沟短 42 米，约省 0.7 秒。</b>窄、松、赌一把——不是能一直依赖的捷径。",
+    "<b>东侧冲沟短 42 米，约省 2.5 秒。</b>窄、松、赌一把——不是能一直依赖的捷径。",
   "help.r.cannon":
     "<b>炮弹 {r} 秒装填</b>，只会打转、熄火、撞推。没人会被摧毁；人人都能完赛。",
 
@@ -145,16 +145,16 @@ export default {
   "item.boost.desc": "向前猛推一把——排位越靠后推得越久",
   "item.shell.name": "追踪炮弹",
   "item.shell.short": "导弹",
-  "item.shell.desc": "追踪前车；中后位时追领跑者",
+  "item.shell.desc": "追踪前车；第 5、6 位时追领跑者",
   "item.mine.name": "地雷",
   "item.mine.short": "地雷",
-  "item.mine.desc": "落在你身后——但垫底时会落到领跑者的路上",
+  "item.mine.desc": "落在你身后——掉到第 5、6 位时会落到领跑者的路上",
   "item.oil.name": "油污",
   "item.oil.short": "油污",
-  "item.oil.desc": "碾上就打转——你垫底时落在领跑者的路上",
+  "item.oil.desc": "碾上就打转——掉到第 5、6 位时落在领跑者的路上",
   "item.shield.name": "护盾",
   "item.shield.short": "护盾",
-  "item.shield.desc": "7 秒内无人能伤你",
+  "item.shield.desc": "最多撑 7 秒，挡一下就破",
   "item.smoke.name": "烟雾弹",
   "item.smoke.short": "烟雾",
   "item.smoke.desc": "在你身后 9 米处停留 9 秒；驶离后致盲 1.3 秒",

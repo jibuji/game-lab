@@ -133,9 +133,9 @@ export default {
   "help.r.behind":
     "<b>From the back of the pack, MINE and OIL SLICK land on the LEADER's road ahead</b>, not behind you. From the front they drop behind.",
   "help.r.rescue":
-    "<b>Two rescues, two rules.</b> <span class=\"q\">R</span> puts you on the road beside you at {half} m/s. The referee fetches you after {stuck} s of no progress past {edge} m off the middle — or {off} s past {offM} m. About 1.5 s, and never back where you already were.",
+    "<b>Two rescues, two rules.</b> <span class=\"q\">R</span> puts you on the road beside you at {half} m/s. The referee fetches you after {stuck} s of no progress past {edge} m off the middle — or {off} s past {offM} m. R lands at once, and the referee may set you down up to about 12 m ahead of the furthest point you drove to.",
   "help.r.gully":
-    "<b>The gully on the east side is 42 m shorter and worth about 0.7 s.</b> Narrow, loose, and a gamble — not a shortcut you can lean on.",
+    "<b>The gully on the east side is 42 m shorter and worth about 2.5 s.</b> Narrow, loose, and a gamble — not a shortcut you can lean on.",
   "help.r.cannon":
     "<b>The cannon reloads in {r} s</b> and can only spin, stall or shove. Nobody is ever destroyed; every racer finishes.",
 
@@ -145,16 +145,16 @@ export default {
   "item.boost.desc": "a shove forward — longer the further back you are",
   "item.shell.name": "HOMING SHELL",
   "item.shell.short": "HOMING",
-  "item.shell.desc": "hunts the racer ahead; from mid or back, the LEADER",
+  "item.shell.desc": "hunts the racer ahead; from 5th or 6th, the LEADER",
   "item.mine.name": "MINE",
   "item.mine.short": "MINE",
-  "item.mine.desc": "behind you — unless you are last, when it lands on the leader's road",
+  "item.mine.desc": "behind you — from 5th or 6th, it lands on the leader's road",
   "item.oil.name": "OIL SLICK",
   "item.oil.short": "OIL",
-  "item.oil.desc": "spins whoever drives in — the leader's road, if you are last",
+  "item.oil.desc": "spins whoever drives in — the leader's road from 5th or 6th",
   "item.shield.name": "SHIELD",
   "item.shield.short": "SHIELD",
-  "item.shield.desc": "7 s, nothing hurts you",
+  "item.shield.desc": "up to 7 s, breaks on one hit",
   "item.smoke.name": "SMOKE GRENADE",
   "item.smoke.short": "SMOKE",
   "item.smoke.desc": "9 m behind you for 9 s; blinded 1.3 s after you leave",
