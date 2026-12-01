@@ -1,0 +1,107 @@
+{
+  "kind": "privacy",
+  "slug": "privacy",
+  "updated": "2026-11-30",
+  "title": {
+    "zh": "隐私政策 · game-lab｜tot.hk",
+    "en": "Privacy policy · game-lab on tot.hk"
+  },
+  "description": {
+    "zh": "tot.hk（game-lab）隐私政策：本站不设账号，语言偏好与游戏进度仅存于本机浏览器；说明广告、Cookie 与反馈数据的处理方式。",
+    "en": "Privacy policy for game-lab on tot.hk: no accounts, language choice and game progress stay in your browser, plus how Google ads, cookies, and feedback work."
+  },
+  "h1": {
+    "zh": "隐私政策",
+    "en": "Privacy policy"
+  },
+  "lead": {
+    "zh": "本政策适用于 tot.hk 上的 game-lab 全部页面与游戏。本站是免注册静态小游戏站，不设账号系统；下面说明浏览器本地存储、Google 广告 Cookie 以及游戏内反馈各自会接触什么数据。",
+    "en": "This policy applies to every page and game of game-lab on tot.hk. The site is a static browser-game hub with no accounts or sign-up. Below is what stays in your browser, how Google ad cookies work, and what happens when you send feedback."
+  },
+  "sections": [
+    {
+      "id": "storage",
+      "h2": { "zh": "我们保存什么", "en": "What stays in your browser" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "game-lab 不要求注册，也不提供登录功能。你在站内选择的界面语言（键名 <code>gl.locale</code>）以及部分游戏的关卡进度、设置或最佳成绩，都只保存在你自己设备的浏览器本地存储（<code>localStorage</code>）中，不会上传到本站服务器。",
+            "en": "game-lab asks for no registration and offers no login. Your interface language choice (stored under <code>gl.locale</code>) and any per-game progress, settings, or best scores live only in your own browser's <code>localStorage</code> on your device. Nothing from those records is uploaded to our servers."
+          }
+        },
+        {
+          "p": {
+            "zh": "清除浏览器的站点数据、使用无痕窗口或更换设备时，这些本地记录会一并清除。",
+            "en": "Clearing your browser's site data, playing in a private window, or switching devices removes those local records."
+          }
+        }
+      ]
+    },
+    {
+      "id": "analytics",
+      "h2": { "zh": "不使用流量分析", "en": "No traffic analytics" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "本站没有接入任何第一方或第三方流量统计、会话录屏或用户行为追踪脚本。",
+            "en": "This site runs no first-party or third-party traffic analytics, session replay, or behavior-tracking scripts."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ads",
+      "h2": { "zh": "广告与 Cookie", "en": "Google ads and cookies" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "本站首页与各游戏攻略页展示由 Google AdSense 提供的广告。包括 Google 在内的第三方供应商会使用 Cookie 或类似技术，根据你此前访问本站或其他网站的记录来投放广告并衡量广告效果。",
+            "en": "The home page and game guide pages display ads served by Google AdSense. Third-party vendors, including Google, use cookies or similar technologies to serve and measure ads based on a user's prior visits to this site or other websites."
+          }
+        },
+        {
+          "p": {
+            "zh": "了解 Google 在合作站点上收集与使用数据的具体方式，请查阅 <a href=\"https://policies.google.com/technologies/partner-sites\">Google 如何使用来自使用其服务的网站或应用的信息</a>。你可以随时前往 <a href=\"https://adssettings.google.com\">Google 广告设置</a> 关闭个性化广告，或在浏览器设置中停用第三方 Cookie；来自欧洲经济区、英国与瑞士的访客在启用相关广告 Cookie 前会先看到同意选项弹窗。",
+            "en": "To learn how Google collects and processes data on partner sites, see <a href=\"https://policies.google.com/technologies/partner-sites\">How Google uses information from sites or apps that use our services</a>. You can opt out of personalized advertising at any time in <a href=\"https://adssettings.google.com\">Google Ads Settings</a>, or block third-party cookies in your browser. Visitors from the EEA, the UK, and Switzerland are shown a consent prompt before personalized ad cookies are used."
+          }
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "h2": { "zh": "游戏内反馈", "en": "In-game feedback" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "各游戏页面右下角提供「反馈」按钮。当你主动提交反馈时，页面会把你填写的内容连同游戏名称、界面语言、当前页面网址、视口尺寸和浏览器标识发送到本站接口，并在公开的 GitHub 仓库（<code>github.com/jibuji/game-lab</code>）中创建一条公开 issue。请求来源 IP 仅在边缘函数内存里用于每小时频率限制，不会写入 issue，也不会存入数据库。",
+            "en": "Each game page offers a feedback button at the bottom right. When you submit a report, your message is sent with the game slug, interface language, page URL, viewport size, and browser user-agent string to open a public issue in the <code>github.com/jibuji/game-lab</code> repository on GitHub. Your IP address is checked transiently in memory for hourly rate limiting and is never written to the issue or stored in a database."
+          }
+        },
+        {
+          "note": {
+            "zh": "反馈内容在公开仓库中对所有人可见，请勿在反馈里填写姓名、邮箱、电话或其他个人身份信息。提交流程详见<a href=\"/contact\">联系我们</a>。",
+            "en": "Feedback issues are public and visible to everyone. Please do not include your name, email address, phone number, or other personal information. See <a href=\"/contact\">Contact</a> for details."
+          }
+        }
+      ]
+    },
+    {
+      "id": "changes",
+      "h2": { "zh": "联系方式与政策变更", "en": "Contact and policy changes" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "如对本隐私政策有疑问，请查看<a href=\"/contact\">联系我们</a>页面中的反馈渠道与维护者联系邮箱。关于站点使用许可与免责声明，请一并阅读<a href=\"/terms\">使用条款</a>。",
+            "en": "For questions about this privacy policy, use the channels and maintainer email listed on the <a href=\"/contact\">Contact</a> page. For site usage rules and disclaimers, see <a href=\"/terms\">Terms</a>."
+          }
+        },
+        {
+          "p": {
+            "zh": "本政策如有调整，会直接在本页发布新版并更新页首日期。",
+            "en": "If this policy changes, the updated text is published on this page and the date at the top moves."
+          }
+        }
+      ]
+    }
+  ]
+}

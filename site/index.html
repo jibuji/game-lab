@@ -6,6 +6,10 @@
 <title>game-lab · 八款免费浏览器小游戏｜tot.hk</title>
 <meta name="description" content="tot.hk 上的 game-lab：八款免安装浏览器游戏。主推草坪种植物防守，还有英雄崛起、鹈鹕骑行、漂移环道、坦克拉力等，点开标签页就能玩。">
 <link rel="canonical" href="https://tot.hk/">
+<link rel="alternate" hreflang="zh" href="https://tot.hk/">
+<link rel="alternate" hreflang="zh-CN" href="https://tot.hk/">
+<link rel="alternate" hreflang="en" href="https://tot.hk/en/">
+<link rel="alternate" hreflang="x-default" href="https://tot.hk/en/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tot.hk/">
 <meta property="og:title" content="game-lab · 八款免费浏览器小游戏｜tot.hk">
@@ -14,12 +18,15 @@
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
 <meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:site_name" content="game-lab">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="game-lab · 八款免费浏览器小游戏｜tot.hk">
 <meta name="twitter:description" content="tot.hk 上的 game-lab：八款免安装浏览器游戏。主推草坪种植物防守，还有英雄崛起、鹈鹕骑行、漂移环道、坦克拉力等，点开标签页就能玩。">
 <meta name="twitter:image" content="https://tot.hk/media/zombie.jpg">
 <meta name="theme-color" content="#143018">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -45,6 +52,27 @@
         { "@type": "ListItem", "position": 7, "name": "货舱甲板", "url": "https://tot.hk/games/cargo-deck/" },
         { "@type": "ListItem", "position": 8, "name": "漂移环道", "url": "https://tot.hk/games/drift-circuit/" }
       ]
+    },
+    {
+      "@type": "FAQPage",
+      "inLanguage": "zh-CN",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "tot.hk 上的 game-lab 是什么？",
+          "acceptedAnswer": { "@type": "Answer", "text": "game-lab 是 tot.hk 上的免费浏览器小游戏站，目前有八款游戏，全部在标签页内直接开玩，无需下载客户端。页面含 Google 广告，由 Cloudflare Pages 托管静态站。" }
+        },
+        {
+          "@type": "Question",
+          "name": "主推的草坪防守怎么玩？",
+          "acceptedAnswer": { "@type": "Answer", "text": "在九列五行的草坪上种植植物抵御僵尸。开局先种向日葵收集阳光，再解锁攻击与辅助植物；共有十三种植物可选。点首页「开玩」进入游戏页即可上手。" }
+        },
+        {
+          "@type": "Question",
+          "name": "需要注册或下载吗？是别的游戏的网页版吗？",
+          "acceptedAnswer": { "@type": "Answer", "text": "不需要注册或安装，用现代浏览器打开即可。草坪防守是 game-lab 自己开发的塔防小游戏，代码和美术都是自己写的，不是任何商业游戏的官方网页版，也不是移植。" }
+        }
+      ]
     }
   ]
 }
@@ -55,7 +83,7 @@
   font-style: normal;
   font-weight: 500 700;
   font-display: swap;
-  src: url("fonts/fredoka-latin.woff2") format("woff2");
+  src: url("/fonts/fredoka-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
@@ -63,14 +91,14 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("fonts/noto-sans-sc-500.woff2") format("woff2");
+  src: url("/fonts/noto-sans-sc-500.woff2") format("woff2");
 }
 @font-face {
   font-family: "Noto Sans SC";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("fonts/noto-sans-sc-700.woff2") format("woff2");
+  src: url("/fonts/noto-sans-sc-700.woff2") format("woff2");
 }
 :root {
   --field: #143018;
@@ -219,7 +247,9 @@ body, .plate, .mast, .leaf, .spine, .play {
   letter-spacing: -0.03em;
 }
 .lang { display: flex; gap: 0.9rem; align-items: center; }
-.lang button {
+.lang a {
+  display: inline-flex;
+  align-items: center;
   background: none;
   border: 0;
   padding: 0.35rem 0;
@@ -231,7 +261,7 @@ body, .plate, .mast, .leaf, .spine, .play {
   cursor: pointer;
   text-decoration: none;
 }
-.lang button[aria-pressed="true"] {
+.lang a[aria-current="page"] {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.28em;
@@ -410,12 +440,12 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
   <header class="mast">
     <p class="mark">game-lab</p>
     <div class="lang" role="group" aria-label="语言">
-      <button type="button" id="set-zh" aria-pressed="true">中文</button>
-      <button type="button" id="set-en" aria-pressed="false">English</button>
+      <a id="set-zh" href="/" aria-current="page">中文</a>
+      <a id="set-en" href="/en/">English</a>
     </div>
   </header>
   <a class="plate" id="plate" href="/games/zombie-attack/" aria-label="开玩 草坪防守">
-    <img id="plate-img" src="media/zombie.jpg" width="1280" height="720" alt="绿色草坪、白色栅栏、种子卡片和红色割草机" style="object-position: 50% 42%" fetchpriority="high">
+    <img id="plate-img" src="/media/zombie.jpg" width="1280" height="720" alt="绿色草坪、白色栅栏、种子卡片和红色割草机" style="object-position: 50% 42%" fetchpriority="high">
   </a>
   <div class="spine" aria-hidden="true"></div>
   <section class="leaf">
@@ -425,35 +455,35 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
     <a class="play" id="play" href="/games/zombie-attack/">开玩</a>
     <nav class="rail" id="rail" aria-label="八个游戏">
       <a href="/games/pelican-bike/" data-id="pelican">
-        <img src="media/pelican.jpg" width="1280" height="720" alt="白鹈鹕系着红围巾，骑青色自行车，沿黄昏的海岸公路" style="object-position: 36% 46%">
+        <img src="/media/pelican.jpg" width="1280" height="720" alt="白鹈鹕系着红围巾，骑青色自行车，沿黄昏的海岸公路" style="object-position: 36% 46%">
         <span>鹈鹕骑自行车</span>
       </a>
       <a href="/games/spirehold/" data-id="spire">
-        <img src="media/spirehold.jpg" width="1280" height="720" alt="黑暗地面上的金色路径，底部是一手牌" style="object-position: 50% 46%">
+        <img src="/media/spirehold.jpg" width="1280" height="720" alt="黑暗地面上的金色路径，底部是一手牌" style="object-position: 50% 46%">
         <span>Spirehold</span>
       </a>
       <a href="/games/zombie-attack/" data-id="zombie" aria-current="true">
-        <img src="media/zombie.jpg" width="1280" height="720" alt="绿色草坪、白色栅栏、种子卡片和红色割草机" style="object-position: 50% 42%">
+        <img src="/media/zombie.jpg" width="1280" height="720" alt="绿色草坪、白色栅栏、种子卡片和红色割草机" style="object-position: 50% 42%">
         <span>草坪防守</span>
       </a>
       <a href="/games/tank-rally/" data-id="tank">
-        <img src="media/tank.jpg" width="1280" height="720" alt="晴天赛道上几辆彩色坦克，看台和彩旗" style="object-position: 50% 62%">
+        <img src="/media/tank.jpg" width="1280" height="720" alt="晴天赛道上几辆彩色坦克，看台和彩旗" style="object-position: 50% 62%">
         <span>坦克拉力</span>
       </a>
       <a href="/games/heroes-rise/" data-id="moba">
-        <img src="media/heroes-rise.jpg" width="1280" height="720" alt="星陨高原的战斗：英雄在中路团战，技能特效覆盖战场" style="object-position: 50% 46%">
+        <img src="/media/heroes-rise.jpg" width="1280" height="720" alt="星陨高原的战斗：英雄在中路团战，技能特效覆盖战场" style="object-position: 50% 46%">
         <span>英雄崛起</span>
       </a>
       <a href="/games/bounce-hero/" data-id="bounce">
-        <img src="media/bounce.jpg" width="1280" height="720" alt="蓝白格子的巷道，两侧是彩色方块和绿色敌人" style="object-position: 50% 36%">
+        <img src="/media/bounce.jpg" width="1280" height="720" alt="蓝白格子的巷道，两侧是彩色方块和绿色敌人" style="object-position: 50% 36%">
         <span>弹射小英雄</span>
       </a>
       <a href="/games/cargo-deck/" data-id="cargo">
-        <img src="media/cargo.jpg" width="1280" height="720" alt="货舱甲板的对战大厅，金色的开玩按钮，船体外板在两侧" style="object-position: 28% 46%">
+        <img src="/media/cargo.jpg" width="1280" height="720" alt="货舱甲板的对战大厅，金色的开玩按钮，船体外板在两侧" style="object-position: 28% 46%">
         <span>货舱甲板</span>
       </a>
       <a href="/games/drift-circuit/" data-id="drift">
-        <img src="media/drift.jpg" width="1280" height="720" alt="夜城赛道，红色跑车在前，蓝色跑车在旁" style="object-position: 78% 48%">
+        <img src="/media/drift.jpg" width="1280" height="720" alt="夜城赛道，红色跑车在前，蓝色跑车在旁" style="object-position: 78% 48%">
         <span>漂移环道</span>
       </a>
     </nav>
@@ -494,55 +524,42 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
 (function () {
   var KEY = "gl.locale";
   var GAMES = [
-    { id: "pelican", href: "/games/pelican-bike/", img: "media/pelican.jpg", focus: "36% 46%",
+    { id: "pelican", href: "/games/pelican-bike/", img: "/media/pelican.jpg", focus: "36% 46%",
       zh: { name: "鹈鹕骑自行车", line: "一只系着红围巾的白鹈鹕，沿海岸骑车。", alt: "白鹈鹕系着红围巾，骑青色自行车，沿黄昏的海岸公路" },
       en: { name: "Pelican Bike", line: "A white pelican in a red scarf rides the coast.", alt: "A white pelican in a red scarf rides a teal bike along a sunset coast road" } },
-    { id: "spire", href: "/games/spirehold/", img: "media/spirehold.jpg", focus: "50% 46%",
+    { id: "spire", href: "/games/spirehold/", img: "/media/spirehold.jpg", focus: "50% 46%",
       zh: { name: "Spirehold", line: "塔防牌组。牌在手里，路在地上。", alt: "黑暗地面上的金色路径，底部是一手牌" },
       en: { name: "Spirehold", line: "A deck in your hand and a path on the ground.", alt: "A gold path on dark ground, with a hand of cards along the bottom" } },
-    { id: "zombie", href: "/games/zombie-attack/", img: "media/zombie.jpg", focus: "50% 42%",
+    { id: "zombie", href: "/games/zombie-attack/", img: "/media/zombie.jpg", focus: "50% 42%",
       zh: { name: "草坪防守", line: "九列五行的草坪，十三种植物。先种向日葵。", alt: "绿色草坪、白色栅栏、种子卡片和红色割草机" },
       en: { name: "Zombie Attack", line: "Nine columns, five lanes, thirteen plants. Sunflowers first.", alt: "A green lawn, a white fence, seed cards, and red lawnmowers" } },
-    { id: "tank", href: "/games/tank-rally/", img: "media/tank.jpg", focus: "50% 62%",
+    { id: "tank", href: "/games/tank-rally/", img: "/media/tank.jpg", focus: "50% 62%",
       zh: { name: "坦克拉力", line: "六辆坦克，三圈。先冲线的赢，开炮只让别人慢下来。", alt: "晴天赛道上几辆彩色坦克，看台和彩旗" },
       en: { name: "Tank Rally", line: "Six tanks, three laps. First across the line wins. A shot only slows the others.", alt: "Colored tanks on a sunny track, with grandstands and bunting" } },
-    { id: "moba", href: "/games/heroes-rise/", img: "media/heroes-rise.jpg", focus: "50% 46%",
+    { id: "moba", href: "/games/heroes-rise/", img: "/media/heroes-rise.jpg", focus: "50% 46%",
       zh: { name: "英雄崛起", line: "5v5 三路对决：一名玩家与九个 AI，摧毁敌方水晶获胜。", alt: "星陨高原的战斗：英雄在中路团战，技能特效覆盖战场" },
       en: { name: "Heroes Rise", line: "A 5v5, three-lane match: you against nine AI. Break the enemy crystal to win.", alt: "A battle on the Starfall Plateau: heroes clashing mid-lane under skill effects" } },
-    { id: "bounce", href: "/games/bounce-hero/", img: "media/bounce.jpg", focus: "50% 36%",
+    { id: "bounce", href: "/games/bounce-hero/", img: "/media/bounce.jpg", focus: "50% 36%",
       zh: { name: "弹射小英雄", line: "按住瞄准，松手才射出。弹丸撞上墙就反弹。", alt: "蓝白格子的巷道，两侧是彩色方块和绿色敌人" },
       en: { name: "Bounce Hero", line: "Hold to aim. Release to fire. The shot bounces off the walls.", alt: "A pale checker lane lined with colored blocks and green enemies" } },
-    { id: "cargo", href: "/games/cargo-deck/", img: "media/cargo.jpg", focus: "28% 46%",
+    { id: "cargo", href: "/games/cargo-deck/", img: "/media/cargo.jpg", focus: "28% 46%",
       zh: { name: "货舱甲板", line: "货轮甲板上的对枪。集装箱在中部摆成一个 V 字。", alt: "货舱甲板的对战大厅，金色的开玩按钮，船体外板在两侧" },
       en: { name: "Cargo Deck", line: "A team gunfight on a cargo ship. Mid-deck, the containers sit in a V.", alt: "The cargo-deck match lobby, a gold play button, ship plating at the edges" } },
-    { id: "drift", href: "/games/drift-circuit/", img: "media/drift.jpg", focus: "78% 48%",
+    { id: "drift", href: "/games/drift-circuit/", img: "/media/drift.jpg", focus: "78% 48%",
       zh: { name: "漂移环道", line: "四条赛道：夜城、海岸爬坡、沙漠跳台、雪原立交。", alt: "夜城赛道，红色跑车在前，蓝色跑车在旁" },
       en: { name: "Drift Circuit", line: "Four tracks: a night city, a climbing coast, a desert jump, a snow crossing.", alt: "A night-city circuit, a red car ahead and blue cars beside it" } }
   ];
-  function stored() {
-    try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
-  }
-  function detect() {
-    var s = stored();
-    if (s === "zh" || s === "en") return s;
-    var tags = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
-    for (var i = 0; i < tags.length; i++) {
-      if (!tags[i]) continue;
-      return /^zh([-_]|$)/i.test(String(tags[i]).toLowerCase()) ? "zh" : "en";
-    }
-    return "en";
-  }
-  var lang = detect();
   var html = document.documentElement;
+  var lang = html.lang === "en" ? "en" : "zh";
   var plate = document.getElementById("plate");
   var img = document.getElementById("plate-img");
   var title = document.getElementById("game-title");
   var line = document.getElementById("game-line");
   var play = document.getElementById("play");
   var live = document.getElementById("live");
-  var metaDesc = document.querySelector('meta[name="description"]');
   var theme = document.querySelector('meta[name="theme-color"]');
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function save(l) { try { window.localStorage.setItem(KEY, l); } catch (e) {} }
   function byId(id) {
     for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) return GAMES[i];
     return GAMES[2];
@@ -627,10 +644,9 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
       a3: "No account and no install. A current browser is enough. Lawn defense is game-lab's own tower defense, written and drawn here. It is not an official page of any commercial game, and not a port."
     }
   };
-  function pack() { return UI[lang]; }
   function paint(g, animate) {
     var copy = g[lang];
-    var ui = pack();
+    var ui = UI[lang];
     var label = ui.play + " " + copy.name;
     plate.href = g.href;
     plate.setAttribute("aria-label", label);
@@ -642,13 +658,8 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
     var links = document.querySelectorAll(".rail a");
     for (var i = 0; i < links.length; i++) {
       var id = links[i].getAttribute("data-id");
-      var item = byId(id);
-      var on = id === g.id;
-      if (on) links[i].setAttribute("aria-current", "true");
+      if (id === g.id) links[i].setAttribute("aria-current", "true");
       else links[i].removeAttribute("aria-current");
-      links[i].querySelector("span").textContent = item[lang].name;
-      var thumb = links[i].querySelector("img");
-      if (thumb) thumb.alt = item[lang].alt;
     }
     function show() {
       html.dataset.game = g.id;
@@ -673,31 +684,6 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
       if (pre.complete) once();
     }
   }
-  function applyChrome() {
-    var ui = pack();
-    html.lang = lang === "zh" ? "zh-CN" : "en";
-    document.getElementById("set-zh").setAttribute("aria-pressed", lang === "zh" ? "true" : "false");
-    document.getElementById("set-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
-    document.querySelector(".lang").setAttribute("aria-label", ui.lang);
-    document.getElementById("rail").setAttribute("aria-label", ui.nav);
-    var nodes = document.querySelectorAll("[data-i18n]");
-    for (var i = 0; i < nodes.length; i++) {
-      var k = nodes[i].getAttribute("data-i18n");
-      if (ui[k] != null) nodes[i].textContent = ui[k];
-    }
-    document.title = ui.title;
-    if (metaDesc) metaDesc.setAttribute("content", ui.desc);
-    var share = [
-      ['meta[property="og:title"]', ui.title],
-      ['meta[property="og:description"]', ui.desc],
-      ['meta[name="twitter:title"]', ui.title],
-      ['meta[name="twitter:description"]', ui.desc]
-    ];
-    for (var s = 0; s < share.length; s++) {
-      var node = document.querySelector(share[s][0]);
-      if (node) node.setAttribute("content", share[s][1]);
-    }
-  }
   function select(id, opts) {
     opts = opts || {};
     var g = byId(id);
@@ -708,26 +694,24 @@ html[lang="zh-CN"] .game-name { letter-spacing: 0; }
       plate.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
     }
   }
-  function setLang(next) {
-    if (next !== "zh" && next !== "en") return;
-    lang = next;
-    try { window.localStorage.setItem(KEY, next); } catch (e) {}
-    applyChrome();
-    paint(byId(html.dataset.game || "zombie"), false);
+  document.getElementById("set-zh").addEventListener("click", function () { save("zh"); });
+  document.getElementById("set-en").addEventListener("click", function () { save("en"); });
+  var gameLinks = document.querySelectorAll('a[href^="/games/"]');
+  for (var g = 0; g < gameLinks.length; g++) {
+    if (!gameLinks[g].hasAttribute("data-id")) {
+      gameLinks[g].addEventListener("click", function () { save(lang); });
+    }
   }
-  document.getElementById("set-zh").addEventListener("click", function () { setLang("zh"); });
-  document.getElementById("set-en").addEventListener("click", function () { setLang("en"); });
   var rails = document.querySelectorAll(".rail a");
   for (var r = 0; r < rails.length; r++) {
     rails[r].addEventListener("click", function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) { save(lang); return; }
       e.preventDefault();
       select(this.getAttribute("data-id"), { animate: true, live: true, focus: e.detail === 0, scroll: true });
     });
   }
-  applyChrome();
   // Featured plate rotates monthly (month index % GAMES). The SEO copy
-  // (#guide, og:image, meta description) stays on zombie year-round.
+  // (#guide, og:image, meta description) stays in the page's static locale.
   var month = GAMES[new Date().getMonth() % GAMES.length];
   select(month.id, { animate: month.id !== "zombie" });
 })();

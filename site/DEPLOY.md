@@ -5,12 +5,7 @@ assets reach the browser. Update this file whenever the pipeline changes.
 
 ## Production URL
 
-`https://tot.hk` (custom domain, primary; `www.tot.hk` serves the same site)
-
-`https://game.youme.xin` (custom domain, still serves — same Pages project)
-
-Fallback: `https://game-lab-4cg.pages.dev` (still serves; pages.dev URLs keep
-working and are not redirected).
+`https://tot.hk` (custom domain, primary; `www.tot.hk`, `game.youme.xin` and `game-lab-4cg.pages.dev` 301-redirect here via `functions/_middleware.js`; preview `*.game-lab-4cg.pages.dev` stays reachable with `X-Robots-Tag: noindex`).
 
 - **tot.hk became primary 2026-10-29.** Its zone lives on Cloudflare (NS
   `sid/zoe.ns.cloudflare.com`, moved off `*.hichina.com`). Apex + www are
@@ -130,21 +125,23 @@ Adding a new game: add its build step to `site/build.mjs`, its row to `GAMES`
 in `site/src/content/render.mjs`, a link to `site/index.html`, and a guide
 `site/src/content/guides/<name>.json`. The build fails without the guide.
 
-## Content pages (guides, about, contact, terms) (2026-11-29)
+## Content pages (guides, about, contact, terms, privacy) (2026-11-30)
 
 Text pages that stand on their own: one guide per game, a guide index, and
-three trust pages. They exist because the AdSense review of tot.hk (started
-2026-11-07, "Low value content") asks for text that a crawler can read, a
-working About / Contact / Terms set, and internal links between the pages.
+four trust pages, rendered statically in both Chinese (`/guides/**`, `/about`,
+`/contact`, `/terms`, `/privacy`) and English (`/en/guides/**`, `/en/about`,
+`/en/contact`, `/en/terms`, `/en/privacy`) alongside the `/en/` hub. Each pair
+carries reciprocal `hreflang` (`zh`, `zh-CN`, `en`, `x-default`).
 
 Sources: `site/src/content/`. Every string is a `{ "zh": …, "en": … }` pair.
 
 | File | Output | Floor |
 |---|---|---|
-| `guides/<game>.json` | `/guides/<game>/index.html` | 1500 zh chars, 6 sections, 5 FAQ items, an info table |
-| `about.json` | `/about.html` | 900 zh chars, 3 sections |
-| `contact.json` | `/contact.html` | 500 zh chars, 2 sections |
-| `terms.json` | `/terms.html` | 900 zh chars, 4 sections |
+| `guides/<game>.json` | `/guides/<game>/index.html`, `/en/guides/<game>/index.html` | 1500 zh chars, 6 sections, 5 FAQ items, an info table |
+| `about.json` | `/about.html`, `/en/about.html` | 900 zh chars, 3 sections |
+| `contact.json` | `/contact.html`, `/en/contact.html` | 500 zh chars, 2 sections |
+| `terms.json` | `/terms.html`, `/en/terms.html` | 900 zh chars, 4 sections |
+| `privacy.json` | `/privacy.html`, `/en/privacy.html` | 500 zh chars, 4 sections |
 | `page.css` | `/page.css` | copied verbatim |
 
 Cloudflare Pages serves `about.html` at `/about` and answers `/about.html`
@@ -231,7 +228,7 @@ binding for every deploy path.
 Monetization is build-time injected; game sources never change.
 
 - Config: `site/src/ads.config.json` — `enabled` + `adsenseClient` (`ca-pub-XXXXXXXXXXXXXXXX`). This is the single source of truth.
-- `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` in the hub, every deployed game page, and every per-game guide page (`/guides/<game>/`). `404.html`, `privacy.html`, `about.html`, `contact.html`, `terms.html` and the guide index `guides/index.html` carry no ad code. The script query stays `client=ca-pub-XXXXXXXXXXXXXXXX`.
+- `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` only on text-rich reading/landing pages: `/` + `/en/` and the eight `/guides/<game>/` + `/en/guides/<game>/` pages (18 pages total). Fullscreen game canvases (`/games/<game>/`), `404.html`, `/guides/` + `/en/guides/`, and trust pages (`about`, `contact`, `terms`, `privacy` in both locales) carry no ad code. The script query stays `client=ca-pub-XXXXXXXXXXXXXXXX`.
 - The same step writes `ads.txt` at the deploy root. That file lists the account publisher ID **without** the product prefix: `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`. Google's checker treats a present file that only contains `ca-pub-…` (or `ca-video-pub-…`) as not listing the account, which shows up as Ads.txt status **Unauthorized**. The generator strips a leading `ca-` or `ca-video-` from `adsenseClient` and does not hardcode a second id. See [Ads.txt guide](https://support.google.com/adsense/answer/12171612) and [Ads.txt FAQs](https://support.google.com/adsense/answer/9785052) ("Only include the `pub-` prefix… Delete the product-specific prefix").
 - Safety: the client ID must match `ca-pub-\d{16}` or nothing is injected at all — a placeholder can never half-ship. Injection is idempotent (skips pages already containing `adsbygoogle.js`).
 - Console side (one-time, in the AdSense account): add the site **tot.hk**

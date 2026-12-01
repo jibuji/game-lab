@@ -36,12 +36,12 @@
     }
     </script>
     <script>
-      /* Headless harnesses click the real title screen. Hide this shell before
-         first paint so those clicks are not swallowed. Visitors keep it. */
+      /* Local headless harnesses click the real title screen on 127.0.0.1/localhost.
+         Never branch on user-agent or webdriver on production hosts (cloaking risk). */
       (function () {
         try {
-          var ua = navigator.userAgent || "";
-          if (navigator.webdriver || /HeadlessChrome/i.test(ua) || /[?&]lang=/.test(location.search)) {
+          var local = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+          if ((local && navigator.webdriver) || /[?&](?:lang=|autostart=1)/.test(location.search)) {
             document.documentElement.classList.add("started");
           }
         } catch (e) {}
