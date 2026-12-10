@@ -109,6 +109,16 @@ test("trust and guide pages emit clean URLs, reciprocal hreflang, og:image and F
   assert.ok(privEn.includes('href="https://policies.google.com/technologies/partner-sites"'));
 });
 
+test("the footer nav carries a localized aria-label, never undefined", (t) => {
+  const f = fixture(t);
+  f.render();
+  const zh = fs.readFileSync(path.join(f.outDir, "about.html"), "utf8");
+  const en = fs.readFileSync(path.join(f.outDir, "en/about.html"), "utf8");
+  assert.doesNotMatch(zh + en, /aria-label="undefined"/);
+  assert.match(zh, /<nav aria-label="页脚导航">/);
+  assert.match(en, /<nav aria-label="Footer">/);
+});
+
 test("a link with a fragment and a link with a query pass", (t) => {
   const f = fixture(t);
   firstPair(guide(f.docs)).zh += '<a href="/guides/zombie-attack/#faq">甲</a>';
