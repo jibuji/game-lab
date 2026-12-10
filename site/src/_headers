@@ -1,6 +1,6 @@
 # Cloudflare Pages headers (must sit at the deploy root as "_headers").
 # Vite emits content-hashed filenames under assets/, so they cache forever.
-/games/*/assets/*
+/games/:game/assets/*
   Cache-Control: public, max-age=31536000, immutable
 # tank-rally's vendored three carries its content hash in the file name
 # (site/build.mjs mints it, the importmap points at the same name), so it is
