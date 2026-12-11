@@ -53,7 +53,7 @@ const CHROME = {
   lang: pair("语言", "Language"),
   siteNav: pair("站内导航", "Site"),
   crumbs: pair("面包屑", "Breadcrumb"),
-  footer: pair("页脚导航", "Footer"),
+  footerNav: pair("页脚导航", "Footer"),
   toc: pair("本页目录", "On this page"),
   play: ([, , zh, en]) => pair(`开玩《${zh}》`, `Play ${en}`),
   caption: ([, , zh, en]) => pair(`《${zh}》画面`, `${en} in play`),
@@ -379,7 +379,7 @@ ${tocHtml}
 ${main(view)}
 </main>
 <footer class="foot">
-<nav ${view.attr("aria-label", CHROME.footer)}>${linkList(Object.entries(CHROME.footer), "", view)}</nav>
+<nav ${view.attr("aria-label", CHROME.footerNav)}>${linkList(Object.entries(CHROME.footer), "", view)}</nav>
 ${view.el("p", CHROME.copyright)}
 </footer>
 ${localeScript(locale)}

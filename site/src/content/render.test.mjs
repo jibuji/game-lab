@@ -226,3 +226,14 @@ test("a file that is not valid JSON fails its page and writes nothing", (t) => {
   assert.throws(f.render, /guides\/tank-rally\.json: Expected property name/);
   assert.deepEqual(WRITTEN(f.outDir), []);
 });
+
+test("the footer nav carries a localized aria-label, never undefined", (t) => {
+  const f = fixture(t);
+  f.render();
+  const zh = fs.readFileSync(path.join(f.outDir, "about.html"), "utf8");
+  const en = fs.readFileSync(path.join(f.outDir, "en/about.html"), "utf8");
+  assert.doesNotMatch(zh + en, /aria-label="undefined"/);
+  assert.match(zh, /<nav aria-label="页脚导航">/);
+  assert.match(en, /<nav aria-label="Footer">/);
+});
+
