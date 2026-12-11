@@ -8,6 +8,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { GAMES, renderContent } from "./render.mjs";
+import { buildFaviconIco } from "../hub.mjs";
 
 const CONTENT = path.dirname(fileURLToPath(import.meta.url));
 const KINDS = ["about", "contact", "terms", "privacy"];
@@ -107,6 +108,17 @@ test("trust and guide pages emit clean URLs, reciprocal hreflang, og:image and F
   const privEn = html("en/privacy.html");
   assert.ok(privEn.includes('href="https://adssettings.google.com"'));
   assert.ok(privEn.includes('href="https://policies.google.com/technologies/partner-sites"'));
+});
+
+test("the favicon.ico sizes declaration matches the ICO buildFaviconIco emits", (t) => {
+  const f = fixture(t);
+  f.render();
+  const ico = buildFaviconIco();
+  const size = `${ico[6] || 256}x${ico[7] || 256}`;
+  for (const out of ["about.html", "en/guides/zombie-attack/index.html"]) {
+    const html = fs.readFileSync(path.join(f.outDir, out), "utf8");
+    assert.ok(html.includes(`<link rel="icon" href="/favicon.ico" sizes="${size}">`), `${out} must declare sizes="${size}"`);
+  }
 });
 
 test("a link with a fragment and a link with a query pass", (t) => {

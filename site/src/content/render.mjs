@@ -347,7 +347,7 @@ const layout = ({ locale, palette, type, title, description, zhPath, imagePath, 
 <meta name="twitter:description" content="${esc(plain(description[locale]))}">
 <meta name="twitter:image" content="${imgUrl}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="stylesheet" href="/page.css">
 <script type="application/ld+json">${forScript({ "@context": "https://schema.org", "@graph": [
   {
