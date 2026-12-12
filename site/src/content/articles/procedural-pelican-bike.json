@@ -1,0 +1,133 @@
+{
+  "kind": "article",
+  "slug": "procedural-pelican-bike",
+  "game": "pelican-bike",
+  "published": "2026-11-18",
+  "updated": "2026-12-11",
+  "title": {
+    "zh": "零贴图浏览器 3D：鹈鹕骑自行车背后的程序化渲染与音乐｜game-lab",
+    "en": "Zero-Texture Browser 3D: Inside Pelican Bike's Procedural World"
+  },
+  "description": {
+    "zh": "拆解鹈鹕骑自行车如何在不加载任何外部贴图与音频文件的情况下，用程序化建模、双骨骼 IK、Verlet 围巾、Gerstner 海浪和踏频驱动音乐撑起整段海岸骑行。",
+    "en": "How Pelican Bike builds a 3D coastal ride with zero external textures or audio files using two-bone IK, Verlet cloth, Gerstner waves, and cadence-synced Web Audio."
+  },
+  "h1": {
+    "zh": "零贴图浏览器 3D：鹈鹕骑自行车背后的程序化渲染与音乐",
+    "en": "Zero-Texture Browser 3D: Inside Pelican Bike's Procedural World"
+  },
+  "lead": {
+    "zh": "打开《鹈鹕骑自行车》时，浏览器只下载一份单文件 HTML——里面没有任何 PNG 贴图，也没有 MP3 背景音乐。这篇文章记录我们为什么坚持程序化生成，以及双骨骼 IK、Verlet 布料、Gerstner 海浪和踏频驱动音频是怎么协同工作的。",
+    "en": "When you open Pelican Bike, the browser fetches a single HTML file with zero image textures and zero audio recordings. This note explains why we chose procedural generation and how the two-bone IK pedaling, Verlet scarf, Gerstner ocean waves, and cadence-driven Web Audio fit together."
+  },
+  "sections": [
+    {
+      "id": "why-zero-assets",
+      "h2": { "zh": "为什么要做「零外部素材」的单文件 3D", "en": "Why build a zero-asset single-file 3D game" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "在网页里做 3D 小游戏，最容易劝退玩家的往往不是帧率，而是等待进度条。一套常规的 PBR 贴图、骨骼模型加两首压缩配乐，动辄几十兆；在移动网络或首次打开标签页时，玩家还没看见画面就已经关掉网页。",
+            "en": "In browser 3D games, loading bars lose more players than frame rates do. A standard pack of PBR textures, rigged meshes, and two compressed music tracks easily crosses tens of megabytes—long enough that a first-time visitor closes the tab before the first frame appears."
+          }
+        },
+        {
+          "p": {
+            "zh": "所以做<a href=\"/games/pelican-bike/\">鹈鹕骑自行车</a>时，我们给自己定了一个硬约束：全部几何体、材质色彩、光照昼夜、水波运动和音效音乐都在运行时由代码生成，打包后落成一份自包含的 HTML。省掉外部资源请求之后，点击进入几乎没有素材等待，也让场景里几乎每一个视觉参数都可以暴露到 <code>⚙️</code> 参数面板里实时调节。",
+            "en": "For <a href=\"/games/pelican-bike/\">Pelican Bike</a> we set a strict constraint: generate every mesh, color gradient, day-night sky, ocean surface, and sound effect in code at runtime, then inline the bundle into one HTML file. Dropping external media keeps cold starts brisk and lets almost every visual parameter stay live inside the <code>⚙️</code> settings panel."
+          }
+        },
+        {
+          "p": {
+            "zh": "零贴图并不意味着画面偷工减料。没有贴图遮丑，反而逼着我们把轮廓剪影、光影过渡和物理动态做扎实——只要角色的踩踏动作、红围巾的飘动和海面的起伏看起来合乎直觉，大块明快的色彩在黄昏和星空下反而显得干净耐看。",
+            "en": "Skipping textures does not mean cutting corners. Without painted details to hide behind, silhouette readability, lighting gradients, and physical motion have to carry the scene. When the pedaling, scarf drift, and ocean swell feel physically plausible, bold flat colors read cleanly at both sunset and midnight."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ik-and-cloth",
+      "h2": { "zh": "双骨骼 IK 踩踏与 Verlet 布料围巾", "en": "Two-bone IK pedaling and the Verlet scarf" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "白鹈鹕骑在复古自行车上，视觉焦点全在「脚有没有真的踩在踏板上」以及「风感从哪里来」。如果直接手写一段循环摆腿动画，一旦玩家按 <kbd>W</kbd> 加速到 56 km/h、按 <kbd>S</kbd> 刹车滑行，或者按 <kbd>Q</kbd> <kbd>E</kbd> 手动换挡改变踏频，脚和踏板很快就会错位。",
+            "en": "The moment you look at a pelican on a vintage bike, your eyes check two things: do the feet stay locked to the pedals, and can you feel the wind? A canned leg-cycle animation breaks immediately once the player accelerates to 56 km/h with <kbd>W</kbd>, coasts with <kbd>S</kbd>, or shifts gears with <kbd>Q</kbd> and <kbd>E</kbd>."
+          }
+        },
+        {
+          "p": {
+            "zh": "因此我们反过来以踏板坐标为锚点，用解析式双骨骼逆向运动学（two-bone IK）每帧反解髋关节与膝关节的角度。车速与当前档位决定曲柄转速，曲柄转速决定踏板位置，双脚始终紧贴踏板；自动变速器默认把踏频维持在每分钟 86 转左右，高于 102 或低于 68 时自动升降档，动作节奏自然就像真实骑行。",
+            "en": "Instead, we drive the legs backward from the crank. Speed and gear determine crank rotation, crank rotation fixes each pedal's world coordinate, and an analytical two-bone IK solver computes hip and knee angles every frame. Because auto-shifting holds cadence near 86 rpm (shifting above 102 or below 68), the leg rhythm stays natural across the whole speed range."
+          }
+        },
+        {
+          "p": {
+            "zh": "脖子上的红围巾则交给了 Verlet 积分质点链：领口节点固定在鹈鹕颈部，其余节点在重力和迎面气流推动下自由摆动，再通过多轮距离约束保持布料长度不拉伸。加速时围巾向后拉直，按 <kbd>空格</kbd> 腾空或按住 <kbd>T</kbd> 抬前轮展翅时，围巾会跟着车身姿态甩出弧线，风速不需要数字也能一眼看出来。",
+            "en": "The red scarf runs on a Verlet particle chain. The collar nodes stay pinned to the pelican's neck while trailing nodes integrate gravity and oncoming airflow, followed by distance-constraint relaxation so the strip never stretches. Accelerate and the scarf streams flat; jump with <kbd>Space</kbd> or hold <kbd>T</kbd> for a no-hands wheelie and it whips in an arc that makes speed visible without reading the dial."
+          }
+        }
+      ]
+    },
+    {
+      "id": "waves-and-daynight",
+      "h2": { "zh": "Gerstner 海浪、16 分钟昼夜与自适应画质", "en": "Gerstner waves, the 16-minute day, and adaptive resolution" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "海岸公路左侧是成片开阔的海面。单纯的正弦波上下起伏显得像果冻，缺乏真实海浪浪峰变尖、浪谷宽缓的形态。我们在顶点着色阶段叠加多组不同方向与波长的 Gerstner 波，同时偏移顶点的水平和垂直坐标，并解析计算法线，让落日和月光在浪脊上拉出细碎的闪烁高光。",
+            "en": "Along the coast road sits a wide stretch of open water. Simple sine waves look like gelatin because they lack steep crests and broad troughs. Summing multiple directional Gerstner waves displaces vertices both horizontally and vertically while computing analytical normals, letting sunset and moonlight catch crisp specular glints along the crests."
+          }
+        },
+        {
+          "p": {
+            "zh": "默认开场定在 17:21 的金色黄昏。点开骑行后，游戏按现实 16 分钟走完一整天的周期：晚霞退去后星点浮现，路边路灯陆续亮起，再慢慢过渡到清晨。玩家随时可以用 <kbd>N</kbd> 快进 3 小时，或在参数面板拖动时刻、云量、浪高和雾浓度，并通过分享按钮把当下时刻与镜头编码进网址发给朋友。",
+            "en": "Every ride opens at 17:21 in golden dusk. Once rolling, a full 24-hour cycle completes in 16 real minutes: stars emerge after sunset, roadside lamps switch on, and dawn follows. Pressing <kbd>N</kbd> jumps 3 hours ahead, and the settings panel exposes time, cloud cover, wave height, and fog—while the share link encodes the exact time of day and camera angle."
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "四个核心程序化子系统与对应玩法反馈", "en": "Core procedural subsystems and how players feel them" },
+            "head": [{ "zh": "子系统", "en": "Subsystem" }, { "zh": "核心方法", "en": "Technique" }, { "zh": "玩家直观体验", "en": "What players notice" }],
+            "rows": [
+              [{ "zh": "角色与单车", "en": "Pelican & bike" }, { "zh": "参数化几何 + 双骨骼 IK", "en": "Parametric meshes + two-bone IK" }, { "zh": "换挡、加速、滑行时双脚始终贴合踏板", "en": "Feet stay locked to pedals across shifting and coasting" }],
+              [{ "zh": "红色围巾", "en": "Red scarf" }, { "zh": "Verlet 质点链 + 距离约束", "en": "Verlet chain + distance constraints" }, { "zh": "车速变化、跳跃与抬轮时的实时风感", "en": "Immediate sense of wind during sprints, jumps, and wheelies" }],
+              [{ "zh": "海岸海面", "en": "Ocean surface" }, { "zh": "多波段 Gerstner 顶点位移", "en": "Multi-band Gerstner displacement" }, { "zh": "夕阳与月光下随浪高参数变化的反光", "en": "Specular glints that respond live to the wave-height slider" }],
+              [{ "zh": "音频与音乐", "en": "Audio & music" }, { "zh": "Web Audio 实时合成", "en": "Live Web Audio synthesis" }, { "zh": "音乐节拍跟随踏频，滑行时响起棘轮咔哒声", "en": "Music tempo follows cadence; coasting triggers freewheel clicks" }]
+            ]
+          }
+        },
+        {
+          "p": {
+            "zh": "为了让手机和核显笔记本也能稳住流畅度，渲染器持续统计帧率：帧率掉下来时自动降低渲染分辨率，画面稳定后再缓慢回升，避免忽清晰忽模糊的抖动。四档画质预设与泛光开关也都在参数面板里直接可用。",
+            "en": "To keep phones and integrated GPUs smooth, the renderer monitors frame time continuously. When frame rate dips, it lowers render scale automatically and climbs back gradually once performance stabilizes, avoiding jarring quality oscillation. Four quality presets and a bloom toggle stay one click away."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cadence-audio",
+      "h2": { "zh": "音乐跟着踏频走，玩法才不会变成「纯看风景」", "en": "Cadence-driven music and lightweight arcade depth" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "很多程序化风景 Demo 看两分钟就腻了，因为画面和玩家动作之间没有回响。在《鹈鹕骑自行车》里，我们用 Web Audio 实时合成了海浪白噪、车铃、鹈鹕叫声、棘轮滑行声和生成式背景音乐：只要你踩得更快，音乐的律动就会轻微提速；松开油门滑行时，后轮棘轮发出规律的咔哒声，形成很具体的骑行触感。",
+            "en": "Many procedural scenery demos lose their charm after two minutes because the world ignores what you do. Here, Web Audio synthesizes surf noise, the bike bell, pelican honks, freewheel clicks, and generative music in real time: pedal harder and the groove picks up subtly; coast without pedaling and the rear hub clicks back at you."
+          }
+        },
+        {
+          "p": {
+            "zh": "玩法层面同样保持轻量但有目标：四条车道每隔 16 到 34 米刷出一条鱼，普通鱼 1 分、金鱼 5 分（约八分之一概率），连抓叠到最高 ×8 连击；漏掉本车道的一条鱼或 100 米没抓到鱼才会断连，但里程和已得分数全保留。加上跳跃滞空分、干净落地加分、按住 <kbd>T</kbd> 每秒 4 分的抬轮特技和 19 项成就，既可以放空看夕阳，也可以冲一局高连击。",
+            "en": "Gameplay stays relaxed yet purposeful. Fish spawn every 16 to 34 m across four lanes—normal fish worth 1 point, golden fish worth 5 (about 1 in 8)—stacking a multiplier up to ×8. Missing a fish in your lane or riding 100 m without a catch resets only the multiplier, never your points or distance. Paired with jump air-time bonuses, clean landings, 4-points-per-second wheelies, and 19 achievements, the ride works as both a sunset screensaver and a combo chase."
+          }
+        },
+        {
+          "note": {
+            "zh": "想查全部 19 项成就的解锁条件、连击倍率算法和快捷键列表，请查看<a href=\"/guides/pelican-bike/\">鹈鹕骑自行车完整攻略</a>。",
+            "en": "For all 19 achievement conditions, combo rules, and keyboard/touch controls, see the <a href=\"/guides/pelican-bike/\">Pelican Bike guide</a>."
+          }
+        }
+      ]
+    }
+  ]
+}

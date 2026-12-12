@@ -1,7 +1,7 @@
 {
   "kind": "about",
   "slug": "about",
-  "updated": "2026-11-29",
+  "updated": "2026-12-11",
   "title": { "zh": "关于 game-lab：八款浏览器小游戏｜tot.hk", "en": "About game-lab: eight browser games on tot.hk" },
   "description": { "zh": "game-lab 是 tot.hk 上的免费浏览器小游戏站：八款游戏，免安装、无账号，持续更新。这里说明它是什么、游戏怎么做、需要什么设备。", "en": "game-lab is a free browser-game site on tot.hk: eight games, nothing to install, no account, updated regularly. What it is, how it works, and what you need." },
   "h1": { "zh": "关于 game-lab", "en": "About game-lab" },
@@ -67,11 +67,13 @@
         { "p": { "zh": "游戏一直在改：修问题、调平衡、补功能。下面是站点层面的主要节点，各游戏的细节改动见对应攻略页。", "en": "The games keep changing: fixes, balance, and features. These are the main milestones for the site. For changes inside one game, see its guide." } },
         {
           "ul": [
+            { "zh": "<strong>2026-12-11</strong> 上线<a href=\"/articles/\">开发日志与设计笔记</a>专栏（拆解程序化 3D、塔防经济、WebGPU 架构、牌组协同与 5v5 MOBA AI），补齐首页顶部导航与攻略速览对比表。", "en": "<strong>2026-12-11</strong> Launched the <a href=\"/articles/\">Devlog & Design Notes</a> section (covering procedural 3D, economy math, WebGPU architecture, deck-tower synergy, and solo MOBA AI), plus top navigation on the home page and a side-by-side comparison table on Guides." },
+            { "zh": "<strong>2026-11-30</strong> 全站上线静态 <code>/en/</code> 英文路由与成对 <code>hreflang</code>，规范域名跳转并将隐私政策接入统一导航。", "en": "<strong>2026-11-30</strong> Added dedicated static <code>/en/</code> routes with reciprocal <code>hreflang</code>, canonical host redirects, and unified navigation for the privacy policy." },
             { "zh": "<strong>2026-11-29</strong> 每款游戏新增一页攻略（操作、规则、数据表和常见问题），站点新增「关于」「联系我们」「使用条款」三个页面。", "en": "<strong>2026-11-29</strong> A guide for every game (controls, rules, reference tables, questions), and three new site pages: About, Contact, and Terms." },
             { "zh": "<strong>2026-11-28</strong> 英雄崛起：加载屏不再显示返回大厅的链接。", "en": "<strong>2026-11-28</strong> Heroes Rise: the loading screen no longer shows the hub link." },
             { "zh": "<strong>2026-11-20</strong> 英雄崛起：首页和结算屏的返回入口、英文文案和界面的一批修复。", "en": "<strong>2026-11-20</strong> Heroes Rise: a batch of fixes to the hub link on the home and result screens, the English text, and the interface." },
             { "zh": "<strong>2026-11-16</strong> 第八款游戏英雄崛起上线。", "en": "<strong>2026-11-16</strong> The eighth game, Heroes Rise, ships." },
-            { "zh": "<strong>2026-11-12</strong> 尖塔要塞：每清完一波可以选一张牌作奖励，塔可以升级和出售；弹射小英雄：暂停和复活倒计时的修复。", "en": "<strong>2026-11-12</strong> Spirehold: a card reward after each cleared wave, and upgrade or sell for towers. Bounce Hero: fixes to pause and the revive countdown." },
+            { "zh": "<strong>2026-11-12</strong> Spirehold（尖塔要塞）：每清完一波可以选一张牌作奖励，塔可以升级和出售；弹射小英雄：暂停和复活倒计时的修复。", "en": "<strong>2026-11-12</strong> Spirehold: a card reward after each cleared wave, and upgrade or sell for towers. Bounce Hero: fixes to pause and the revive countdown." },
             { "zh": "<strong>2026-11-10</strong> 草坪防守、坦克拉力、货舱甲板的一批问题修复。", "en": "<strong>2026-11-10</strong> A batch of fixes across Zombie Attack, Tank Rally, and Cargo Deck." },
             { "zh": "<strong>2026-10-31</strong> 每个游戏页面加入「反馈」按钮。", "en": "<strong>2026-10-31</strong> Every game page gets a feedback button." },
             { "zh": "<strong>2026-10-29</strong> 全站中英双语，站点迁到 tot.hk。", "en": "<strong>2026-10-29</strong> The whole site becomes bilingual, and moves to tot.hk." },

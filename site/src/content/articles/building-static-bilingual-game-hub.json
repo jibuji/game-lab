@@ -1,0 +1,132 @@
+{
+  "kind": "article",
+  "slug": "building-static-bilingual-game-hub",
+  "game": "bounce-hero",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "title": {
+    "zh": "单仓库托管八款异构浏览器游戏：game-lab 的静态构建与双语实践｜game-lab",
+    "en": "Shipping Eight Browser Games on One Static Hub: Build & Bilingual Notes"
+  },
+  "description": {
+    "zh": "复盘 game-lab 的站点工程实践：如何在一个静态仓库里统一编排 Vite 与 esbuild 八款游戏、同源 R2 资源分发、构建期全站双语门禁与静态多语言路由。",
+    "en": "Behind game-lab's static hub: orchestrating eight Vite and esbuild games in one repo, same-origin R2 assets, build-time i18n gates, and static bilingual routes."
+  },
+  "h1": {
+    "zh": "单仓库托管八款异构浏览器游戏：game-lab 的静态构建与双语实践",
+    "en": "Shipping Eight Browser Games on One Static Hub: Build & Bilingual Notes"
+  },
+  "lead": {
+    "zh": "站里的八款游戏并不是用同一套框架写出来的：有的用 Vite 加 TypeScript，有的用 esbuild 压成单文件 HTML，有的依赖外部图片字体素材，有的完全零贴图。这篇文章记录我们怎么用一套简单的静态构建脚本把它们收进同一个站点，并做到全站中英双语零漏译。",
+    "en": "The eight games on game-lab were not written with one shared engine: some use Vite and TypeScript, some bundle into a single HTML file with esbuild, some stream sprites and fonts, and others generate everything procedurally. Here is how one static build orchestrates all eight while enforcing bilingual parity across every game and guide."
+  },
+  "sections": [
+    {
+      "id": "eight-toolchains",
+      "h2": { "zh": "不强行统一引擎，只在出口对齐路径", "en": "Keep each game's toolchain, unify only the output layout" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "把多款独立开发的小游戏整合到一个网站时，最容易走弯路的就是先花两个月抽一套「公共游戏框架」。结果往往是每款游戏的节奏都被公共框架拖慢。我们的做法正好相反：每款游戏保留自己最趁手的构建方式，总控构建脚本只在输出阶段把它们摆到 <code>/games/&lt;name&gt;/</code> 下。",
+            "en": "When gathering independent web games under one roof, spending months forcing them onto a single shared framework usually slows every game down. We took the opposite route: each game keeps whatever bundler fits it best, and one root build script collects every output cleanly under <code>/games/&lt;name&gt;/</code>."
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "站内八款游戏的构建形态与资源方式", "en": "Build formats and asset delivery across the eight games" },
+            "head": [{ "zh": "构建形态", "en": "Build pattern" }, { "zh": "对应游戏", "en": "Games" }, { "zh": "部署要点", "en": "Deployment detail" }],
+            "rows": [
+              [{ "zh": "Vite 多资源构建", "en": "Vite asset bundle" }, { "zh": "草坪防守、Spirehold、英雄崛起、坦克拉力、弹射小英雄", "en": "Zombie Attack, Spirehold, Heroes Rise, Tank Rally, Bounce Hero" }, { "zh": "必须传入子路径 <code>--base=/games/&lt;name&gt;/</code>，哈希资源设长缓存", "en": "Requires <code>--base=/games/&lt;name&gt;/</code>; hashed assets get immutable caching" }],
+              [{ "zh": "esbuild 单文件 HTML", "en": "esbuild single HTML" }, { "zh": "鹈鹕骑自行车、货舱甲板、漂移环道", "en": "Pelican Bike, Cargo Deck, Drift Circuit" }, { "zh": "CSS 与 JS 全部内联，页面打开一次请求即完备", "en": "CSS and JS inline into one self-contained HTML file" }],
+              [{ "zh": "同源 R2 素材代理", "en": "Same-origin R2 proxy" }, { "zh": "Spirehold、弹射小英雄、坦克拉力（可选覆盖）", "en": "Spirehold, Bounce Hero, Tank Rally (optional)" }, { "zh": "通过边缘函数映射 <code>/assets/*</code>，零跨域配置、免出站流量费", "en": "Edge function serves <code>/assets/*</code> same-origin with zero CORS friction" }]
+            ]
+          }
+        },
+        {
+          "p": {
+            "zh": "像<a href=\"/games/bounce-hero/\">弹射小英雄</a>这类带像素字体和精灵图的游戏，线上优先走同源 <code>/assets/bounce-hero/</code> 读取对象存储素材，同时保留本地相对路径回退，即使在断网或本地开发环境下也能照常渲染界面。",
+            "en": "Games with pixel fonts and sprites—such as <a href=\"/games/bounce-hero/\">Bounce Hero</a>—fetch shared media same-origin from <code>/assets/bounce-hero/</code> in production while keeping a relative local fallback so offline and local dev sessions still render cleanly."
+          }
+        }
+      ]
+    },
+    {
+      "id": "i18n-gates",
+      "h2": { "zh": "构建期双语门禁：漏翻一个词就直接中断构建", "en": "Build-time i18n gates: one untranslated string stops the build" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "多语言小游戏最常见的瑕疵不是翻译不够文学，而是「玩到第三关突然冒出一句没翻译的弹窗」或者「英文版按钮上还留着中文」。单靠人工每次上线前点遍每个弹窗几乎不可能不漏。",
+            "en": "The most common flaw in bilingual web games is not stiff phrasing—it is a single untranslated modal popping up on stage three, or a Chinese button stranded inside an English HUD. Manual spot-checks inevitably miss edge states."
+          }
+        },
+        {
+          "p": {
+            "zh": "因此我们给八款游戏全部加上了静态 <code>npm run i18n</code> 检查，并放进总控构建脚本里：每次构建都会校验中英文键位是否一一对齐、是否存在未接入词典的界面文案、英文里是否混入中文字符；而攻略、开发日志和站点说明页也由同一套渲染器校验——中文字数不够、链接指向不存在的页面、或者英文页残留汉字，都会直接报错并阻止生成。",
+            "en": "Every one of the eight games now runs a static <code>npm run i18n</code> check inside the hub build, verifying key parity and flagging unwired UI strings or CJK leaks in English. Guides, devlog posts, and trust pages pass through a matching content gate: thin drafts, broken internal links, invalid inline HTML, or stray Chinese characters on English pages immediately abort the build."
+          }
+        }
+      ]
+    },
+    {
+      "id": "static-bilingual-routes",
+      "h2": { "zh": "为什么放弃纯前端切换，改用静态 <code>/en/</code> 路由", "en": "Why we moved from client-side swapping to static /en/ routes" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "最早版本里，首页和攻略页只有一份 HTML，页面打开时靠脚本读取浏览器语言再把页面里的文字替换成英文。看起来省事，但实际运行后暴露出两个明显问题：第一，英文读者的浏览器会先闪一下中文再变成英文；第二，搜索引擎爬虫抓取同一个网址时，静态源代码是中文、脚本执行后却变成英文，导致索引语言混乱。",
+            "en": "Our earliest version shipped a single HTML file per page and rewrote the DOM to English via JavaScript based on browser language. That caused two real issues: English readers saw a flash of Chinese before script ran, and search crawlers saw Chinese source HTML turning into English after JS execution—splitting how pages were indexed."
+          }
+        },
+        {
+          "p": {
+            "zh": "现在的方案干脆在构建期把中文页与 <code>/en/</code> 英文页各自静态生成一份独立 HTML，并用成对的 <code>hreflang</code>（<code>zh</code>、<code>zh-CN</code>、<code>en</code>、<code>x-default</code>）互相指向。玩家在右上角点击切换语言时，既跳到对应语言的静态页面，也会把偏好记进本地的 <code>gl.locale</code>，走进任意一款游戏页时无需再切一次语言。",
+            "en": "Today the build emits dedicated static HTML for both Chinese URLs and their <code>/en/</code> counterparts, linked by reciprocal <code>hreflang</code> tags (<code>zh</code>, <code>zh-CN</code>, <code>en</code>, and <code>x-default</code>). Clicking the language switcher navigates straight to the matching static page and saves <code>gl.locale</code> locally so all eight games open in the same language automatically."
+          }
+        }
+      ]
+    },
+    {
+      "id": "feedback-without-accounts",
+      "h2": { "zh": "不设账号系统的站点，怎么收集真实玩家反馈", "en": "Collecting bug reports without user accounts or a database" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "因为全站不设登录和数据库，进度只存在玩家自己的浏览器里，我们也不想为了一个反馈表单引入复杂的后台服务。最终的做法是在构建期向每款游戏页注入一份轻量 Shadow DOM 反馈脚本——样式与游戏完全隔离，颜色还自动跟着当前游戏的配色板走。",
+            "en": "Because the site has no login or database—progress stays strictly in the player's browser—we did not want to maintain a full backend just for bug reports. Instead, the build injects a tiny Shadow DOM feedback widget into every game page, isolated from game CSS and automatically tinted to each game's palette."
+          }
+        },
+        {
+          "p": {
+            "zh": "玩家点右下角「反馈」提交问题时，边缘函数会校验来源、长度和单 IP 每小时 6 次的频率限制，然后直接在公开仓库里生成一条带游戏标签的 issue，同时附带屏幕尺寸和当前语言，方便我们照着复现。像<a href=\"/guides/bounce-hero/\">弹射小英雄</a>的手机安全区避让和复活倒计时修复，都是照着这套流程快速定位并合入主线的。",
+            "en": "When a player submits a report, a Cloudflare Pages Function validates origin, length, and a per-IP hourly rate limit (6/hour), then opens a labeled issue in our public repository with screen size and locale attached for reproduction. Fixes like mobile safe-area offsets and revive countdown polish in <a href=\"/guides/bounce-hero/\">Bounce Hero</a> went straight from feedback to production through this loop."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cache-and-crawl-hygiene",
+      "h2": { "zh": "缓存分级、规范域名与静态站点的长期维护", "en": "Cache tiers, canonical hosts, and keeping a static hub healthy" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "静态小游戏站上线之后，真正拉开体验差距的是缓存与路由卫生。我们按资源变化频率分成三档缓存：Vite 打包出的哈希资源和坦克拉力带内容哈希的 <code>three.webgpu.min.js</code> 设一年不可变缓存（<code>immutable</code>）；坦克拉力的脚本与场景树设一小时缓存，保证整场对局不反复验证百余个小文件；清单文件与 HTML 页面保持短缓存或每次校验，让新版本修复推上去几分钟内全量生效。",
+            "en": "Once a static game hub goes live, caching and routing hygiene make the difference between snappy repeat visits and stale bugs. We split assets into three cache tiers: content-hashed Vite bundles and Tank Rally's hashed <code>three.webgpu.min.js</code> cache for a year as <code>immutable</code>; Tank Rally's authored data tree caches for an hour so a match never revalidates a hundred small files; manifests and HTML pages revalidate quickly so bug fixes reach players minutes after deploy."
+          }
+        },
+        {
+          "p": {
+            "zh": "同时，边缘中间件把历史域名、<code>www</code> 子域、<code>.html</code> 后缀和旧游戏路径统一用单跳 301 收敛到主站规范地址，并给预览环境与 404 页面加上 <code>X-Robots-Tag: noindex</code>。每款游戏页也不再在全屏画布背后藏大段仅供爬虫读取的文案，而是把详细玩法与设计笔记放到独立可读的攻略页和开发日志里，让玩家与搜索引擎看到的始终是同一份内容。",
+            "en": "At the edge, middleware collapses legacy domains, <code>www</code>, trailing <code>.html</code> paths, and renamed game slugs onto the canonical host in a single 301 hop, while stamping <code>X-Robots-Tag: noindex</code> on preview deployments and 404 responses. Game canvases no longer hide walls of text behind fullscreen elements; every detailed rulebook and design post lives in clean, readable guide and devlog pages so players and crawlers always see the exact same content."
+          }
+        },
+        {
+          "note": {
+            "zh": "想了解全部站内更新节点与运行环境要求，可查看<a href=\"/about\">关于 game-lab</a>；遇到问题想回报，详见<a href=\"/contact\">联系我们</a>。",
+            "en": "See <a href=\"/about\">About game-lab</a> for the full milestone log and browser requirements, or <a href=\"/contact\">Contact</a> to learn how to send a report."
+          }
+        }
+      ]
+    }
+  ]
+}

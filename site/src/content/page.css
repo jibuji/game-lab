@@ -97,7 +97,7 @@ a { color: var(--btn); }
   cursor: pointer;
   text-decoration: none;
 }
-.lang a[aria-current="true"], .lang button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.28em; text-decoration-thickness: 2px; }
+.lang a[aria-current="page"], .lang a[aria-current="true"], .lang button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 0.28em; text-decoration-thickness: 2px; }
 @media (min-width: 720px) {
   .nav { order: 0; flex-basis: auto; }
   .mast { flex-wrap: nowrap; }

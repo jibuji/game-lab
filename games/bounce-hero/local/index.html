@@ -85,9 +85,9 @@
     #vignette, #flash { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
     #err { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 9; color: #fff; background: #7a1020ee; padding: 8px 10px; border-radius: 8px; font: 12px/1.4 ui-monospace, monospace; display: none; white-space: pre-wrap; }
     .fixed { position: fixed; } .absolute { position: absolute; } .inset-0 { inset: 0; } .inset-x-0 { left: 0; right: 0; }
-    /* 内容卡在游戏视口（#app 是 fixed 的）下方的文档流里：zh 默认文案进 HTML 给爬虫读，
-       i18n 模块的 applyStaticCard 按当前语言重写这些 data-i18n 节点。 */
-    .crawl-card { width: min(45rem, 92%); margin: 0 auto; padding: 32px 20px 48px;
+    /* About modal: hidden until opened by the About button; full readable
+       guides live on /guides/bounce-hero/ and /en/guides/bounce-hero/. */
+    .crawl-card { display: none; width: min(45rem, 92%); margin: 0 auto; padding: 32px 20px 48px;
       color: #143018; font: 400 15px/1.75 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
     .crawl-card h1 { margin: 0 0 10px; font: 800 clamp(1.8rem, 5vw, 2.5rem)/1.2 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; color: #143018; }
     .crawl-card h2 { margin: 1.5rem 0 0.4rem; font-size: 1.15rem; line-height: 1.3; color: #1c4a26; }
@@ -101,10 +101,7 @@
     .crawl-links a { color: #1c4a26; }
     .crawl-help ul { margin: 0.3rem 0 0; padding-left: 1.2em; }
     .crawl-help li { margin: 0.28rem 0; }
-    /* Open state: the card covers the game as a fullscreen scroll layer (the
-       zombie-attack #intro pattern). The base state above stays in flow
-       untouched, so crawlers keep reading the same static markup. */
-    .crawl-card.open { position: fixed; inset: 0; width: 100%; box-sizing: border-box; z-index: 80; overflow-y: auto; touch-action: pan-y;
+    .crawl-card.open { display: block; position: fixed; inset: 0; width: 100%; box-sizing: border-box; z-index: 80; overflow-y: auto; touch-action: pan-y;
       background: #8ec8ee; padding: 32px max(20px, calc((100% - 45rem) / 2)) 48px; }
     .pointer-events-none { pointer-events: none; } .pointer-events-auto { pointer-events: auto; }
     .flex { display: flex; } .flex-col { flex-direction: column; } .items-center { align-items: center; } .justify-center { justify-content: center; }

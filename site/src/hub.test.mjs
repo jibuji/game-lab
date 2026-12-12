@@ -17,8 +17,12 @@ test("renderEnglishHub produces a clean English /en/ hub with reciprocal hreflan
   assert.ok(en.includes('<link rel="alternate" hreflang="en" href="https://tot.hk/en/">'));
   assert.ok(en.includes('href="/en/guides/zombie-attack/"'));
   assert.ok(en.includes('href="/en/guides/"'));
+  assert.ok(en.includes('href="/en/articles/"'));
+  assert.ok(en.includes('href="/en/articles/procedural-pelican-bike/"'));
   assert.ok(en.includes('href="/en/privacy"'));
   assert.ok(en.includes('href="/games/zombie-attack/"'));
+  assert.ok(en.includes('<nav class="nav" aria-label="Site">'));
+  assert.ok(en.includes('<nav aria-label="Footer">'));
   assert.match(en, /"@type":\s*"FAQPage"/);
 });
 

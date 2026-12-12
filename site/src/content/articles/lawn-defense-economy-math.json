@@ -1,0 +1,133 @@
+{
+  "kind": "article",
+  "slug": "lawn-defense-economy-math",
+  "game": "zombie-attack",
+  "published": "2026-11-24",
+  "updated": "2026-12-11",
+  "title": {
+    "zh": "草坪防守的节奏数学：向日葵回本、8 槽选卡与 12 波破局｜game-lab",
+    "en": "Economy & Wave Math in Zombie Attack: Sunflowers, 8 Slots, 12 Waves"
+  },
+  "description": {
+    "zh": "拆解草坪防守（Zombie Attack）背后的数值设计：向日葵多久回本、13 选 8 种子槽如何制造取舍、护甲吸收与无视护甲的伤害分界，以及第 8 波和第 11 波的压力设计。",
+    "en": "Breaking down the math behind Zombie Attack: sunflower payback timing, why 8 seed slots out of 13 force real trade-offs, armor rules, and waves 8 and 11."
+  },
+  "h1": {
+    "zh": "草坪防守的节奏数学：向日葵回本、8 槽选卡与 12 波破局",
+    "en": "Economy & Wave Math in Zombie Attack: Sunflowers, 8 Slots, 12 Waves"
+  },
+  "lead": {
+    "zh": "一局《草坪防守》只需要 5 到 6 分钟，但前 90 秒的每一次点击几乎决定了整局是游刃有余还是手忙脚乱。这篇文章从源码里的真实数值出发，拆解向日葵的回本曲线、为什么只给 8 个种子槽，以及护甲与穿甲机制如何塑造后半程的解法。",
+    "en": "A winning match of Zombie Attack takes only five to six minutes, yet the clicks you make in the first 90 seconds decide whether the finale feels calm or frantic. Using the exact numbers from the game, this post breaks down sunflower payback timing, the 8-slot deck constraint, and how armor rules shape late-wave counters."
+  },
+  "sections": [
+    {
+      "id": "sun-economy",
+      "h2": { "zh": "向日葵的回本曲线：为什么开局 50 阳光不能省", "en": "The sunflower payback curve: why the opening 50 sun matters" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "在<a href=\"/games/zombie-attack/\">草坪防守</a>里，阳光是唯一资源。开局自带 50 阳光，刚好够种第一棵向日葵；天上大约在开局第 3 秒落下第一个阳光，随后平均间隔会从 6 秒逐步缩短到 3.6 秒。但天降阳光如果落地约 9 秒不点就会消失，而且只靠天降阳光远远撑不起中后期的高费防线。",
+            "en": "Sun is the only currency in <a href=\"/games/zombie-attack/\">Zombie Attack</a>. You begin with 50 sun—the exact cost of one sunflower. Sky sun starts falling about 3 seconds in, with average intervals tightening from 6 s down to 3.6 s, and any uncollected drop vanishes after roughly 9 seconds. Sky sun alone cannot fund a late-game defense."
+          }
+        },
+        {
+          "p": {
+            "zh": "一棵向日葵花费 50 阳光，冷却 7.5 秒：种下后第 5 秒吐出第一份 25 阳光，之后每 19 秒稳定产出 25 阳光。算下来，种下 24 秒就已经回本，第 43 秒开始产生纯利润。第一只普通僵尸要到开局 18 秒才从第 2 行走出来，走过一格需要约 4.7 秒——也就是说，开局先稳稳种下两到三棵向日葵，再用 25 阳光的土豆地雷（14 秒就绪）或 100 阳光的豌豆射手接第一波怪，时间窗口刚好咬合。",
+            "en": "A sunflower costs 50 sun with a 7.5 s recharge. It produces its first 25 sun 5 seconds after planting and 25 sun every 19 seconds thereafter. That means it breaks even at 24 seconds and turns pure profit at 43 seconds. Because the first basic zombie does not enter row 2 until 18 seconds in—and walks at roughly 4.7 seconds per cell—you have a tight, deliberate window to plant two or three sunflowers before answering row 2 with a 25-sun potato mine (14 s arming time) or a 100-sun peashooter."
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "前期关键经济与时间节点", "en": "Key opening economy and timing milestones" },
+            "head": [{ "zh": "节点", "en": "Milestone" }, { "zh": "时间 / 数值", "en": "Timing / Value" }, { "zh": "战术含义", "en": "Tactical takeaway" }],
+            "rows": [
+              [{ "zh": "首棵向日葵首产", "en": "First sunflower drop" }, { "zh": "种下后 5 秒（+25）", "en": "5 s after planting (+25)" }, { "zh": "迅速把现金流接上第一个天降阳光", "en": "Bridges your opening sun with the first sky drop" }],
+              [{ "zh": "向日葵完全回本", "en": "Sunflower break-even" }, { "zh": "种下后 24 秒（累计 50）", "en": "24 s after planting (50 total)" }, { "zh": "越早补到 4–5 棵，第 5 波路障压力越小", "en": "Reaching 4–5 sunflowers early eases wave 5 coneheads" }],
+              [{ "zh": "第一只僵尸登场", "en": "First zombie enters" }, { "zh": "开局 18 秒，固定走第 2 行", "en": "18 s in, always row 2" }, { "zh": "不必盲赌其他行，经济优先投入向日葵", "en": "No need to guess lanes; invest in sun first" }],
+              [{ "zh": "土豆地雷就绪", "en": "Potato mine armed" }, { "zh": "种下后 14 秒（25 阳光）", "en": "14 s after planting (25 sun)" }, { "zh": "种在左半草坪即可用最低成本换掉首怪", "en": "Plant on the left half to trade 25 sun for the opener" }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "eight-slots",
+      "h2": { "zh": "为什么 13 种植物只给 8 个槽位", "en": "Why 8 seed slots out of 13 plants creates real strategy" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "草坪共有 13 种植物，但开局只能挑 8 张卡进场，开打后不能更换。如果把 13 张卡全放进卡槽，玩家遇到任何情况都有现成答案，选卡阶段就失去了意义；如果只给 5 个槽，又会逼出唯一标准解。",
+            "en": "The almanac holds 13 plants, yet each match gives you exactly 8 seed slots locked in at the start. Giving all 13 removes every pre-game decision; giving only 5 collapses the roster into one rigid solution."
+          }
+        },
+        {
+          "p": {
+            "zh": "8 个槽位刚好卡在「必需品 + 风格分支」的甜点区。向日葵、一种基础输出（豌豆射手或双发射手）和至少一种前排阻挡（坚果墙 4000 血可抗单怪 40 秒，或高坚果 8000 血）通常占掉 3 到 4 个位置；剩下的 4 个槽位，你必须在三条路线里做选择：走寒冰射手减速控场、走火炬树桩把豌豆伤害从 20 翻倍到 40 并附带 4 秒 20 点燃烧、还是带樱桃炸弹（3×3 范围 1800 伤）与火爆辣椒（整行 1800 伤）打一次性清场。",
+            "en": "Eight slots sit right at the sweet spot between essentials and build identity. Sunflower, a core shooter (peashooter or repeater), and a blocker (wall-nut at 4000 HP holding one zombie for 40 s, or tall-nut at 8000 HP) claim three or four slots. With the remaining four, you choose a direction: snow-pea slows, torchwood fire peas (doubling impact from 20 to 40 plus 20 burn damage over 4 s), or instant clears like cherry bomb (3×3 for 1800 damage) and jalapeno (whole row for 1800)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "armor-vs-pierce",
+      "h2": { "zh": "护甲吸收与无视护甲：后半程的胜负手", "en": "Armor absorption versus armor pierce in the late waves" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "普通僵尸只有 181 血，10 发豌豆就能击倒；但到了第 5 波的路障僵尸（护甲 370，约 28 发豌豆）和第 10 波的铁栅门僵尸（铁门 1100 血，纯靠普通豌豆要打约 65 发），单纯堆豌豆射手会迅速显得火力不足。更棘手的是第 9 波的读报僵尸：150 血的报纸被打掉后会以 2.2 倍速度狂奔，直接考验前排是否已经立起坚果墙。",
+            "en": "A basic zombie has 181 HP and falls in 10 peas. By wave 5 coneheads add 370 armor (28 peas total), and by wave 10 screen-door zombies hold an 1100 HP door in front of their body—roughly 65 plain peas if you shoot straight into it. Wave 9 newspaper zombies add a different twist: once their 150 HP paper breaks, they sprint at 2.2× speed straight into whatever blocker you prepared."
+          }
+        },
+        {
+          "p": {
+            "zh": "这里的解法故意设计了两套完全不同的物理通道：第一套是「直穿护甲」，土豆地雷、倭瓜、樱桃炸弹和火爆辣椒的 1800 点爆发伤害全部无视护甲直接结算，大嘴花更是连怪带门一口吞掉（随后咀嚼 42 秒）；第二套是火炬树桩的持续燃烧，火豌豆虽然会先撞在铁栅门上，但附加的燃烧伤害每秒 5 点、持续 4 秒，能绕过铁门直接烧到本体。",
+            "en": "We intentionally built two distinct answers to heavy armor. First, one-shot bursts—potato mine, squash, cherry bomb, and jalapeno—deal 1800 damage straight through armor, while chomper swallows zombie and door whole (followed by a 42 s chew). Second, peas ignited by a torchwood apply a 4-second burn (5 damage per second) that bypasses the screen door to hurt the body behind it."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fixed-waves",
+      "h2": { "zh": "固定 12 波路线与小推车的心理安全网", "en": "Fixed 12-wave choreography and the one-shot mower" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "很多人第一次玩会惊讶于两处突袭：第 8 波有 4 只路障僵尸排成一列走第 2 行，第 11 波有 4 只铁栅门僵尸全部压在第 5 行。之所以让 12 波出怪路线完全固定，而不是纯随机刷怪，是因为 5 分钟一局的塔防最怕「靠运气输赢」。固定路线意味着哪怕你第一次在第 11 波的第 5 行翻车，下一局也立刻知道应该提前留一颗火爆辣椒、或者在第 5 行补高坚果与三线射手。",
+            "en": "Two spikes catch almost every new player: wave 8 sends four coneheads in a train down row 2, and wave 11 stacks four screen-door zombies down row 5. Fixing all 12 waves instead of rolling random lanes ensures a five-minute match rewards learning rather than luck. If row 5 collapses on wave 11, you immediately know on the retry to save a jalapeno or fortify row 5 ahead of time."
+          }
+        },
+        {
+          "p": {
+            "zh": "每行最左侧的红色小推车则承担「一次容错」的职责：僵尸摸到底线时小推车会清光整行（照常计分），但跑完即永久消失。它给新手留出犯一次错仍能翻盘的空间，同时把「用掉小推车的那一行」变成后半局最紧张的焦点。",
+            "en": "Each row's red lawnmower acts as a single safety net: if a zombie reaches the far left, the mower clears the entire lane (still awarding full score) and disappears for good. It lets players recover from one misread wave while turning any mower-less row into a high-stakes lane for the rest of the match."
+          }
+        }
+      ]
+    },
+    {
+      "id": "practical-openings",
+      "h2": { "zh": "两套实测稳妥的 8 卡配阵与收尾细节", "en": "Two tested 8-card loadouts and endgame habits" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "如果你追求最稳的通关率，推荐「向日葵 + 豌豆射手 + 坚果墙 + 土豆地雷 + 寒冰射手 + 双发射手 + 樱桃炸弹 + 火爆辣椒」。开局第 2 行用土豆地雷低成本过第一只怪，顺势把向日葵铺到 4 到 5 棵；第 5 波起在来路障的行补坚果墙，第 8 波第 2 行的四路障列直接用樱桃炸弹清场，第 11 波第 5 行的四铁栅门则留一颗火爆辣椒整行烧穿。",
+            "en": "For a reliable clear, bring Sunflower, Peashooter, Wall-nut, Potato Mine, Snow Pea, Repeater, Cherry Bomb, and Jalapeno. Answer the first row-2 zombie cheaply with a potato mine while climbing to four or five sunflowers, place wall-nuts ahead of wave-5 coneheads, drop Cherry Bomb on wave 8's four-conehead train in row 2, and hold Jalapeno for wave 11's four screen-door zombies in row 5."
+          }
+        },
+        {
+          "p": {
+            "zh": "想打更快节奏的火力压制，可以把寒冰射手换成火炬树桩与三线射手：把三线射手种在第 2 到第 4 行中间三排，同时照看三条通道，再在前方立火炬树桩，让普通豌豆穿过树桩变成 40 点直伤加 4 秒 20 点燃烧的火豌豆。记得始终把射手留在靠左列、坚果墙放在靠右列，一旦僵尸越过植物所在列，那棵射手就再也打不到它；铲错植物按 <kbd>S</kbd> 虽然不退阳光，但腾出好格子比硬留一棵打空枪的植物划算得多。",
+            "en": "For a faster firepower build, swap Snow Pea for Torchwood and Threepeater: place Threepeaters in rows 2 through 4 so each covers three lanes, then set Torchwoods in front to convert peas into 40-damage fire peas with a 20-damage 4-second burn. Always plant shooters on the left and wall-nuts further right—once a zombie passes a shooter's column, that plant can never hit it again—and use <kbd>S</kbd> to shovel misplaced plants early even without a sun refund."
+          }
+        },
+        {
+          "note": {
+            "zh": "想对照全部 13 种植物数值、7 种僵尸图鉴和完整的 12 波出怪明细，请阅读<a href=\"/guides/zombie-attack/\">草坪防守完整攻略</a>。",
+            "en": "For the full 13-plant table, 7-zombie almanac, and wave-by-wave route, read the <a href=\"/guides/zombie-attack/\">Zombie Attack guide</a>."
+          }
+        }
+      ]
+    }
+  ]
+}

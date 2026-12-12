@@ -269,8 +269,17 @@ const CONTENT_KINDS = new Set(["about", "contact", "terms", "privacy"]);
     const gitDate = r.status === 0 ? (r.stdout || "").trim() : "";
     if (gitDate) return gitDate;
     if (fallbackJson && fs.existsSync(fallbackJson)) {
-      const updated = JSON.parse(fs.readFileSync(fallbackJson, "utf8"))?.updated;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(updated ?? "")) return updated;
+      if (fs.statSync(fallbackJson).isDirectory()) {
+        const dates = fs.readdirSync(fallbackJson)
+          .filter((f) => f.endsWith(".json"))
+          .map((f) => JSON.parse(fs.readFileSync(path.join(fallbackJson, f), "utf8"))?.updated)
+          .filter((u) => /^\d{4}-\d{2}-\d{2}$/.test(u ?? ""))
+          .sort();
+        if (dates.length) return dates[dates.length - 1];
+      } else {
+        const updated = JSON.parse(fs.readFileSync(fallbackJson, "utf8"))?.updated;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(updated ?? "")) return updated;
+      }
     }
     return "";
   };
@@ -283,14 +292,22 @@ const CONTENT_KINDS = new Set(["about", "contact", "terms", "privacy"]);
       const rel = loc.replace(/^https:\/\/tot\.hk/, "").replace(/^\/en(?=\/|$)/, "") || "/";
       const game = rel.match(/^\/games\/([^/]+)\/$/);
       const guide = rel.match(/^\/guides\/([^/]+)\/$/);
+      const article = rel.match(/^\/articles\/([^/]+)\/$/);
       let paths;
       let fallbackJson;
       if (game) {
         paths = [`games/${game[1]}`];
       } else if (rel === "/guides/") {
-        paths = ["site/src/content/guides"];
+        paths = ["site/src/content/guides", "site/src/content/render.mjs"];
       } else if (guide) {
         const jsonRel = `site/src/content/guides/${guide[1]}.json`;
+        paths = [jsonRel];
+        fallbackJson = path.join(ROOT, jsonRel);
+      } else if (rel === "/articles/") {
+        paths = ["site/src/content/articles"];
+        fallbackJson = path.join(ROOT, "site", "src", "content", "articles");
+      } else if (article) {
+        const jsonRel = `site/src/content/articles/${article[1]}.json`;
         paths = [jsonRel];
         fallbackJson = path.join(ROOT, jsonRel);
       } else if (CONTENT_KINDS.has(rel.slice(1))) {
@@ -468,19 +485,23 @@ const injectAdSense = () => {
   // the boot window (three.js alone was 3.5 s of a 76 s cold boot on a slow link).
   // The request still fires and the slot still fills — only its priority changes.
   const snippet = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}" crossorigin="anonymous" fetchpriority="low"></script>`;
-  // Only text-rich reading/landing pages carry AdSense: the zh and en hubs
-  // plus the eight per-game guides in both locales (18 pages total).
-  // Fullscreen WebGL canvas game pages (/games/*), 404.html, directory indexes
-  // (/guides/, /en/guides/) and trust pages (about/contact/terms/privacy) carry none.
-  const guideTargets = (dir) =>
-    fs.readdirSync(dir, { withFileTypes: true })
-      .filter((e) => e.isDirectory())
-      .map((e) => path.join(dir, e.name, "index.html"));
+  // Only text-rich reading/landing pages carry AdSense: the zh and en hubs,
+  // the eight per-game guides in both locales, and the devlog articles in both
+  // locales. Fullscreen WebGL canvas game pages (/games/*), 404.html, directory
+  // indexes (/guides/, /en/guides/, /articles/, /en/articles/) and trust pages
+  // (about/contact/terms/privacy) carry none.
+  const subpageTargets = (dir) => (fs.existsSync(dir)
+    ? fs.readdirSync(dir, { withFileTypes: true })
+        .filter((e) => e.isDirectory())
+        .map((e) => path.join(dir, e.name, "index.html"))
+    : []);
   const targets = [
     path.join(OUT, "index.html"),
     path.join(OUT, "en", "index.html"),
-    ...guideTargets(path.join(OUT, "guides")),
-    ...guideTargets(path.join(OUT, "en", "guides")),
+    ...subpageTargets(path.join(OUT, "guides")),
+    ...subpageTargets(path.join(OUT, "en", "guides")),
+    ...subpageTargets(path.join(OUT, "articles")),
+    ...subpageTargets(path.join(OUT, "en", "articles")),
   ];
   let injected = 0;
   for (const file of targets) {

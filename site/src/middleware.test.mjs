@@ -52,6 +52,14 @@ test("direct requests to /404 and /404.html return HTTP 404 with noindex", async
     assert.equal(res.status, 404, path);
     assert.equal(res.headers.get("x-robots-tag"), "noindex", path);
   }
+  const redirected = await onRequest({
+    request: new Request("https://tot.hk/404.html"),
+    next: async () => new Response(null, { status: 308, headers: { location: "/404" } }),
+    env: { ASSETS: { fetch: async () => new Response("<html>404</html>", { status: 200, headers: { "content-type": "text/html" } }) } },
+  });
+  assert.equal(redirected.status, 404);
+  assert.equal(redirected.headers.get("location"), null);
+  assert.equal(redirected.headers.get("x-robots-tag"), "noindex");
 });
 
 test("/api/feedback is never redirected by host middleware", async () => {

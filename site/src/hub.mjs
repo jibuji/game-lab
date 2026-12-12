@@ -132,6 +132,7 @@ export function renderEnglishHub(zhHtml) {
           { "@type": "Question", name: en.q1, acceptedAnswer: { "@type": "Answer", text: en.a1 } },
           { "@type": "Question", name: en.q2, acceptedAnswer: { "@type": "Answer", text: en.a2 } },
           { "@type": "Question", name: en.q3, acceptedAnswer: { "@type": "Answer", text: en.a3 } },
+          { "@type": "Question", name: en.q4, acceptedAnswer: { "@type": "Answer", text: en.a4 } },
         ],
       },
     ],
@@ -154,6 +155,8 @@ export function renderEnglishHub(zhHtml) {
       `<script type="application/ld+json">\n${JSON.stringify(ld, null, 2).replace(/</g, "\\u003c")}\n</script>`,
     )
     .replace('<div class="lang" role="group" aria-label="语言">', `<div class="lang" role="group" aria-label="${esc(en.lang)}">`)
+    .replace('<nav class="nav" aria-label="站内导航">', `<nav class="nav" aria-label="${esc(en.siteNav)}">`)
+    .replace('<nav aria-label="页脚导航">', `<nav aria-label="${esc(en.footerNav)}">`)
     .replace('<a id="set-zh" href="/" aria-current="page">中文</a>', '<a id="set-zh" href="/">中文</a>')
     .replace('<a id="set-en" href="/en/">English</a>', '<a id="set-en" href="/en/" aria-current="page">English</a>')
     .replace('aria-label="开玩 草坪防守"', `aria-label="${esc(`${en.play} ${zombie.en.name}`)}"`)

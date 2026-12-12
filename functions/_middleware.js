@@ -12,7 +12,7 @@ const LEGACY_GAMES = [
 ];
 
 const CLEAN_HTML_RE = /^\/(?:(en\/)?(about|contact|terms|privacy))\.html$/;
-const SLASH_DIRS = new Set(["/en", "/guides", "/en/guides"]);
+const SLASH_DIRS = new Set(["/en", "/guides", "/en/guides", "/articles", "/en/articles"]);
 
 export async function onRequest(context) {
   const { request } = context;
@@ -53,17 +53,30 @@ export async function onRequest(context) {
     }
   }
 
-  const res = await context.next();
   const isExplicit404 = url.pathname === "/404" || url.pathname === "/404.html";
   const isPreviewHost = host.endsWith(".pages.dev");
+
+  let res = await context.next();
+  if (isExplicit404 && res.status >= 300 && res.status < 400) {
+    const fallbackUrl = new URL(url);
+    fallbackUrl.pathname = "/404";
+    const assetFetch = context.env?.ASSETS?.fetch
+      ? context.env.ASSETS.fetch(new Request(fallbackUrl.toString(), request))
+      : null;
+    res = assetFetch ? await assetFetch : new Response("Not Found", {
+      status: 404,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  }
 
   if (!isExplicit404 && !isPreviewHost) return res;
 
   const headers = new Headers(res.headers);
   headers.set("X-Robots-Tag", "noindex");
+  headers.delete("Location");
   return new Response(res.body, {
-    status: isExplicit404 && res.status === 200 ? 404 : res.status,
-    statusText: res.statusText,
+    status: isExplicit404 ? 404 : res.status,
+    statusText: isExplicit404 ? "Not Found" : res.statusText,
     headers,
   });
 }
