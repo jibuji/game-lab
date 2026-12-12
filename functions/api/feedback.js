@@ -7,7 +7,6 @@
  * The limiter lives in isolate memory, so it resets on deploy and is
  * approximate across colos — it is a brake, not a wall.
  */
-// ci-smoke-test(#204): temporary functions-only comment to verify deploy-site path trigger
 
 const DEFAULT_REPO = "jibuji/game-lab";
 const GAMES = new Set([
