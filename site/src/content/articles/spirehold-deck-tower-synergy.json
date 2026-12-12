@@ -1,0 +1,127 @@
+{
+  "kind": "article",
+  "slug": "spirehold-deck-tower-synergy",
+  "game": "spirehold",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "title": {
+    "zh": "把牌组构筑放进塔防：Spirehold 的双资源与协同设计｜game-lab",
+    "en": "Blending Deckbuilding and Tower Defense in Spirehold"
+  },
+  "description": {
+    "zh": "拆解 Spirehold（尖塔要塞）为什么把一波怪做成一回合：金币建塔与 3 点能量手牌如何避免互相抢戏、四系塔与抗性怪的克制关系，以及如何构筑防线应对三幕首领。",
+    "en": "Why Spirehold treats each wave as one turn: how gold towers and 3-energy hands stay interdependent, four tower lines vs. six resistances, and Act Three."
+  },
+  "h1": {
+    "zh": "把牌组构筑放进塔防：Spirehold 的双资源与协同设计",
+    "en": "Blending Deckbuilding and Tower Defense in Spirehold"
+  },
+  "lead": {
+    "zh": "把「塔防」和「牌组构筑」拼在一起，最大的风险是两套系统各玩各的——要么塔强到不用出牌，要么手牌强到不用建塔。这篇笔记讲清楚我们在《Spirehold》里怎么用「一波即一回合」、双货币分工和抗性生态把两半玩法扣在一起。",
+    "en": "When you merge tower defense with deckbuilding, the biggest hazard is letting one half overshadow the other—either towers clear every wave without cards, or spells wipe the board without towers. This note explains how Spirehold locks both halves together using wave-turns, split currencies, and enemy resistances."
+  },
+  "sections": [
+    {
+      "id": "one-wave-one-turn",
+      "h2": { "zh": "一波即一回合：把实时路径接进回合制节奏", "en": "One wave equals one turn: bridging real-time paths and turn structure" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "传统塔防是连续时间流，传统卡牌爬塔是严格的你一回合我一回合。在<a href=\"/games/spirehold/\">Spirehold</a>里，我们把「清完一整波怪」定义成唯一的回合边界：那一刻能量回满（开局上限 3 点）、格挡清零、再抽 5 张牌，手里没打完的牌原样保留（上限 10 张），随后 4 秒间歇结束，下一波怪踏上小路。",
+            "en": "Classic tower defense runs continuously, whereas deckbuilders revolve around discrete turns. In <a href=\"/games/spirehold/\">Spirehold</a>, clearing a wave is the exact turn boundary: energy refills to its cap (starting at 3), block resets to 0, you draw 5 new cards while keeping unplayed cards (up to 10 in hand), and after a 4-second breather the next wave marches out."
+          }
+        },
+        {
+          "p": {
+            "zh": "这个规则解决了一个核心痛点：你不需要在怪物跑过弯道时疯狂切手速刷牌，而是把 3 点能量当成「本波救火预算」。每张牌都很克制——1 费的打击（6 伤）、电击（5 伤 + 1 层易伤）、黑火药弹（8 群体伤 + 击退）、冰霜守卫（6 格挡 + 冻结最前方敌人）和虹吸（4 伤 + 回 1 能量），以及 2 费的火球（11 群体伤 + 2 层灼烧）与增援（8 格挡 + 本波在场防御塔伤害 +15%）。能量花在清群怪、保底线格挡，还是放大全场的塔伤，每一波都得看怪物阵容临场决定。",
+            "en": "That rhythm solves a real usability problem: instead of frantically cycling cards while enemies sprint past, you treat 3 energy as your tactical budget for the current wave. Every card carries a sharp role—1-cost Strike (6), Bolt (5 + 1 Vulnerable), Black Grenade (8 AoE + knockback), Frost Guard (6 Block + freeze frontmost), and Siphon (4 damage + 1 energy), alongside 2-cost Fireball (11 AoE + 2 Burn) and Reinforce (8 Block + 15% tower damage for the wave). Each wave asks whether energy is worth more as burst, control, block, or a tower multiplier."
+          }
+        }
+      ]
+    },
+    {
+      "id": "split-economy",
+      "h2": { "zh": "金币买「长期火力」，能量买「当下应急」", "en": "Gold buys permanent coverage; energy buys immediate answers" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "两套系统能够互相依存，关键在于经济完全分轨：打死怪物和压低首领阶段血量给你金币，金币只用来建塔、升级或以 70% 折价拆卖腾地基；选牌不花金币，每清完第 1 到第 8 波自动三选一（同一张牌达到 3 张后不再出现，防止牌库被塞满低效单卡），第 3 波和第 6 波各得一枚遗物。",
+            "en": "Both halves stay relevant because their economies never compete for the same coin. Bounties and boss phase drops pay gold, which only builds, upgrades, or sells towers (at 70% refund, except the three free starter towers before upgrade). Card rewards cost zero gold—after waves 1 through 8 you draft one of three (or skip, with a 3-copy cap per card to prevent bloat)—and waves 3 and 6 award relics."
+          }
+        },
+        {
+          "p": {
+            "zh": "更有意思的是「格挡」在这里的新用法：传统卡牌里格挡防的是敌人的攻击，而在 Spirehold 里，格挡吸收的是漏怪扣血（普通怪漏一只扣 1 血，首领扣 3 血）。哪怕某波防线漏掉两只高速怪，只要提前用防御、冰霜守卫或增援堆出格挡，20 点生命就一丝不掉，为下波攒钱升三级塔赢得宝贵缓冲。",
+            "en": "Block also gains a fresh tower-defense meaning. Instead of absorbing enemy attacks, Block absorbs leak damage at the end of the path (1 life per regular enemy, 3 for a boss). When a fast wave slips past a corner, holding Block via Defend, Frost Guard, or Reinforce protects your 20 lives and buys time to finish an expensive tier-3 upgrade."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tower-enemy-matrix",
+      "h2": { "zh": "四系塔与六种抗性怪的互相制约", "en": "Four tower lines against six enemy resistances" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "每一幕开局场上已经免费放好一座守望者、一座烈焰术士和一座霜缚者，但只靠这三座塔撑不过第四波——因为第四波起会出现不走地面、抗物理的飞蛾，全场只有造价 110 金币的奥术师打得到飞行单位。六种常规怪各自带着鲜明抗性，逼着防线必须混搭而不是单塔堆满：",
+            "en": "Each act hands you a free Warden, Pyromancer, and Frostbinder at the start, yet those three cannot clear wave four on their own: Moths fly over the path and resist physical damage, and only the 110-gold Arcanist can hit flyers. All six regular enemies enforce mixed builds:"
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "怪物抗性与塔/牌协同解法", "en": "Enemy traits and how towers and cards answer them together" },
+            "head": [{ "zh": "敌人", "en": "Enemy" }, { "zh": "麻烦点", "en": "Why it punishes single-type builds" }, { "zh": "塔 + 牌协同思路", "en": "Tower + card answer" }],
+            "rows": [
+              [{ "zh": "疾行者（70 血）", "en": "Skitter (70 HP)" }, { "zh": "速度超过空壳两倍且抗冰霜，成群冲线", "en": "Over 2× Husk speed, resists frost, arrives in packs" }, { "zh": "守望者弯道减速 + 烈焰术士溅射 + 黑火药弹击退", "en": "Warden slow at bends + Pyromancer splash + Black Grenade shove" }],
+              [{ "zh": "壁垒（260 血 / 12 护甲）", "en": "Bulwark (260 HP, 12 armor)" }, { "zh": "高护甲且抗物理，吃掉守望者大半输出", "en": "High armor and physical resist blunt Warden shots" }, { "zh": "奥术师每次削 4–8 点护甲 + 火球灼烧绕甲", "en": "Arcanist shreds 4–8 armor per hit + Fireball Burn" }],
+              [{ "zh": "碾碎者（400 血）", "en": "Crusher (400 HP)" }, { "zh": "血最厚、走得慢但抗火焰", "en": "Highest HP regular enemy, resists fire" }, { "zh": "霜缚者冻结停步 + 电击易伤放大物理与奥术集火", "en": "Frostbinder freeze + Bolt Vulnerable to amplify physical/arcane focus" }],
+              [{ "zh": "织咒者（150 血）", "en": "Hexweaver (150 HP)" }, { "zh": "抗奥术，且靠近塔时削弱塔的伤害", "en": "Resists arcane and weakens nearby towers" }, { "zh": "用黑火药弹推离塔群，交由守望者与冰霜解决", "en": "Shove away from tower clusters with Black Grenade; clear with physical/frost" }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "act-three-gauntlet",
+      "h2": { "zh": "从第一幕到第三幕终局：为什么选牌有时要主动「跳过」", "en": "Scaling into Act Three: why skipping a card wins runs" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "整局游戏分三幕、每幕九波：第二幕的怪量是第一幕的 1.3 倍（第 8、9 波达 1.6 倍），第三幕再乘 1.25；第一、二幕的第九波是空洞之王，而第三幕第九波则是三个首领隔 15 秒接连出场。很多玩家在第三幕崩盘，原因往往不是塔造错了，而是前两幕每次选牌都忍不住拿一张，把 10 张精简起始牌库稀释成了抽不到关键牌的厚牌堆。",
+            "en": "A run spans three acts of nine waves: Act Two scales enemy counts by 1.3× (1.6× on waves 8 and 9), and Act Three multiplies that by another 1.25×. Acts One and Two end with the Hollow King, while Act Three wave nine sends all three bosses 15 seconds apart. Runs that collapse in Act Three rarely fail from tower placement alone—they fail because drafting every reward dilutes the 10-card starter deck until key answers vanish into the draw pile."
+          }
+        },
+        {
+          "p": {
+            "zh": "当你已经有 1 到 2 张群攻（火球或黑火药弹）、1 张回能虹吸和 1 张增援后，果断跳过不契合的奖励牌，反而能保证每个关键波次稳定摸到增援与冰霜守卫。再加上根据第 3、6 波拿到的遗物微调塔升级顺序（比如偏金币或塔伤加成时优先把守望者或奥术师升到双发三级），三首领车轮战就会从绝望变成精密收割。",
+            "en": "Once your deck holds one or two AoE cards (Fireball or Black Grenade), a Siphon for extra energy, and a Reinforce for boss waves, skipping off-plan picks keeps your draw tight so Reinforce and Frost Guard show up on demand. Pair that lean deck with upgrades tailored to your wave-3 and wave-6 relics—like rushing Tier-3 double-shot Warden or Arcanist—and the three-boss finale becomes a controlled takedown."
+          }
+        }
+      ]
+    },
+    {
+      "id": "upgrade-breakpoints",
+      "h2": { "zh": "四系塔的升级节点与卖塔重构时机", "en": "Tower upgrade breakpoints and when to sell and rebuild" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "很多新手习惯把整条小路插满一级塔，但真正决定第三幕能不能顶住首领的，往往是两座三级核心塔的质变。守望者三级（升级 70 + 130 金币）会变成一次双发且 0.55 秒一轮，配合全级通用的 1.4 秒减速，是拦住高速疾行者与首领的第一主力；奥术师三级（升级 120 + 210 金币）不仅射程拉到 4.0、一次双发，每轮还能削掉 8 点护甲，对高甲壁垒和飞蛾同时生效。",
+            "en": "Filling every plot with tier-1 towers feels safe early, yet Act Three bosses are decided by tier-3 breakpoints. A Tier-3 Warden (70 + 130 gold to upgrade) fires two shots every 0.55 s with a 1.4 s slow, anchoring bends against Skitters and bosses; a Tier-3 Arcanist (120 + 210 gold) stretches range to 4.0, doubles shots, and shreds 8 armor per volley while covering flyers."
+          }
+        },
+        {
+          "p": {
+            "zh": "烈焰术士与霜缚者同样在三级发生形态飞跃：烈焰术士三级把溅射半径拉到 1.7 并挂 7 层持续 4 秒的灼烧，霜缚者三级一次撒出三枚冰晶并叠加 2 层 1.4 秒冻结。另外别忘了出售按钮会返还已投入金币的 70%（向下取整，开局免费送的三座塔在升级前卖出不退钱）——如果第 6 波遗物偏向某种伤害或前排地基被早期便宜塔占住，果断卖掉腾出黄金弯道位，往往比硬留一座错位塔赚得多。",
+            "en": "Pyromancer and Frostbinder jump sharply at tier 3 too: Pyromancer expands splash to 1.7 with 7 Burn stacks over 4 s, while Frostbinder throws three shards per volley with 2 stacks of 1.4 s Freeze. Remember that selling refunds 70% of spent gold rounded down (free starter towers refund nothing until upgraded)—clearing an awkward early plot to place a relic-boosted tower at the best bend often saves a run."
+          }
+        },
+        {
+          "note": {
+            "zh": "全部 8 张卡牌、4 系塔 3 级完整数据和 12 枚遗物详情，请查阅<a href=\"/guides/spirehold/\">尖塔要塞完整攻略</a>。",
+            "en": "For every card stat, all three tiers of each tower, and all 12 relics, see the <a href=\"/guides/spirehold/\">Spirehold guide</a>."
+          }
+        }
+      ]
+    }
+  ]
+}

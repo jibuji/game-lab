@@ -36,10 +36,10 @@
       color: #f4ecd8; background: #0b0e14; font: 600 15px/1.5 ui-monospace, "Cascadia Code", Menlo, monospace;
       text-align: center; padding: 24px; white-space: pre-wrap; z-index: 20;
     }
-    /* Content card below the game viewport: the zh copy ships in the HTML so a
-       crawler that never runs script still reads it; runtime/main.js swaps the
-       nodes to the live locale (zombie-attack's crawl-card, no start shell). */
+    /* About modal: hidden until opened by the About button; full readable
+       guides live on /guides/tank-rally/ and /en/guides/tank-rally/. */
     .crawl-card {
+      display: none;
       width: min(45rem, 92%);
       margin: 0 auto;
       padding: 32px 20px 48px;
@@ -64,10 +64,9 @@
     .crawl-links a { color: #f2c14e; }
     .crawl-help ul { margin: 0.3rem 0 0; padding-left: 1.2em; }
     .crawl-help li { margin: 0.28rem 0; }
-    /* Open state: the card covers the game as a fullscreen scroll layer (the
-       zombie-attack #intro pattern). The base state above stays in flow
-       untouched, so crawlers keep reading the same static markup. */
+    /* Open state: revealed by the About button as a fullscreen scroll layer. */
     .crawl-card.open {
+      display: block;
       position: fixed; inset: 0; width: 100%; box-sizing: border-box; z-index: 80;
       overflow-y: auto; touch-action: pan-y;
       background: #0b0e14;

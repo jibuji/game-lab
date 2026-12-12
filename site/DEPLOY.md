@@ -40,7 +40,8 @@ visitor → tot.hk (apex CNAME flattened → game-lab-4cg.pages.dev, Cloudflare 
   ├── /                    hub landing page        site/index.html (hand-written)
   ├── /games/<name>/       eight games             build output per game
   ├── /guides/, /guides/<name>/   guide pages      generated from site/src/content/
-  ├── /about, /contact, /terms (files *.html)      generated from site/src/content/
+  ├── /articles/, /articles/<slug>/ devlog posts   generated from site/src/content/articles/
+  ├── /about, /contact, /terms, /privacy           generated from site/src/content/
   └── /assets/<key>        game media              functions/assets/[[path]].js → R2 bucket
 ```
 
@@ -138,6 +139,7 @@ Sources: `site/src/content/`. Every string is a `{ "zh": …, "en": … }` pair.
 | File | Output | Floor |
 |---|---|---|
 | `guides/<game>.json` | `/guides/<game>/index.html`, `/en/guides/<game>/index.html` | 1500 zh chars, 6 sections, 5 FAQ items, an info table |
+| `articles/<slug>.json` | `/articles/<slug>/index.html`, `/en/articles/<slug>/index.html` | 1500 zh chars, 4 sections, `published` + `updated` dates |
 | `about.json` | `/about.html`, `/en/about.html` | 900 zh chars, 3 sections |
 | `contact.json` | `/contact.html`, `/en/contact.html` | 500 zh chars, 2 sections |
 | `terms.json` | `/terms.html`, `/en/terms.html` | 900 zh chars, 4 sections |
@@ -228,7 +230,7 @@ binding for every deploy path.
 Monetization is build-time injected; game sources never change.
 
 - Config: `site/src/ads.config.json` — `enabled` + `adsenseClient` (`ca-pub-XXXXXXXXXXXXXXXX`). This is the single source of truth.
-- `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` only on text-rich reading/landing pages: `/` + `/en/` and the eight `/guides/<game>/` + `/en/guides/<game>/` pages (18 pages total). Fullscreen game canvases (`/games/<game>/`), `404.html`, `/guides/` + `/en/guides/`, and trust pages (`about`, `contact`, `terms`, `privacy` in both locales) carry no ad code. The script query stays `client=ca-pub-XXXXXXXXXXXXXXXX`.
+- `site/build.mjs` (`injectAdSense`) injects the loader `<script>` before `</head>` only on text-rich reading/landing pages: `/` + `/en/`, the eight `/guides/<game>/` + `/en/guides/<game>/` pages, and the `/articles/<slug>/` + `/en/articles/<slug>/` devlog posts (30 pages total). Fullscreen game canvases (`/games/<game>/`), `404.html`, directory indexes (`/guides/`, `/en/guides/`, `/articles/`, `/en/articles/`), and trust pages (`about`, `contact`, `terms`, `privacy` in both locales) carry no ad code. The script query stays `client=ca-pub-XXXXXXXXXXXXXXXX`.
 - The same step writes `ads.txt` at the deploy root. That file lists the account publisher ID **without** the product prefix: `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0`. Google's checker treats a present file that only contains `ca-pub-…` (or `ca-video-pub-…`) as not listing the account, which shows up as Ads.txt status **Unauthorized**. The generator strips a leading `ca-` or `ca-video-` from `adsenseClient` and does not hardcode a second id. See [Ads.txt guide](https://support.google.com/adsense/answer/12171612) and [Ads.txt FAQs](https://support.google.com/adsense/answer/9785052) ("Only include the `pub-` prefix… Delete the product-specific prefix").
 - Safety: the client ID must match `ca-pub-\d{16}` or nothing is injected at all — a placeholder can never half-ship. Injection is idempotent (skips pages already containing `adsbygoogle.js`).
 - Console side (one-time, in the AdSense account): add the site **tot.hk**

@@ -3,8 +3,8 @@ import path from "node:path";
 
 /**
  * Render the content pages into site/dist in both languages:
- *   - zh at `/guides/<slug>/`, `/guides/`, `/about`, `/contact`, `/terms`, `/privacy`
- *   - en at `/en/guides/<slug>/`, `/en/guides/`, `/en/about`, `/en/contact`, `/en/terms`, `/en/privacy`
+ *   - zh at `/guides/<slug>/`, `/guides/`, `/articles/<slug>/`, `/articles/`, `/about`, `/contact`, `/terms`, `/privacy`
+ *   - en at `/en/guides/<slug>/`, `/en/guides/`, `/en/articles/<slug>/`, `/en/articles/`, `/en/about`, `/en/contact`, `/en/terms`, `/en/privacy`
  *
  * Source is site/src/content/*.json, where every string is a {zh, en} pair.
  * Emitting dedicated static HTML per locale with reciprocal hreflang avoids
@@ -27,6 +27,7 @@ const mediaOf = (game) => `/media/${game[4]}.jpg`;
 const DEFAULT_MEDIA = "/media/zombie.jpg";
 const LIMITS = {
   guide: { zh: 1500, sections: 6, label: ["攻略", "Guides"] },
+  article: { zh: 1500, sections: 4, label: ["开发日志", "Devlog"] },
   about: { zh: 900, sections: 3, label: ["关于", "About"] },
   contact: { zh: 500, sections: 2, label: ["联系", "Contact"] },
   terms: { zh: 900, sections: 4, label: ["使用条款", "Terms"] },
@@ -47,6 +48,7 @@ const pair = (zh, en) => ({ zh, en });
 const gameOf = (slug) => GAMES.find(([s]) => s === slug);
 const guideLabel = ([, , zh, en]) => pair(`${zh}攻略`, `${en} guide`);
 const GUIDES = pair("攻略", "Guides");
+const ARTICLES = pair("开发日志", "Devlog");
 const CHROME = {
   brand: pair("game-lab", "game-lab"),
   skip: pair("跳到正文", "Skip to content"),
@@ -56,32 +58,72 @@ const CHROME = {
   footerNav: pair("页脚导航", "Footer"),
   toc: pair("本页目录", "On this page"),
   play: ([, , zh, en]) => pair(`开玩《${zh}》`, `Play ${en}`),
+  readGuide: ([, , zh, en]) => pair(`阅读《${zh}》完整攻略`, `Read the ${en} guide`),
   caption: ([, , zh, en]) => pair(`《${zh}》画面`, `${en} in play`),
   feedback: pair("这一页有错或已经过时？在游戏页面点「反馈」告诉我们。", "Is something on this page wrong or out of date? Tell us with the feedback button on the game page."),
   more: pair("相关攻略", "More guides"),
+  moreArticles: pair("更多开发日志", "More from the devlog"),
   copyright: pair("© 2026 game-lab", "© 2026 game-lab"),
   nav: {
     "/": pair("游戏", "Games"),
     "/guides/": GUIDES,
+    "/articles/": ARTICLES,
     "/about": pair("关于", "About"),
     "/contact": pair("联系", "Contact"),
   },
   footer: {
     "/": pair("游戏", "Games"),
     "/guides/": GUIDES,
+    "/articles/": ARTICLES,
     "/about": pair("关于", "About"),
     "/contact": pair("联系", "Contact"),
     "/terms": pair("使用条款", "Terms"),
     "/privacy": pair("隐私政策", "Privacy"),
   },
   index: {
-    title: pair("攻略与玩法说明 · game-lab｜tot.hk", "Guides · game-lab on tot.hk"),
-    description: pair("game-lab 八款浏览器小游戏各自的攻略：操作、上手步骤、规则讲解、一览表和常见问题。", "A guide for each of the eight browser games on game-lab: controls, first steps, the rules, reference tables, and questions."),
-    h1: pair("攻略与玩法说明", "Guides"),
-    lead: pair("每款游戏一页：操作、上手步骤、规则讲解、一览表和常见问题。页面跟着线上版本更新，玩游戏时开着对照用。", "One page per game: controls, first steps, the rules, reference tables, and questions. The pages follow the live version, so keep one open while you play."),
+    title: pair("攻略与玩法说明 · game-lab｜tot.hk", "Guides & Mechanics · game-lab on tot.hk"),
+    description: pair("game-lab 八款浏览器小游戏各自的攻略：操作、上手步骤、规则讲解、一览表、游戏对比与常见问题。", "A guide for each of the eight browser games on game-lab: controls, first steps, rules, reference tables, side-by-side comparison, and FAQs."),
+    h1: pair("攻略与玩法说明", "Guides & Mechanics"),
+    lead: pair("每款游戏一页：操作、上手步骤、规则讲解、一览表和常见问题。页面跟着线上版本更新，玩游戏时可以开着对照。", "One page per game: controls, first steps, core rules, reference tables, and questions. Every page tracks the live version so you can keep it open while playing."),
+    compareH: pair("八款游戏速览对比", "Side-by-side comparison"),
+    compareIntro: pair("按类型、操控方式和单局时长快速挑一款适合你当前时间的游戏。", "Pick a game by genre, input style, and how much time you have."),
+    compareTable: {
+      caption: pair("全站八款浏览器游戏一览", "All eight browser games at a glance"),
+      head: [
+        pair("游戏", "Game"),
+        pair("类型", "Genre"),
+        pair("操控", "Controls"),
+        pair("单局时长", "Session"),
+        pair("核心看点", "What makes it tick"),
+      ],
+      rows: [
+        [pair("<a href=\"/guides/zombie-attack/\">草坪防守</a>", "<a href=\"/guides/zombie-attack/\">Zombie Attack</a>"), pair("草坪塔防", "Lawn tower defense"), pair("鼠标 / 触屏", "Mouse or touch"), pair("5–6 分钟", "5–6 min"), pair("13 种植物选 8 张卡，固定 12 波路线可反复复盘", "Pick 8 of 13 plants against a fixed 12-wave choreography")],
+        [pair("<a href=\"/guides/spirehold/\">Spirehold</a>", "<a href=\"/guides/spirehold/\">Spirehold</a>"), pair("塔防 + 牌组", "Deckbuilding TD"), pair("鼠标 / 触屏", "Mouse or touch"), pair("10–15 分钟", "10–15 min"), pair("四系可升级防御塔配合回合能量手牌与遗物", "Four upgradeable tower lines paired with turn-based cards and relics")],
+        [pair("<a href=\"/guides/heroes-rise/\">英雄崛起</a>", "<a href=\"/guides/heroes-rise/\">Heroes Rise</a>"), pair("5v5 单机 MOBA", "Solo 5v5 MOBA"), pair("键鼠 / 双摇杆", "Mouse+keys / touch"), pair("8–12 分钟", "8–12 min"), pair("1 名玩家与 9 个 AI 三路推塔，无排位压力", "One player and nine AI bots on a three-lane map, zero queue wait")],
+        [pair("<a href=\"/guides/tank-rally/\">坦克拉力</a>", "<a href=\"/guides/tank-rally/\">Tank Rally</a>"), pair("3D 道具竞速", "3D combat racing"), pair("键盘+鼠标 / 触屏", "Keys+mouse / touch"), pair("3–4 分钟", "3–4 min"), pair("六辆坦克跑三圈，炮击减速、按名次分配的道具与东侧近路", "Six tanks, three laps, rank-aware items, and a 42 m east gully shortcut")],
+        [pair("<a href=\"/guides/drift-circuit/\">漂移环道</a>", "<a href=\"/guides/drift-circuit/\">Drift Circuit</a>"), pair("街机漂移竞速", "Arcade drift racing"), pair("键盘 / 触屏", "Keyboard / touch"), pair("2–4 分钟", "2–4 min"), pair("四张主题赛道，漂移集气接小喷、双喷与氮气", "Four tracks with drift-charge mini-boosts, double-boosts, and nitro")],
+        [pair("<a href=\"/guides/cargo-deck/\">货舱甲板</a>", "<a href=\"/guides/cargo-deck/\">Cargo Deck</a>"), pair("第一人称射击", "First-person shooter"), pair("键鼠 / 触屏", "Mouse+keys / touch"), pair("3–5 分钟", "3–5 min"), pair("货轮甲板 V 字集装箱对称图，四档 AI 与程序化枪声", "Symmetric cargo-deck map, four bot tiers, and synthesized gun audio")],
+        [pair("<a href=\"/guides/bounce-hero/\">弹射小英雄</a>", "<a href=\"/guides/bounce-hero/\">Bounce Hero</a>"), pair("弹射肉鸽射击", "Ricochet roguelite"), pair("拖拽瞄准", "Drag to aim"), pair("5–10 分钟", "5–10 min"), pair("物理反弹清场、20 个递进关卡与局内技能构筑", "Multi-wall ricochet volleys, 20 stages, and mid-run skill cards")],
+        [pair("<a href=\"/guides/pelican-bike/\">鹈鹕骑自行车</a>", "<a href=\"/guides/pelican-bike/\">Pelican Bike</a>"), pair("3D 海岸骑行", "3D coastal cycling"), pair("键盘 / 触屏", "Keyboard / touch"), pair("随开随停", "Drop-in, any length"), pair("零外部贴图的程序化 3D 世界、抓鱼连击与 19 项成就", "Texture-free procedural 3D world, fish combos, and 19 achievements")],
+      ],
+    },
+    startH: pair("从哪一款开始", "Where to start"),
+    startItems: [
+      pair("<strong>喜欢动脑布局与资源规划：</strong>先试<a href=\"/guides/zombie-attack/\">草坪防守</a>（5 分钟一局、规则直观），想玩更深的牌组搭配再进<a href=\"/guides/spirehold/\">Spirehold</a>。", "<strong>If you enjoy planning and resource math:</strong> start with <a href=\"/guides/zombie-attack/\">Zombie Attack</a> for a brisk 5-minute puzzle, then step up to <a href=\"/guides/spirehold/\">Spirehold</a> for deck-and-tower synergies."),
+      pair("<strong>想立刻上手来一把快的：</strong><a href=\"/guides/drift-circuit/\">漂移环道</a>和<a href=\"/guides/tank-rally/\">坦克拉力</a>三分钟就能跑完一场；喜欢瞄准手感的可以试试<a href=\"/guides/bounce-hero/\">弹射小英雄</a>或<a href=\"/guides/cargo-deck/\">货舱甲板</a>。", "<strong>If you want a quick three-minute match:</strong> jump into <a href=\"/guides/drift-circuit/\">Drift Circuit</a> or <a href=\"/guides/tank-rally/\">Tank Rally</a>, or try <a href=\"/guides/bounce-hero/\">Bounce Hero</a> and <a href=\"/guides/cargo-deck/\">Cargo Deck</a> for aiming challenges."),
+      pair("<strong>想看游戏背后的算法与平衡设计：</strong>我们把程序化建模、经济数学、WebGPU 架构和 AI 设计记在了<a href=\"/articles/\">开发日志</a>里。", "<strong>If you want the design and engineering story:</strong> read the <a href=\"/articles/\">Devlog</a> for deep dives on procedural 3D, economy math, WebGPU architecture, and browser MOBA AI."),
+    ],
     aboutH: pair("关于这些攻略", "About these guides"),
-    about: pair("攻略里的内容和数字都对着游戏当前版本核对过。发现写错或过时，在对应游戏的页面点「反馈」。", "The facts and numbers in the guides were checked against the current version of each game. If something is wrong or out of date, use the feedback button on that game's page."),
+    about: pair("攻略里的数值、冷却和出怪表都对照游戏当前源码核对过。如果发现写错或线上版本已经改动，可以在对应游戏页面右下角点「反馈」提醒我们修订。", "Every number, cooldown, and wave table here is verified against the current game source. If a live balance patch leaves a detail out of date, use the feedback button on that game's page."),
     aboutLink: pair("了解 game-lab 本身", "About game-lab itself"),
+  },
+  articlesIndex: {
+    title: pair("开发日志与设计笔记 · game-lab｜tot.hk", "Devlog & Design Notes · game-lab on tot.hk"),
+    description: pair("game-lab 的原创开发日志与设计笔记：拆解浏览器 3D 程序化渲染、塔防经济数学、WebGPU 竞速架构、牌组协同与 5v5 MOBA AI。", "Original devlog and design notes from game-lab: procedural 3D without textures, tower-defense economy math, WebGPU browser racing, deck-tower synergy, and solo 5v5 MOBA AI."),
+    h1: pair("开发日志与设计笔记", "Devlog & Design Notes"),
+    lead: pair("每款小游戏背后都有一组真实的取舍：怎么在不加载贴图的情况下做出海浪与围巾、为什么草坪防守只给 8 个种子槽、WebGPU 怎么在浏览器里稳住帧率。这里记录我们在开发和调优 game-lab 时的实测经验与设计拆解。", "Behind each game sits a concrete set of trade-offs: rendering ocean waves and cloth with zero textures, pacing a 12-wave economy around 8 seed slots, or running a 5v5 MOBA with nine local bots. These notes document the design and engineering decisions directly from the codebase."),
+    moreH: pair("边看边玩", "Play alongside the notes"),
+    moreBody: pair("每篇日志都对应一款可以立刻在浏览器里打开实测的游戏。想查具体键位与数值表，请前往<a href=\"/guides/\">攻略与玩法说明</a>；想了解站点更新历程，请看<a href=\"/about\">关于 game-lab</a>。", "Every post maps to a live game you can test right in your browser. For full control tables and reference stats, visit the <a href=\"/guides/\">Guides</a>, or check the <a href=\"/about\">About</a> page for site milestones."),
   },
 };
 
@@ -95,7 +137,11 @@ export const localizeHref = (href, locale) => {
   if (EXTERNAL_HREFS.has(href) || locale !== "en") return href;
   const [, p, suffix] = /^([^?#]*)(.*)$/.exec(href);
   if (p === "/") return `/en/${suffix}`;
-  if (BILINGUAL_EXACT.has(p) || p === "/guides/" || /^\/guides\/[^/]+\/$/.test(p)) {
+  if (
+    BILINGUAL_EXACT.has(p) ||
+    p === "/guides/" || /^\/guides\/[^/]+\/$/.test(p) ||
+    p === "/articles/" || /^\/articles\/[^/]+\/$/.test(p)
+  ) {
     return `/en${p}${suffix}`;
   }
   return href;
@@ -187,10 +233,25 @@ const validate = (doc, file, problems, internal) => {
   const bad = (m) => problems.push(`${file}: ${m}`);
   const t = (v, where, sameOk) => see(v, `${file}: ${where}`, problems, internal, sameOk);
   const limits = LIMITS[doc?.kind];
-  if (!limits) { bad("kind must be guide, about, contact, terms or privacy"); return { zh: 0, en: 0 }; }
-  if (doc.kind === "guide" ? !gameOf(doc.slug) : doc.slug !== doc.kind) bad(`slug must be ${doc.kind === "guide" ? "a game" : doc.kind}, got ${doc.slug}`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(doc.updated ?? "")) bad("updated must be YYYY-MM-DD");
-  else if (doc.updated > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) bad(`updated is in the future: ${doc.updated}`);
+  if (!limits) { bad("kind must be guide, article, about, contact, terms or privacy"); return { zh: 0, en: 0 }; }
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const hasValidUpdated = /^\d{4}-\d{2}-\d{2}$/.test(doc.updated ?? "");
+  if (doc.kind === "guide") {
+    if (!gameOf(doc.slug)) bad(`slug must be a game, got ${doc.slug}`);
+  } else if (doc.kind === "article") {
+    if (typeof doc.slug !== "string" || !/^[a-z][a-z0-9-]*$/.test(doc.slug)) bad(`article slug must be kebab-case, got ${doc.slug}`);
+    if (doc.game !== undefined && !gameOf(doc.game)) bad(`article game must be a game in GAMES, got ${doc.game}`);
+    if (doc.published === undefined) bad("published must be YYYY-MM-DD");
+  } else if (doc.slug !== doc.kind) {
+    bad(`slug must be ${doc.kind}, got ${doc.slug}`);
+  }
+  if (!hasValidUpdated) bad("updated must be YYYY-MM-DD");
+  else if (doc.updated > tomorrow) bad(`updated is in the future: ${doc.updated}`);
+  if (doc.published !== undefined) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(doc.published)) bad("published must be YYYY-MM-DD");
+    else if (doc.published > tomorrow) bad(`published is in the future: ${doc.published}`);
+    else if (hasValidUpdated && doc.published > doc.updated) bad(`published (${doc.published}) cannot be after updated (${doc.updated})`);
+  }
 
   for (const field of ["title", "description", "h1", "lead"]) t(doc[field], field);
   if (isPair(doc.title) && [...plain(doc.title.zh)].length > 60) bad("title is over 60 characters");
@@ -390,6 +451,9 @@ ${localeScript(locale)}
 
 const publisher = { "@type": "Organization", name: "game-lab", url: `${SITE}/` };
 const stamp = (date) => pair(`更新于 ${date}`, `Updated ${date}`);
+const articleStamp = (published, updated) => (published === updated
+  ? pair(`发布于 ${published}`, `Published ${published}`)
+  : pair(`发布于 ${published} · 更新于 ${updated}`, `Published ${published} · Updated ${updated}`));
 
 const renderGuidePair = (doc) => {
   const game = gameOf(doc.slug);
@@ -429,6 +493,7 @@ const renderGuidePair = (doc) => {
           headline: plain(doc.h1[locale]),
           description: plain(doc.description[locale]),
           inLanguage,
+          ...(doc.published ? { datePublished: doc.published } : {}),
           dateModified: doc.updated,
           mainEntityOfPage: url,
           author: publisher,
@@ -526,10 +591,109 @@ const renderIndexPair = (guides) =>
             `<b>${view.text(guideLabel(game))}</b>${view.el("span", guides.find((g) => g.slug === slug).description)}</a></li>`;
         }).join("")}</ul>`,
       ].join("\n"),
-      main: (view) => `<section id="about">${view.el("h2", CHROME.index.aboutH)}\n${view.el("p", CHROME.index.about)}\n` +
-        `<p><a href="${view.href("/about")}">${view.text(CHROME.index.aboutLink)}</a></p></section>`,
+      main: (view) => [
+        `<section id="compare">${view.el("h2", CHROME.index.compareH)}\n${view.el("p", CHROME.index.compareIntro)}\n${table(CHROME.index.compareTable, view)}</section>`,
+        `<section id="start">${view.el("h2", CHROME.index.startH)}\n${list("ul", CHROME.index.startItems, view)}</section>`,
+        `<section id="about">${view.el("h2", CHROME.index.aboutH)}\n${view.el("p", CHROME.index.about)}\n<p><a href="${view.href("/about")}">${view.text(CHROME.index.aboutLink)}</a></p></section>`,
+      ].join("\n"),
     });
     return { html, out: locale === "en" ? "en/guides/index.html" : "guides/index.html", locale };
+  });
+
+const renderArticlePair = (doc, allArticles) => {
+  const game = doc.game ? gameOf(doc.game) : null;
+  const palette = game ? game[1] : "";
+  const imagePath = game ? mediaOf(game) : DEFAULT_MEDIA;
+  const zhPath = `/articles/${doc.slug}/`;
+  const others = allArticles.filter((a) => a.slug !== doc.slug);
+  return ["zh", "en"].map((locale) => {
+    const about = game
+      ? {
+          "@type": "VideoGame",
+          name: locale === "en" ? game[3] : game[2],
+          ...(locale === "zh" && game[2] !== game[3] ? { alternateName: game[3] } : {}),
+          url: `${SITE}/games/${game[0]}/`,
+        }
+      : undefined;
+    const html = layout({
+      locale,
+      palette,
+      type: "article",
+      title: doc.title,
+      description: doc.description,
+      zhPath,
+      imagePath,
+      current: "/articles/",
+      crumbs: [CHROME.brand, { ...ARTICLES, href: "/articles/" }, doc.h1],
+      ld: (url, inLanguage) => [{
+        "@type": "Article",
+        headline: plain(doc.h1[locale]),
+        description: plain(doc.description[locale]),
+        inLanguage,
+        datePublished: doc.published,
+        dateModified: doc.updated,
+        mainEntityOfPage: url,
+        author: publisher,
+        publisher,
+        image: `${SITE}${imagePath}`,
+        ...(about ? { about } : {}),
+      }],
+      toc: doc.sections.map((s) => [s.id, s.h2]),
+      intro: (view) => [
+        view.el("h1", doc.h1),
+        view.el("p", articleStamp(doc.published, doc.updated), 'class="meta"'),
+        view.el("p", doc.lead, 'class="lead"'),
+        ...(game ? [
+          `<p class="cta"><a class="play" href="/games/${game[0]}/">${view.text(CHROME.play(game))}</a> · <a href="${view.href(`/guides/${game[0]}/`)}">${view.text(CHROME.readGuide(game))}</a></p>`,
+          `<figure><img src="${imagePath}" width="1280" height="720" ${view.attr("alt", pair(`${game[2]}游戏画面`, `${game[3]} game screen`))} decoding="async">${view.el("figcaption", CHROME.caption(game))}</figure>`,
+        ] : []),
+      ].join("\n"),
+      main: (view) => [
+        ...doc.sections.map((s) => `<section id="${s.id}">${view.el("h2", s.h2)}\n${blocks(s.blocks, view).join("\n")}</section>`),
+        ...(others.length ? [
+          `<nav class="more" aria-labelledby="more-h">${view.el("h2", CHROME.moreArticles, 'id="more-h"')}<ul>${others.map((a) =>
+            `<li><a href="${view.href(`/articles/${a.slug}/`)}">${view.text(a.h1)}</a></li>`).join("")}</ul></nav>`,
+        ] : []),
+        view.el("p", CHROME.feedback, 'class="feedback"'),
+      ].join("\n"),
+    });
+    return { html, out: locale === "en" ? `en/articles/${doc.slug}/index.html` : `articles/${doc.slug}/index.html`, locale };
+  });
+};
+
+const renderArticlesIndexPair = (articles) =>
+  ["zh", "en"].map((locale) => {
+    const html = layout({
+      locale,
+      palette: "",
+      type: "website",
+      title: CHROME.articlesIndex.title,
+      description: CHROME.articlesIndex.description,
+      zhPath: "/articles/",
+      imagePath: DEFAULT_MEDIA,
+      current: "/articles/",
+      crumbs: [CHROME.brand, ARTICLES],
+      ld: (url, inLanguage) => [{
+        "@type": "CollectionPage",
+        name: plain(CHROME.articlesIndex.h1[locale]),
+        description: plain(CHROME.articlesIndex.description[locale]),
+        url,
+        inLanguage,
+      }],
+      intro: (view) => [
+        view.el("h1", CHROME.articlesIndex.h1),
+        view.el("p", CHROME.articlesIndex.lead, 'class="lead"'),
+        `<ul class="cards">${articles.map((a) => {
+          const game = a.game ? gameOf(a.game) : null;
+          const img = game ? mediaOf(game) : DEFAULT_MEDIA;
+          const alt = game ? CHROME.caption(game) : a.h1;
+          return `<li><a href="${view.href(`/articles/${a.slug}/`)}"><img src="${img}" width="1280" height="720" ${view.attr("alt", alt)} loading="lazy">` +
+            `<b>${view.text(a.h1)}</b><span>${esc(a.published)} · ${view.text(a.description)}</span></a></li>`;
+        }).join("")}</ul>`,
+      ].join("\n"),
+      main: (view) => `<section id="more">${view.el("h2", CHROME.articlesIndex.moreH)}\n${view.el("p", CHROME.articlesIndex.moreBody)}</section>`,
+    });
+    return { html, out: locale === "en" ? "en/articles/index.html" : "articles/index.html", locale };
   });
 
 /**
@@ -543,11 +707,19 @@ export const renderContent = ({ contentDir, outDir }) => {
   const pages = [];
   const stats = [];
   const guides = [];
+  const articles = [];
   const slugs = new Set();
+  const articleSlugs = new Set();
+  const articlesDir = path.join(contentDir, "articles");
+  const articleSources = fs.existsSync(articlesDir)
+    ? fs.readdirSync(articlesDir).filter((f) => f.endsWith(".json")).sort().map((f) => `articles/${f}`)
+    : [];
   const sources = [
-    ...fs.readdirSync(path.join(contentDir, "guides")).filter((f) => f.endsWith(".json")).map((f) => `guides/${f}`),
-    ...Object.keys(LIMITS).filter((k) => k !== "guide").map((k) => `${k}.json`),
+    ...fs.readdirSync(path.join(contentDir, "guides")).filter((f) => f.endsWith(".json")).sort().map((f) => `guides/${f}`),
+    ...articleSources,
+    ...Object.keys(LIMITS).filter((k) => k !== "guide" && k !== "article").map((k) => `${k}.json`),
   ];
+  const articleSizes = new Map();
   for (const rel of sources) {
     let doc;
     try { doc = JSON.parse(fs.readFileSync(path.join(contentDir, rel), "utf8")); }
@@ -555,13 +727,34 @@ export const renderContent = ({ contentDir, outDir }) => {
     if (doc?.kind === "guide") {
       if (slugs.has(doc.slug)) problems.push(`${rel}: another guide already covers ${doc.slug}`);
       slugs.add(doc.slug);
+    } else if (doc?.kind === "article") {
+      const expectedSlug = path.basename(rel, ".json");
+      if (doc.slug !== expectedSlug) problems.push(`${rel}: slug ${doc.slug} must match filename ${expectedSlug}`);
+      if (articleSlugs.has(doc.slug)) problems.push(`${rel}: duplicate article slug ${doc.slug}`);
+      articleSlugs.add(doc.slug);
     }
     const failed = problems.length;
     const size = validate(doc, rel, problems, internal);
     if (problems.length > failed) continue;
-    if (doc.kind === "guide") guides.push(doc);
-    const rendered = doc.kind === "guide" ? renderGuidePair(doc) : renderDocPair(doc);
+    if (doc.kind === "guide") {
+      guides.push(doc);
+      const rendered = renderGuidePair(doc);
+      pages.push(...rendered);
+      for (const r of rendered) stats.push({ out: r.out, locale: r.locale, ...size });
+    } else if (doc.kind === "article") {
+      articles.push(doc);
+      articleSizes.set(doc.slug, size);
+    } else {
+      const rendered = renderDocPair(doc);
+      pages.push(...rendered);
+      for (const r of rendered) stats.push({ out: r.out, locale: r.locale, ...size });
+    }
+  }
+  articles.sort((a, b) => b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug));
+  for (const doc of articles) {
+    const rendered = renderArticlePair(doc, articles);
     pages.push(...rendered);
+    const size = articleSizes.get(doc.slug);
     for (const r of rendered) stats.push({ out: r.out, locale: r.locale, ...size });
   }
   for (const game of GAMES) {
@@ -580,6 +773,13 @@ export const renderContent = ({ contentDir, outDir }) => {
     for (const r of renderIndexPair(guides)) {
       pages.push(r);
       stats.push({ out: r.out, locale: r.locale, ...idxSize });
+    }
+    if (articles.length) {
+      const artIdxSize = sizeOf([CHROME.articlesIndex, ...articles.map((a) => [a.h1, a.description])]);
+      for (const r of renderArticlesIndexPair(articles)) {
+        pages.push(r);
+        stats.push({ out: r.out, locale: r.locale, ...artIdxSize });
+      }
     }
   }
   const planned = new Set(pages.map((p) => p.out));

@@ -1,0 +1,138 @@
+{
+  "kind": "article",
+  "slug": "tank-rally-webgpu-shortcuts",
+  "game": "tank-rally",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "title": {
+    "zh": "坦克拉力架构笔记：WebGPU 单实例、按名次道具与 42 米冲沟近路｜game-lab",
+    "en": "Inside Tank Rally: Browser WebGPU, Rank-Aware Items, and the 42m Shortcut"
+  },
+  "description": {
+    "zh": "记录浏览器 3D 竞速游戏《坦克拉力》的工程与设计：WebGPU/TSL 单实例部署、运行时合成音效与地面纹理、让六车紧咬的按名次道具规则，以及东侧冲沟近路的取舍。",
+    "en": "Engineering and design notes from Tank Rally: single-instance WebGPU/TSL bundling, synthesized terrain and audio, rank-aware items, and the 42 m east gully shortcut."
+  },
+  "h1": {
+    "zh": "坦克拉力架构笔记：WebGPU 单实例、按名次道具与 42 米冲沟近路",
+    "en": "Inside Tank Rally: Browser WebGPU, Rank-Aware Items, and the 42m Shortcut"
+  },
+  "lead": {
+    "zh": "《坦克拉力》看起来是一场轻松的三圈郊野竞速，背后却是站内架构最特殊的一款游戏：它优先运行在 WebGPU 上、支持动态脚本树，同时把所有胜负压力集中到 20 米宽的赛道、2 秒涡轮预算和一条窄 6 米的冲沟近路上。",
+    "en": "Tank Rally plays like a breezy three-lap country race, yet under the hood it has the most unusual architecture on game-lab: WebGPU-first rendering with WebGL2 fallback, a modular runtime data tree, and race tension built around a 20 m road, a 2-second turbo budget, and a narrow gully shortcut."
+  },
+  "sections": [
+    {
+      "id": "webgpu-single-instance",
+      "h2": { "zh": "WebGPU + TSL 的浏览器单实例陷阱", "en": "The single-instance WebGPU and TSL trap in the browser" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "<a href=\"/games/tank-rally/\">坦克拉力</a>使用 three.js 的 WebGPURenderer 与节点材质（TSL），在支持 WebGPU 的浏览器上直接走现代图形管线，不支持时自动回落到 WebGL2。游戏本身把场景单元、模板、YAML 配置和行为脚本拆分在独立目录里，运行时按需 <code>import()</code> 加载。",
+            "en": "<a href=\"/games/tank-rally/\">Tank Rally</a> runs on three.js's WebGPURenderer with TSL node materials, taking the WebGPU path where available and falling back to WebGL2 automatically. Its world configuration, scene cells, templates, and behavior scripts live in a data tree fetched and dynamically imported at runtime."
+          }
+        },
+        {
+          "p": {
+            "zh": "这里我们在构建线上版本时踩过一个非常隐蔽的坑：如果主打包脚本自带一份 three.js，运行时动态导入的脚本又拉到另一份 three.js，WebGPU 节点材质会立刻因为两个模块实例不共享内部注册表而静默失效。最终我们的解法是在构建阶段把 <code>three.webgpu.min.js</code> 带内容哈希独立打包成单一文件，在页面首个模块脚本之前注入 <code>&lt;script type=\"importmap\"&gt;</code>，把 <code>three</code> 和 <code>three/tsl</code> 同时映射到同一个 URL，并把整个行为脚本树全部加上 <code>modulepreload</code>，彻底消除了弱网环境下层层串行导入带来的启动卡顿。",
+            "en": "Shipping that architecture to production exposed a subtle trap: if the main bundle includes one copy of three.js while runtime behavior scripts resolve a second copy, TSL node materials silently break because internal registries diverge. Our fix emits a single content-hashed <code>three.webgpu.min.js</code> file, injects an <code>importmap</code> ahead of the first module script so both <code>three</code> and <code>three/tsl</code> point to one URL, and emits <code>modulepreload</code> hints for every authored script to remove cold-boot waterfalls."
+          }
+        },
+        {
+          "p": {
+            "zh": "为了减轻首次加载流量，地面材质颗粒和炮击、引擎等音效默认都在浏览器运行时程序化合成，不需要先下载大体积的音频包和贴图集，同时保留了按路径覆盖真实采样素材的能力。",
+            "en": "To keep first-load bytes lean, terrain grain textures and race audio are synthesized directly in the browser by default, while the asset loader still allows dropping in sampled overrides later without touching gameplay code."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-eliminations",
+      "h2": { "zh": "为什么炮弹只减速不摧毁：让六辆车打满三圈", "en": "Why shells slow instead of destroy: keeping all six tanks racing" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "做坦克竞速时，第一个被否决的方案就是「给坦克加血条，打爆淘汰」。竞速游戏一旦允许淘汰对手，跑到第二圈赛道上就只剩两辆车在空荡荡地兜圈，既没有超车的缠斗，也没人去触发路上的地雷和油污。",
+            "en": "The first idea we rejected was giving tanks health bars and eliminations. Once a racer can be knocked out, lap two turns into an empty time trial with no pack battles and nobody left to hit mines or oil slicks."
+          }
+        },
+        {
+          "p": {
+            "zh": "所以我们把主炮（每 1.2 秒装填一发）和全部六种道具都设计成「干扰节奏」而不是「清退对手」：被炮弹打中会打转、熄火或被撞偏路线，所有六辆车都能跑完三圈。配合 2 秒满槽、8 秒回满的涡轮「预算制」——松手后余量保留——整场比赛就变成了在直道省气、在弯道卡内线的连续博弈。",
+            "en": "Instead, the cannon (1.2 s reload) and all six items disrupt momentum rather than remove racers: hits spin, stall, or shove a rival off line, and all six tanks finish the race. Paired with a turbo bar that works like a budget—2 seconds of burn when full, 8 seconds to refill, keeping whatever remains when you release <kbd>Shift</kbd>—every lap becomes a pacing duel between straights and apexes."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rank-aware-items",
+      "h2": { "zh": "按名次改写落点的道具系统", "en": "Rank-aware items that change where hazards land" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "赛道上每排横放 4 个 <kbd>?</kbd> 箱，被拿走后 8 秒刷新，身上只能带一件道具，抽中后需转 0.9 秒才能按 <kbd>E</kbd> 触发。如果领跑者和垫底者抽到完全一样的道具且用法相同，第一名只要在弯口不断往身后扔地雷，比赛半圈就失去悬念。",
+            "en": "Rows of four <kbd>?</kbd> boxes span the road, respawning 8 s after pickup. You hold one item at a time, with a 0.9 s roll before <kbd>E</kbd> fires it. If first and last place got identical outcomes, the leader could simply drop mines behind every corner and lock out the race on lap one."
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "名次如何改变同一件道具的实际作用", "en": "How race position changes the exact same item" },
+            "head": [{ "zh": "道具", "en": "Item" }, { "zh": "领跑 / 中游（第 1–4 位）", "en": "Front / Mid pack (1st–4th)" }, { "zh": "落后（第 5–6 位）", "en": "Back of pack (5th–6th)" }],
+            "rows": [
+              [{ "zh": "涡轮加速", "en": "Turbo boost" }, { "zh": "抽取权重低，推进时间较短", "en": "Lower draw weight, shorter push" }, { "zh": "抽取权重高，排位越靠后推进越久", "en": "Higher draw weight, longer push the further back you are" }],
+              [{ "zh": "追踪炮弹", "en": "Homing shell" }, { "zh": "锁定紧邻的前一辆车", "en": "Locks onto the tank directly ahead" }, { "zh": "越过中游，直接追踪第一名", "en": "Skips the pack to hunt the race leader" }],
+              [{ "zh": "地雷 / 油污", "en": "Mine / Oil slick" }, { "zh": "落在自己车尾，拦截追兵", "en": "Drops behind you to block chasers" }, { "zh": "若领跑者在前方 260 米内且无护盾，直接落到领跑者路面上", "en": "Drops onto the leader's road if within 260 m and unshielded" }]
+            ]
+          }
+        },
+        {
+          "p": {
+            "zh": "同时我们给领跑者留了反制工具：护盾最多维持 7 秒并挡下第一次攻击，烟雾弹留在身后 9 米持续 9 秒、使穿出的车手致盲 1.3 秒。这样落后时有翻盘杠杆，领跑时也有操作空间。",
+            "en": "Leaders still keep clear counterplay: a shield lasts up to 7 seconds and absorbs the first hit, while a smoke grenade lingers 9 m behind for 9 seconds and blinds any rival that drives through it for 1.3 seconds. Both chasing and defending stay interactive all the way to lap three."
+          }
+        }
+      ]
+    },
+    {
+      "id": "east-gully",
+      "h2": { "zh": "东侧冲沟：少跑 42 米，但宽度缩水三成", "en": "The east gully: 42 meters shorter, 30% narrower" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "主路宽 20 米，够两辆坦克安心并排；但赛道东侧藏着一条冲沟近路，总长比主路短 42 米，顺利通过大约能省下 2.5 秒。代价也很直接：冲沟路面只有 14 米宽，地面松软，加上两侧围栏与树篱全是实心碰撞体，一旦在沟里和电脑车手发生刮擦，撞墙停下反而会倒亏好几秒。",
+            "en": "The main road is 20 m wide—comfortable for two tanks side by side. Off to the east sits a gully shortcut that trims 42 m and roughly 2.5 seconds off a lap. The catch is immediate: the gully narrows to 14 m over loose ground, bordered by solid fences and hedges. Clip a rival inside and a full stop against the wall costs more time than the shortcut saves."
+          }
+        },
+        {
+          "p": {
+            "zh": "正因为存在「冲出边界」的风险，救援系统必须讲清边界：手动按 <kbd>R</kbd> 立刻回位；如果偏离中线超过 8 米停滞 6 秒，或偏离中线超过 20 米待满 4 秒，裁判也会自动捞回，且落点最多比你开到过的最远处再往前约 12 米，既不让玩家卡死在草丛里，也杜绝故意撞墙白赚里程的漏洞。",
+            "en": "Because risk-taking puts tanks off-track, the rescue rule has to be fair and unexploitable. Pressing <kbd>R</kbd> resets you immediately; stalling 6 s more than 8 m off centerline—or spending 4 s past 20 m—triggers an automatic referee rescue, placing you at most about 12 m ahead of your furthest valid point. Nobody stays trapped in a hedge, and nobody can farm distance by crashing."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lap-strategy",
+      "h2": { "zh": "三圈节奏与手机双指分控的实战细节", "en": "Three-lap pacing and split two-thumb phone controls" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "实际跑满三圈时，发车位置定在第 4 位也是有意安排的：前面正好有三辆电脑车手（铁壁、锈壳、斗牛犬、汤姆少校、水壶里的三位），身后还有两辆追兵。4.5 秒倒计时结束看到「冲！」之后，头一个弯千万别在 20 米宽的路面强挤外线，也别把满槽涡轮浪费在入弯前；稳稳跟车穿过第一排 <kbd>?</kbd> 箱，等出弯车头拉直再短按 <kbd>Shift</kbd> 吃掉直道。",
+            "en": "Starting fourth on the grid is also deliberate: three of the five rivals (Ironside, Rusty, Bulldog, Major Tom, and Kettle) sit ahead as targets while two pressure your rear. After the 4.5-second countdown flashes GO!, avoid forcing an outside pass on turn one or burning turbo before the apex. Roll cleanly through the first <kbd>?</kbd> row, straighten the hull on exit, and tap <kbd>Shift</kbd> along the straight."
+          }
+        },
+        {
+          "p": {
+            "zh": "为了在手机上同样能边过弯边开炮，我们把驾驶与火力彻底拆到左右半屏：左手摇杆只管油门、倒车与转向，右手单独按开火（点按朝前射、按住拖动瞄准）、涡轮、道具和重置。最后一圈横幅亮起时别再囤护盾或地雷，进弯前提前放掉道具、留一截涡轮给最后一条直道冲线，往往能在终点前反超半个车身。第一名冲线后其余车辆还有 20 秒完赛窗口，成绩单停留 12 秒就会自动开下一场。",
+            "en": "On phones, steering and cannon fire stay separated across the screen: the left thumbstick handles throttle, reverse, and steering while the right hand taps or drags to aim the barrel and triggers turbo, items, and reset. When the final-lap banner appears, stop hoarding your shield or mine—spend it before the last corners and save a slice of turbo for the finishing straight. After the winner finishes, the pack has 20 s to cross before the 12 s results sheet launches the next race."
+          }
+        },
+        {
+          "note": {
+            "zh": "想查看全部六种道具细节、五位电脑车手配色和键鼠/触屏操作表，请看<a href=\"/guides/tank-rally/\">坦克拉力完整攻略</a>。",
+            "en": "For every item rule, rival paint color, and full desktop/phone controls, read the <a href=\"/guides/tank-rally/\">Tank Rally guide</a>."
+          }
+        }
+      ]
+    }
+  ]
+}

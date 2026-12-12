@@ -1,0 +1,128 @@
+{
+  "kind": "article",
+  "slug": "heroes-rise-browser-moba-ai",
+  "game": "heroes-rise",
+  "published": "2026-12-11",
+  "updated": "2026-12-11",
+  "title": {
+    "zh": "在标签页里塞进 5v5 MOBA：英雄崛起的 AI 分路与双端操控｜game-lab",
+    "en": "Designing a Solo 5v5 Browser MOBA: AI Lanes & Dual Controls in Heroes Rise"
+  },
+  "description": {
+    "zh": "拆解浏览器 5v5 MOBA《英雄崛起》（Heroes Rise）的设计思路：如何在零服务器匹配的前提下用 9 个本地 AI 撑起三路推塔与野区节奏，并兼顾电脑键鼠与手机触屏操控。",
+    "en": "How Heroes Rise runs a 5v5 MOBA in one tab: nine local AI bots across three lanes, strict tower order, jungle buffs, and desktop-plus-touch controls."
+  },
+  "h1": {
+    "zh": "在标签页里塞进 5v5 MOBA：英雄崛起的 AI 分路与双端操控",
+    "en": "Designing a Solo 5v5 Browser MOBA: AI Lanes & Dual Controls in Heroes Rise"
+  },
+  "lead": {
+    "zh": "传统 MOBA 需要安装几个 G 的客户端、排队匹配十名真人玩家，打完一把动辄半小时。做《英雄崛起》时，我们想验证另一件事：能不能在浏览器里做一场随开随打、1 人配 9 个本地 AI 的完整三路 5v5，同时让键鼠玩家和手机触屏玩家都觉得顺手？",
+    "en": "Traditional MOBAs ask for multi-gigabyte downloads, ten-player queues, and thirty-minute commitments. With Heroes Rise we tested a different premise: can a single browser tab deliver a complete three-lane 5v5 with nine local AI heroes—starting in seconds and feeling natural on both mouse-and-keyboard and phone touch?"
+  },
+  "sections": [
+    {
+      "id": "why-solo-moba",
+      "h2": { "zh": "为什么要做「1 人 + 9 个 AI」的浏览器 MOBA", "en": "Why build a 1-human, 9-AI browser MOBA" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "很多玩家其实喜欢 MOBA 的补兵、技能连招、抢野区和推塔节奏，但未必想在碎片时间里承受排队等待、掉线惩罚或队友争吵。把全部 9 名英雄交给本地 AI 驱动，并在简单、普通、困难三档难度间切换，意味着点开<a href=\"/games/heroes-rise/\">英雄崛起</a>就可以秒进战场，打到一半临时切走也没有社交压力。",
+            "en": "Many players enjoy the core rhythm of a MOBA—last-hitting, skill combos, buff control, and pushing lanes—without wanting queue timers, disconnect penalties, or chat friction during a ten-minute break. Running all nine other heroes locally across Easy, Normal, and Hard difficulties means <a href=\"/games/heroes-rise/\">Heroes Rise</a> starts immediately and lets you step away whenever real life interrupts."
+          }
+        },
+        {
+          "p": {
+            "zh": "为了在 8 到 12 分钟内跑完一场有起承转合的对局，地图和规则保留了最核心的骨架：左下与右上两座基地、三条兵线加一条河道；开局第 10 秒第一波小兵出发，之后每 30 秒出一波（两近战一远程，每三波带一台攻城兵）。补到最后一刀的英雄拿全额金币，附近队友分 35%，鼓励对线配合又不至于因为抢兵彻底断经济。",
+            "en": "To give an 8-to-12-minute match a real early, mid, and late arc, we kept the essential MOBA skeleton intact: diagonal bases, three lanes, and a central river. Minions spawn at 10 seconds and every 30 seconds after (two melee, one ranged, plus a siege minion every third wave). Last-hitting pays full gold while nearby allies still earn 35%, rewarding lane teamwork without starving support heroes."
+          }
+        }
+      ]
+    },
+    {
+      "id": "five-archetypes",
+      "h2": { "zh": "五个鲜明原型，而不是二十个换皮英雄", "en": "Five distinct archetypes instead of twenty look-alikes" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "在轻量网页版里，英雄数量多不如角色分工清晰。我们只做了五位定位完全不重叠的英雄——坦克樊哙、战士程咬金、法师王昭君、射手李广和刺客荆轲——让每支 5 人队伍天然凑齐完整阵容，每个英雄的被动技能都直接定义操作节拍：",
+            "en": "In a lightweight web game, five unmistakable roles beat twenty minor variations. Putting one tank (Fan Kuai), one fighter (Cheng Yaojin), one mage (Wang Zhaojun), one marksman (Li Guang), and one assassin (Jing Ke) on each team guarantees balanced 5v5 fights, and every passive teaches a clear rhythm:"
+          }
+        },
+        {
+          "table": {
+            "caption": { "zh": "五位英雄的定位与被动节奏设计", "en": "The five heroes and the combat rhythm each passive creates" },
+            "head": [{ "zh": "英雄", "en": "Hero" }, { "zh": "定位 / 分路", "en": "Role / Lane" }, { "zh": "被动机制带来的打法差异", "en": "How the passive shapes play" }],
+            "rows": [
+              [{ "zh": "樊哙", "en": "Fan Kuai" }, { "zh": "坦克 / 下路", "en": "Tank / Bottom" }, { "zh": "每第三下普攻强化并减速，鼓励贴身缠斗并先手开团", "en": "Every 3rd attack slams and slows, rewarding frontline brawling" }],
+              [{ "zh": "程咬金", "en": "Cheng Yaojin" }, { "zh": "战士 / 上路", "en": "Fighter / Top" }, { "zh": "放完技能后的普攻增伤回血，形成「技能接平 A」三板斧循环", "en": "Attack after each skill hits harder and heals, rewarding skill-attack weaving" }],
+              [{ "zh": "王昭君", "en": "Wang Zhaojun" }, { "zh": "法师 / 中路", "en": "Mage / Mid" }, { "zh": "技能命中同一目标三次触发眩晕，拉拢后再盖大招收益最高", "en": "Third skill hit on a target stuns, rewarding pull-into-ultimate combos" }],
+              [{ "zh": "李广", "en": "Li Guang" }, { "zh": "射手 / 下路", "en": "Marksman / Bottom" }, { "zh": "连续普攻叠加攻速和伤害，满 5 层加移速，核心是站位拉扯", "en": "Consecutive attacks ramp speed and damage up to 5 stacks, rewarding kiting" }],
+              [{ "zh": "荆轲", "en": "Jing Ke" }, { "zh": "刺客 / 打野", "en": "Assassin / Jungle" }, { "zh": "打残血增伤且参与击杀刷新一、二技能，专攻后手收割", "en": "Bonus execute damage plus skill resets on takedowns encourage late-fight entries" }]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "towers-and-jungle",
+      "h2": { "zh": "严格推塔顺序与野区节奏锚点", "en": "Strict tower order and jungle timing anchors" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "单机 MOBA 最容易出现的问题是全场变成「中路无限打架」，拆塔失去存在感。所以我们对防御塔顺序设了硬锁：每条路的一塔（7200 血）、二塔（8500 血）和高地塔（12000 血）必须依次推倒，前塔未破时，后方的塔与 19000 血的基地水晶全部免疫伤害。你必须带着小兵进塔，让小兵先扛下防御塔攻击，才能安全磨塔。",
+            "en": "Solo MOBAs easily degenerate into endless mid-lane brawls where objectives barely matter. To prevent that, tower order is strictly enforced: tier-1 (7200 HP), tier-2 (8500 HP), and base towers (12000 HP) must fall in sequence before the next tower or the 19000 HP crystal can take damage. You have to escort minions into tower range so they soak shots while you push."
+          }
+        },
+        {
+          "p": {
+            "zh": "三条兵线之间的野区则提供打破僵局的筹码：霜晶巨鹿给 70 秒蓝增益（减冷却与快回蓝），炽焰巨熊给 70 秒红增益（普攻灼烧并减速），河道巨龙给全队金币与经验，星陨巨灵提供全队一段时间的伤害加成。加上 5 秒原地引导、受击或移动即打断的回城机制，何时回泉水补给、何时趁对面残血偷龙，构成了中后期的核心决策。",
+            "en": "The jungle between lanes supplies the tie-breakers: the Frost Crystal Stag grants 70 s of cooldown reduction and mana regen, the Blazing Bear grants 70 s of burning, slowing attacks, the River Drake feeds team-wide gold and XP, and the Star Colossus empowers team damage. Combined with a 5-second channeled Recall interrupted by movement or damage, deciding when to reset versus contest a buff drives the mid-game."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dual-controls",
+      "h2": { "zh": "一套战斗逻辑，两套截然不同的操控习惯", "en": "One combat engine, two native input schemes" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "桌面 MOBA 玩家习惯鼠标右键走位加 <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> 放技能，手机玩家习惯左下虚拟摇杆加右下轮盘施法——如果只是把桌面按键硬塞到手机屏幕上，触屏体验几乎没法玩。",
+            "en": "Desktop MOBA players expect right-click movement with <kbd>Q</kbd>, <kbd>E</kbd>, and <kbd>R</kbd> skill keys, while mobile players expect a left thumbstick and right-side skill wheels. Simply shrinking desktop buttons onto a phone screen makes touch play feel clumsy."
+          }
+        },
+        {
+          "p": {
+            "zh": "因此在《英雄崛起》里，两种输入从一开始就是并行设计的：电脑端支持右键移动攻击、空格自动攻击最优目标，按住 <kbd>Q</kbd>/<kbd>E</kbd>/<kbd>R</kbd> 预览范围、松手施放、右键或 <kbd>Esc</kbd> 取消；手机端则是左下拖动移动、右下按住连点自动选敌、技能键轻点自动瞄准、按住拖动精准指向、拖进取消圈撤回，原地长按还能直接读技能说明。17 件装备默认按金币自动购买推荐路线，新手不用背装备树也能顺畅打完第一局，熟悉后再关掉自动出装、靠一键购买自由配装。",
+            "en": "We designed both schemes natively over the same combat core. Desktop supports right-click move/attack, <kbd>Space</kbd> for smart target lock, and hold-to-preview on <kbd>Q</kbd>/<kbd>E</kbd>/<kbd>R</kbd> (with right-click or <kbd>Esc</kbd> to cancel). Touch uses a bottom-left move pad, hold-to-attack auto-targeting, tap-to-auto-aim or drag-to-aim skills with a cancel ring, and press-and-hold tooltips. Auto-buy handles the 17-item shop by default so newcomers focus on fighting, and toggling it off unlocks one-tap custom builds."
+          }
+        }
+      ]
+    },
+    {
+      "id": "item-counters",
+      "h2": { "zh": "17 件装备的针对出装与团战收尾思路", "en": "Counter-building with 17 items and closing out matches" },
+      "blocks": [
+        {
+          "p": {
+            "zh": "关闭自动出装之后，商店里的 17 件装备（4 双鞋、5 件攻击、4 件法术、4 件防御）全都是直观的一级或二级成品，不需要背复杂的合成配方。最实用的针对思路只有三条：对面坦克护甲高时，物理输出补 2000 金币的破甲长戟（无视 35% 护甲），王昭君则选 2100 金币的法穿玉冠（无视 35% 魔抗）；对线消耗吃紧时，射手和战士早出 1800 金币的吸血环首刀，坦克出 2000 金币的回血护心镜脱战续航；被法师连招秒杀就补 1850 金币的魔抗狐裘拿残血护盾。",
+            "en": "Once you turn auto-buy off, the 17-item shop (4 boots, 5 attack, 4 magic, 4 defense) stays fast to read because items buy cleanly without deep recipe trees. Three counter rules cover most matches: against heavy armor buy the 2000-gold Armor-Piercing Halberd (ignores 35% armor) or the 2100-gold Jade Crown of the Void for mages (ignores 35% magic resist); for lane sustain pick Blood Ring Scythe (1800) or Undying Heart Mirror (2000); against burst mages add Starweave Fox Cloak (1850) for its low-HP shield."
+          }
+        },
+        {
+          "p": {
+            "zh": "赢下困难档 AI 的诀窍不是满地图追着残血人头跑，而是盯住一路把兵线和增益串起来：8 分钟以后打掉一波关键团战，立刻跟着带攻城兵的那波兵线直推二塔与高地塔，顺手控下河道巨龙或星陨巨灵放大全队推塔伤害，水晶倒下的速度会比纯拼人头快上一倍。",
+            "en": "Beating Hard AI rarely comes from chasing stray kills across the jungle. Instead, chain objectives down one lane: win a key mid-game skirmish, march straight behind a siege-minion wave into the tier-2 and base towers, and grab River Drake or Star Colossus on the reset. Focused pushes crack the 19000-HP crystal twice as fast as roaming for duels."
+          }
+        },
+        {
+          "note": {
+            "zh": "想查全部五位英雄技能细节、17 件装备价格与召唤师技能说明，请阅读<a href=\"/guides/heroes-rise/\">英雄崛起完整攻略</a>。",
+            "en": "For every hero ability, all 17 item prices, and summoner spells, check the <a href=\"/guides/heroes-rise/\">Heroes Rise guide</a>."
+          }
+        }
+      ]
+    }
+  ]
+}

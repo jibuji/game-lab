@@ -424,11 +424,12 @@ html, body {
 .reward-skip:hover { color: var(--c-text); border-color: var(--c-frame); }
 
 /* ==========================================================================
-   Content card below the game viewport (#app is fixed over it). The zh copy
-   ships in index.html for crawlers; ui/seo-card.ts swaps it to the live
-   locale. Tokens only — the palette still has one definition.
+   About modal: hidden via display:none until opened by the About button,
+   then presented as a fullscreen scroll layer. Dedicated guide content lives
+   on /guides/spirehold/ and /en/guides/spirehold/.
    ========================================================================== */
 .crawl-card {
+  display: none;
   width: min(45rem, 92%);
   margin: 0 auto;
   padding: 40px 20px 56px;
@@ -455,10 +456,9 @@ html, body {
 .crawl-links a { color: var(--c-frame-lit); }
 .crawl-help ul { margin: 0.3rem 0 0; padding-left: 1.2em; }
 .crawl-help li { margin: 0.28rem 0; }
-/* Open state: the card covers the game as a fullscreen scroll layer (the
-   zombie-attack #intro pattern). The base state above stays in flow untouched,
-   so crawlers keep reading the same static markup. */
+/* Open state: revealed by the About button as a fullscreen scroll layer. */
 .crawl-card.open {
+  display: block;
   position: fixed;
   inset: 0;
   width: 100%;

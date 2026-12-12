@@ -14,10 +14,17 @@ const CONTENT = path.dirname(fileURLToPath(import.meta.url));
 const KINDS = ["about", "contact", "terms", "privacy"];
 const GUIDE = "guides/zombie-attack.json";
 
-const read = (dir) => Object.fromEntries([
-  ...KINDS.map((k) => `${k}.json`),
-  ...fs.readdirSync(path.join(dir, "guides")).map((f) => `guides/${f}`),
-].map((rel) => [rel, JSON.parse(fs.readFileSync(path.join(dir, rel), "utf8"))]));
+const read = (dir) => {
+  const articlesDir = path.join(dir, "articles");
+  const articles = fs.existsSync(articlesDir)
+    ? fs.readdirSync(articlesDir).filter((f) => f.endsWith(".json")).map((f) => `articles/${f}`)
+    : [];
+  return Object.fromEntries([
+    ...KINDS.map((k) => `${k}.json`),
+    ...fs.readdirSync(path.join(dir, "guides")).filter((f) => f.endsWith(".json")).map((f) => `guides/${f}`),
+    ...articles,
+  ].map((rel) => [rel, JSON.parse(fs.readFileSync(path.join(dir, rel), "utf8"))]));
+};
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "content-gate-"));
@@ -44,7 +51,7 @@ const firstSection = (doc) => doc.sections[0];
 
 const WRITTEN = (outDir) => {
   if (!fs.existsSync(outDir)) return [];
-  const top = fs.readdirSync(outDir).filter((f) => f === "guides" || KINDS.includes(f.replace(/\.html$/, "")));
+  const top = fs.readdirSync(outDir).filter((f) => f === "guides" || f === "articles" || KINDS.includes(f.replace(/\.html$/, "")));
   const enDir = path.join(outDir, "en");
   const enWritten = fs.existsSync(enDir) ? fs.readdirSync(enDir).filter((f) => f !== "index.html").map((f) => `en/${f}`) : [];
   return [...top, ...enWritten];
@@ -66,10 +73,15 @@ function fails(t, mutate, expected) {
 test("the content in this repository passes and writes every zh and en page", (t) => {
   const f = fixture(t);
   const outs = f.render().map((s) => s.out).sort();
+  const articleSlugs = Object.keys(f.docs)
+    .filter((k) => k.startsWith("articles/"))
+    .map((k) => path.basename(k, ".json"));
   const expected = [
     ...GAMES.flatMap((g) => [`guides/${g[0]}/index.html`, `en/guides/${g[0]}/index.html`]),
     "guides/index.html",
     "en/guides/index.html",
+    ...articleSlugs.flatMap((s) => [`articles/${s}/index.html`, `en/articles/${s}/index.html`]),
+    ...(articleSlugs.length ? ["articles/index.html", "en/articles/index.html"] : []),
     ...KINDS.flatMap((k) => [`${k}.html`, `en/${k}.html`]),
   ].sort();
   assert.deepEqual(outs, expected);
@@ -108,6 +120,19 @@ test("trust and guide pages emit clean URLs, reciprocal hreflang, og:image and F
   const privEn = html("en/privacy.html");
   assert.ok(privEn.includes('href="https://adssettings.google.com"'));
   assert.ok(privEn.includes('href="https://policies.google.com/technologies/partner-sites"'));
+
+  const artDoc = f.docs["articles/procedural-pelican-bike.json"];
+  const artZh = html("articles/procedural-pelican-bike/index.html");
+  const artEn = html("en/articles/procedural-pelican-bike/index.html");
+  assert.match(artZh, new RegExp(`"datePublished":\\s*"${artDoc.published}"`));
+  assert.match(artEn, new RegExp(`"dateModified":\\s*"${artDoc.updated}"`));
+  assert.ok(artEn.includes('<link rel="canonical" href="https://tot.hk/en/articles/procedural-pelican-bike/">'));
+  assert.ok(artEn.includes('href="/en/articles/"'));
+  assert.doesNotMatch(artEn.replace(/>中文<\/a>/g, ">ZH</a>"), /[\u4e00-\u9fff]/, "en article contains no untranslated CJK");
+
+  const zaDoc = f.docs[GUIDE];
+  assert.match(zaZh, new RegExp(`"datePublished":\\s*"${zaDoc.published}"`));
+  assert.match(zaZh, new RegExp(`"dateModified":\\s*"${zaDoc.updated}"`));
 });
 
 test("the favicon.ico sizes declaration matches the ICO buildFaviconIco emits", (t) => {
@@ -191,11 +216,13 @@ test("limits on dates, lengths and counts hold", (t) => {
   fails(t, (d) => { guide(d).updated = "2999-01-01"; }, "updated is in the future: 2999-01-01");
   fails(t, (d) => { guide(d).updated = "2026-11-2"; }, "updated must be YYYY-MM-DD");
   fails(t, (d) => { delete guide(d).updated; }, "updated must be YYYY-MM-DD");
+  fails(t, (d) => { d["articles/procedural-pelican-bike.json"].published = "2026-12-11"; d["articles/procedural-pelican-bike.json"].updated = "2026-12-01"; }, "cannot be after updated");
+  fails(t, (d) => { guide(d).published = "2026-12-05"; guide(d).updated = "2026-11-29"; }, "cannot be after updated");
   fails(t, (d) => { guide(d).faq.items = guide(d).faq.items.slice(0, 4); }, "at least 5 FAQ items");
   fails(t, (d) => { guide(d).sections[0].id = guide(d).sections[1].id; }, "duplicate or reserved id");
   fails(t, (d) => { guide(d).sections[0].id = "1bad"; }, "id must be kebab-case");
   fails(t, (d) => { d["about.json"].slug = "contact"; }, "slug must be about, got contact");
-  fails(t, (d) => { d["about.json"].kind = "legal"; }, "kind must be guide, about, contact, terms or privacy");
+  fails(t, (d) => { d["about.json"].kind = "legal"; }, "kind must be guide, article, about, contact, terms or privacy");
 });
 
 test("every game has exactly one guide", (t) => {
@@ -225,6 +252,16 @@ test("a file that is not valid JSON fails its page and writes nothing", (t) => {
   fs.writeFileSync(path.join(f.contentDir, "guides", "tank-rally.json"), "{");
   assert.throws(f.render, /guides\/tank-rally\.json: Expected property name/);
   assert.deepEqual(WRITTEN(f.outDir), []);
+});
+
+test("a guide omits datePublished when published is absent rather than aliasing updated", (t) => {
+  const f = fixture(t);
+  delete guide(f.docs).published;
+  for (const [rel, doc] of Object.entries(f.docs)) fs.writeFileSync(path.join(f.contentDir, rel), JSON.stringify(doc));
+  f.render();
+  const zh = fs.readFileSync(path.join(f.outDir, "guides/zombie-attack/index.html"), "utf8");
+  assert.doesNotMatch(zh, /"datePublished":/);
+  assert.match(zh, /"dateModified":/);
 });
 
 test("the footer nav carries a localized aria-label, never undefined", (t) => {
