@@ -461,6 +461,29 @@ for (const row of renderContent({ contentDir: path.join(HERE, "src", "content"),
     }
   }
   console.log(`feedback + hub-link + guide-link: injected into ${injected} game page(s)`);
+
+  // Regression gate: fullscreen-canvas games that ship an About modal (.crawl-card)
+  // must hide it with display:none when closed so it is never occluded behind a
+  // fixed canvas inside overflow:hidden (hidden-text spam risk).
+  const MODAL_GAMES = ["spirehold", "tank-rally", "heroes-rise", "bounce-hero", "cargo-deck", "drift-circuit"];
+  for (const name of MODAL_GAMES) {
+    const dir = path.join(OUT, "games", name);
+    const files = [path.join(dir, "index.html")];
+    const assetsDir = path.join(dir, "assets");
+    if (fs.existsSync(assetsDir)) {
+      for (const f of fs.readdirSync(assetsDir)) {
+        if (f.endsWith(".css")) files.push(path.join(assetsDir, f));
+      }
+    }
+    const combined = files.filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n");
+    if (!/\.crawl-card\s*\{[^}]*display\s*:\s*none/.test(combined)) {
+      throw new Error(`crawl-card gate failed: /games/${name}/ must hide closed .crawl-card with display:none`);
+    }
+    if (!/\.crawl-card\.open\s*\{[^}]*display\s*:\s*block/.test(combined)) {
+      throw new Error(`crawl-card gate failed: /games/${name}/ must restore display:block on .crawl-card.open`);
+    }
+  }
+  console.log(`crawl-card gate: ${MODAL_GAMES.length} fullscreen game(s) verified`);
 }
 
 // --- Google AdSense (see DEPLOY.md § AdSense) ---

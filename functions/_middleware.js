@@ -13,6 +13,7 @@ const LEGACY_GAMES = [
 
 const CLEAN_HTML_RE = /^\/(?:(en\/)?(about|contact|terms|privacy))\.html$/;
 const SLASH_DIRS = new Set(["/en", "/guides", "/en/guides", "/articles", "/en/articles"]);
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 export async function onRequest(context) {
   const { request } = context;
@@ -57,11 +58,16 @@ export async function onRequest(context) {
   const isPreviewHost = host.endsWith(".pages.dev");
 
   let res = await context.next();
-  if (isExplicit404 && res.status >= 300 && res.status < 400) {
+  if (isExplicit404 && (REDIRECT_STATUSES.has(res.status) || res.status === 304)) {
     const fallbackUrl = new URL(url);
     fallbackUrl.pathname = "/404";
+    // Strip conditional headers (If-None-Match / If-Modified-Since) so ASSETS
+    // always returns the full 404 body rather than an empty-body 304.
+    const cleanReq = new Request(fallbackUrl.toString(), {
+      method: request.method === "HEAD" ? "HEAD" : "GET",
+    });
     const assetFetch = context.env?.ASSETS?.fetch
-      ? context.env.ASSETS.fetch(new Request(fallbackUrl.toString(), request))
+      ? context.env.ASSETS.fetch(cleanReq)
       : null;
     res = assetFetch ? await assetFetch : new Response("Not Found", {
       status: 404,

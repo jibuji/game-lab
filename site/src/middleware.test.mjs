@@ -60,6 +60,25 @@ test("direct requests to /404 and /404.html return HTTP 404 with noindex", async
   assert.equal(redirected.status, 404);
   assert.equal(redirected.headers.get("location"), null);
   assert.equal(redirected.headers.get("x-robots-tag"), "noindex");
+  assert.equal(await redirected.text(), "<html>404</html>");
+
+  let forwardedIfNoneMatch = "unset";
+  const conditional = await onRequest({
+    request: new Request("https://tot.hk/404", { headers: { "if-none-match": '"etag-1"' } }),
+    next: async () => new Response(null, { status: 304 }),
+    env: {
+      ASSETS: {
+        fetch: async (req) => {
+          forwardedIfNoneMatch = req.headers.get("if-none-match");
+          return new Response("<html>404 body</html>", { status: 200, headers: { "content-type": "text/html" } });
+        },
+      },
+    },
+  });
+  assert.equal(forwardedIfNoneMatch, null, "conditional headers must be stripped so ASSETS returns a full body");
+  assert.equal(conditional.status, 404);
+  assert.equal(conditional.headers.get("x-robots-tag"), "noindex");
+  assert.equal(await conditional.text(), "<html>404 body</html>");
 });
 
 test("/api/feedback is never redirected by host middleware", async () => {

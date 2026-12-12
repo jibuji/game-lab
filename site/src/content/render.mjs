@@ -234,18 +234,24 @@ const validate = (doc, file, problems, internal) => {
   const t = (v, where, sameOk) => see(v, `${file}: ${where}`, problems, internal, sameOk);
   const limits = LIMITS[doc?.kind];
   if (!limits) { bad("kind must be guide, article, about, contact, terms or privacy"); return { zh: 0, en: 0 }; }
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const hasValidUpdated = /^\d{4}-\d{2}-\d{2}$/.test(doc.updated ?? "");
   if (doc.kind === "guide") {
     if (!gameOf(doc.slug)) bad(`slug must be a game, got ${doc.slug}`);
   } else if (doc.kind === "article") {
     if (typeof doc.slug !== "string" || !/^[a-z][a-z0-9-]*$/.test(doc.slug)) bad(`article slug must be kebab-case, got ${doc.slug}`);
     if (doc.game !== undefined && !gameOf(doc.game)) bad(`article game must be a game in GAMES, got ${doc.game}`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(doc.published ?? "")) bad("published must be YYYY-MM-DD");
-    else if (doc.published > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) bad(`published is in the future: ${doc.published}`);
+    if (doc.published === undefined) bad("published must be YYYY-MM-DD");
   } else if (doc.slug !== doc.kind) {
     bad(`slug must be ${doc.kind}, got ${doc.slug}`);
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(doc.updated ?? "")) bad("updated must be YYYY-MM-DD");
-  else if (doc.updated > new Date(Date.now() + 86400000).toISOString().slice(0, 10)) bad(`updated is in the future: ${doc.updated}`);
+  if (!hasValidUpdated) bad("updated must be YYYY-MM-DD");
+  else if (doc.updated > tomorrow) bad(`updated is in the future: ${doc.updated}`);
+  if (doc.published !== undefined) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(doc.published)) bad("published must be YYYY-MM-DD");
+    else if (doc.published > tomorrow) bad(`published is in the future: ${doc.published}`);
+    else if (hasValidUpdated && doc.published > doc.updated) bad(`published (${doc.published}) cannot be after updated (${doc.updated})`);
+  }
 
   for (const field of ["title", "description", "h1", "lead"]) t(doc[field], field);
   if (isPair(doc.title) && [...plain(doc.title.zh)].length > 60) bad("title is over 60 characters");
@@ -487,7 +493,7 @@ const renderGuidePair = (doc) => {
           headline: plain(doc.h1[locale]),
           description: plain(doc.description[locale]),
           inLanguage,
-          datePublished: doc.published ?? doc.updated,
+          ...(doc.published ? { datePublished: doc.published } : {}),
           dateModified: doc.updated,
           mainEntityOfPage: url,
           author: publisher,

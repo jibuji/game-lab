@@ -121,13 +121,18 @@ test("trust and guide pages emit clean URLs, reciprocal hreflang, og:image and F
   assert.ok(privEn.includes('href="https://adssettings.google.com"'));
   assert.ok(privEn.includes('href="https://policies.google.com/technologies/partner-sites"'));
 
+  const artDoc = f.docs["articles/procedural-pelican-bike.json"];
   const artZh = html("articles/procedural-pelican-bike/index.html");
   const artEn = html("en/articles/procedural-pelican-bike/index.html");
-  assert.match(artZh, /"datePublished":\s*"2026-11-18"/);
-  assert.match(artEn, /"dateModified":\s*"2026-12-11"/);
+  assert.match(artZh, new RegExp(`"datePublished":\\s*"${artDoc.published}"`));
+  assert.match(artEn, new RegExp(`"dateModified":\\s*"${artDoc.updated}"`));
   assert.ok(artEn.includes('<link rel="canonical" href="https://tot.hk/en/articles/procedural-pelican-bike/">'));
   assert.ok(artEn.includes('href="/en/articles/"'));
   assert.doesNotMatch(artEn.replace(/>中文<\/a>/g, ">ZH</a>"), /[\u4e00-\u9fff]/, "en article contains no untranslated CJK");
+
+  const zaDoc = f.docs[GUIDE];
+  assert.match(zaZh, new RegExp(`"datePublished":\\s*"${zaDoc.published}"`));
+  assert.match(zaZh, new RegExp(`"dateModified":\\s*"${zaDoc.updated}"`));
 });
 
 test("the favicon.ico sizes declaration matches the ICO buildFaviconIco emits", (t) => {
@@ -211,6 +216,8 @@ test("limits on dates, lengths and counts hold", (t) => {
   fails(t, (d) => { guide(d).updated = "2999-01-01"; }, "updated is in the future: 2999-01-01");
   fails(t, (d) => { guide(d).updated = "2026-11-2"; }, "updated must be YYYY-MM-DD");
   fails(t, (d) => { delete guide(d).updated; }, "updated must be YYYY-MM-DD");
+  fails(t, (d) => { d["articles/procedural-pelican-bike.json"].published = "2026-12-11"; d["articles/procedural-pelican-bike.json"].updated = "2026-12-01"; }, "cannot be after updated");
+  fails(t, (d) => { guide(d).published = "2026-12-05"; guide(d).updated = "2026-11-29"; }, "cannot be after updated");
   fails(t, (d) => { guide(d).faq.items = guide(d).faq.items.slice(0, 4); }, "at least 5 FAQ items");
   fails(t, (d) => { guide(d).sections[0].id = guide(d).sections[1].id; }, "duplicate or reserved id");
   fails(t, (d) => { guide(d).sections[0].id = "1bad"; }, "id must be kebab-case");
@@ -245,6 +252,16 @@ test("a file that is not valid JSON fails its page and writes nothing", (t) => {
   fs.writeFileSync(path.join(f.contentDir, "guides", "tank-rally.json"), "{");
   assert.throws(f.render, /guides\/tank-rally\.json: Expected property name/);
   assert.deepEqual(WRITTEN(f.outDir), []);
+});
+
+test("a guide omits datePublished when published is absent rather than aliasing updated", (t) => {
+  const f = fixture(t);
+  delete guide(f.docs).published;
+  for (const [rel, doc] of Object.entries(f.docs)) fs.writeFileSync(path.join(f.contentDir, rel), JSON.stringify(doc));
+  f.render();
+  const zh = fs.readFileSync(path.join(f.outDir, "guides/zombie-attack/index.html"), "utf8");
+  assert.doesNotMatch(zh, /"datePublished":/);
+  assert.match(zh, /"dateModified":/);
 });
 
 test("the footer nav carries a localized aria-label, never undefined", (t) => {

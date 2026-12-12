@@ -456,9 +456,7 @@ html, body {
 .crawl-links a { color: var(--c-frame-lit); }
 .crawl-help ul { margin: 0.3rem 0 0; padding-left: 1.2em; }
 .crawl-help li { margin: 0.28rem 0; }
-/* Open state: the card covers the game as a fullscreen scroll layer (the
-   zombie-attack #intro pattern). The base state above stays in flow untouched,
-   so crawlers keep reading the same static markup. */
+/* Open state: revealed by the About button as a fullscreen scroll layer. */
 .crawl-card.open {
   display: block;
   position: fixed;
