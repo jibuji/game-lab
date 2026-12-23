@@ -1,0 +1,22 @@
+name: Orca issue-fix label relay
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  relay:
+    if: github.event.label.name == 'orca-fix' && github.event.sender.login != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-add the label from GitHub Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh issue edit "$NUMBER" --repo "$REPO" --remove-label "orca-fix"
+          gh issue edit "$NUMBER" --repo "$REPO" --add-label "orca-fix"
