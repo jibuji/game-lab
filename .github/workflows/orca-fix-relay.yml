@@ -3,20 +3,35 @@ name: Orca issue-fix label relay
 on:
   issues:
     types: [labeled]
+  pull_request_target:
+    types: [labeled]
 
 permissions:
   issues: write
+  pull-requests: write
 
 jobs:
   relay:
-    if: github.event.label.name == 'orca-fix' && github.event.sender.login != 'github-actions[bot]'
+    if: >-
+      github.event.sender.login != 'github-actions[bot]' &&
+      (
+        (github.event_name == 'issues' && github.event.label.name == 'orca-fix') ||
+        (github.event_name == 'pull_request_target' && github.event.label.name == 'orca-review')
+      )
     runs-on: ubuntu-latest
     steps:
       - name: Re-add the label from GitHub Actions
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          NUMBER: ${{ github.event.issue.number }}
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          gh issue edit "$NUMBER" --repo "$REPO" --remove-label "orca-fix"
-          gh issue edit "$NUMBER" --repo "$REPO" --add-label "orca-fix"
+          if [ "$EVENT_NAME" = "issues" ]; then
+            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --remove-label "orca-fix"
+            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label "orca-fix"
+          elif [ "$EVENT_NAME" = "pull_request_target" ]; then
+            gh pr edit "$PR_NUMBER" --repo "$REPO" --remove-label "orca-review"
+            gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label "orca-review"
+          fi
